@@ -53,15 +53,29 @@ theorem cartesian_numericalData {d : ℕ} {S : Set (SpatialCoordinates (d + 1))}
   classical
   dsimp only
   have hρ₁ := hρ.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)
-  obtain ⟨ε,hε,he1,Ctime,hCt,Csuper,hCs,htest⟩ :=
-    cartesian_weightedTest_interface hS hc hcompact ρ hρ κ β τStar
-        (lt_of_lt_of_le zero_lt_one hκ) hβ hτStar
-  obtain ⟨Capp,hCa,happrox⟩ := cartesian_weightedApproximation_interface hS hc hcompact ρ hρ₁ κ hκ
-  obtain ⟨Cm,hCm,hmass⟩ := allowed_weight_cartesian_physical_stability hS hc hcompact ρ hρ₁
-  obtain ⟨h₀,hh₀,Co,hCo,hobs⟩ := allowed_weight_cartesian_hilbert_observation
+  have test := cartesian_weightedTest_interface hS hc hcompact ρ hρ κ β τStar
+    (lt_of_lt_of_le zero_lt_one hκ) hβ hτStar
+  let ε := test.choose
+  have he1 : ε ≤ 1 := test.choose_spec.2.1
+  have time := test.choose_spec.2.2
+  have super := time.choose_spec.2
+  have htest := super.choose_spec.2
+  have approx := cartesian_weightedApproximation_interface hS hc hcompact ρ hρ₁ κ hκ
+  have happrox := approx.choose_spec.2
+  have mass := allowed_weight_cartesian_physical_stability hS hc hcompact ρ hρ₁
+  let Cm := mass.choose
+  have hCm : 0 < Cm := mass.choose_spec.1
+  have hmass := mass.choose_spec.2
+  have obs := allowed_weight_cartesian_hilbert_observation
     hS hc hcompact ρ hρ₁ ω₀ ω hω₀ hcompact₀ hω hinc
-  refine ⟨min ε h₀,lt_min hε hh₀,(min_le_left _ _).trans he1,
-    Ctime,hCt,Csuper,hCs,Capp,hCa,Cm+Co^2,by positivity,?_⟩
+  let h₀ := obs.choose
+  have constant := obs.choose_spec.2
+  let Co := constant.choose
+  have hCo : 0 < Co := constant.choose_spec.1
+  have hobs := constant.choose_spec.2
+  refine ⟨min ε h₀, lt_min test.choose_spec.1 obs.choose_spec.1, (min_le_left _ _).trans he1,
+    time.choose, time.choose_spec.1, super.choose, super.choose_spec.1, approx.choose,
+    approx.choose_spec.1, Cm+Co^2, add_pos_of_pos_of_nonneg hCm (sq_nonneg Co), ?_⟩
   intro o δ hδ N hdom h hh hlower hupper hD w g H hsmall
   subst S
   let a := boundedDirichletOriginalForm hS (Nat.succ_pos d)
@@ -88,8 +102,9 @@ theorem cartesian_numericalData {d : ℕ} {S : Set (SpatialCoordinates (d + 1))}
       exact cartesianPhysicalLaplacian_stiffness (Nat.succ_pos d) o δ hδ N z v
     approximation := by
       intro e τ _
-      obtain ⟨η,hη,he⟩ := hsigned e
-      rw [← he]
+      let η := (hsigned e).choose
+      have hη := (hsigned e).choose_spec.1
+      rw [← (hsigned e).choose_spec.2]
       exact happrox o δ hδ N rfl h hh hlower hupper a.model.domain hD a.domain_le w g τ η hη hm1
     test := fun e τ hτ => by
       let η := Classical.choose (hsigned e)
