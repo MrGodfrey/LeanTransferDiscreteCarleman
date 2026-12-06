@@ -95,10 +95,11 @@ def dirichletH2LiftCLM (hT : IsOpen T)
     (P : dirichletH2JetSpace S →L[ℝ] Lp ℝ 2 (volume.restrict T))
     (hl : ∀ u, ∃ v : WeakSobolevJet d 2 (volume.restrict T) T, WeakSobolevJet.value v = P u) :
     dirichletH2JetSpace S →L[ℝ] WeakSobolevJet d 2 (volume.restrict T) T := by
-  letI : CompleteSpace (dirichletH2JetSpace S) := dirichletH2JetSpace_complete S
-  exact ContinuousLinearMap.ofIsClosedGraph (E := dirichletH2JetSpace S)
-    (F := WeakSobolevJet d 2 (volume.restrict T) T) (g := dirichletH2LiftLinear (S := S) hT P hl)
-    (dirichletH2LiftLinear_closedGraph (S := S) hT P hl)
+  exact @ContinuousLinearMap.ofIsClosedGraph ℝ _
+    (dirichletH2JetSpace S) (dirichletH2JetSpace S).normedAddCommGroup
+    (dirichletH2JetSpace S).normedSpace (dirichletH2JetSpace_complete S)
+    (WeakSobolevJet d 2 (volume.restrict T) T) inferInstance inferInstance inferInstance
+    (dirichletH2LiftLinear (S := S) hT P hl) (dirichletH2LiftLinear_closedGraph (S := S) hT P hl)
 
 theorem dirichletH2LiftCLM_value (hT : IsOpen T)
     (P : dirichletH2JetSpace S →L[ℝ] Lp ℝ 2 (volume.restrict T))

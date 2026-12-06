@@ -19,6 +19,7 @@ def BoundedMultiplier.ofFinite (b : ι → ℝ) (M : ℝ) (hM : 0 ≤ M) (hb : �
   bound_nonneg := hM
   bounded := Filter.Eventually.of_forall hb
 
+@[expose]
 def SpatialProfile.ofFinite (r : ι → ℝ) (R : ℝ) (hR : 0 ≤ R) (hr : ∀ i, |r i| ≤ R) :
     SpatialProfile (Measure.count : Measure ι) where
   value := r

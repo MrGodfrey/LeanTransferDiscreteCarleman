@@ -23,7 +23,8 @@ theorem cartesianPhysicalLaplacian_gradient_pairing
         (WeakSobolevJet.field 1 (cartesianKuhnReconstructionJet o δ hδ N z)) := by
   rw [cartesianPhysicalState_inner]
   change cartesianPhysicalInner δ N (cartesianFiniteDifferenceLaplacian o δ N f) z=_
-  rw [cartesianFiniteDifferenceLaplacian_weak_stiffness,weakGradientPairing_apply]
+  exact (cartesianFiniteDifferenceLaplacian_weak_stiffness o δ hδ N f z).trans
+    (weakGradientPairing_apply _ _)
 
 theorem cartesian_forward_reconstructed_weak_identity
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)

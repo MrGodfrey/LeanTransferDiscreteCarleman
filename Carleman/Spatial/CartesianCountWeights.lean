@@ -47,7 +47,8 @@ theorem cartesianCountProfile_seminorm (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < 
     ((cartesianCountProfile o δ N r R hR hr).multiplier w τ t).seminorm
       (cartesianCountLpEquiv δ hδ N f) =
     cartesianStateSeminorm o δ hδ N (fun x => w.q t ^ τ * Real.exp (r x*w.q t)) f := by
-  exact PhysicalFiniteSpace.countLpEquiv_weighted_norm _ f
+  exact PhysicalFiniteSpace.countLpEquiv_weighted_norm
+    ((cartesianCountProfile o δ N r R hR hr).multiplier w τ t) f
 
 theorem cartesianCountProfile_observation (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) (r : SpatialCoordinates d → ℝ)

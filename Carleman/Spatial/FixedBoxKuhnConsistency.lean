@@ -31,7 +31,7 @@ theorem cartesianBoxCell_kuhn_L2_consistency : ∃ C > (0:ℝ),
   subst hi
   change ‖cartesianCellIsometry lo δ hδ N f-WeakSobolevJet.value
       (cartesianKuhnReconstructionJet lo δ hδ N f)‖ ≤ _
-  rw [cartesianKuhnReconstructionJet_value]
+  rw [cartesianKuhnReconstructionJet_value lo δ hδ N f]
   exact hbound lo δ hδ N h hh hstep f
 
 end Carleman

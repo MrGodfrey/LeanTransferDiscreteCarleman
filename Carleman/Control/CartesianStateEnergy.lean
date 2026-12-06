@@ -21,8 +21,8 @@ theorem cartesianPhysicalLaplacian_gradient_sq (o δ : Fin d → ℝ) (hδ : ∀
       ‖WeakSobolevJet.field 1 (cartesianKuhnReconstructionJet o δ hδ N f)‖^2 := by
   rw [cartesianPhysicalState_inner]
   change cartesianPhysicalInner δ N (cartesianFiniteDifferenceLaplacian o δ N f) f=_
-  rw [cartesianFiniteDifferenceLaplacian_weak_stiffness,weakGradientPairing_apply,
-      real_inner_self_eq_norm_sq]
+  exact (cartesianFiniteDifferenceLaplacian_weak_stiffness o δ hδ N f f).trans
+    ((weakGradientPairing_apply _ _).trans (real_inner_self_eq_norm_sq _))
 
 theorem cartesian_state_gradient_budget
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
