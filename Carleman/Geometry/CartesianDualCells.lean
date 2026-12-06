@@ -4,13 +4,14 @@ public import Carleman.Geometry.CartesianInteriorNodes
 public import Carleman.Geometry.KuhnCellVolume
 
 /-! The original interior dual cells, including the uncovered boundary strip. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def cartesianDualCell (o δ : Fin d → ℝ) (N : Fin d → ℕ) (a : CartesianInteriorIndex N) :
+@[expose] def cartesianDualCell (o δ : Fin d → ℝ) (N : Fin d → ℕ) (a : CartesianInteriorIndex N) :
     Set (SpatialCoordinates d) :=
   openCoordinateBox (fun j => cartesianInteriorPoint o δ N a j-δ j/2)
     (fun j => cartesianInteriorPoint o δ N a j+δ j/2)

@@ -3,7 +3,8 @@ module
 public import Carleman.Section4.CombinedEstimate
 
 /-! Full uniform space-time error from original analytic/numerical data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 universe u
 namespace Carleman.Section4
@@ -11,11 +12,12 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} {hS : IsOpen S} {hν : ∀ᵐ x ∂ν, x ∈ S}
   (a : OriginalForm (m := m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
   (ρ : SpatialProfile ν) (c C Ccomm β τStar Ctime Csuper δnum : ℝ)
 
 /-- Original Theorem 4.2, with the same original numerical hypotheses and
 all constants preceding the period, grid, allowed weight and full state. -/
+@[expose]
 def CombinedUniform : Prop :=
   ∃ Lmin δt : ℝ, 1 ≤ Lmin ∧ 0 < δt ∧ ∀ L : ℝ, Lmin ≤ L →
     ∃ δx ηstar K : ℝ, 0 < δx ∧ δx ≤ δnum ∧ 0 < ηstar ∧ 0 < K ∧
@@ -46,7 +48,8 @@ theorem combined_uniform_of_section3 (hbounded : Bornology.IsBounded S)
     (H : Section3.Conclusions hS hν a.model a.sobolev a.domain_le hD a.scalarForm
       ρ c C Ccomm β τStar Kg L₀ δ) :
     CombinedUniform a hD ρ c C Ccomm β τStar Ctime Csuper δnum := by
-  obtain ⟨Ls,δs,hLs,hδs,hs⟩ := spatial_uniform_of_section3 a hD ρ c C Ccomm β τStar Ctime Csuper δnum
+  obtain ⟨Ls,δs,hLs,hδs,hs⟩ :=
+    spatial_uniform_of_section3 a hD ρ c C Ccomm β τStar Ctime Csuper δnum
     hbounded hρ hc hβ hτ hCt hCs hδnum hKg hδ H
   let δc := cellThreshold β (τStar+m) ρ.bound
   have hδc : 0 < δc := cellThreshold_pos hβ (by positivity) ρ.bound_nonneg
@@ -57,7 +60,8 @@ theorem combined_uniform_of_section3 (hbounded : Bornology.IsBounded S)
   have hL₀L : L₀ 1 ≤ L := (le_max_right _ _).trans hL
   obtain ⟨δx,ηstar,Ks,hδx,hδxnum,hηstar,hKs,hspatial⟩ := hs L hLsL
   refine ⟨δx,ηstar,Kg+3*Ks,hδx,hδxnum,hηstar,by positivity,?_⟩
-  intro X _ _ r A b hA g s w hw htime τ e hτw ha mesh aE a0 ηA hmesh hx haE haE1 ha0 hη hηs happ happi T hdef
+  intro X _ _ r A b hA g s w hw htime τ e hτw ha mesh aE a0 ηA hmesh hx haE haE1 ha0 hη hηs happ
+      happi T hdef
   have hmS : g.dt*w.max^2 ≤ δs := htime.trans (min_le_left _ _)
   have hmT : g.dt*w.max^2 ≤ δ := htime.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hmC : g.dt*w.max^2 ≤ cellThreshold β (τStar+m) (ρ.signed e).bound := by
@@ -76,8 +80,9 @@ namespace Carleman.OriginalForm
 variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   (hΩ : IsBoundedLipschitzDomain S F)
-  (a : OriginalForm (m := m) (ν := volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) (volume.restrict S) S)
+  (a : OriginalForm (m := m) (ν :=
+    volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
 
 include hρ in
@@ -87,7 +92,9 @@ intermediary solutions, finite norms and uniform thresholds are internal. -/
 theorem combined_uniform (hm : 0 < m) (Creg c C Ccomm β τStar Ctime Csuper δnum : ℝ)
     (hc : 0 < c) (hC : 0 ≤ C) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
     (hCt : 0 ≤ Ctime) (hCs : 0 ≤ Csuper) (hδnum : 0 < δnum)
-    (hell : ∀ v : a.model.domain, ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖a.model.operator v‖) :
+    (hell : ∀ v : a.model.domain,
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖a.model.operator v‖) :
     Section4.CombinedUniform a hD ρ c C Ccomm β τStar Ctime Csuper δnum := by
   obtain ⟨Kg,hKg,L₀,δ,hδ,_,H⟩ := a.section3 hΩ hD ρ hρ
     hm Creg c C Ccomm β τStar hc hC hCcomm hβ hτStar hell
@@ -95,4 +102,3 @@ theorem combined_uniform (hm : 0 < m) (Creg c C Ccomm β τStar Ctime Csuper δn
     hΩ.isBounded hρ hc hβ hτStar hCt hCs hδnum hKg hδ H
 
 end Carleman.OriginalForm
-

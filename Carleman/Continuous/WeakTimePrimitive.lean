@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferenti
 
 /-! The Bochner primitive of an L² derivative satisfies the actual weak
 identity. Scalar absolute continuity is used only inside the proof. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman

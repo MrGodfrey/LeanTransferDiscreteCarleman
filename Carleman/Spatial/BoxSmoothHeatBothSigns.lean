@@ -4,13 +4,14 @@ public import Carleman.Spatial.BoxSmoothHeatEstimate
 public import Carleman.Spatial.HeatTimeReflection
 
 /-! The two original time signs on the same smooth box class, with one set of constants. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-def spaceTimeOrientedHeat (ε : ℝ) (u : (ℝ × SpatialCoordinates d) → ℝ)
+@[expose] def spaceTimeOrientedHeat (ε : ℝ) (u : (ℝ × SpatialCoordinates d) → ℝ)
     (tx : ℝ × SpatialCoordinates d) : ℝ :=
   ε*deriv (fun s => u (s,tx.2)) tx.1-spatialLaplacian (fun y => u (tx.1,y)) tx.2
 
@@ -22,8 +23,8 @@ theorem spaceTimeHeat_time_reflection_eq {u : (ℝ × SpatialCoordinates d) → 
   rw [spaceTimeHeat_time_reflection hu]
   simp only [spaceTimeOrientedHeat,heatTimeReflection,neg_one_mul]
 
-theorem box_smooth_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_smooth_gaussian_heat_both_signs (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
@@ -52,7 +53,8 @@ theorem box_smooth_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : �
   · have hqr : ContDiff ℝ ∞ (fun t => q (T-t)) := hq.comp (contDiff_const.sub contDiff_id)
     have hur : ContDiff ℝ ∞ (fun tx => u (heatTimeReflection T tx)) :=
       hu.comp (heatTimeReflection_contDiff T)
-    have hminr : ∀ t ∈ Icc 0 T, qc ≤ q (T-t) := fun t ht => hqmin (T-t) (time_reflection_mem_interval ht)
+    have hminr : ∀ t ∈ Icc 0 T, qc ≤ q (T-t) :=
+      fun t ht => hqmin (T-t) (time_reflection_mem_interval ht)
     have hq1r : ∀ t ∈ Icc 0 T, |deriv (fun s => q (T-s)) t| ≤ β*(q (T-t))^2 := by
       intro t ht
       rw [deriv_time_reflection hq,abs_neg]

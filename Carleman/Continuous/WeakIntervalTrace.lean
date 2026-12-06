@@ -4,12 +4,14 @@ public import Carleman.Continuous.WeakIntervalRepresentative
 
 /-! The canonical continuous trace path is a bounded linear operator on
 the entire genuine weak H¹ graph, with its explicit interval-length bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.TimeGrid
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 variable (g : TimeGrid)
 
+@[expose]
 def weakTracePath (z : weakTimeSubmodule (H := H) g) : g.TracePath (H := H) :=
   Classical.choose (g.exists_tracePath z)
 
@@ -49,6 +51,7 @@ theorem weakTracePath_norm_bound (z : weakTimeSubmodule (H := H) g) :
     (mul_le_mul_of_nonneg_left hu (by positivity))
     (mul_le_mul_of_nonneg_left hd (by positivity))).trans_eq (by ring))
 
+@[expose]
 def weakTracePathCLM : weakTimeSubmodule (H := H) g →L[ℝ] g.TracePath (H := H) :=
   LinearMap.mkContinuous
     { toFun := g.weakTracePath
@@ -66,9 +69,10 @@ theorem weakTracePathCLM_value (z : weakTimeSubmodule (H := H) g) :
     g.pathL2 (g.weakTracePathCLM z)=z.val.1 := g.weakTracePath_value z
 
 theorem weakTracePathCLM_eq_of_representative (z : weakTimeSubmodule (H := H) g)
-    (p : g.TracePath (H := H)) (hp : g.pathL2 p=z.val.1) : g.weakTracePathCLM z=p :=
+    (p : g.TracePath (H := H)) (hp : g.pathL2 p = z.val.1) : g.weakTracePathCLM z=p :=
   g.pathL2_injective ((g.weakTracePathCLM_value z).trans hp.symm)
 
+@[expose]
 def weakIntervalTrace (t : Icc (0 : ℝ) g.period) : weakTimeSubmodule (H := H) g →L[ℝ] H :=
   (ContinuousMap.evalCLM ℝ t).comp g.weakTracePathCLM
 
@@ -81,7 +85,8 @@ theorem weakIntervalTrace_fundamental (z : weakTimeSubmodule (H := H) g)
     (a b : Icc (0 : ℝ) g.period) :
     g.weakIntervalTrace b z-g.weakIntervalTrace a z=∫ t in a.val..b.val, z.val.2 t := by
   have he := (g.weakTracePath_weak z).integral_eq_sub
-    (g.clampPath (g.weakTracePath z)).continuous.continuousOn (Lp.memLp z.val.2) a.property b.property
+    (g.clampPath (g.weakTracePath z)).continuous.continuousOn
+        (Lp.memLp z.val.2) a.property b.property
   rw [g.clampPath_on _ a a.property,g.clampPath_on _ b b.property] at he
   exact he.symm
 

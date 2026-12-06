@@ -7,8 +7,8 @@ public import Carleman.Section3.Complete
 /-! Uniform energy error from the original analytic and numerical data.
 Every multiplication, form, time-margin, approximation, Cea and Euler bound
 is supplied by its proved theorem; no spatial estimate is an input. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 universe u
 namespace Carleman.Section4
@@ -55,11 +55,12 @@ theorem spatial_time_threshold {β τStar R δ : ℝ}
   constructor <;> nlinarith only [h1,h2,ht]
 
 variable (a : OriginalForm (m := m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
   (ρ : SpatialProfile ν) (c C Ccomm β τStar Ctime Csuper δnum : ℝ)
 
 /-- The energy half of original Lemma 4.1 with all varying numerical data
 quantified after the constants. The full lemma also requires the L² rate. -/
+@[expose]
 def EnergyUniform : Prop :=
   ∃ Lmin δt : ℝ, 1 ≤ Lmin ∧ 0 < δt ∧ ∀ L : ℝ, Lmin ≤ L →
     ∃ δx ηstar K : ℝ, 0 < δx ∧ δx ≤ δnum ∧ 0 < ηstar ∧ 0 < K ∧
@@ -127,7 +128,8 @@ theorem energy_uniform_of_section3 (hbounded : Bornology.IsBounded S)
   let hp := (ha.data e τ hτw).form_preserving
   have huV : ∀ (i : g.Index) (v : a.V),
       inner ℝ (s.difference g (fun j => (uV j : Lp ℝ 2 ν)) i) (v : Lp ℝ 2 ν)+
-        Reconstruction.spatialForm a.bilinearForm (μ i) (uV i) v = inner ℝ (f i) (v : Lp ℝ 2 ν) := by
+        Reconstruction.spatialForm a.bilinearForm (μ i) (uV i) v =
+          inner ℝ (f i) (v : Lp ℝ 2 ν) := by
     intro i v
     exact Reconstruction.spatial_continuous_test g s a.domain_le a.model.operator a.bilinearForm
       (fun u v => (a.operator_test u v).symm) μ f u (fun i => congrFun hu i) i v
@@ -141,17 +143,22 @@ theorem energy_uniform_of_section3 (hbounded : Bornology.IsBounded S)
     (by
       intro i v
       have hh := H.form_coercive B hB L ((le_max_right _ _).trans hL) w τ e hτw ha (g.nodeTime i) v
-      have hn := sq_nonneg (w.q (g.nodeTime i)*((ρ.signed e).multiplier w τ (g.nodeTime i)).seminorm (v : Lp ℝ 2 ν))
+      have hn := sq_nonneg (w.q (g.nodeTime i)*((ρ.signed e).multiplier w τ (g.nodeTime i)).seminorm
+          (v : Lp ℝ 2 ν))
       change c*(conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i))
         ((ρ.signed e).multiplier w τ (g.nodeTime i)) v)^2+(18*Ctime)*_ ≤ _
       change c*(conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i))
         ((ρ.signed e).multiplier w τ (g.nodeTime i)) v)^2+B*_ ≤ _ at hh
       dsimp only [B] at hh
-      simp only [Reconstruction.spatialForm,OriginalForm.bilinearForm_apply,shiftedForm,μ,TimeWeight.nodes] at hh ⊢
+      simp only [Reconstruction.spatialForm,OriginalForm.bilinearForm_apply,shiftedForm,μ,
+          TimeWeight.nodes] at hh ⊢
       linarith only [hh,hn]) hdef
-    (fun i v => hM w τ _ e (hp _) ((ha.inverse hS hν a.sobolev hD a.scalarForm a.model.operator ρ w c C Ccomm τStar e τ hτw).form_preserving _) v)
+    (fun i v => hM w τ _ e (hp _)
+      ((ha.inverse hS hν a.sobolev hD a.scalarForm a.model.operator ρ w c C Ccomm τStar e τ
+          hτw).form_preserving _) v)
     (fun i z => T.superapprox _ (hnode i) (hp _) z) hs' f uV z huV hz
-  have hcoeff : (2/c)*(ε+CM) ≤ Kc := mul_le_mul_of_nonneg_left (add_le_add hε1 le_rfl) (by positivity)
+  have hcoeff : (2/c)*(ε+CM) ≤ Kc :=
+    mul_le_mul_of_nonneg_left (add_le_add hε1 le_rfl) (by positivity)
   have hn : 0 ≤ Cf*energyNorm hS hν a.sobolev g (ρ.signed e) w τ
       (fun i => uV i-r.Q (u i : Lp ℝ 2 ν))+
       ηA*energyNorm hS hν a.sobolev g (ρ.signed e) w τ (fun i => r.Q (u i : Lp ℝ 2 ν)) :=
@@ -165,8 +172,9 @@ namespace Carleman.OriginalForm
 variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   (hΩ : IsBoundedLipschitzDomain S F)
-  (a : OriginalForm (m := m) (ν := volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) (volume.restrict S) S)
+  (a : OriginalForm (m := m) (ν :=
+    volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
 
 include hρ in
@@ -175,7 +183,9 @@ assumptions and N3/N4. Section 3 and every absorption threshold are internal. -/
 theorem spatial_energy_uniform (hm : 0 < m) (Creg c C Ccomm β τStar Ctime Csuper δnum : ℝ)
     (hc : 0 < c) (hC : 0 ≤ C) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
     (hCt : 0 ≤ Ctime) (hCs : 0 ≤ Csuper) (hδnum : 0 < δnum)
-    (hell : ∀ v : a.model.domain, ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖a.model.operator v‖) :
+    (hell : ∀ v : a.model.domain,
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖a.model.operator v‖) :
     Section4.EnergyUniform a hD ρ c C Ccomm β τStar Ctime Csuper δnum := by
   obtain ⟨Kg,hKg,L₀,δ,hδ,_,H⟩ := a.section3 hΩ hD ρ hρ
     hm Creg c C Ccomm β τStar hc hC hCcomm hβ hτStar hell

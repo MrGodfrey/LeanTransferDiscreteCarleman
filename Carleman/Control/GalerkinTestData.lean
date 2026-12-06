@@ -4,7 +4,8 @@ public import Carleman.Control.GalerkinTestTimeBound
 
 /-! The actual original test operator supplies every N4 property except the
 spatial superapproximation estimate, which remains explicit. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -16,6 +17,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
 
 /-- N4's original spatial superapproximation, for the specified Pi_X(sigma²z),
 not an arbitrary test map. No temporal property is an input. -/
+@[expose]
 def GalerkinSuperapprox (τ Csuper mesh : ℝ) : Prop :=
   ∀ t ∈ Icc 0 g.period,
     ∀ hw : ∀ v : V, (ρ.multiplier w τ t).map (v : Lp ℝ 2 ν) ∈ V, ∀ z : X,
@@ -26,6 +28,7 @@ def GalerkinSuperapprox (τ Csuper mesh : ℝ) : Prop :=
       (Csuper*mesh*w.max)*conformingWeightedNorm hS hν hV (w.q t)
         (ρ.multiplier w τ t) (X.inclusion hX z)
 
+@[expose]
 def galerkinWeightedTestData {β : ℝ} (h : TimeWeightRegularity w g β)
     (τStar τ Csuper mesh : ℝ) (hτ : |τ| ≤ τStar)
     (hs : GalerkinSuperapprox hS hν hV X hX g ρ w τ Csuper mesh) :

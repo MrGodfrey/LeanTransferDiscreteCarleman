@@ -5,11 +5,13 @@ public import Carleman.Spatial.SimplexWithinInterpolation
 
 /-! An actual affine polynomial with prescribed gradient and with its
 constant term chosen so the genuine L² residual has zero mean. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def coordinateFunctional (g : Fin d → ℝ) : SpatialCoordinates d →L[ℝ] ℝ :=
   ∑ i : Fin d, g i • EuclideanSpace.proj i
 
@@ -18,6 +20,7 @@ theorem coordinateFunctional_basis (g : Fin d → ℝ) (i : Fin d) :
   classical
   simp [coordinateFunctional,EuclideanSpace.basisFun_apply]
 
+@[expose]
 def meanAffinePolynomial (u : Lp ℝ 2 (volume.restrict S))
     (A : SpatialCoordinates d →L[ℝ] ℝ) : SpatialCoordinates d →ᵃ[ℝ] ℝ :=
   affineJetPolynomial (((∫ x in S, u x)-(∫ x in S, A x))/volume.real S) A 0

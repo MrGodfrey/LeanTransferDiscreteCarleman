@@ -4,7 +4,8 @@ public import Carleman.Spatial.CartesianObservationLocalization
 
 /-! The actual observation nodes, zero extension and restriction, with the
 paper's physical pairing and weighted observation norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -15,6 +16,7 @@ abbrev CartesianObservationIndex (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) :=
   {a : CartesianInteriorIndex N // cartesianInteriorPoint o δ N a ∈ ω}
 
+@[expose]
 def cartesianControlRestriction (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) :
     (CartesianInteriorIndex N → ℝ) →ₗ[ℝ] (CartesianObservationIndex o δ N ω → ℝ) where
@@ -22,6 +24,7 @@ def cartesianControlRestriction (o δ : Fin d → ℝ) (N : Fin d → ℕ)
   map_add' := by intros; rfl
   map_smul' := by intros; rfl
 
+@[expose]
 def cartesianControlExtension (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) :
     (CartesianObservationIndex o δ N ω → ℝ) →ₗ[ℝ] (CartesianInteriorIndex N → ℝ) where
@@ -35,12 +38,14 @@ def cartesianControlExtension (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     funext a
     by_cases ha : cartesianInteriorPoint o δ N a ∈ ω <;> simp [ha]
 
+@[expose]
 def cartesianControlPhysicalInner (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d))
     (v z : CartesianObservationIndex o δ N ω → ℝ) : ℝ := by
   classical
   exact (∏ j, δ j)*∑ a : CartesianObservationIndex o δ N ω, v a*z a
 
+@[expose]
 def cartesianControlWeightedSq (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) (σ : SpatialCoordinates d → ℝ)
     (v : CartesianObservationIndex o δ N ω → ℝ) : ℝ := by
@@ -72,13 +77,15 @@ theorem cartesianControlExtension_pairing (o δ : Fin d → ℝ) (N : Fin d → 
   classical
   unfold cartesianPhysicalInner cartesianControlPhysicalInner
   congr 1
-  let A := Finset.univ.filter (fun a : CartesianInteriorIndex N => cartesianInteriorPoint o δ N a ∈ ω)
+  let A := Finset.univ.filter (fun a : CartesianInteriorIndex N
+      => cartesianInteriorPoint o δ N a ∈ ω)
   calc
     _ = ∑ a ∈ A, (cartesianControlExtension o δ N ω v) a*f a := by
       symm
       apply Finset.sum_subset (Finset.filter_subset _ _)
       intro a _ hn
-      have ha : cartesianInteriorPoint o δ N a ∉ ω := by simpa only [A,Finset.mem_filter,Finset.mem_univ,true_and] using hn
+      have ha : cartesianInteriorPoint o δ N a ∉ ω := by
+        simpa only [A,Finset.mem_filter,Finset.mem_univ,true_and] using hn
       simp [cartesianControlExtension,ha]
     _ = ∑ a : CartesianObservationIndex o δ N ω,
         (cartesianControlExtension o δ N ω v) a.val*f a.val :=

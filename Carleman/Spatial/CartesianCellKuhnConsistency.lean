@@ -7,9 +7,10 @@ public import Carleman.Spatial.CartesianKuhnReconstructionJet
 public import Carleman.Spatial.DerivativeFiberNorm
 public import Carleman.Spatial.NodalWeightedNorm
 
-/-! The original E_h and R_h differ by O(h) times the actual weak-gradient norm, including the strip. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! The original E_h and R_h differ by O(h) times the actual weak-gradient norm,
+   including the strip. -/
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -23,7 +24,8 @@ theorem cartesianCell_kuhn_pointwise_consistency : ∃ C > (0:ℝ),
   obtain ⟨R,hR,hreverse⟩ := derivativeOneFiber_reverse_bound (d := d)
   refine ⟨R*(d:ℝ)+1,by positivity,?_⟩
   intro o δ hδ N h hh hstep f
-  apply (cartesianKuhnPartition o δ hδ N).ae_of_cells (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _)
+  apply (cartesianKuhnPartition o δ hδ N).ae_of_cells (openCoordinateBox_isOpen _ _)
+    (openCoordinateBox_convex _ _)
   intro i
   let z := (cartesianCellLatticeIndex N i).1
   let S := cartesianFiniteSimplex o δ hδ N i
@@ -75,7 +77,8 @@ theorem cartesianCell_kuhn_L2_consistency : ∃ C > (0:ℝ),
   refine ⟨C,hC,?_⟩
   intro o δ hδ N h hh hstep f
   apply Lp.norm_le_mul_norm_of_ae_le_mul
-  filter_upwards [Lp.coeFn_sub (cartesianCellIsometry o δ hδ N f) (cartesianKuhnReconstructionLp o δ hδ N f),
+  filter_upwards [Lp.coeFn_sub (cartesianCellIsometry o δ hδ N f)
+      (cartesianKuhnReconstructionLp o δ hδ N f),
     cartesianCellIsometry_ae o δ hδ N f,cartesianKuhnReconstructionLp_ae o δ hδ N f,
     hpoint o δ hδ N h hh hstep f] with x hs he hr hp
   rw [hs]

@@ -4,12 +4,14 @@ public import Carleman.Spatial.SimplexNodalRemainder
 
 /-! Actual first-order Taylor polynomials yield quadratic value and linear
 gradient nodal errors under a proved Lipschitz bound on the classical derivative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped NNReal
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def affineFirstOrder (f : SpatialCoordinates d → ℝ) (a : SpatialCoordinates d) :
     SpatialCoordinates d →ᵃ[ℝ] ℝ :=
   AffineMap.const ℝ (SpatialCoordinates d) (f a-fderiv ℝ f a a) +
@@ -62,7 +64,9 @@ theorem simplexNodal_error_of_lipschitz_derivative
     {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points) :
     |f x-simplexNodalInterpolant T (fun i => f (T.points i)) x| ≤ 2*L*h^2 := by
   have ha : T.points 0 ∈ simplicialCell T.points := subset_convexHull ℝ _ (Set.mem_range_self 0)
-  have hb := fun (y : SpatialCoordinates d) (hy : y ∈ simplicialCell T.points) => (affineFirstOrder_remainder (simplicialCell_convex T.points)
+  have hb := fun (y : SpatialCoordinates d)
+    (hy : y ∈ simplicialCell T.points) => (affineFirstOrder_remainder
+        (simplicialCell_convex T.points)
     f hf L hL ha hh (fun z hz => hdiam z hz _ ha) (x := y) hy).1
   simpa only [mul_assoc] using simplexNodal_error_of_affine_approximation T f
     (affineFirstOrder f (T.points 0)) hb hx
@@ -72,13 +76,15 @@ theorem simplexNodal_gradient_error_of_lipschitz_derivative
     (hf : ∀ x ∈ simplicialCell T.points, DifferentiableAt ℝ f x)
     (L : ℝ≥0) (hL : LipschitzOnWith L (fderiv ℝ f) (simplicialCell T.points))
     {a : SpatialCoordinates d} {r h κ : ℝ} (hr : 0 < r) (hh : 0 ≤ h)
-    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : h ≤ κ*r)
+    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : h ≤ κ * r)
     (hdiam : ∀ x ∈ simplicialCell T.points, ∀ y ∈ simplicialCell T.points, dist x y ≤ h)
     {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points) :
     ‖fderiv ℝ f x-affineScalarDerivative (simplexNodalInterpolant T (fun i => f (T.points i)))‖ ≤
       (1+4*κ)*L*h := by
   have ha : T.points 0 ∈ simplicialCell T.points := subset_convexHull ℝ _ (Set.mem_range_self 0)
-  have hb := fun (y : SpatialCoordinates d) (hy : y ∈ simplicialCell T.points) => affineFirstOrder_remainder (simplicialCell_convex T.points)
+  have hb := fun (y : SpatialCoordinates d)
+    (hy : y ∈ simplicialCell T.points) => affineFirstOrder_remainder
+        (simplicialCell_convex T.points)
     f hf L hL ha hh (fun z hz => hdiam z hz _ ha) (x := y) hy
   have he := simplexNodal_derivative_error_of_affine_approximation T f
     (affineFirstOrder f (T.points 0)) hr (by positivity : 0 ≤ (L:ℝ)*h^2) hball

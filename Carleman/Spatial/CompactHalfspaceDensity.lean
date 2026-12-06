@@ -2,8 +2,8 @@ module
 public import Carleman.Spatial.StrongH2CutoffTransfer
 /-! Genuine compact-support localization yields zero-boundary strong H²
 approximation on both actual half-spaces, and interior full-space approximation. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -11,14 +11,18 @@ variable {d : ℕ} {S T K : Set (SpatialCoordinates d)}
 namespace SpatialTest
 
 theorem cutoffH2Transfer_roundtrip (η : SpatialTest (univ : Set (SpatialCoordinates d)))
-    (hS : IsOpen S) (hT : IsOpen T) (hST : S∩tsupport η.value⊆T) (hTS : T∩tsupport η.value⊆S)
+    (hS : IsOpen S) (hT : IsOpen T) (hST : S ∩ tsupport η.value ⊆ T)
+      (hTS : T ∩ tsupport η.value ⊆ S)
     (hregS : DirichletH2Regular S) (hregT : DirichletH2Regular T) (u : dirichletH2JetSpace S)
-    (hu : (fun x => η.value x*WeakSobolevJet.value u.val x) =ᵐ[volume.restrict S] WeakSobolevJet.value u.val) :
+    (hu : (fun x => η.value x * WeakSobolevJet.value u.val x)
+        =ᵐ[volume.restrict S] WeakSobolevJet.value u.val) :
     η.cutoffH2Transfer hT hS hTS hST hregS
-      ⟨η.cutoffH2Transfer hS hT hST hTS hregT u,η.cutoffH2Transfer_dirichlet hS hT hST hTS hregT u⟩=u.val := by
+      ⟨η.cutoffH2Transfer hS hT hST hTS hregT u,η.cutoffH2Transfer_dirichlet hS hT hST hTS hregT
+          u⟩=u.val := by
   apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
   apply Lp.ext
-  have hv := ((ae_restrict_iff' hT.measurableSet).mp (η.cutoffH2Transfer_ae hS hT hST hTS hregT u)).filter_mono
+  have hv := ((ae_restrict_iff' hT.measurableSet).mp
+      (η.cutoffH2Transfer_ae hS hT hST hTS hregT u)).filter_mono
     (ae_restrict_le (s := S))
   filter_upwards [η.cutoffH2Transfer_ae hT hS hTS hST hregS
     ⟨η.cutoffH2Transfer hS hT hST hTS hregT u,η.cutoffH2Transfer_dirichlet hS hT hST hTS hregT u⟩,
@@ -33,21 +37,23 @@ end SpatialTest
 
 theorem exists_compact_localbox_strong_h2_approximation
     (hS : IsOpen S) (hregS : DirichletH2Regular S)
-    (η : SpatialTest (univ : Set (SpatialCoordinates d))) (hη : ∀ x∈K, η.value x=1)
-    (a b : Fin d → ℝ) (hpos : ∀ i, a i<b i)
-    (hST : S∩tsupport η.value⊆openCoordinateBox a b)
-    (hTS : openCoordinateBox a b∩tsupport η.value⊆S)
+    (η : SpatialTest (univ : Set (SpatialCoordinates d))) (hη : ∀ x ∈ K, η.value x = 1)
+    (a b : Fin d → ℝ) (hpos : ∀ i, a i < b i)
+    (hST : S ∩ tsupport η.value ⊆ openCoordinateBox a b)
+    (hTS : openCoordinateBox a b ∩ tsupport η.value ⊆ S)
     (u : dirichletH2JetSpace S)
-    (hu : ∀ᵐ x ∂volume.restrict S, x∉K → WeakSobolevJet.value u.val x=0) :
+    (hu : ∀ᵐ x ∂volume.restrict S, x ∉ K → WeakSobolevJet.value u.val x = 0) :
     ∃ U : ℕ → SpatialTest (univ : Set (SpatialCoordinates d)),
       (∀ n, ∀ x∈frontier S, (U n).value x=0) ∧
-      (∀ n, WeakSobolevJet.truncate (by decide : 1≤2) ((U n).allOrderJetOn S 2)∈dirichletJetSpace S) ∧
+      (∀ n, WeakSobolevJet.truncate (by decide : 1≤2)
+        ((U n).allOrderJetOn S 2)∈dirichletJetSpace S) ∧
       Tendsto (fun n => (U n).allOrderJetOn S 2) atTop (𝓝 u.val) := by
   have ht := openCoordinateBox_isOpen a b
   have hregT := dirichletH2Regular_box a b hpos
   let v : dirichletH2JetSpace (openCoordinateBox a b) :=
     ⟨η.cutoffH2Transfer hS ht hST hTS hregT u,η.cutoffH2Transfer_dirichlet hS ht hST hTS hregT u⟩
-  have hm : (fun x => η.value x*WeakSobolevJet.value u.val x) =ᵐ[volume.restrict S] WeakSobolevJet.value u.val := by
+  have hm : (fun x => η.value x*WeakSobolevJet.value u.val x)
+      =ᵐ[volume.restrict S] WeakSobolevJet.value u.val := by
     filter_upwards [hu] with x hx
     by_cases hk : x∈K
     · rw [hη x hk,one_mul]
@@ -57,6 +63,7 @@ theorem exists_compact_localbox_strong_h2_approximation
   obtain ⟨U,hU,hD,hlim⟩ := η.exists_cutoff_box_strong_h2_approximation a b hpos hS hTS hST hregS v
   exact ⟨U,hU,hD,he ▸ hlim⟩
 
+@[expose]
 def signedCoordinateHalfspace (r : Fin d) (upper : Bool) : Set (SpatialCoordinates d) :=
   if upper then {x | 0<x r} else {x | x r<0}
 
@@ -76,7 +83,8 @@ theorem dirichletH2Regular_signedHalfspace (r : Fin d) (upper : Bool) :
     intro j hj t x hx
     have he : (x+t • EuclideanSpace.basisFun (Fin d) ℝ j) r=x r := by
       simp [EuclideanSpace.basisFun_apply,PiLp.add_apply,PiLp.smul_apply,Ne.symm hj]
-    cases upper <;> simpa only [signedCoordinateHalfspace,Bool.false_eq_true,ite_false,ite_true,mem_ofPred_eq,mem_preimage,he] using hx
+    cases upper <;> simpa only [signedCoordinateHalfspace,Bool.false_eq_true,ite_false,ite_true,
+        mem_ofPred_eq,mem_preimage,he] using hx
   obtain ⟨U,hU,_⟩ := exists_dirichlet_H2_of_tangential_invariance hS u hu f hf r hinv
   exact ⟨U,hU⟩
 
@@ -107,9 +115,11 @@ theorem exists_signedHalfspace_box_cutoff (r : Fin d) (upper : Bool) (hK : IsCom
     · subst i
       cases upper
       · change x r<0 at hx
-        simpa only [a,b,Bool.false_eq_true,and_false,ite_false,and_self,ite_true] using And.intro hci.1 hx
+        simpa only [a,b,Bool.false_eq_true,and_false,ite_false,and_self,ite_true]
+            using And.intro hci.1 hx
       · change 0<x r at hx
-        simpa only [a,b,Bool.true_eq_false,and_false,ite_false,and_self,ite_true] using And.intro hx hci.2
+        simpa only [a,b,Bool.true_eq_false,and_false,ite_false,and_self,ite_true]
+            using And.intro hx hci.2
     · simpa only [a,b,hi,false_and,ite_false] using hci
   · rintro x ⟨hx,_⟩
     have hr := hx r
@@ -122,16 +132,18 @@ theorem exists_signedHalfspace_box_cutoff (r : Fin d) (upper : Bool) (hK : IsCom
 theorem exists_compact_halfspace_strong_h2_approximation (r : Fin d) (upper : Bool)
     (hK : IsCompact K) (u : dirichletH2JetSpace (signedCoordinateHalfspace r upper))
     (hu : ∀ᵐ x ∂volume.restrict (signedCoordinateHalfspace r upper),
-      x∉K → WeakSobolevJet.value u.val x=0) :
+      x ∉ K → WeakSobolevJet.value u.val x = 0) :
     ∃ U : ℕ → SpatialTest (univ : Set (SpatialCoordinates d)),
       (∀ n, ∀ x∈frontier (signedCoordinateHalfspace r upper), (U n).value x=0) ∧
       (∀ n, WeakSobolevJet.truncate (by decide : 1≤2)
-        ((U n).allOrderJetOn (signedCoordinateHalfspace r upper) 2)∈dirichletJetSpace (signedCoordinateHalfspace r upper)) ∧
-      Tendsto (fun n => (U n).allOrderJetOn (signedCoordinateHalfspace r upper) 2) atTop (𝓝 u.val) := by
+        ((U n).allOrderJetOn (signedCoordinateHalfspace r upper) 2)∈dirichletJetSpace
+            (signedCoordinateHalfspace r upper)) ∧
+      Tendsto (fun n => (U n).allOrderJetOn (signedCoordinateHalfspace r upper) 2) atTop (𝓝 u.val)
+        := by
   obtain ⟨a,b,η,hpos,hη,hST,hTS⟩ := exists_signedHalfspace_box_cutoff r upper hK
   exact exists_compact_localbox_strong_h2_approximation (signedCoordinateHalfspace_isOpen r upper)
     (dirichletH2Regular_signedHalfspace r upper) η hη a b hpos hST hTS u hu
-theorem dirichletH2Regular_univ (hd : 0<d) :
+theorem dirichletH2Regular_univ (hd : 0 < d) :
     DirichletH2Regular (univ : Set (SpatialCoordinates d)) := by
   intro u hu f hf
   obtain ⟨U,hU,_⟩ := exists_dirichlet_H2_of_tangential_invariance isOpen_univ u hu f hf ⟨0,hd⟩
@@ -149,10 +161,10 @@ theorem exists_fullspace_box_cutoff (hK : IsCompact K) :
   have hc : |x i|≤‖x‖ := by simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le x i
   exact abs_lt.mp (hc.trans_lt hn)
 
-theorem exists_compact_fullspace_strong_h2_approximation (hd : 0<d)
+theorem exists_compact_fullspace_strong_h2_approximation (hd : 0 < d)
     (hK : IsCompact K) (u : dirichletH2JetSpace (univ : Set (SpatialCoordinates d)))
     (hu : ∀ᵐ x ∂volume.restrict (univ : Set (SpatialCoordinates d)),
-      x∉K → WeakSobolevJet.value u.val x=0) :
+      x ∉ K → WeakSobolevJet.value u.val x = 0) :
     ∃ U : ℕ → SpatialTest (univ : Set (SpatialCoordinates d)),
       Tendsto (fun n => (U n).allOrderJetOn univ 2) atTop (𝓝 u.val) := by
   obtain ⟨a,b,η,hpos,hη,hs⟩ := exists_fullspace_box_cutoff hK

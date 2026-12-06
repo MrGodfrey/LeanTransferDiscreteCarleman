@@ -4,7 +4,8 @@ public import Carleman.Spatial.AffineChangeVolume
 
 /-! Volume control along the nondegenerate half of a segment in a convex
 cell. The bound retains the actual Jacobian and actual cell integral. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -28,7 +29,7 @@ theorem integral_comp_scalar_affine (K : Set (SpatialCoordinates d))
 theorem integral_convex_segment_le {K : Set (SpatialCoordinates d)} (hK : Convex ℝ K)
     {f : SpatialCoordinates d → ℝ} (hf : IntegrableOn f K)
     (hpos : 0 ≤ᵐ[volume.restrict K] f)
-    {r : ℝ} (hr : 1/2 ≤ r) (hr1 : r ≤ 1)
+    {r : ℝ} (hr : 1 / 2 ≤ r) (hr1 : r ≤ 1)
     {y : SpatialCoordinates d} (hy : y ∈ K) :
     (∫ x in K, f (r • x+(1-r) • y)) ≤ (2:ℝ)^d*(∫ x in K, f x) := by
   have hr0 : 0 < r := by linarith

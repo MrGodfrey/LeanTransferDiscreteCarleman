@@ -2,9 +2,8 @@ module
 public import Carleman.Spatial.ExhaustionHeatTransfer
 public import Carleman.Spatial.UniformInnerWeakHeat
 /-! Uniform heat Carleman estimates on the original finite-halfspace domain. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology
 namespace Carleman
@@ -28,7 +27,8 @@ theorem finite_halfspace_weak_C2_heat_both_signs {ι : Type*} [Fintype ι] (hd :
       (∀ t ∈ Icc 0 g.period,
         |derivWithin (derivWithin w.q (Icc 0 g.period)) (Icc 0 g.period) t| ≤ β^2*(w.q t)^3) →
       ∀ ε : ℝ, (ε=1 ∨ ε=-1) →
-      let ρ := interiorSpatialProfile (volume.restrict {x | ∀ i, b i<ℓ i x}) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict {x | ∀ i,
+        b i<ℓ i x}) c (zero_le_one.trans hl)
       ∀ p : (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd
           hbounded).model.PeriodicGraph g,
         dirichletHeatLeft (finite_halfspace_isOpen ℓ b) hd
@@ -53,11 +53,13 @@ theorem finite_halfspace_weak_C2_heat_both_signs {ι : Type*} [Fintype ι] (hd :
     exact mem_iUnion.mpr ⟨n,halfspaceSmoothInner_mono ℓ b (Nat.le_add_left n N) hn⟩
   let ρ := interiorSpatialProfile (volume.restrict S) c (zero_le_one.trans hl)
   let ρn (n : ℕ) := interiorSpatialProfile (volume.restrict (T n)) c (zero_le_one.trans hl)
-  have hρn (n : ℕ) : ρ.value=ᵐ[volume.restrict (T n)] (ρn n).value := Eventually.of_forall fun _ => rfl
+  have hρn (n : ℕ) : ρ.value=ᵐ[volume.restrict (T n)] (ρn n).value :=
+    Eventually.of_forall fun _ => rfl
   have hqm : AEStronglyMeasurable w.q g.timeMeasure := by
     simpa only [TimeGrid.timeMeasure,restrict_Ioo_eq_restrict_Icc] using
       hq.continuousOn.aestronglyMeasurable measurableSet_Icc
-  apply dirichletHeat_le_of_exhaustion hS hd hbounded T hT hTS hm hcover g ρ ρn hρn w hqm ε C W hW.measurableSet
+  apply dirichletHeat_le_of_exhaustion hS hd hbounded T hT hTS hm hcover g ρ ρn hρn w hqm ε C W
+      hW.measurableSet
   intro n p
   exact hweak (N+n) (hcT n) g w hq he0 he1 he2 hqmin hq1 hq2 ε hε p
 
@@ -80,7 +82,8 @@ theorem finite_halfspace_weak_interval_C2_heat_both_signs {ι : Type*} [Fintype 
       (∀ t ∈ Icc 0 g.period,
         |derivWithin (derivWithin q (Icc 0 g.period)) (Icc 0 g.period) t| ≤ β^2*(q t)^3) →
       ∀ ε : ℝ, (ε=1 ∨ ε=-1) →
-      let ρ := interiorSpatialProfile (volume.restrict {x | ∀ i, b i<ℓ i x}) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict {x | ∀ i,
+        b i<ℓ i x}) c (zero_le_one.trans hl)
       ∀ p : (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd
           hbounded).model.PeriodicGraph g,
         dirichletIntervalHeatLeft (finite_halfspace_isOpen ℓ b) hd
@@ -145,7 +148,8 @@ theorem finite_halfspace_original_weak_C2_heat_both_signs {ι : Type*} [Fintype 
       ∀ ε : ℝ, (ε=1 ∨ ε=-1) →
       let B := (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd
         hbounded).model
-      let ρ := interiorSpatialProfile (volume.restrict {x | ∀ i, b i<ℓ i x}) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict {x | ∀ i,
+        b i<ℓ i x}) c (zero_le_one.trans hl)
       ∀ u : PeriodicWeakTrajectory g B.domain B.operator,
         timeSq g q 3 (fun t => (ρ.expMultiplier (q t)).seminorm) u.value+
           timeSq g q 1 (fun t => (ρ.expMultiplier (q t)).seminorm)

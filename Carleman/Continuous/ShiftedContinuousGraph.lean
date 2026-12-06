@@ -6,11 +6,13 @@ public import Carleman.Weights.TemporalDerivatives
 
 /-! The actual paper coefficient μ=(Lq)^(2m): its time graph estimate uses
 the already proved derivative ratio and retains q_c and T uniformity. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.TimeWeightRegularity
 variable {g : TimeGrid} {w : TimeWeight} {β : ℝ} (h : TimeWeightRegularity w g β)
 
+@[expose]
 def shiftMultiplier (m : ℕ) (L : ℝ) (hL : 0 < L) : BoundedMultiplier g.timeMeasure where
   value t := (L*w.q t)^(2*m)
   measurable := (h.aestronglyMeasurable.const_mul L).pow _
@@ -70,7 +72,8 @@ theorem shiftMultiplier_absolutelyContinuous {m : ℕ} (hm : 0 < m) (L : ℝ) (h
   have hLip : LipschitzOnWith (Real.toNNReal (δ*μ.bound^2)) μ.value (Icc 0 g.period) := by
     apply LipschitzOnWith.of_dist_le_mul
     intro x hx y hy
-    simpa only [Real.coe_toNNReal _ (mul_nonneg hδ (sq_nonneg _)), Real.dist_eq, Real.norm_eq_abs] using
+    simpa only [Real.coe_toNNReal _ (mul_nonneg hδ (sq_nonneg _)), Real.dist_eq,
+      Real.norm_eq_abs] using
       Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hb (convex_Icc 0 g.period) hy hx
   apply LipschitzOnWith.absolutelyContinuousOnInterval
   simpa only [uIcc_of_le g.period_pos.le] using hLip
@@ -98,16 +101,18 @@ theorem shifted_periodic_graph_sq {w : TimeWeight} {β : ℝ} (h : TimeWeightReg
 theorem shifted_periodic_wellposed {w : TimeWeight} {β : ℝ} (h : TimeWeightRegularity w g β)
     {m : ℕ} (hm : 0 < m) {L qc : ℝ} (hL : 0 < L) (hqc : 0 < qc)
     (hlower : ∀ t, qc ≤ w.q t)
-    (hsmall : (2*m : ℝ)*β/(L^(2*m)*qc^(2*m-1)) ≤ 1/2)
+    (hsmall : (2 * m : ℝ) * β / (L ^ (2 * m) * qc ^ (2 * m - 1)) ≤ 1 / 2)
     (f : Lp H 2 g.timeMeasure) :
     ∃! p : b.PeriodicGraph g, b.evolution g s (h.shiftMultiplier m L hL) p = f ∧
-      ‖p.val.2.1‖^2 + ‖p.val.2.2‖^2 + ‖(h.shiftMultiplier m L hL).map (g.pathL2 p.val.1)‖^2 ≤ 2*‖f‖^2 := by
+      ‖p.val.2.1‖^2 + ‖p.val.2.2‖^2 + ‖(h.shiftMultiplier m L hL).map (g.pathL2 p.val.1)‖^2 ≤
+        2*‖f‖^2 := by
   obtain ⟨p, hp, huniq⟩ := b.existsUnique_variable_periodic g s (h.shiftMultiplier m L hL)
     (Filter.Eventually.of_forall (h.shiftMultiplier_nonneg m L hL)) f
   refine ⟨p, ⟨hp, ?_⟩, fun q hq => huniq q hq.1⟩
   have he := b.shifted_periodic_graph_sq g s h hm hL hqc hlower p
   rw [hp] at he
-  have hh := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖(h.shiftMultiplier m L hL).map (g.pathL2 p.val.1)‖)
+  have hh := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖(h.shiftMultiplier m L hL).map
+      (g.pathL2 p.val.1)‖)
   nlinarith [sq_nonneg ‖p.val.2.1‖, sq_nonneg ‖p.val.2.2‖]
 
 end Carleman.CoerciveForm

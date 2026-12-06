@@ -4,9 +4,8 @@ public import Carleman.Spatial.SubdomainLpLimit
 public import Carleman.Spatial.DirichletCommutatorIdentity
 public import Carleman.Continuous.RegularTimeCore
 /-! Actual inner-domain operator graphs approximating every original graph coefficient. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
@@ -23,7 +22,8 @@ theorem exists_dirichlet_exhaustion_graph_approximation (hS : IsOpen S) (hd : 0<
       Tendsto (fun n => subdomainZeroExtend S (hT n).measurableSet ((Bn n).graphH (Z n)))
         atTop (𝓝 (B.graphH z)) ∧
       Tendsto (fun n => subdomainZeroExtend S (hT n).measurableSet
-        (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n)) ((Bn n).graphDomain (Z n)))))
+        (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n))
+            ((Bn n).graphDomain (Z n)))))
         atTop (𝓝 (WeakSobolevJet.field 1 (dirichletDomainJet hS hd hb (B.graphDomain z)))) ∧
       Tendsto (fun n => subdomainZeroExtend S (hT n).measurableSet ((Bn n).graphA (Z n)))
         atTop (𝓝 (B.graphA z)) := by
@@ -31,7 +31,8 @@ theorem exists_dirichlet_exhaustion_graph_approximation (hS : IsOpen S) (hd : 0<
   let zn (n : ℕ) := (Bn n).resolvent 0 le_rfl (subdomainLp (hTS n) (B.graphA z))
   let Z (n : ℕ) := (Bn n).graphOfDomain (zn n)
   have hzn (n : ℕ) : (Bn n).operator (zn n)=subdomainLp (hTS n) (B.graphA z) := by
-    simpa only [zero_smul,add_zero] using (Bn n).resolvent_equation 0 le_rfl (subdomainLp (hTS n) (B.graphA z))
+    simpa only [zero_smul,add_zero] using (Bn n).resolvent_equation 0 le_rfl (subdomainLp (hTS n)
+        (B.graphA z))
   have hZ (n : ℕ) : (Bn n).graphA (Z n)=subdomainLp (hTS n) (B.graphA z) := hzn n
   let u := dirichletDomainJet hS hd hb (B.graphDomain z)
   let v (n : ℕ) := dirichletDomainJet (hT n) hd (hb.subset (hTS n)) (zn n)
@@ -47,13 +48,16 @@ theorem exists_dirichlet_exhaustion_graph_approximation (hS : IsOpen S) (hd : 0<
   have hZD (n : ℕ) : (Bn n).graphDomain (Z n)=zn n := Subtype.ext rfl
   have hZH (n : ℕ) : (Bn n).graphH (Z n)=(zn n : Lp ℝ 2 (volume.restrict (T n))) := rfl
   have hzH : B.graphH z=(B.graphDomain z : Lp ℝ 2 (volume.restrict S)) := rfl
-  have ht := dirichlet_exhaustion_strong_H1 hS hd hb u hu (B.graphA z) huf T hT hTS hm hcover v hv hvf
+  have ht := dirichlet_exhaustion_strong_H1 hS hd hb u hu
+      (B.graphA z) huf T hT hTS hm hcover v hv hvf
   refine ⟨Z,hZ,?_,?_,?_⟩
   · have hh := (WeakSobolevJet.valueCLM.continuous.tendsto u).comp ht
-    simpa only [Function.comp_def,WeakSobolevJet.valueCLM_apply,WeakSobolevJet.extendDirichlet_value,
+    simpa only [Function.comp_def,WeakSobolevJet.valueCLM_apply,
+        WeakSobolevJet.extendDirichlet_value,
       v,u,dirichletDomainJet_value,subdomainZeroExtend,hZH,hzH] using hh
   · have hh := ((WeakSobolevJet.fieldCLM 1).continuous.tendsto u).comp ht
-    simpa only [Function.comp_def,WeakSobolevJet.fieldCLM_apply,WeakSobolevJet.extendDirichlet_field,hZD,v,u] using hh
+    simpa only [Function.comp_def,WeakSobolevJet.fieldCLM_apply,
+        WeakSobolevJet.extendDirichlet_field,hZD,v,u] using hh
   · simp only [hZ]
     exact subdomainZeroExtend_restrict_tendsto_of_exhaustion hS.measurableSet T
       (fun n => (hT n).measurableSet) hTS hm hcover (B.graphA z)
@@ -72,7 +76,8 @@ theorem exists_halfspaceSmoothInner_graph_approximation {ι : Type*} [Fintype ι
       Tendsto (fun n => subdomainZeroExtend S (hT n).measurableSet ((Bn n).graphH (Z n)))
         atTop (𝓝 (B.graphH z)) ∧
       Tendsto (fun n => subdomainZeroExtend S (hT n).measurableSet
-        (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n)) ((Bn n).graphDomain (Z n)))))
+        (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n))
+            ((Bn n).graphDomain (Z n)))))
         atTop (𝓝 (WeakSobolevJet.field 1 (dirichletDomainJet hS hd hb (B.graphDomain z)))) ∧
       Tendsto (fun n => subdomainZeroExtend S (hT n).measurableSet ((Bn n).graphA (Z n)))
         atTop (𝓝 (B.graphA z)) := by

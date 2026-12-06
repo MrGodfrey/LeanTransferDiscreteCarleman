@@ -6,14 +6,15 @@ public import Carleman.Periodic.EulerShift
 /-! Identify the constructed operator with any original operator defined by
 exactly the A1 variational domain. This transfers the analytic conclusions
 to existing domain/operator interfaces without postulating their solutions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] (b : CoerciveForm H V)
 
 /-- Full variational characterization of the associated domain and action. -/
-def IsAssociated {D : Submodule ℝ H} (A : D →ₗ[ℝ] H) : Prop :=
+@[expose] def IsAssociated {D : Submodule ℝ H} (A : D →ₗ[ℝ] H) : Prop :=
   ∀ x f : H, (∃ v : D, (v : H) = x ∧ A v = f) ↔
     ∃ v : V, b.embed v = x ∧ ∀ w, b.form v w = inner ℝ f (b.embed w)
 
@@ -40,7 +41,8 @@ theorem IsAssociated.domain_eq {D : Submodule ℝ H} {A : D →ₗ[ℝ] H} (h : 
       ((b.operator_isAssociated x (b.operator ⟨x,hx⟩)).mp ⟨⟨x,hx⟩, rfl, rfl⟩)
     exact hv ▸ v.property
 
-theorem IsAssociated.operator_eq {A : b.domain →ₗ[ℝ] H} (h : b.IsAssociated A) : A = b.operator := by
+theorem IsAssociated.operator_eq {A : b.domain →ₗ[ℝ] H} (h : b.IsAssociated A) : A =
+    b.operator := by
   ext v
   obtain ⟨z, hz, ha⟩ := (b.operator_isAssociated (v : H) (A v)).mpr
     ((h (v : H) (A v)).mp ⟨v, rfl, rfl⟩)
@@ -66,7 +68,7 @@ omit [CompleteSpace V] in
 theorem IsAssociated.euler_unweighted_graph {D : Submodule ℝ H} {A : D →ₗ[ℝ] H}
     (h : b.IsAssociated A) {m : ℕ} (hm : 0 < m) {β L : ℝ}
     (hL : eulerShiftThreshold m β ≤ L) (g : TimeGrid) (w : TimeWeight)
-    (hw : TimeWeightRegularity w g β) (hmesh : g.dt*w.max^2 ≤ cellThreshold β 0 0)
+    (hw : TimeWeightRegularity w g β) (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β 0 0)
     (s : Orientation) (u : g.Sequence D) :
     g.l2Norm (s.difference g (fun k => (u k : H))) + g.l2Norm (fun i => A (u i)) +
       g.l2Norm (fun i => (L*w.nodes g i)^(2*m) • (u i : H)) ≤

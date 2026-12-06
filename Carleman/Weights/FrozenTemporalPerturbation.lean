@@ -5,7 +5,8 @@ public import Carleman.Weights.FrozenShiftLower
 
 /-! Uniform smallness of the actual logarithmic time derivative relative to
 the frozen shift, without differentiating its half-open step coefficient. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -44,7 +45,6 @@ theorem logDerivative_frozen_small_uniform (m : ℕ) (hm : 0 < m)
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hτ' hβ.le) (sq_nonneg _)
       _ ≤ β*(τStar+ρ.bound)*w.q t^(2*m) := mul_le_mul_of_nonneg_left hpow hc
       _ ≤ _ := hmul
-
   have hn : 0 ≤ (s.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).value t := by
     change 0 ≤ s.extension g (fun i => (L*w.nodes g i)^(2*m)) t
     cases s <;> exact (even_two_mul m).pow_nonneg _

@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.WeightedL2
 
 /-! Scalar weighted norm formulas for actual almost-everywhere representatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.BoundedMultiplier
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} (w : BoundedMultiplier μ)

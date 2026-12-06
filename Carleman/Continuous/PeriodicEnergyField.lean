@@ -4,14 +4,15 @@ public import Carleman.Continuous.FormEnergyClass
 public import Carleman.Continuous.PeriodicGraphSpace
 
 /-! The original energy-space field as an actual continuous map on the full periodic graph. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V) (g : TimeGrid)
 
-def periodicEnergy : b.PeriodicGraph g →L[ℝ] Lp V 2 g.timeMeasure :=
+@[expose] def periodicEnergy : b.PeriodicGraph g →L[ℝ] Lp V 2 g.timeMeasure :=
   ((b.resolventEnergy 1 zero_le_one).compLpL 2 g.timeMeasure).comp
     ((g.fieldsOperator+g.fieldsValue).comp (b.periodicGraphSubmodule g).subtypeL)
 

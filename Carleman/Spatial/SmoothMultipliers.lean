@@ -6,7 +6,8 @@ public import Carleman.Weights.SmoothClosure
 /-! Actual smooth coefficient derivatives on a compact closure are bounded
 L² multipliers, constructed rather than assumed. Bounds used for construction
 are kept separate from the uniform relative estimates. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -14,6 +15,7 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   {U K : Set (SpatialCoordinates d)} (hU : IsOpen U) (hK : IsCompact K) (hKU : K ⊆ U)
   (hνK : ∀ᵐ x ∂ν, x ∈ K) {f : SpatialCoordinates d → ℝ} (hf : ContDiffOn ℝ ∞ f U)
 
+@[expose]
 def smoothWordMultiplier (l : List (Fin d)) : BoundedMultiplier ν where
   value := wordDerivative l f
   measurable := by
@@ -22,7 +24,8 @@ def smoothWordMultiplier (l : List (Fin d)) : BoundedMultiplier ν where
     have hu : ∀ᵐ x ∂ν, x ∈ U := hνK.mono fun _ hx => hKU hx
     rwa [Measure.restrict_eq_self_of_ae_mem hu] at hm
   bound := (exists_profile_actual_bound hU hK hKU hf l.length).choose
-  bound_nonneg := zero_le_one.trans (exists_profile_actual_bound hU hK hKU hf l.length).choose_spec.1
+  bound_nonneg :=
+    zero_le_one.trans (exists_profile_actual_bound hU hK hKU hf l.length).choose_spec.1
   bounded := by
     filter_upwards [hνK] with x hx
     exact (abs_coordinateDerivative_le (wordVector l).get f x).trans

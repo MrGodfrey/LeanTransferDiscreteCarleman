@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeakLaplacianLimit
 
 /-! Restricting an actual weak Poisson solution preserves the same load.
 Only tests compactly supported in the smaller open set are transferred. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
@@ -16,7 +17,8 @@ theorem IsWeakNegativeLaplacian.restrictSubdomain (hS : IsOpen S) (hT : IsOpen T
     IsWeakNegativeLaplacian (WeakSobolevJet.restrictSubdomain hTS u) (subdomainLp hTS f) := by
   intro φ
   have he := congrArg WeakSobolevJet.value (WeakSobolevJet.extendDirichlet_test hS hT hTS φ)
-  rw [WeakSobolevJet.extendDirichlet_value,SpatialTest.sobolevJet_value,SpatialTest.sobolevJet_value] at he
+  rw [WeakSobolevJet.extendDirichlet_value,SpatialTest.sobolevJet_value,
+      SpatialTest.sobolevJet_value] at he
   change subdomainZeroExtend S hT.measurableSet (φ.toLp (volume.restrict T)) =
     (φ.monoDomain hTS).toLp (volume.restrict S) at he
   calc
@@ -36,8 +38,10 @@ theorem IsWeakNegativeLaplacian.restrictSubdomain (hS : IsOpen S) (hT : IsOpen T
     _ = inner ℝ (subdomainLp hTS f) (φ.toLp (volume.restrict T)) := by
       rw [← he]
       calc
-        _ = inner ℝ (subdomainZeroExtend S hT.measurableSet (φ.toLp (volume.restrict T))) f := real_inner_comm _ _
-        _ = inner ℝ (φ.toLp (volume.restrict T)) (subdomainLp hTS f) := subdomainZeroExtend_inner hT.measurableSet hTS _ _
+        _ = inner ℝ (subdomainZeroExtend S hT.measurableSet (φ.toLp (volume.restrict T))) f :=
+          real_inner_comm _ _
+        _ = inner ℝ (φ.toLp (volume.restrict T)) (subdomainLp hTS f) :=
+          subdomainZeroExtend_inner hT.measurableSet hTS _ _
         _ = _ := real_inner_comm _ _
 
 end Carleman

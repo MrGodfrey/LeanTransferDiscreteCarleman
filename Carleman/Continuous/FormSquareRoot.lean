@@ -3,9 +3,10 @@ module
 public import Carleman.Continuous.FormSquareRootLift
 public import Carleman.Continuous.RealOperatorSquareRoot
 
-/-! The positive self-adjoint square root has exactly the original form domain; its full square graph is the original operator. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2000000
+/-! The positive self-adjoint square root has exactly the original form domain; its full square
+   graph is the original operator. -/
+public noncomputable section
+
 open Set Filter
 open scoped Topology
 namespace Carleman.CoerciveForm
@@ -13,20 +14,22 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V)
 
+@[expose]
 def formSqrtDomain : Submodule ℝ H := b.embed.toLinearMap.range
 
-def formSqrt (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) :
+@[expose]
+def formSqrt (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH) :
     b.formSqrtDomain →ₗ[ℝ] H :=
   (LinearEquiv.ofInjective B.toLinearMap (b.inverseSqrt_injective B hBB)).symm.toLinearMap.comp
     (b.formSqrtDomain.inclusion (b.inverseSqrt_range B hB hBB).ge)
 
-theorem formSqrt_inverse (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH)
+theorem formSqrt_inverse (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
     (v : b.formSqrtDomain) : B (b.formSqrt B hB hBB v)=(v : H) := by
   let e := LinearEquiv.ofInjective B.toLinearMap (b.inverseSqrt_injective B hBB)
   exact congrArg Subtype.val (e.apply_symm_apply
     (b.formSqrtDomain.inclusion (b.inverseSqrt_range B hB hBB).ge v))
 
-theorem formSqrt_graph (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (x f : H) :
+theorem formSqrt_graph (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH) (x f : H) :
     (∃ v : b.formSqrtDomain, (v : H)=x ∧ b.formSqrt B hB hBB v=f) ↔ B f=x := by
   constructor
   · rintro ⟨v,rfl,rfl⟩
@@ -37,7 +40,7 @@ theorem formSqrt_graph (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inve
     apply b.inverseSqrt_injective B hBB
     exact (b.formSqrt_inverse B hB hBB ⟨x,hx⟩).trans h.symm
 
-theorem formSqrt_energy (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (v : V) :
+theorem formSqrt_energy (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH) (v : V) :
     ‖b.formSqrt B hB hBB ⟨b.embed v,⟨v,rfl⟩⟩‖^2=b.form v v := by
   let x := b.formSqrt B hB hBB ⟨b.embed v,⟨v,rfl⟩⟩
   have hv : b.inverseSqrtLift B x=v := by
@@ -48,12 +51,14 @@ theorem formSqrt_energy (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inv
   rw [hv,real_inner_self_eq_norm_sq] at hp
   exact hp.symm
 
-theorem formSqrt_nonneg (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH)
+theorem formSqrt_nonneg (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
     (v : b.formSqrtDomain) : 0 ≤ inner ℝ (b.formSqrt B hB hBB v) (v : H) := by
   rw [←b.formSqrt_inverse B hB hBB v]
   exact hB.inner_nonneg_right _
 
-theorem formSqrt_adjoint_graph (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (y g : H) :
+theorem formSqrt_adjoint_graph (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
+    (y g : H)
+    :
     (∀ v : b.formSqrtDomain, inner ℝ (b.formSqrt B hB hBB v) y=inner ℝ (v : H) g) ↔
       ∃ v : b.formSqrtDomain, (v : H)=y ∧ b.formSqrt B hB hBB v=g := by
   rw [b.formSqrt_graph B hB hBB]
@@ -79,7 +84,8 @@ theorem inverseH_operator_graph (x f : H) :
     refine ⟨b.resolvent 0 le_rfl f,h,?_⟩
     simpa only [zero_smul,add_zero] using b.resolvent_equation 0 le_rfl f
 
-theorem formSqrt_square_graph (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (x f : H) :
+theorem formSqrt_square_graph (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
+    (x f : H) :
     (∃ v : b.formSqrtDomain, (v : H)=x ∧ ∃ u : b.formSqrtDomain,
       (u : H)=b.formSqrt B hB hBB v ∧ b.formSqrt B hB hBB u=f) ↔
     ∃ z : b.domain, (z : H)=x ∧ b.operator z=f := by

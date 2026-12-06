@@ -4,8 +4,8 @@ public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.MeanValue
 /-! Actual local graph heights admit globally smooth normal-invariant extensions
 with internally proved height and slope Lipschitz constants. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open Set Filter Metric
 open scoped Topology BigOperators ContDiff
 namespace Carleman
@@ -41,15 +41,17 @@ theorem exists_lipschitzWith_of_smooth_compact
   have hD : ContDiff ℝ ∞ (fderiv ℝ f) := (contDiff_infty_iff_fderiv.mp hf).2
   obtain ⟨M,hM⟩ := (hc.fderiv ℝ).exists_bound_of_continuous hD.continuous
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  refine ⟨⟨M,hM0⟩,lipschitzWith_of_nnnorm_fderiv_le (hf.differentiable (by simp)) ?_⟩
+  refine ⟨⟨M,hM0⟩,lipschitzWith_of_nnNorm_fderiv_le (hf.differentiable (by simp)) ?_⟩
   intro x
   exact hM x
 
+@[expose]
 def coordinateTangentProjection (r : Fin d) : SpatialCoordinates d →L[ℝ] SpatialCoordinates d :=
   ContinuousLinearMap.id ℝ _-(EuclideanSpace.proj r).smulRight (EuclideanSpace.basisFun (Fin d) ℝ r)
 
 theorem coordinateLevelMap_constant_affine (r : Fin d) (a : ℝ) (x : SpatialCoordinates d) :
-    coordinateLevelMap r (fun _ => a) x=coordinateTangentProjection r x+a • EuclideanSpace.basisFun (Fin d) ℝ r := by
+    coordinateLevelMap r (fun _ => a) x=coordinateTangentProjection r x+a • EuclideanSpace.basisFun
+        (Fin d) ℝ r := by
   simp only [coordinateLevelMap,coordinateTangentProjection,sub_apply,ContinuousLinearMap.id_apply,
     ContinuousLinearMap.smulRight_apply,sub_smul]
   abel
@@ -66,15 +68,18 @@ theorem coordinateLevelMap_constant_hasFDerivAt (r : Fin d) (a : ℝ) (x : Spati
       (fun y => coordinateTangentProjection r y+a • EuclideanSpace.basisFun (Fin d) ℝ r) :=
     funext (coordinateLevelMap_constant_affine r a)
   rw [he]
-  exact (coordinateTangentProjection r).hasFDerivAt.add_const (a • EuclideanSpace.basisFun (Fin d) ℝ r)
+  exact (coordinateTangentProjection r).hasFDerivAt.add_const (a • EuclideanSpace.basisFun
+      (Fin d) ℝ r)
 
 theorem exists_smooth_normal_invariant_extension (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     {V : Set (SpatialCoordinates d)} (hV : IsOpen V) {c : SpatialCoordinates d}
     (hc : c ∈ V) (hψ : ContDiffOn ℝ ∞ ψ V)
-    (hinv : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (hinv : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     ∃ (Ψ : SpatialCoordinates d → ℝ) (C : NNReal) (B : Fin d → NNReal),
       ContDiff ℝ ∞ Ψ ∧ LipschitzWith C Ψ ∧
-      (∀ i : Fin d, LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
+      (∀ i : Fin d,
+        LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
       (∀ (x : SpatialCoordinates d) (t : ℝ), Ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=Ψ x) ∧
       Ψ =ᶠ[𝓝 c] ψ := by
   obtain ⟨h,hh,hcompact,heq⟩ := exists_compact_smooth_extension_near ψ hV hc hψ
@@ -85,7 +90,8 @@ theorem exists_smooth_normal_invariant_extension (r : Fin d) (ψ : SpatialCoordi
   have hQc : Q c=c := by simp [Q,coordinateLevelMap]
   have hQL : LipschitzWith ‖P‖₊ Q := coordinateLevelMap_constant_lipschitz r (c r)
   obtain ⟨C,hC⟩ := exists_lipschitzWith_of_smooth_compact h hh hcompact
-  have hsmooth (i : Fin d) : ContDiff ℝ ∞ (fun z => fderiv ℝ h z (P (EuclideanSpace.basisFun (Fin d) ℝ i))) :=
+  have hsmooth (i : Fin d)
+    : ContDiff ℝ ∞ (fun z => fderiv ℝ h z (P (EuclideanSpace.basisFun (Fin d) ℝ i))) :=
     (contDiff_infty_iff_fderiv.mp hh).2.clm_apply contDiff_const
   choose B hB using fun i => exists_lipschitzWith_of_smooth_compact _ (hsmooth i)
     (hcompact.fderiv_apply ℝ (P (EuclideanSpace.basisFun (Fin d) ℝ i)))
@@ -94,7 +100,8 @@ theorem exists_smooth_normal_invariant_extension (r : Fin d) (ψ : SpatialCoordi
         fderiv ℝ h (Q x) (P (EuclideanSpace.basisFun (Fin d) ℝ i)) := by
     have hd := ((hh.differentiable (by simp) (Q x)).hasFDerivAt.comp x
       (coordinateLevelMap_constant_hasFDerivAt r (c r) x)).fderiv
-    exact congrArg (fun L : SpatialCoordinates d →L[ℝ] ℝ => L (EuclideanSpace.basisFun (Fin d) ℝ i)) hd
+    exact congrArg (fun L : SpatialCoordinates d →L[ℝ] ℝ => L (EuclideanSpace.basisFun
+        (Fin d) ℝ i)) hd
   refine ⟨Ψ,C*‖P‖₊,fun i => B i*‖P‖₊,hh.comp hQ,hC.comp hQL,?_,?_,?_⟩
   · intro i
     simp_rw [hD]
@@ -113,7 +120,8 @@ theorem exists_bounded_smooth_coordinate_level_height (g : SpatialCoordinates d 
     ∃ (r : Fin d) (Ψ : SpatialCoordinates d → ℝ) (C : NNReal) (B : Fin d → NNReal)
       (N : Set (SpatialCoordinates d)),
       IsOpen N ∧ c ∈ N ∧ ContDiff ℝ ∞ Ψ ∧ LipschitzWith C Ψ ∧
-      (∀ i : Fin d, LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
+      (∀ i : Fin d,
+        LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
       (∀ (x : SpatialCoordinates d) (t : ℝ), Ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=Ψ x) ∧
       Ψ c=c r ∧ fderiv ℝ g c (EuclideanSpace.basisFun (Fin d) ℝ r) ≠ 0 ∧
       (∀ x ∈ N, g (coordinateLevelMap r Ψ x)=g c) ∧
@@ -143,7 +151,8 @@ theorem halfspaceSmoothInner_bounded_coordinate_level_height {ι : Type*} [Finty
     ∃ (r : Fin d) (Ψ : SpatialCoordinates d → ℝ) (C : NNReal) (B : Fin d → NNReal)
       (N : Set (SpatialCoordinates d)),
       IsOpen N ∧ c ∈ N ∧ ContDiff ℝ ∞ Ψ ∧ LipschitzWith C Ψ ∧
-      (∀ i : Fin d, LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
+      (∀ i : Fin d,
+        LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
       (∀ (x : SpatialCoordinates d) (t : ℝ), Ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=Ψ x) ∧
       Ψ c=c r ∧ fderiv ℝ (halfspaceExpSum ℓ b n) c (EuclideanSpace.basisFun (Fin d) ℝ r) ≠ 0 ∧
       (∀ x ∈ N, halfspaceExpSum ℓ b n (coordinateLevelMap r Ψ x)=1/2) ∧

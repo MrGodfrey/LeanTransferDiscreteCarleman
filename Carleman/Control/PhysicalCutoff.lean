@@ -5,11 +5,12 @@ public import Carleman.Periodic.SummationByParts
 
 /-! The actual physical adjoint restricted to a periodic cutoff sequence.
 Both endpoint values vanish before cyclic indexing is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 variable {X : Type*}
 
-theorem periodic_next_of_endpoints (g : TimeGrid) (v : Fin (g.steps+1) → X)
+theorem periodic_next_of_endpoints (g : TimeGrid) (v : Fin (g.steps + 1) → X)
     (hv : v 0 = v (Fin.last g.steps)) (i : Fin g.steps) :
     v (g.next i).castSucc = v i.succ := by
   have hn : (g.next i).val = (i.val+1)%g.steps := by
@@ -29,19 +30,20 @@ theorem periodic_next_of_endpoints (g : TimeGrid) (v : Fin (g.steps+1) → X)
 
 variable [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
-def cutoffState (g : TimeGrid) (χ : Fin (g.steps+1) → ℝ) (p : Fin (g.steps+1) → X) :
+@[expose] def cutoffState (g : TimeGrid) (χ : Fin (g.steps + 1) → ℝ) (p : Fin (g.steps + 1) → X) :
     g.Sequence X := fun i => χ i.castSucc • p i.castSucc
 
-def cutoffRemainder (g : TimeGrid) (χ : Fin (g.steps+1) → ℝ) (p : Fin (g.steps+1) → X) :
+@[expose]
+def cutoffRemainder (g : TimeGrid) (χ : Fin (g.steps + 1) → ℝ) (p : Fin (g.steps + 1) → X) :
     g.Sequence X := fun i => ((χ i.succ-χ i.castSucc)/g.dt) • p i.succ
 
-theorem cutoff_next (g : TimeGrid) (χ : Fin (g.steps+1) → ℝ) (p : Fin (g.steps+1) → X)
+theorem cutoff_next (g : TimeGrid) (χ : Fin (g.steps + 1) → ℝ) (p : Fin (g.steps + 1) → X)
     (hχ0 : χ 0 = 0) (hχN : χ (Fin.last g.steps) = 0) (i : Fin g.steps) :
     cutoffState g χ p (g.next i) = χ i.succ • p i.succ := by
   exact periodic_next_of_endpoints g (fun n => χ n • p n)
     (by rw [hχ0,hχN,zero_smul,zero_smul]) i
 
-theorem cutoff_difference (g : TimeGrid) (χ : Fin (g.steps+1) → ℝ) (p : Fin (g.steps+1) → X)
+theorem cutoff_difference (g : TimeGrid) (χ : Fin (g.steps + 1) → ℝ) (p : Fin (g.steps + 1) → X)
     (hχ0 : χ 0 = 0) (hχN : χ (Fin.last g.steps) = 0) (i : Fin g.steps) :
     g.dMinus (cutoffState g χ p) i =
       χ i.castSucc • (g.dt⁻¹ • (p i.castSucc-p i.succ))-cutoffRemainder g χ p i := by
@@ -52,10 +54,10 @@ theorem cutoff_difference (g : TimeGrid) (χ : Fin (g.steps+1) → ℝ) (p : Fin
   abel
 
 theorem cutoff_residual [CompleteSpace X] (g : TimeGrid) (A : X →L[ℝ] X)
-    (V : Fin g.steps → X →L[ℝ] X) (hSym : ∀ i, (A+V i).IsSymmetric)
-    (χ : Fin (g.steps+1) → ℝ) (p : Fin (g.steps+1) → X)
+    (V : Fin g.steps → X →L[ℝ] X) (hSym : ∀ i, (A + V i).IsSymmetric)
+    (χ : Fin (g.steps + 1) → ℝ) (p : Fin (g.steps + 1) → X)
     (hχ0 : χ 0 = 0) (hχN : χ (Fin.last g.steps) = 0)
-    (hp : AdjointEquation g.dt (fun i => A+V i) p) (i : Fin g.steps) :
+    (hp : AdjointEquation g.dt (fun i => A + V i) p) (i : Fin g.steps) :
     g.dMinus (cutoffState g χ p) i+A (cutoffState g χ p i) =
       -V i (cutoffState g χ p i)-cutoffRemainder g χ p i := by
   have hh := hp i

@@ -5,7 +5,8 @@ public import Carleman.Weights.CellBounds
 
 /-! Frozen coefficients are only measurable. Their actual graph bound follows
 by relative perturbation of the smooth shift, with a uniform mesh threshold. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace BoundedMultiplier
@@ -27,7 +28,7 @@ variable {g : TimeGrid} {w : TimeWeight} {β : ℝ} (h : TimeWeightRegularity w 
 
 /-- The original cell estimate as a relative bound on the actual two coefficients. -/
 theorem shift_frozen_relative (s : Orientation) {m : ℕ} (hm : 0 < m) {L : ℝ} (hL : 0 < L)
-    (hcell : β*g.dt*w.max^2 ≤ 1/2) :
+    (hcell : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     ∀ᵐ t ∂g.timeMeasure,
       |(h.shiftMultiplier m L hL).value t -
         (s.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).value t| ≤
@@ -53,10 +54,10 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
 omit [CompleteSpace H] in
 /-- Relative perturbation on the actual L² graph; no final discrete estimate is assumed. -/
 theorem periodic_graph_perturbation (μ ξ : BoundedMultiplier g.timeMeasure)
-    (hrel : ∀ᵐ t ∂g.timeMeasure, |μ.value t - ξ.value t| ≤ (1/4:ℝ)*|μ.value t|)
+    (hrel : ∀ᵐ t ∂g.timeMeasure, |μ.value t - ξ.value t| ≤ (1 / 4 : ℝ) * |μ.value t|)
     (p : b.PeriodicGraph g)
-    (hgraph : ‖p.val.2.1‖^2 + ‖p.val.2.2‖^2 + ‖μ.map (g.pathL2 p.val.1)‖^2 ≤
-      2*‖b.evolution g s μ p‖^2) :
+    (hgraph : ‖p.val.2.1‖ ^ 2 + ‖p.val.2.2‖ ^ 2 + ‖μ.map (g.pathL2 p.val.1)‖ ^ 2 ≤
+      2 * ‖b.evolution g s μ p‖ ^ 2) :
     ‖p.val.2.1‖^2 + ‖p.val.2.2‖^2 + ‖ξ.map (g.pathL2 p.val.1)‖^2 ≤
       16*‖b.evolution g s ξ p‖^2 := by
   let v := g.pathL2 p.val.1
@@ -82,12 +83,13 @@ theorem periodic_graph_perturbation (μ ξ : BoundedMultiplier g.timeMeasure)
   nlinarith [sq_nonneg ‖p.val.2.1‖, sq_nonneg ‖p.val.2.2‖, sq_nonneg ‖μ.map v‖]
 
 /-- Both directions, full weak space, original nodal shift, constant independent of T/L/qmax. -/
-theorem frozen_periodic_graph_sq (extension : Orientation) {w : TimeWeight} {β : ℝ} (h : TimeWeightRegularity w g β)
+theorem frozen_periodic_graph_sq (extension : Orientation) {w : TimeWeight} {β : ℝ}
+    (h : TimeWeightRegularity w g β)
     {m : ℕ} (hm : 0 < m) {L qc : ℝ} (hL : 0 < L) (hqc : 0 < qc)
     (hlower : ∀ t, qc ≤ w.q t)
-    (hsmall : (2*m : ℝ)*β/(L^(2*m)*qc^(2*m-1)) ≤ 1/2)
-    (hcell : β*g.dt*w.max^2 ≤ 1/2)
-    (hmesh : (2*(2*m : ℝ)*2^(2*m-1)*β)*g.dt*w.max^2 ≤ 1/4)
+    (hsmall : (2 * m : ℝ) * β / (L ^ (2 * m) * qc ^ (2 * m - 1)) ≤ 1 / 2)
+    (hcell : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmesh : (2 * (2 * m : ℝ) * 2 ^ (2 * m - 1) * β) * g.dt * w.max ^ 2 ≤ 1 / 4)
     (p : b.PeriodicGraph g) :
     ‖p.val.2.1‖^2 + ‖p.val.2.2‖^2 +
       ‖(extension.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).map (g.pathL2 p.val.1)‖^2 ≤
@@ -96,7 +98,8 @@ theorem frozen_periodic_graph_sq (extension : Orientation) {w : TimeWeight} {β 
   · filter_upwards [h.shift_frozen_relative extension hm hL hcell] with t ht
     exact ht.trans (mul_le_mul_of_nonneg_right hmesh (abs_nonneg _))
   · have he := b.shifted_periodic_graph_sq g s h hm hL hqc hlower p
-    have hh := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖(h.shiftMultiplier m L hL).map (g.pathL2 p.val.1)‖)
+    have hh := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖(h.shiftMultiplier m L hL).map
+        (g.pathL2 p.val.1)‖)
     nlinarith [sq_nonneg ‖p.val.2.1‖, sq_nonneg ‖p.val.2.2‖]
 
 /-- Every L² load, with the time sign and the cell extension chosen independently. -/
@@ -104,9 +107,9 @@ theorem frozen_periodic_wellposed (extension : Orientation)
     {w : TimeWeight} {β : ℝ} (h : TimeWeightRegularity w g β)
     {m : ℕ} (hm : 0 < m) {L qc : ℝ} (hL : 0 < L) (hqc : 0 < qc)
     (hlower : ∀ t, qc ≤ w.q t)
-    (hsmall : (2*m : ℝ)*β/(L^(2*m)*qc^(2*m-1)) ≤ 1/2)
-    (hcell : β*g.dt*w.max^2 ≤ 1/2)
-    (hmesh : (2*(2*m : ℝ)*2^(2*m-1)*β)*g.dt*w.max^2 ≤ 1/4)
+    (hsmall : (2 * m : ℝ) * β / (L ^ (2 * m) * qc ^ (2 * m - 1)) ≤ 1 / 2)
+    (hcell : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmesh : (2 * (2 * m : ℝ) * 2 ^ (2 * m - 1) * β) * g.dt * w.max ^ 2 ≤ 1 / 4)
     (f : Lp H 2 g.timeMeasure) :
     ∃! p : b.PeriodicGraph g,
       b.evolution g s (extension.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))) p = f ∧
@@ -132,7 +135,8 @@ theorem frozen_periodic_uniform (m : ℕ) (hm : 0 < m) (β : ℝ) (hβ : 0 < β)
         ∀ f : Lp H 2 g.timeMeasure, ∃! p : b.PeriodicGraph g,
           b.evolution g s (extension.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))) p = f ∧
           ‖p.val.2.1‖^2 + ‖p.val.2.2‖^2 +
-            ‖(extension.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).map (g.pathL2 p.val.1)‖^2 ≤
+            ‖(extension.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).map
+                (g.pathL2 p.val.1)‖^2 ≤
             16*‖f‖^2 := by
   let C : ℝ := 2*(2*m : ℝ)*2^(2*m-1)*β
   have hC : 0 ≤ C := by dsimp [C]; positivity

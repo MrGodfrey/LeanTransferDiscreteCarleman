@@ -6,14 +6,15 @@ public import Carleman.Spatial.DirichletExtensionPairing
 /-! Boundary-crossing cutoffs transfer the original H¹₀ state and full weak
 Poisson equation between domains agreeing near the cutoff. The resulting
 local H² jet restricts to the same original weak state. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
 namespace SpatialTest
 
+@[expose]
 def retarget (φ : SpatialTest S) (hT : tsupport φ.value ⊆ T) : SpatialTest T :=
   ⟨φ.value,φ.smooth,φ.compact,hT⟩
 
@@ -40,17 +41,21 @@ theorem subdomainZeroExtend_inner_of_support (hS : IsOpen S) (hT : IsOpen T)
       inner ℝ f ((φ.retarget hφ).toLp (volume.restrict S)) := by
   change inner ℝ (Physical.restrictRegionLp T (zeroExtendLp hS.measurableSet f)) _=_
   rw [← φ.fullJet_inner hT,← retarget_fullJet φ hφ,zeroExtendLp_inner]
-  rw [← WeakSobolevJet.restrictDomain_value,(φ.retarget hφ).fullJet_restrict hS,SpatialTest.sobolevJet_value]
+  rw [← WeakSobolevJet.restrictDomain_value,(φ.retarget hφ).fullJet_restrict hS,
+      SpatialTest.sobolevJet_value]
 
+@[expose]
 def cutoffWeakJet (η : SpatialTest (univ : Set (SpatialCoordinates d))) (hT : IsOpen T) :
     WeakSobolevJet d 1 (volume.restrict T) T →L[ℝ] WeakSobolevJet d 1 (volume.restrict T) T :=
   weakFirstProductCLM hT (ae_restrict_mem hT.measurableSet) (η.valueMultiplier (volume.restrict T))
-    (fun i => (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T))
+    (fun i => (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier
+        (volume.restrict T))
     η.smooth.contDiffOn (fun _ => Eventually.of_forall fun _ => rfl)
 
 theorem cutoffWeakJet_value (η : SpatialTest (univ : Set (SpatialCoordinates d))) (hT : IsOpen T)
     (u : WeakSobolevJet d 1 (volume.restrict T) T) :
-    WeakSobolevJet.value (η.cutoffWeakJet hT u)=(η.valueMultiplier (volume.restrict T)).map (WeakSobolevJet.value u) := by
+    WeakSobolevJet.value (η.cutoffWeakJet hT u)=(η.valueMultiplier (volume.restrict T)).map
+        (WeakSobolevJet.value u) := by
   unfold cutoffWeakJet
   exact weakFirstProduct_value hT (ae_restrict_mem hT.measurableSet) _ _ η.smooth.contDiffOn
     (fun _ => Eventually.of_forall fun _ => rfl) u
@@ -58,12 +63,15 @@ theorem cutoffWeakJet_value (η : SpatialTest (univ : Set (SpatialCoordinates d)
 theorem cutoffWeakJet_gradient (η : SpatialTest (univ : Set (SpatialCoordinates d))) (hT : IsOpen T)
     (u : WeakSobolevJet d 1 (volume.restrict T) T) (i : Fin d) :
     derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 (η.cutoffWeakJet hT u))=
-      (η.valueMultiplier (volume.restrict T)).map (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))+
-        ((η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T)).map (WeakSobolevJet.value u) := by
+      (η.valueMultiplier (volume.restrict T)).map (derivativeComponent (Sym.cons i Sym.nil)
+          (WeakSobolevJet.field 1 u))+
+        ((η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier
+            (volume.restrict T)).map (WeakSobolevJet.value u) := by
   unfold cutoffWeakJet
   exact weakFirstProduct_component hT (ae_restrict_mem hT.measurableSet) _ _ η.smooth.contDiffOn
     (fun _ => Eventually.of_forall fun _ => rfl) u i
 
+@[expose]
 def cutoffTransfer (η : SpatialTest (univ : Set (SpatialCoordinates d))) (φ : SpatialTest S)
     (hST : S ∩ tsupport η.value ⊆ T) : SpatialTest T where
   value x := η.value x*φ.value x
@@ -73,19 +81,25 @@ def cutoffTransfer (η : SpatialTest (univ : Set (SpatialCoordinates d))) (φ : 
 
 theorem cutoff_extendDirichlet_test (η : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hS : IsOpen S) (hT : IsOpen T) (hST : S ∩ tsupport η.value ⊆ T) (φ : SpatialTest S) :
-    η.cutoffWeakJet hT (WeakSobolevJet.extendDirichlet T hS φ.sobolevJet (test_mem_dirichletJetSpace S φ))=
+    η.cutoffWeakJet hT (WeakSobolevJet.extendDirichlet T hS φ.sobolevJet
+        (test_mem_dirichletJetSpace S φ))=
       (η.cutoffTransfer φ hST).sobolevJet := by
   apply WeakSobolevJet.value_injective hT (ae_restrict_mem hT.measurableSet)
-  rw [cutoffWeakJet_value,WeakSobolevJet.extendDirichlet_value,(η.cutoffTransfer φ hST).sobolevJet_value]
+  rw [cutoffWeakJet_value,WeakSobolevJet.extendDirichlet_value,
+      (η.cutoffTransfer φ hST).sobolevJet_value]
   apply Lp.ext
   filter_upwards [(η.valueMultiplier (volume.restrict T)).map_ae
-      (Physical.restrictRegionLp T (zeroExtendLp hS.measurableSet (WeakSobolevJet.value φ.sobolevJet))),
-    Physical.restrictRegionLp_ae T (zeroExtendLp hS.measurableSet (WeakSobolevJet.value φ.sobolevJet)),
+      (Physical.restrictRegionLp T (zeroExtendLp hS.measurableSet
+          (WeakSobolevJet.value φ.sobolevJet))),
+    Physical.restrictRegionLp_ae T (zeroExtendLp hS.measurableSet
+        (WeakSobolevJet.value φ.sobolevJet)),
     (φ.zeroExtendDirichlet_value_ae hS).filter_mono ae_restrict_le,
     (η.cutoffTransfer φ hST).toLp_ae (volume.restrict T)] with x hm hr hz ht
   rw [hm,hr,ht]
-  change η.value x*(zeroExtendLp hS.measurableSet (WeakSobolevJet.value φ.sobolevJet) x)=η.value x*φ.value x
-  rw [← WeakSobolevJet.zeroExtendDirichlet_value hS φ.sobolevJet (test_mem_dirichletJetSpace S φ),hz]
+  change η.value x*(zeroExtendLp hS.measurableSet (WeakSobolevJet.value φ.sobolevJet) x)=η.value
+      x*φ.value x
+  rw [← WeakSobolevJet.zeroExtendDirichlet_value hS φ.sobolevJet (test_mem_dirichletJetSpace S φ),
+      hz]
 
 theorem cutoff_extendDirichlet_mem (η : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hS : IsOpen S) (hT : IsOpen T) (hST : S ∩ tsupport η.value ⊆ T)
@@ -94,24 +108,30 @@ theorem cutoff_extendDirichlet_mem (η : SpatialTest (univ : Set (SpatialCoordin
   obtain ⟨U,hU,ht⟩ := mem_closure_iff_seq_limit.mp hu
   choose φ hφ using fun n => exists_test_of_mem_test_span hS (hU n)
   have hu' (n : ℕ) : U n ∈ dirichletJetSpace S := Submodule.le_topologicalClosure _ (hU n)
-  have he := WeakSobolevJet.restrictDomain_tendsto (S := T) (WeakSobolevJet.zeroExtendDirichlet_tendsto hS U hu' u hu ht)
-  have hp := ((η.cutoffWeakJet hT).continuous.tendsto (WeakSobolevJet.extendDirichlet T hS u hu)).comp he
+  have he := WeakSobolevJet.restrictDomain_tendsto (S :=
+    T) (WeakSobolevJet.zeroExtendDirichlet_tendsto hS U hu' u hu ht)
+  have hp := ((η.cutoffWeakJet hT).continuous.tendsto
+      (WeakSobolevJet.extendDirichlet T hS u hu)).comp he
   apply (Submodule.isClosed_topologicalClosure _).mem_of_tendsto hp
   apply Eventually.of_forall
   intro n
-  change η.cutoffWeakJet hT (WeakSobolevJet.extendDirichlet T hS (U n) (hu' n)) ∈ dirichletJetSpace T
+  change η.cutoffWeakJet hT (WeakSobolevJet.extendDirichlet T hS (U n)
+      (hu' n)) ∈ dirichletJetSpace T
   simp only [← hφ n,cutoff_extendDirichlet_test η hS hT hST]
   exact test_mem_dirichletJetSpace T _
 
 
+@[expose]
 def cutoffTransferredLoad (η : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hS : IsOpen S) (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) : Lp ℝ 2 (volume.restrict T) :=
   let v := WeakSobolevJet.extendDirichlet T hS u hu
   (η.valueMultiplier (volume.restrict T)).map (subdomainZeroExtend T hS.measurableSet f)-
-    ∑ i : Fin d, ((2 : ℝ) • ((η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T)).map
+    ∑ i : Fin d, ((2 : ℝ) • ((η.derivativeTest (EuclideanSpace.basisFun
+        (Fin d) ℝ i)).valueMultiplier (volume.restrict T)).map
         (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 v))+
-      (((η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T)).map
+      (((η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeTest
+          (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T)).map
         (WeakSobolevJet.value v))
 
 theorem cutoff_extendDirichlet_equation (η : SpatialTest (univ : Set (SpatialCoordinates d)))
@@ -122,11 +142,17 @@ theorem cutoff_extendDirichlet_equation (η : SpatialTest (univ : Set (SpatialCo
       (η.cutoffTransferredLoad hS u hu f) := by
   let v := WeakSobolevJet.extendDirichlet T hS u hu
   let w := η.valueMultiplier (volume.restrict T)
-  let dw i := (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T)
-  let ddw i := ((η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T)
+  let dw i := (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier
+      (volume.restrict T)
+  let ddw i := ((η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeTest
+      (EuclideanSpace.basisFun (Fin d) ℝ i)).valueMultiplier (volume.restrict T)
   let g := subdomainZeroExtend T hS.measurableSet f
-  have hdw (i) : (dw i).value =ᵐ[volume.restrict T] (fun x => fderiv ℝ w.value x (EuclideanSpace.basisFun (Fin d) ℝ i)) := Eventually.of_forall fun _ => rfl
-  have hddw (i) : (ddw i).value =ᵐ[volume.restrict T] (fun x => fderiv ℝ (dw i).value x (EuclideanSpace.basisFun (Fin d) ℝ i)) := Eventually.of_forall fun _ => rfl
+  have hdw (i) : (dw i).value =ᵐ[volume.restrict T]
+    (fun x => fderiv ℝ w.value x (EuclideanSpace.basisFun (Fin d) ℝ i)) :=
+      Eventually.of_forall fun _ => rfl
+  have hddw (i) : (ddw i).value =ᵐ[volume.restrict T]
+    (fun x => fderiv ℝ (dw i).value x (EuclideanSpace.basisFun (Fin d) ℝ i)) :=
+      Eventually.of_forall fun _ => rfl
   intro φ
   let χ := φ.mulOn hT η.smooth.contDiffOn
   have hχ : tsupport χ.value ⊆ S := by
@@ -135,22 +161,31 @@ theorem cutoff_extendDirichlet_equation (η : SpatialTest (univ : Set (SpatialCo
   have he : weakGradientPairing v χ.sobolevJet=inner ℝ g (χ.toLp (volume.restrict T)) := by
     rw [extendDirichlet_pairing_of_support hS hT u hu χ hχ,hf (χ.retarget hχ)]
     exact (subdomainZeroExtend_inner_of_support hS hT f χ hχ).symm
-  change weakGradientPairing (weakFirstProduct hT (ae_restrict_mem hT.measurableSet) w dw η.smooth.contDiffOn hdw v) φ.sobolevJet=
-    inner ℝ (w.map g-∑ i : Fin d, ((2 : ℝ) • (dw i).map (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 v))+
+  dsimp only [χ] at he
+  change weakGradientPairing (weakFirstProduct hT (ae_restrict_mem hT.measurableSet) w dw
+      η.smooth.contDiffOn hdw v) φ.sobolevJet=
+    inner ℝ (w.map g-∑ i : Fin d,
+      ((2 : ℝ) • (dw i).map (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 v))+
       (ddw i).map (WeakSobolevJet.value v))) (φ.toLp (volume.restrict T))
   rw [weakGradientPairing_product_test hT w dw ddw η.smooth.contDiffOn
-    (fun i => (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).smooth.contDiffOn) hdw hddw,he]
-  dsimp only [χ]
-  rw [SpatialTest.mulOn_toLp φ hT w η.smooth.contDiffOn,inner_sub_left,sum_inner,w.inner_map_left]
+    (fun i => (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).smooth.contDiffOn) hdw hddw]
+  erw [he]
+  have hmul : χ.toLp (volume.restrict T) = w.map (φ.toLp (volume.restrict T)) :=
+    SpatialTest.mulOn_toLp φ hT w η.smooth.contDiffOn
+  change inner ℝ g (χ.toLp (volume.restrict T)) - _ = _
+  rw [hmul,inner_sub_left,sum_inner,w.inner_map_left]
 
 theorem cutoff_extendDirichlet_value_ae (η : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hS : IsOpen S) (hT : IsOpen T)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S) :
-    WeakSobolevJet.value (η.cutoffWeakJet hT (WeakSobolevJet.extendDirichlet T hS u hu)) =ᵐ[volume.restrict T]
+    WeakSobolevJet.value (η.cutoffWeakJet hT (WeakSobolevJet.extendDirichlet T hS u hu))
+        =ᵐ[volume.restrict T]
       (fun x => η.value x*(S.indicator (WeakSobolevJet.value u) x)) := by
   rw [cutoffWeakJet_value,WeakSobolevJet.extendDirichlet_value]
-  change (η.valueMultiplier (volume.restrict T)).map (subdomainZeroExtend T hS.measurableSet (WeakSobolevJet.value u)) =ᵐ[volume.restrict T] _
-  filter_upwards [(η.valueMultiplier (volume.restrict T)).map_ae (subdomainZeroExtend T hS.measurableSet (WeakSobolevJet.value u)),
+  change (η.valueMultiplier (volume.restrict T)).map (subdomainZeroExtend T hS.measurableSet
+      (WeakSobolevJet.value u)) =ᵐ[volume.restrict T] _
+  filter_upwards [(η.valueMultiplier (volume.restrict T)).map_ae
+      (subdomainZeroExtend T hS.measurableSet (WeakSobolevJet.value u)),
     subdomainZeroExtend_ae (S := T) hS.measurableSet (WeakSobolevJet.value u)] with x hm he
   rw [hm,he]
   rfl
@@ -161,10 +196,11 @@ theorem exists_local_H2_of_cutoff_transfer {R : Set (SpatialCoordinates d)}
     (η : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hS : IsOpen S) (hT : IsOpen T) (hR : IsOpen R)
     (hST : S ∩ tsupport η.value ⊆ T) (hTS : T ∩ tsupport η.value ⊆ S)
-    (hRS : R ⊆ S) (hRT : R ⊆ T) (hη : ∀ x ∈ R, η.value x=1)
+    (hRS : R ⊆ S) (hRT : R ⊆ T) (hη : ∀ x ∈ R, η.value x = 1)
     (hreg : ∀ v : WeakSobolevJet d 1 (volume.restrict T) T, v ∈ dirichletJetSpace T →
       ∀ g : Lp ℝ 2 (volume.restrict T), IsWeakNegativeLaplacian v g →
-        ∃ V : WeakSobolevJet d 2 (volume.restrict T) T, WeakSobolevJet.truncate (by omega : 1 ≤ 2) V=v)
+        ∃ V : WeakSobolevJet d 2 (volume.restrict T) T, WeakSobolevJet.truncate (by omega : 1 ≤
+          2) V = v)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) (hf : IsWeakNegativeLaplacian u f) :
     ∃ U : WeakSobolevJet d 2 (volume.restrict R) R,
@@ -180,8 +216,10 @@ theorem exists_local_H2_of_cutoff_transfer {R : Set (SpatialCoordinates d)}
   change WeakSobolevJet.value V=WeakSobolevJet.value v at hv
   rw [hv]
   apply Lp.ext
-  filter_upwards [subdomainLp_ae hRT (WeakSobolevJet.value v),subdomainLp_ae hRS (WeakSobolevJet.value u),
-    (η.cutoff_extendDirichlet_value_ae hS hT u hu).filter_mono (ae_mono (Measure.restrict_mono hRT le_rfl)),
+  filter_upwards [subdomainLp_ae hRT (WeakSobolevJet.value v),subdomainLp_ae hRS
+      (WeakSobolevJet.value u),
+    (η.cutoff_extendDirichlet_value_ae hS hT u hu).filter_mono (ae_mono
+        (Measure.restrict_mono hRT le_rfl)),
     ae_restrict_mem hR.measurableSet] with x ht hs hx hr
   rw [ht,hs,hx,hη x hr,one_mul,indicator_of_mem (hRS hr)]
 
@@ -191,11 +229,12 @@ theorem exists_local_H2_of_cutoff_graph_epigraph {R : Set (SpatialCoordinates d)
     (η : SpatialTest (univ : Set (SpatialCoordinates d))) (hS : IsOpen S) (hR : IsOpen R)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
     (hST : S ∩ tsupport η.value ⊆ {x | ψ x < x r})
     (hTS : {x | ψ x < x r} ∩ tsupport η.value ⊆ S)
-    (hRS : R ⊆ S) (hRT : R ⊆ {x | ψ x < x r}) (hη : ∀ x ∈ R, η.value x=1)
+    (hRS : R ⊆ S) (hRT : R ⊆ {x | ψ x < x r}) (hη : ∀ x ∈ R, η.value x = 1)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) (hf : IsWeakNegativeLaplacian u f) :
     ∃ U : WeakSobolevJet d 2 (volume.restrict R) R,
@@ -209,11 +248,12 @@ theorem exists_local_H2_of_cutoff_graph_hypograph {R : Set (SpatialCoordinates d
     (η : SpatialTest (univ : Set (SpatialCoordinates d))) (hS : IsOpen S) (hR : IsOpen R)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
     (hST : S ∩ tsupport η.value ⊆ {x | x r < ψ x})
     (hTS : {x | x r < ψ x} ∩ tsupport η.value ⊆ S)
-    (hRS : R ⊆ S) (hRT : R ⊆ {x | x r < ψ x}) (hη : ∀ x ∈ R, η.value x=1)
+    (hRS : R ⊆ S) (hRT : R ⊆ {x | x r < ψ x}) (hη : ∀ x ∈ R, η.value x = 1)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) (hf : IsWeakNegativeLaplacian u f) :
     ∃ U : WeakSobolevJet d 2 (volume.restrict R) R,

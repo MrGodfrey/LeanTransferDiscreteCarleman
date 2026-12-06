@@ -4,7 +4,8 @@ public import Carleman.Spatial.AffineNodalBound
 
 /-! True weighted integral estimates, retaining the original cell volume and
 using only genuine positive scalar weights and continuous representatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal
 namespace Carleman
@@ -17,14 +18,15 @@ theorem norm_sq_div_integral_le {F : Type*} [NormedAddCommGroup F]
     (he : ContinuousOn e (simplicialCell T.points))
     (hwpos : ∀ x ∈ simplicialCell T.points, 0 < w x)
     {b E B : ℝ} (hb : 0 < b) (hB : 0 ≤ B)
-    (hcomp : ∀ x ∈ simplicialCell T.points, b ≤ E*w x)
-    (hbound : ∀ x ∈ simplicialCell T.points, ‖e x‖ ≤ B*b) :
+    (hcomp : ∀ x ∈ simplicialCell T.points, b ≤ E * w x)
+    (hbound : ∀ x ∈ simplicialCell T.points, ‖e x‖ ≤ B * b) :
     (∫ x in simplicialCell T.points, ‖e x‖^2/w x) ≤
       E*b*B^2*volume.real (simplicialCell T.points) := by
   have hi := (he.norm.pow 2).div hw (fun x hx => (hwpos x hx).ne')
   calc
     _ ≤ ∫ _x in simplicialCell T.points, E*b*B^2 := by
-      apply integral_mono_ae (hi.integrableOn_compact (simplicialCell_compact T.points)) (integrable_const _)
+      apply integral_mono_ae (hi.integrableOn_compact (simplicialCell_compact T.points))
+        (integrable_const _)
       filter_upwards [ae_restrict_mem (simplicialCell_measurable T.points)] with x hx
       apply (div_le_iff₀ (hwpos x hx)).mpr
       calc
@@ -55,8 +57,10 @@ theorem affineNodalBound_weighted_energy : ∃ C > (0:ℝ),
       E*(∫ x in simplicialCell T.points, w x*(p x)^2) := by
     rw [← integral_const_mul,← integral_const_mul]
     apply integral_mono_ae
-      ((continuous_const.mul (p.continuous_of_finiteDimensional.pow 2)).continuousOn.integrableOn_compact (simplicialCell_compact T.points))
-      ((continuous_const.continuousOn.mul (hw.mul (p.continuous_of_finiteDimensional.pow 2).continuousOn)).integrableOn_compact (simplicialCell_compact T.points))
+      ((continuous_const.mul (p.continuous_of_finiteDimensional.pow
+          2)).continuousOn.integrableOn_compact (simplicialCell_compact T.points))
+      ((continuous_const.continuousOn.mul (hw.mul (p.continuous_of_finiteDimensional.pow
+          2).continuousOn)).integrableOn_compact (simplicialCell_compact T.points))
     filter_upwards [ae_restrict_mem (simplicialCell_measurable T.points)] with x hx
     change b*(p x)^2 ≤ E*(w x*(p x)^2)
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_right (hcomp x hx) (sq_nonneg (p x))
@@ -64,8 +68,10 @@ theorem affineNodalBound_weighted_energy : ∃ C > (0:ℝ),
       E*(∫ x in simplicialCell T.points, w x*‖derivativeOneFiber (fderiv ℝ p x)‖^2) := by
     rw [← integral_const_mul,← integral_const_mul]
     apply integral_mono_ae
-      ((continuous_const.continuousOn.mul hcont).integrableOn_compact (simplicialCell_compact T.points))
-      ((continuous_const.continuousOn.mul (hw.mul hcont)).integrableOn_compact (simplicialCell_compact T.points))
+      ((continuous_const.continuousOn.mul hcont).integrableOn_compact
+          (simplicialCell_compact T.points))
+      ((continuous_const.continuousOn.mul (hw.mul hcont)).integrableOn_compact
+          (simplicialCell_compact T.points))
     filter_upwards [ae_restrict_mem (simplicialCell_measurable T.points)] with x hx
     change b*‖derivativeOneFiber (fderiv ℝ p x)‖^2 ≤ E*(w x*‖derivativeOneFiber (fderiv ℝ p x)‖^2)
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_right (hcomp x hx) (sq_nonneg _)
@@ -101,7 +107,8 @@ theorem weighted_cell_error_transfer : ∃ C > (0:ℝ),
   let J := q^2*(affineNodalBound T p : ℝ)+2*q*‖affineScalarDerivative p‖
   have hJ : 0 ≤ J := by dsimp only [J]; positivity
   have he' := norm_sq_div_integral_le T w e hw he hwpos hb (mul_nonneg hA hJ) hcomp
-    (fun x hx => by simpa only [Real.norm_eq_abs,J,mul_assoc,mul_left_comm,mul_comm] using hbound x hx)
+    (fun x hx => by
+      simpa only [Real.norm_eq_abs,J,mul_assoc,mul_left_comm,mul_comm] using hbound x hx)
   simp only [Real.norm_eq_abs,sq_abs] at he'
   calc
     _ ≤ E*b*(A*J)^2*volume.real (simplicialCell T.points) := he'

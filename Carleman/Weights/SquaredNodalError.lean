@@ -4,7 +4,8 @@ public import Carleman.Weights.SquaredCellDerivatives
 
 /-! Uniform closed-cell nodal errors for the actual squared allowed weight
 multiplied by an arbitrary affine state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped NNReal
 namespace Carleman
@@ -22,7 +23,8 @@ theorem allowedSquaredWeight_product_errors
       (∀ x ∈ simplicialCell T.points, |p x| ≤ P) →
     ∀ x ∈ simplicialCell T.points,
       |allowedSquaredWeight ρ q τ η x*p x-
-        simplexNodalInterpolant T (fun i => allowedSquaredWeight ρ q τ η (T.points i)*p (T.points i)) x| ≤
+        simplexNodalInterpolant T (fun i => allowedSquaredWeight ρ q τ η (T.points i)*p
+            (T.points i)) x| ≤
         2*C*allowedSquaredWeight ρ q τ η (T.points 0)*
           (q^2*P+2*q*‖affineScalarDerivative p‖)*h^2 ∧
       ∀ (a : SpatialCoordinates d) (r κ : ℝ), 0 < r →

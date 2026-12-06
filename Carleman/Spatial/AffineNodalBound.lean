@@ -6,12 +6,14 @@ public import Carleman.Spatial.AffineWeakGradient
 
 /-! A concrete nodal bound for affine states, with the cell volume cancelling
 against the actual simplex L² mass. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def affineNodalBound (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
     (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) : ℝ≥0 :=
   ⟨Real.sqrt (∑ i, (p (T.points i))^2),Real.sqrt_nonneg _⟩
@@ -62,8 +64,10 @@ theorem affineNodalBound_energy : ∃ C > (0:ℝ),
       ‖derivativeOneFiber (affineScalarDerivative p)‖^2*volume.real (simplicialCell T.points) := by
     simp_rw [(affineScalar_hasFDerivAt p _).fderiv]
     simp only [integral_const,measureReal_restrict_apply_univ,smul_eq_mul,mul_comm]
-  have hsq : ‖affineScalarDerivative p‖^2 ≤ R^2*‖derivativeOneFiber (affineScalarDerivative p)‖^2 := by
-    simpa only [mul_pow] using (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr (hreverse (affineScalarDerivative p))
+  have hsq : ‖affineScalarDerivative p‖^2 ≤
+    R^2*‖derivativeOneFiber (affineScalarDerivative p)‖^2 := by
+    simpa only [mul_pow] using (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr (hreverse
+        (affineScalarDerivative p))
   have hgrad : ‖affineScalarDerivative p‖^2*volume.real (simplicialCell T.points) ≤
       R^2*(∫ x in simplicialCell T.points, ‖derivativeOneFiber (fderiv ℝ p x)‖^2) := by
     rw [hg]

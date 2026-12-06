@@ -5,14 +5,15 @@ public import Carleman.Weights.InterpolatedFrozenGraph
 /-! Original A2/A3 at one actual allowed weight. This package contains no
 graph or error conclusion. Positive and inverse weights are supplied separately
 when an adjoint argument needs both, as required by the manuscript. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V D : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hD : D ≤ sobolevSubspace d (2*m) ν S) (a : V → V → ℝ) (A : D →ₗ[ℝ] Lp ℝ 2 ν)
+  (hD : D ≤ sobolevSubspace d (2 * m) ν S) (a : V → V → ℝ) (A : D →ₗ[ℝ] Lp ℝ 2 ν)
 
 structure AllowedWeightData (ρ : SpatialProfile ν) (w : TimeWeight) (τ c C Ccomm : ℝ) : Prop where
   form_preserving : ∀ t (v : V), (ρ.multiplier w τ t).map (v : Lp ℝ 2 ν) ∈ V

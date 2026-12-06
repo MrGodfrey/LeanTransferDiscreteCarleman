@@ -6,7 +6,8 @@ public import Carleman.Weights.CoordinateDerivatives
 /-! The weak product rule specialized to the very same allowed exponential
 multiplier used by the transfer norms. Only the fixed profile derivative
 bound is input; the weight derivative and conjugation formula are proved. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 open scoped ContDiff
 namespace Carleman.SpatialProfile
@@ -17,6 +18,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (e : E) (M : ℝ) (hM : 0 ≤ M)
   (hb : ∀ᵐ x ∂ν, |fderiv ℝ ρ.value x e| ≤ M)
 
+@[expose]
 def directionalMultiplier : BoundedMultiplier ν where
   value x := fderiv ℝ ρ.value x e
   measurable := by
@@ -28,6 +30,7 @@ def directionalMultiplier : BoundedMultiplier ν where
   bound_nonneg := hM
   bounded := hb
 
+@[expose]
 def weightDirectionalMultiplier (w : TimeWeight) (τ t : ℝ) : BoundedMultiplier ν where
   value x := w.q t * fderiv ℝ ρ.value x e * (ρ.multiplier w τ t).value x
   measurable := ((ρ.directionalMultiplier hS hν hρ e M hM hb).measurable.const_mul _).mul

@@ -7,7 +7,8 @@ public import Carleman.Continuous.VariablePeriodicExistence
 The continuous state retains only a.e. domain membership, its H-valued weak
 derivative, and its periodic H traces. No time derivative of the step function
 or of the frozen multiplier is asserted. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -16,7 +17,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 namespace PeriodicWeakTrajectory
 variable (U : PeriodicWeakTrajectory g D A) (s : Orientation) (u : g.Sequence D)
 
-def domainError (t : ℝ) : D := U.domainValue t - s.extension g u t
+@[expose] def domainError (t : ℝ) : D := U.domainValue t - s.extension g u t
 
 theorem domainError_value_ae :
     (fun t => (U.domainError s u t : H)) =ᵐ[g.timeMeasure]

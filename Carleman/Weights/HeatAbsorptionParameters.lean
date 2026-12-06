@@ -3,7 +3,8 @@ module
 public import Carleman.Weights.HeatRemainderBound
 
 /-! Choosing the manuscript's beta and q threshold before all temporal data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 
 theorem exists_heat_absorption_parameters {m C : ℝ} (hm : 0 < m) (hC : 0 < C) :

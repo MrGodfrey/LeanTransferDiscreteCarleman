@@ -5,20 +5,22 @@ public import Carleman.Section4.EnergyEstimate
 
 /-! Aubin–Nitsche on the actual periodic Euler equations. The opposite
 Euler solution is constructed using Section 3, with the inverse weight. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section4
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} {hS : IsOpen S} {hν : ∀ᵐ x ∂ν, x ∈ S}
   (a : OriginalForm (m := m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
   {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   (r : Reconstruction a.V X) (A : X →ₗ[ℝ] X)
   (g : TimeGrid) (s : Orientation) (ρ : SpatialProfile ν) (w : TimeWeight)
   (L τ aE a0 ηA K : ℝ)
 
 /-- The L² half of original Lemma 4.1 for every actual pair of solutions. -/
+@[expose]
 def L2Estimate : Prop :=
   ∀ (f : g.Sequence (Lp ℝ 2 ν)) (u : g.Sequence a.model.domain) (z : g.Sequence X),
     a.model.eulerResidual g s (fun i => (L*w.nodes g i)^(2*m)) u = f →
@@ -55,14 +57,19 @@ theorem l2_estimate_of_energy {aE a0 ηA Cf Ke Kg : ℝ}
     (haE : 0 ≤ aE) (haE1 : aE ≤ 1) (ha0 : 0 ≤ a0) (hη : 0 ≤ ηA)
     (hCf : 0 ≤ Cf) (hKe : 0 ≤ Ke) (hKg : 0 ≤ Kg)
     (b : X →ₗ[ℝ] X →ₗ[ℝ] ℝ)
-    (hA : ∀ z v, inner ℝ (A z) v = a.scalarForm (r.R z) (r.R v)+b z v)
+    (hA : ∀ z v, inner ℝ (A z) v = a.scalarForm (r.R z) (r.R v) + b z v)
     (happ : WeightedApproximation hS hν a.sobolev hD a.domain_le r g ρ.neg w (-τ) aE a0)
-    (hform : ∀ i v z, |Reconstruction.spatialForm a.bilinearForm ((L*w.nodes g i)^(2*m)) v z| ≤
-      Cf*conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i)) (ρ.multiplier w τ (g.nodeTime i)) v*
-        conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i)) (ρ.neg.multiplier w (-τ) (g.nodeTime i)) z)
+    (hform : ∀ i v z, |Reconstruction.spatialForm a.bilinearForm ((L * w.nodes
+        g i) ^ (2 * m)) v z| ≤
+      Cf * conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i))
+        (ρ.multiplier w τ (g.nodeTime i)) v*
+        conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i))
+          (ρ.neg.multiplier w (-τ) (g.nodeTime i)) z)
     (hdef : ∀ i z v, |b z v| ≤
-      ηA*conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i)) (ρ.multiplier w τ (g.nodeTime i)) (r.R z)*
-        conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i)) (ρ.neg.multiplier w (-τ) (g.nodeTime i)) (r.R v))
+      ηA * conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i))
+        (ρ.multiplier w τ (g.nodeTime i)) (r.R z)*
+        conformingWeightedNorm hS hν a.sobolev (w.q (g.nodeTime i))
+          (ρ.neg.multiplier w (-τ) (g.nodeTime i)) (r.R v))
     (he : EnergyEstimate a r A g s ρ w L τ aE ηA Ke)
     (hg : Section3.EulerEstimate hS hν a.model hD g s w ρ L τ Kg)
     (hd : Section3.EulerEstimate hS hν a.model hD g s.opposite w ρ.neg L (-τ) Kg) :
@@ -80,7 +87,8 @@ theorem l2_estimate_of_energy {aE a0 ηA Cf Ke Kg : ℝ}
   have hreg : regularityNorm hS hν hD g ρ.neg w (-τ) Y ≤ Kg*g.l2Norm (ρ.nodeMap g w τ err) := by
     have hh := (hd k).2 Y hY
     rw [hk] at hh
-    have hn := g.l2Norm_nonneg (ρ.neg.nodeMap g w (-τ) (s.opposite.difference g (fun i => (Y i : Lp ℝ 2 ν))))
+    have hn := g.l2Norm_nonneg (ρ.neg.nodeMap g w (-τ) (s.opposite.difference g (fun i =>
+        (Y i : Lp ℝ 2 ν))))
     linarith only [hh,hn]
   have htime : g.l2Norm (ρ.nodeMap g w τ (s.difference g (fun i => (u i : Lp ℝ 2 ν)))) ≤
       Kg*g.l2Norm (ρ.nodeMap g w τ f) := by
@@ -91,10 +99,12 @@ theorem l2_estimate_of_energy {aE a0 ηA Cf Ke Kg : ℝ}
   have hb := spatial_duality_bound hS hν a.sobolev hD a.domain_le r g s ρ w τ
     a.bilinearForm (fun v z => a.symmetric _ _) A b hA
     (fun i => (L*w.nodes g i)^(2*m)) hCf haE ha0 hη happ hform hdef f u Y z
-    (fun i v => Reconstruction.spatial_continuous_test g s a.domain_le a.model.operator a.bilinearForm
+    (fun i v => Reconstruction.spatial_continuous_test g s a.domain_le a.model.operator
+        a.bilinearForm
       (fun u v => (a.operator_test u v).symm) _ f u (fun i => congrFun hu i) i v)
     hz
-    (fun i v => Reconstruction.spatial_continuous_test g s.opposite a.domain_le a.model.operator a.bilinearForm
+    (fun i v => Reconstruction.spatial_continuous_test g s.opposite a.domain_le a.model.operator
+        a.bilinearForm
       (fun u v => (a.operator_test u v).symm) _ k Y (fun i => congrFun hY i) i v)
   let F := g.l2Norm (ρ.nodeMap g w τ f)
   let E := g.l2Norm (ρ.nodeMap g w τ err)
@@ -108,7 +118,8 @@ theorem l2_estimate_of_energy {aE a0 ηA Cf Ke Kg : ℝ}
     (mul_le_mul_of_nonneg_left herr (mul_nonneg hCf haE)))
     (mul_le_mul_of_nonneg_left hstate (mul_nonneg hη (show (0:ℝ) ≤ m+1+aE by positivity)))
   have hbound' : a0*g.l2Norm (ρ.nodeMap g w τ (s.difference g (fun i => (u i : Lp ℝ 2 ν))))+
-      Cf*aE*energyNorm hS hν a.sobolev g ρ w τ (fun i => Submodule.inclusion a.domain_le (u i)-r.R (z i))+
+      Cf*aE*energyNorm hS hν a.sobolev g ρ w τ (fun i => Submodule.inclusion a.domain_le (u i)-r.R
+          (z i))+
       ηA*(m+1+aE)*energyNorm hS hν a.sobolev g ρ w τ (fun i => r.R (z i)) ≤
       (Kg+Cf*Ke+Ke*(m+2))*(a0+aE^2+ηA)*F :=
     hbound.trans (by

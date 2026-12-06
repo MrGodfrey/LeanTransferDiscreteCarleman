@@ -8,15 +8,18 @@ public import Carleman.Spatial.CoordinateFirstJet
 bounded open convex domain. The affine slope is the mean weak gradient and
 the residual has mean zero. No pointwise representative or boundary trace
 is assumed. Physical-face trace correction is a separate step. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def h2MeanAffine (u : WeakSobolevJet d 2 (volume.restrict S) S) :
     SpatialCoordinates d →ᵃ[ℝ] ℝ :=
   meanAffinePolynomial (WeakSobolevJet.value u) (coordinateFunctional (weakGradientMean u))
 
+@[expose]
 def h2AffineResidualCoordinates [IsFiniteMeasure (volume.restrict S)]
     (u : WeakSobolevJet d 2 (volume.restrict S) S) (i : Fin d) : Lp ℝ 2 (volume.restrict S) :=
   derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)-
@@ -31,6 +34,7 @@ theorem h2AffineResidual_weak [IsFiniteMeasure (volume.restrict S)]
   rw [h2MeanAffine,meanAffinePolynomial_derivative,coordinateFunctional_basis] at hp
   exact (WeakSobolevJet.field_weak_derivative u (0 : Fin 2) Sym.nil i).sub hp
 
+@[expose]
 def h2AffineResidual [IsFiniteMeasure (volume.restrict S)]
     (hb : Bornology.IsBounded S) (u : WeakSobolevJet d 2 (volume.restrict S) S) :
     WeakSobolevJet d 1 (volume.restrict S) S :=

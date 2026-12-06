@@ -3,16 +3,15 @@ module
 public import Carleman.Control.PivotWeakEnergyIdentity
 public import Mathlib.Analysis.ODE.Gronwall
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
 
 theorem continuous_volterra_nonneg_eq_zero {T C : ℝ} (hT : 0 < T) (hC : 0 ≤ C)
     {f : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 T)) (hn : ∀ t ∈ Icc 0 T, 0 ≤ f t)
-    (hb : ∀ t ∈ Icc 0 T, f t ≤ C*(∫ s in 0..t, f s)) :
+    (hb : ∀ t ∈ Icc 0 T, f t ≤ C * (∫ s in 0..t, f s)) :
     ∀ t ∈ Icc 0 T, f t=0 := by
   let g : TimeGrid := ⟨1,by decide,T,hT⟩
   have hperiod : g.period=T := by simp [g,TimeGrid.period]

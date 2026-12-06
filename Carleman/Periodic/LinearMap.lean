@@ -11,7 +11,8 @@ Both commutation identities use the existing differences with their original
 signs. There is no restriction on the sequence or on the real vector spaces.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman.TimeGrid
 

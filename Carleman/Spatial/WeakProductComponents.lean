@@ -6,7 +6,8 @@ public import Carleman.Spatial.DirichletDistribution
 
 /-! Actual coordinate product fields and test identities for the
 Dirichlet operator product rule. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff BigOperators
 namespace Carleman
@@ -22,7 +23,8 @@ theorem weakGradientPairing_coordinates (u v : WeakSobolevJet d 1 ν S) :
 theorem weakFirstProduct_component (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
     (w : BoundedMultiplier ν) (dw : Fin d → BoundedMultiplier ν)
     (hw : ContDiffOn ℝ ∞ w.value S)
-    (hdw : ∀ i, (dw i).value =ᵐ[ν] (fun x => fderiv ℝ w.value x (EuclideanSpace.basisFun (Fin d) ℝ i)))
+    (hdw : ∀ i, (dw i).value =ᵐ[ν]
+      (fun x => fderiv ℝ w.value x (EuclideanSpace.basisFun (Fin d) ℝ i)))
     (u : WeakSobolevJet d 1 ν S) (i : Fin d) :
     derivativeComponent (Sym.cons i Sym.nil)
       (WeakSobolevJet.field 1 (weakFirstProduct hS hν w dw hw hdw u)) =

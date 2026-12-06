@@ -5,12 +5,14 @@ public import Carleman.Spatial.ZeroExtensionLp
 
 /-! Actual restriction and zero extension between L2(Omega) and L2(omega).
 The adjoint and norm identities use a.e. classes, including null regions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] {ν : Measure Ω}
 
+@[expose]
 def restrictRegionLp (ω : Set Ω) (u : Lp E 2 ν) : Lp E 2 (ν.restrict ω) :=
   ((Lp.memLp u).mono_measure Measure.restrict_le_self).toLp u
 
@@ -24,6 +26,7 @@ theorem restrictRegionLp_norm_le (ω : Set Ω) (u : Lp E 2 ν) :
   rw [Lp.norm_def,Lp.norm_def,eLpNorm_congr_ae (restrictRegionLp_ae ω u)]
   exact ENNReal.toReal_mono (Lp.memLp u).ne (eLpNorm_mono_measure u Measure.restrict_le_self)
 
+@[expose]
 def restrictRegionLinear (ω : Set Ω) : Lp E 2 ν →ₗ[ℝ] Lp E 2 (ν.restrict ω) where
   toFun := restrictRegionLp ω
   map_add' u v := by
@@ -42,6 +45,7 @@ def restrictRegionLinear (ω : Set Ω) : Lp E 2 ν →ₗ[ℝ] Lp E 2 (ν.restri
     simp only [Pi.smul_apply] at h3 h4
     rw [h1,h4,h2,h3]
 
+@[expose]
 def restrictRegionCLM (ω : Set Ω) : Lp E 2 ν →L[ℝ] Lp E 2 (ν.restrict ω) :=
   (restrictRegionLinear ω).mkContinuous 1 (fun u => by
     change ‖restrictRegionLp ω u‖ ≤ 1*‖u‖

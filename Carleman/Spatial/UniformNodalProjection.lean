@@ -5,7 +5,8 @@ public import Carleman.Spatial.AllowedReciprocalWeight
 
 /-! Mesh-uniform projection stability for all four actual weights, conditional only
 on the still-explicit nodal representation and zero boundary nodal data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 

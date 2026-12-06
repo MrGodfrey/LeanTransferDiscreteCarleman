@@ -2,11 +2,13 @@ module
 
 public import Carleman.Control.ComplementaryHUM
 
-/-! The actual orthogonal complementary penalty, with constants independent of the retained subspace. -/
-@[expose] public noncomputable section
+/-! The actual orthogonal complementary penalty, with constants independent of the retained
+   subspace. -/
+public noncomputable section
+
 namespace Carleman.Physical
 
-def complementaryPenalty (ε L K : ℝ) : ℝ := ε*Real.sqrt (1+2*L^2*K^2)
+@[expose] def complementaryPenalty (ε L K : ℝ) : ℝ := ε*Real.sqrt (1+2*L^2*K^2)
 
 theorem complementaryPenalty_sq (ε L K : ℝ) :
     (complementaryPenalty ε L K)^2 = ε^2*(1+2*L^2*K^2) := by
@@ -20,7 +22,7 @@ variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteD
 
 theorem complementary_terminal_bound (R : X →L[ℝ] X) (F : Submodule ℝ X)
     (L K : ℝ) (hL : 0 ≤ L) (hK : 0 ≤ K)
-    (hR : ∀ x, ‖R x‖ ≤ L*‖x‖) (hrev : ∀ x ∈ F, ‖x‖ ≤ K*‖R x‖) (z : X) :
+    (hR : ∀ x, ‖R x‖ ≤ L * ‖x‖) (hrev : ∀ x ∈ F, ‖x‖ ≤ K * ‖R x‖) (z : X) :
     ‖z‖^2 ≤ 2*K^2*‖R z‖^2+(1+2*L^2*K^2)*‖Fᗮ.starProjection z‖^2 := by
   let p := F.starProjection z
   let q := Fᗮ.starProjection z
@@ -44,9 +46,9 @@ theorem complementary_terminal_bound (R : X →L[ℝ] X) (F : Submodule ℝ X)
 
 theorem complementary_observation_of_relaxed (R : X →L[ℝ] X) (O : X →L[ℝ] U)
     (F : Submodule ℝ X) (ε C0 L K : ℝ) (hC : 0 ≤ C0) (hL : 0 ≤ L) (hK : 0 ≤ K)
-    (hR : ∀ x, ‖R x‖ ≤ L*‖x‖) (hrev : ∀ x ∈ F, ‖x‖ ≤ K*‖R x‖)
-    (hobs : ∀ x, ‖R x‖^2 ≤ C0*(‖O x‖^2+ε^2*‖x‖^2))
-    (hbudget : 4*C0*ε^2*K^2 ≤ 1) (z : X) :
+    (hR : ∀ x, ‖R x‖ ≤ L * ‖x‖) (hrev : ∀ x ∈ F, ‖x‖ ≤ K * ‖R x‖)
+    (hobs : ∀ x, ‖R x‖ ^ 2 ≤ C0 * (‖O x‖ ^ 2 + ε ^ 2 * ‖x‖ ^ 2))
+    (hbudget : 4 * C0 * ε ^ 2 * K ^ 2 ≤ 1) (z : X) :
     ‖R z‖^2 ≤ 2*C0*(‖O z‖^2+(complementaryPenalty ε L K)^2*‖Fᗮ.starProjection z‖^2) := by
   have hz := complementary_terminal_bound R F L K hL hK hR hrev z
   have h1 := mul_le_mul_of_nonneg_left hz (mul_nonneg hC (sq_nonneg ε))

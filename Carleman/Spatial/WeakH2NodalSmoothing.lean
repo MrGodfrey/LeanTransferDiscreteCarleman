@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeakH2ClosureContinuous
 /-! One actual smooth sequence converges strongly in every original H²
 component and pointwise to any genuine closed-domain continuous representative.
 The representative is identified by uniqueness, not by an assumed smooth lift. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter Metric
 open scoped Topology ContDiff
 namespace Carleman
@@ -24,10 +25,12 @@ theorem WeakSobolevJet.exists_smooth_h2_pointwise_approximation
         (fun x => F n x-zeroExtendLp hS.measurableSet (WeakSobolevJet.value u) x)) atTop (𝓝 0)) ∧
       (∀ v : Fin 1 → Fin d, Tendsto (fun n => bochnerL2Norm (volume.restrict (closure S))
         (fun x => coordinateDerivative v (F n) x-
-          zeroExtendLp hS.measurableSet (derivativeComponent (Sym.cons (v 0) Sym.nil) (WeakSobolevJet.field 1 u)) x)) atTop (𝓝 0)) ∧
+          zeroExtendLp hS.measurableSet (derivativeComponent (Sym.cons (v 0) Sym.nil)
+              (WeakSobolevJet.field 1 u)) x)) atTop (𝓝 0)) ∧
       (∀ v : Fin 2 → Fin d, Tendsto (fun n => bochnerL2Norm (volume.restrict (closure S))
         (fun x => coordinateDerivative v (F n) x-
-          zeroExtendLp hS.measurableSet (derivativeComponent (Sym.cons (v 1) (Sym.cons (v 0) Sym.nil)) (WeakSobolevJet.field 2 u)) x)) atTop (𝓝 0)) := by
+          zeroExtendLp hS.measurableSet (derivativeComponent (Sym.cons (v 1) (Sym.cons
+              (v 0) Sym.nil)) (WeakSobolevJet.field 2 u)) x)) atTop (𝓝 0)) := by
   obtain ⟨φ,_,hs,ht₀,ht₁,ht₂⟩ := WeakSobolevJet.inward_mollification_strong_h2 hS hc hb ha u
   let w := zeroExtendLp hS.measurableSet (WeakSobolevJet.value u)
   let F := inwardMollification a φ w

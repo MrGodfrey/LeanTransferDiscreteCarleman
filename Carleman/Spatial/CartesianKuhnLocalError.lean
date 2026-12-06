@@ -4,8 +4,8 @@ public import Carleman.Spatial.CartesianKuhnErrorStability
 
 /-! The actual Q_h has the unweighted local h² value/weak-gradient error
 estimate for every original H²∩H¹₀ state, including physical boundary cells. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 3200000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -20,7 +20,8 @@ theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
       let μK := volume.restrict (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)
       let e := cartesianKuhnErrorJet o δ hδ N (WeakSobolevJet.truncate (by omega : 1 ≤ 2) u)
       bochnerL2Norm μK (WeakSobolevJet.value e)+h*bochnerL2Norm μK (WeakSobolevJet.field 1 e) ≤
-        C*h^2*bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i)) (WeakSobolevJet.field 2 u) := by
+        C*h^2*bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
+          (WeakSobolevJet.field 2 u) := by
   obtain ⟨A,hA,hstab⟩ := cartesianKuhnErrorJet_local_stability (d+1) κ (by linarith)
   obtain ⟨B,hB,hlocal⟩ := cartesianKuhn_h2_local_reproduced_affine d κ hκ
   refine ⟨A*B,mul_pos hA hB,?_⟩
@@ -35,19 +36,24 @@ theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
   let U := WeakSobolevJet.truncate (by omega : 1 ≤ 2) u
   obtain ⟨q,hq⟩ := affineCoefficientPolynomial_surjective p
   let P := affineBoxJet o (fun j => o j+(N j:ℝ)*δ j) q
-  have hP : WeakSobolevJet.value P=boundedAffineLp (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j)) p := by
+  have hP : WeakSobolevJet.value P=boundedAffineLp (openCoordinateBox_isBounded o (fun j
+      => o j+(N j:ℝ)*δ j)) p := by
     rw [affineBoxJet_value]
-    change boundedAffineLp (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j)) (affineCoefficientPolynomial q)=_
+    change boundedAffineLp (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j))
+      (affineCoefficientPolynomial q)=_
     rw [hq]
   have hPae : WeakSobolevJet.value P =ᵐ[volume.restrict S] p := by
     rw [hP]
     exact boundedAffineLp_ae (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j)) p
   have hKS : μK ≤ volume.restrict S := (cartesianKuhnPartition o δ hδ N).cell_measure_le_domain
     (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _) i
-  have hPrep : WeakSobolevJet.value P =ᵐ[μK] cartesianKuhnProjection o δ hδ N (WeakSobolevJet.value P) := by
+  have hPrep : WeakSobolevJet.value P =ᵐ[μK] cartesianKuhnProjection o δ hδ N
+      (WeakSobolevJet.value P) := by
     rw [hP]
-    filter_upwards [(boundedAffineLp_ae (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j)) p).filter_mono
-      (ae_mono hKS),ae_restrict_mem (simplicialCell_measurable (cartesianFiniteSimplex o δ hδ N i).points)] with x hx hy
+    filter_upwards [(boundedAffineLp_ae (openCoordinateBox_isBounded o (fun j
+        => o j+(N j:ℝ)*δ j)) p).filter_mono
+      (ae_mono hKS),ae_restrict_mem (simplicialCell_measurable
+          (cartesianFiniteSimplex o δ hδ N i).points)] with x hx hy
     exact hx.trans (hrep x hy).symm
   have hTS : T ⊆ S := by
     change openCoordinateBox a b ⊆ S
@@ -62,11 +68,13 @@ theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
     rfl
   have hjet : WeakSobolevJet.restrictSubdomain hTS (U-P)=r :=
     WeakSobolevJet.restrictSubdomain_eq_of_value_ae hTS (openCoordinateBox_isOpen a b) (U-P) r hres
-  have hv : bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i)) (WeakSobolevJet.value (U-P))=
+  have hv : bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
+    (WeakSobolevJet.value (U-P))=
       ‖WeakSobolevJet.value r‖ := by
     rw [cartesianClippedPatch_eq_box]
     exact (bochnerL2Norm_congr_ae hres).trans (bochnerL2Norm_coe _)
-  have hg : bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i)) (WeakSobolevJet.field 1 (U-P))=
+  have hg : bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
+    (WeakSobolevJet.field 1 (U-P))=
       ‖WeakSobolevJet.field 1 r‖ := by
     rw [cartesianClippedPatch_eq_box]
     have hhg : subdomainLp hTS (WeakSobolevJet.field 1 (U-P))=WeakSobolevJet.field 1 r :=
@@ -82,7 +90,8 @@ theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
   rw [hv,hg] at hs
   calc
     _ ≤ A*(‖WeakSobolevJet.value r‖+h*‖WeakSobolevJet.field 1 r‖) := hs
-    _ ≤ A*(B*h^2*bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i)) (WeakSobolevJet.field 2 u)) :=
+    _ ≤ A*(B*h^2*bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
+      (WeakSobolevJet.field 2 u)) :=
       mul_le_mul_of_nonneg_left he hA.le
     _ = _ := by ring
 

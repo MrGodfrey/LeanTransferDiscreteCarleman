@@ -6,12 +6,14 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-! Vector-valued L² testing uses actual scalar test functions. It is a
 continuous Hilbert pairing, so weak derivative identities pass to limits. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {α H : Type*} [MeasurableSpace α] (μ : Measure α)
   [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
+@[expose]
 def scalarTensor (φ : Lp ℝ 2 μ) : H →L[ℝ] Lp H 2 μ :=
   ((ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] H →L[ℝ] H).flip.compLpL₂ 2 μ).flip φ
 

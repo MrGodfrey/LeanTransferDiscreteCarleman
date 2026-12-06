@@ -4,7 +4,8 @@ public import Carleman.Control.ConformingInterpolation
 
 /-! Actual first weak derivatives and the mesh-weight inverse/interpolation
 budgets used in the heat (m=1) realization. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -12,6 +13,7 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d 1 ν S)
 
+@[expose]
 def conformingHeatGradient (σ : BoundedMultiplier ν) (v : V) : ℝ :=
   σ.seminorm (WeakSobolevJet.field 1 (domainSobolevJet hS hν hV v))
 
@@ -52,7 +54,7 @@ theorem conformingHeatNorm_le_auxiliary {q : ℝ} (hq : 0 < q)
 theorem conformingHeatInverse_of_gradient {q : ℝ} (hq : 0 < q)
     (σ ζ : BoundedMultiplier ν) (hζ : ∀ᵐ x ∂ν, q*|σ.value x| ≤ |ζ.value x|)
     (CI : ℝ) (v : V)
-    (hinv : conformingHeatGradient hS hν hV σ v ≤ CI*ζ.seminorm (v : Lp ℝ 2 ν)) :
+    (hinv : conformingHeatGradient hS hν hV σ v ≤ CI * ζ.seminorm (v : Lp ℝ 2 ν)) :
     conformingWeightedNorm hS hν hV q σ v ≤ (1+CI)*ζ.seminorm (v : Lp ℝ 2 ν) := by
   apply (conformingHeatNorm_le_auxiliary hS hν hV hq σ ζ hζ v).trans
   linarith only [hinv]

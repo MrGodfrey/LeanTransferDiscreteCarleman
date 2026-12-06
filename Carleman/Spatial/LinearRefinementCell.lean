@@ -11,18 +11,19 @@ public import Mathlib.Tactic.NormNum
 
 /-! Exact cell mass and edge energy of linear interpolation on a uniformly
 refined interval. The coefficient twelve is independent of the refinement. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 
-def linearRefinementValue (m : ℕ) (a b : ℝ) (k : ℕ) : ℝ :=
+@[expose] def linearRefinementValue (m : ℕ) (a b : ℝ) (k : ℕ) : ℝ :=
   a+(k:ℝ)/(m:ℝ)*(b-a)
 
-def linearRefinementMass (m : ℕ) (a b : ℝ) : ℝ :=
+@[expose] def linearRefinementMass (m : ℕ) (a b : ℝ) : ℝ :=
   ∑ k ∈ Finset.range m, ((linearRefinementValue m a b k)^2+
     (linearRefinementValue m a b (k+1))^2)/2
 
-def linearRefinementEnergy (m : ℕ) (a b : ℝ) : ℝ :=
+@[expose] def linearRefinementEnergy (m : ℕ) (a b : ℝ) : ℝ :=
   ∑ k ∈ Finset.range m, (linearRefinementValue m a b (k+1)-linearRefinementValue m a b k)^2
 
 theorem sum_affine_sq (n : ℕ) (a b : ℝ) :
@@ -54,7 +55,8 @@ theorem linearRefinementMass_eq (m : ℕ) (hm : 0 < m) (a b : ℝ) :
 theorem linearRefinementEnergy_eq (m : ℕ) (hm : 0 < m) (a b : ℝ) :
     linearRefinementEnergy m a b = (b-a)^2/(m:ℝ) := by
   have hm0 : (m:ℝ) ≠ 0 := by exact_mod_cast hm.ne'
-  have he (k : ℕ) : linearRefinementValue m a b (k+1)-linearRefinementValue m a b k = (b-a)/(m:ℝ) := by
+  have he (k : ℕ) : linearRefinementValue m a b (k+1)-linearRefinementValue m a b k =
+    (b-a)/(m:ℝ) := by
     unfold linearRefinementValue
     push_cast
     ring

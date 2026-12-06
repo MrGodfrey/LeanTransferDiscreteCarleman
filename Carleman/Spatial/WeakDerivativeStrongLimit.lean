@@ -6,14 +6,15 @@ public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 
 /-! Genuine distributional identities pass to actual L² limits. Smooth
 functions supply these identities by integration by parts against every test. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
 
 theorem memLp_toLp_tendsto_of_L2_error {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
     {f : Ω → ℝ} {F : ℕ → Ω → ℝ} (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
-    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x-f x)) atTop (𝓝 0)) :
+    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x - f x)) atTop (𝓝 0)) :
     Tendsto (fun n => (hF n).toLp (F n)) atTop (𝓝 (hf.toLp f)) := by
   apply tendsto_iff_norm_sub_tendsto_zero.mpr
   have he (n : ℕ) : ‖(hF n).toLp (F n)-hf.toLp f‖ =
@@ -29,15 +30,16 @@ theorem IsWeakSpatialDerivative.of_strong_function_limits {d : ℕ}
     (hf : MemLp f 2 ν) (hg : MemLp g 2 ν)
     (hF : ∀ n, MemLp (F n) 2 ν) (hG : ∀ n, MemLp (G n) 2 ν)
     (hw : ∀ n, IsWeakSpatialDerivative ν S e ((hF n).toLp (F n)) ((hG n).toLp (G n)))
-    (htf : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x-f x)) atTop (𝓝 0))
-    (htg : Tendsto (fun n => bochnerL2Norm ν (fun x => G n x-g x)) atTop (𝓝 0)) :
+    (htf : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x - f x)) atTop (𝓝 0))
+    (htg : Tendsto (fun n => bochnerL2Norm ν (fun x => G n x - g x)) atTop (𝓝 0)) :
     IsWeakSpatialDerivative ν S e (hf.toLp f) (hg.toLp g) := by
   intro φ
   have htf' := memLp_toLp_tendsto_of_L2_error hf hF htf
   have htg' := memLp_toLp_tendsto_of_L2_error hg hG htg
   have hc : IsClosed {p : Lp ℝ 2 ν × Lp ℝ 2 ν |
       inner ℝ p.1 (φ.derivativeLp ν e) = -inner ℝ p.2 (φ.toLp ν)} :=
-    isClosed_eq (continuous_fst.inner continuous_const) ((continuous_snd.inner continuous_const).neg)
+    isClosed_eq (continuous_fst.inner continuous_const)
+      ((continuous_snd.inner continuous_const).neg)
   exact hc.mem_of_tendsto (htf'.prodMk_nhds htg') (Eventually.of_forall fun n => hw n φ)
 
 theorem weakSpatialDerivative_of_contDiff {d : ℕ} {f : SpatialCoordinates d → ℝ}

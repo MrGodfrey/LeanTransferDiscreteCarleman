@@ -5,12 +5,12 @@ public import Carleman.Geometry.CoordinateBoxChart
 
 /-! Positive coordinate boxes have genuine local Lipschitz graph charts,
 including corners where several faces are simultaneously active. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1000000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
-theorem openCoordinateBox_bounded_lipschitz {d : ℕ} (lo hi : Fin (d+1) → ℝ)
+theorem openCoordinateBox_bounded_lipschitz {d : ℕ} (lo hi : Fin (d + 1) → ℝ)
     (hpos : ∀ i, lo i < hi i) :
     IsBoundedLipschitzDomain (openCoordinateBox lo hi) (SpatialCoordinates d) := by
   let ℓ : Fin (d+1) × Bool → SpatialCoordinates (d+1) →L[ℝ] ℝ :=

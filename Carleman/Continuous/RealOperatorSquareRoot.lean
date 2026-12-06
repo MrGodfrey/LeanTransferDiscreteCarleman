@@ -6,11 +6,13 @@ public import Mathlib.Topology.Order.MonotoneConvergence
 public import Mathlib.Topology.MetricSpace.Cauchy
 /-! A norm-convergent real Banach algebra iteration constructs positive square roots
 on arbitrary real Hilbert spaces, without a complex functional-calculus assumption. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Filter Set
 open scoped Topology
 namespace Carleman
 
+@[expose]
 def sqrtScalarIter : ℕ → ℝ
   | 0 => 0
   | n+1 => (1+(sqrtScalarIter n)^2)/2
@@ -29,7 +31,8 @@ theorem sqrtScalarIter_monotone : Monotone sqrtScalarIter := by
   nlinarith [sq_nonneg (sqrtScalarIter n-1)]
 
 theorem sqrtScalarIter_tendsto : Tendsto sqrtScalarIter atTop (𝓝 1) := by
-  have hb : BddAbove (range sqrtScalarIter) := ⟨1,by rintro _ ⟨n,rfl⟩; exact (sqrtScalarIter_bounds n).2⟩
+  have hb : BddAbove (range sqrtScalarIter) :=
+    ⟨1,by rintro _ ⟨n,rfl⟩; exact (sqrtScalarIter_bounds n).2⟩
   have ht := tendsto_atTop_ciSup sqrtScalarIter_monotone hb
   have hs : Tendsto (fun n => sqrtScalarIter (n+1)) atTop (𝓝 (⨆ n, sqrtScalarIter n)) :=
     ht.comp (tendsto_add_atTop_nat 1)
@@ -40,6 +43,7 @@ theorem sqrtScalarIter_tendsto : Tendsto sqrtScalarIter atTop (𝓝 1) := by
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
 
+@[expose]
 def sqrtComplementIter (X : A) : ℕ → A
   | 0 => 0
   | n+1 => (1/2:ℝ) • (X+sqrtComplementIter X n*sqrtComplementIter X n)
@@ -60,7 +64,9 @@ theorem sqrtComplementIter_norm (X : A) (hX : ‖X‖ ≤ 1) (n : ℕ) :
 theorem sqrtComplementIter_dist (X : A) (hX : ‖X‖ ≤ 1) (n m : ℕ) :
     ‖sqrtComplementIter X n-sqrtComplementIter X m‖ ≤ |sqrtScalarIter n-sqrtScalarIter m| := by
   induction n generalizing m with
-  | zero => simpa only [sqrtComplementIter,sqrtScalarIter,zero_sub,norm_neg,abs_neg,abs_of_nonneg (sqrtScalarIter_bounds m).1] using sqrtComplementIter_norm X hX m
+  | zero =>
+    simpa only [sqrtComplementIter, sqrtScalarIter, zero_sub, norm_neg, abs_neg,
+      abs_of_nonneg (sqrtScalarIter_bounds m).1] using sqrtComplementIter_norm X hX m
   | succ n ih =>
     cases m with
     | zero =>
@@ -123,7 +129,7 @@ theorem sqrtComplementIter_exists_limit (X : A) (hX : ‖X‖ ≤ 1) :
 
 omit [CompleteSpace A] in
 theorem sqrtComplementIter_limit_square (X P : A)
-    (hP : P=(1/2:ℝ) • (X+P*P)) : (1-P)*(1-P)=1-X := by
+    (hP : P = (1 / 2 : ℝ) • (X + P * P)) : (1-P)*(1-P)=1-X := by
   have htwo := congrArg (fun z : A => (2:ℝ) • z) hP
   have he : P+P=X+P*P := by
     simpa only [smul_smul,show (2:ℝ)*(1/2)=1 by norm_num,one_smul,two_smul] using htwo
@@ -144,7 +150,8 @@ theorem sqrtComplementIter_selfAdjoint (X : H →L[ℝ] H) (hX : IsSelfAdjoint X
 theorem positive_contraction_complement_norm (R : H →L[ℝ] H)
     (hR : R.IsPositive) (hn : ‖R‖ ≤ 1) : ‖1-R‖ ≤ 1 := by
   have hs : (1-R).IsSymmetric :=
-    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp ((IsSelfAdjoint.one (H →L[ℝ] H)).sub hR.isSelfAdjoint)
+    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp ((IsSelfAdjoint.one
+        (H →L[ℝ] H)).sub hR.isSelfAdjoint)
   rw [(1-R).norm_eq_iSup_rayleighQuotient hs]
   apply ciSup_le
   intro x
@@ -165,7 +172,8 @@ theorem positive_contraction_complement_norm (R : H →L[ℝ] H)
 theorem positive_contraction_exists_sqrt (R : H →L[ℝ] H)
     (hR : R.IsPositive) (hn : ‖R‖ ≤ 1) :
     ∃ B : H →L[ℝ] H, B.IsPositive ∧ B*B=R := by
-  obtain ⟨P,hP,hPn,hfix⟩ := sqrtComplementIter_exists_limit (1-R) (positive_contraction_complement_norm R hR hn)
+  obtain ⟨P,hP,hPn,hfix⟩ :=
+    sqrtComplementIter_exists_limit (1-R) (positive_contraction_complement_norm R hR hn)
   have hsX : IsSelfAdjoint (1-R) := (IsSelfAdjoint.one (H →L[ℝ] H)).sub hR.isSelfAdjoint
   have hsP : IsSelfAdjoint P := by
     apply (isClosed_eq continuous_star continuous_id).mem_of_tendsto hP
@@ -193,6 +201,7 @@ theorem positive_exists_sqrt (R : H →L[ℝ] H) (hR : R.IsPositive) :
     exact (inv_mul_le_one₀ hK).mpr (le_max_right _ _)
   obtain ⟨B,hB,hBB⟩ := positive_contraction_exists_sqrt (K⁻¹ • R) (hR.smul_of_nonneg hKi) hnorm
   refine ⟨Real.sqrt K • B,hB.smul_of_nonneg (Real.sqrt_nonneg K),?_⟩
-  rw [smul_mul_smul_comm,hBB,Real.mul_self_sqrt hK.le,smul_smul,mul_inv_cancel₀ (ne_of_gt hK),one_smul]
+  rw [smul_mul_smul_comm,hBB,Real.mul_self_sqrt hK.le,smul_smul,mul_inv_cancel₀ (ne_of_gt hK),
+      one_smul]
 
 end Carleman

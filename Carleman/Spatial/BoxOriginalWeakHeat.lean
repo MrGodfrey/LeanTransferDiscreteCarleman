@@ -3,17 +3,17 @@ module
 public import Carleman.Spatial.BoxIntervalWeakHeat
 public import Carleman.Spatial.WeakTrajectoryHeatEnergies
 
-/-! The box estimate stated directly for every original weak trajectory and original C² interval weight. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+/-! The box estimate stated directly for every original weak trajectory and original C² interval
+   weight. -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-theorem box_original_weak_C2_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_original_weak_C2_heat_both_signs (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc C : ℝ), c ∈ W ∧ ∃ hl : 1 ≤ l,
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
@@ -30,7 +30,8 @@ theorem box_original_weak_C2_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : �
       ∀ ε : ℝ, (ε=1 ∨ ε=-1) →
       let B := (boundedDirichletOriginalForm (openCoordinateBox_isOpen a b) (Nat.zero_lt_succ d)
         (openCoordinateBox_isBounded a b)).model
-      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox a b)) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox a b)) c
+          (zero_le_one.trans hl)
       ∀ u : PeriodicWeakTrajectory g B.domain B.operator,
         timeSq g q 3 (fun t => (ρ.expMultiplier (q t)).seminorm) u.value+
           timeSq g q 1 (fun t => (ρ.expMultiplier (q t)).seminorm)

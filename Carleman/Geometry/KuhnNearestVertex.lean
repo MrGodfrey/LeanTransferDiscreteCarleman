@@ -4,7 +4,8 @@ public import Carleman.Geometry.KuhnOrderedCell
 public import Mathlib.Order.Interval.Finset.Fin
 
 /-! Coordinate rounding inside a Kuhn simplex selects one of that same simplex's vertices. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -42,7 +43,7 @@ theorem antitone_threshold_cut (a : Fin d → ℝ) (ha : Antitone a) (c : ℝ) :
     omega
 
 theorem kuhnOrderedCube_nearest_vertex (x : SpatialCoordinates d) (hx : x ∈ kuhnOrderedCube d)
-    (hne : ∀ j, x j ≠ (1:ℝ)/2) :
+    (hne : ∀ j, x j ≠ (1 : ℝ) / 2) :
     ∃ k : Fin (d+1), ∀ j, |x j-(kuhnReferenceSimplex d).points k j| < (1:ℝ)/2 := by
   obtain ⟨k,hk⟩ := antitone_threshold_cut x hx.2 ((1:ℝ)/2)
   refine ⟨k,?_⟩
@@ -58,7 +59,7 @@ theorem kuhnOrderedCube_nearest_vertex (x : SpatialCoordinates d) (hx : x ∈ ku
 theorem cartesianKuhnSimplex_nearest_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) {x : SpatialCoordinates d}
     (hx : x ∈ simplicialCell (cartesianKuhnSimplex o δ hδ z π).points)
-    (hne : ∀ j, x j ≠ o j+((z j:ℝ)+(1:ℝ)/2)*δ j) :
+    (hne : ∀ j, x j ≠ o j + ((z j : ℝ) + (1 : ℝ) / 2) * δ j) :
     ∃ k : Fin (d+1), ∀ j,
       |x j-(cartesianKuhnSimplex o δ hδ z π).points k j| < δ j/2 := by
   rw [cartesianKuhnSimplex_cell_eq_chart] at hx

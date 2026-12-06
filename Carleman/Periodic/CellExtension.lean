@@ -11,16 +11,17 @@ existing `TimeGrid.Index`; no second sequence or difference interface is used.
 `D₊` uses the right endpoint (ceiling); `D₋` uses the left endpoint (floor).
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman.TimeGrid
 
 variable (g : Carleman.TimeGrid) {E : Type*}
 
-noncomputable def extensionPlus (u : g.Sequence E) (t : ℝ) : E :=
+@[expose] noncomputable def extensionPlus (u : g.Sequence E) (t : ℝ) : E :=
   u (Fin.intCast ⌈t / g.dt⌉)
 
-noncomputable def extensionMinus (u : g.Sequence E) (t : ℝ) : E :=
+@[expose] noncomputable def extensionMinus (u : g.Sequence E) (t : ℝ) : E :=
   u (Fin.intCast ⌊t / g.dt⌋)
 
 theorem extensionPlus_on_cell (u : g.Sequence E) (n : ℤ) (t : ℝ)

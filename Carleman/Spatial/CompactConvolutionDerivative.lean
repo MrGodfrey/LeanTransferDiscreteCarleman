@@ -4,7 +4,8 @@ public import Carleman.Spatial.CompactConvolution
 
 /-! Actual Frechet derivatives of mollified compact Lipschitz functions are
 the convolutions of their genuine a.e. derivative fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Convolution NNReal
 namespace Carleman

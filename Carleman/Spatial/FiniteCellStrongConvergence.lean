@@ -6,8 +6,8 @@ public import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-! Actual cell averages converge strongly when their diameter and uncovered measure vanish. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BoundedContinuousFunction Topology
 namespace Carleman
@@ -17,7 +17,7 @@ variable {Ω : Type*} [MetricSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω]
   (K : ∀ n, ι n → Set Ω) (hK : ∀ n i, MeasurableSet (K n i))
   (mass : ℕ → ℝ) (hm : ∀ n, 0 < mass n)
   (hdis : ∀ n, Pairwise fun i j => Disjoint (K n i) (K n j))
-  (hvol : ∀ n i, ν.real (K n i)=mass n)
+  (hvol : ∀ n i, ν.real (K n i) = mass n)
   (A : Set Ω) (hA : IsCompact A) (p : ∀ n, ι n → Ω)
   (hp : ∀ n i, p n i ∈ A) (hinc : ∀ n i, K n i ⊆ A)
   (r : ℕ → ℝ) (hr : Tendsto r atTop (𝓝 0))
@@ -35,7 +35,8 @@ theorem finiteCell_continuous_residual_tendsto (f : Ω →ᵇ ℝ) :
   let u := BoundedContinuousFunction.toLp 2 ν ℝ f
   let V := ν.real univ
   have hV : 0 ≤ V := measureReal_nonneg
-  have huc := Metric.uniformContinuousOn_iff.mp (hA.uniformContinuousOn_of_continuous f.continuous.continuousOn)
+  have huc := Metric.uniformContinuousOn_iff.mp (hA.uniformContinuousOn_of_continuous
+      f.continuous.continuousOn)
   have hweighted := (tendsto_const_nhds (x := ‖f‖^2)).mul hstrip
   rw [mul_zero] at hweighted
   apply Metric.tendsto_nhds.mpr
@@ -63,7 +64,8 @@ theorem finiteCell_continuous_residual_tendsto (f : Ω →ᵇ ℝ) :
   have hvbound : η^2*V ≤ ε^2/2 := by nlinarith [sq_nonneg η]
   rw [Real.dist_eq,sub_zero,abs_of_nonneg (norm_nonneg _)]
   change ‖u-finiteCellIsometry (K n) (hK n) (hm n) (hdis n) (hvol n)
-    ((finiteCellIsometry (K n) (hK n) (hm n) (hdis n) (hvol n)).toContinuousLinearMap.adjoint u)‖ < ε
+    ((finiteCellIsometry (K n) (hK n) (hm n) (hdis n)
+      (hvol n)).toContinuousLinearMap.adjoint u)‖ < ε
   change _ ≤ η^2*V+_ at he
   nlinarith [norm_nonneg (u-finiteCellIsometry (K n) (hK n) (hm n) (hdis n) (hvol n)
     ((finiteCellIsometry (K n) (hK n) (hm n) (hdis n) (hvol n)).toContinuousLinearMap.adjoint u))]
@@ -77,6 +79,7 @@ theorem finiteCell_average_strong_convergence (u : Lp ℝ 2 ν) :
     (fun n => finiteCellIsometry (K n) (hK n) (hm n) (hdis n) (hvol n))
     (BoundedContinuousFunction.toLp 2 ν ℝ)
     (BoundedContinuousFunction.toLp_denseRange ℝ ν ℝ (by norm_num))
-  exact finiteCell_continuous_residual_tendsto K hK mass hm hdis hvol A hA p hp hinc r hr hdist hstrip
+  exact finiteCell_continuous_residual_tendsto K hK mass hm hdis hvol A hA p hp hinc r hr hdist
+      hstrip
 
 end Carleman

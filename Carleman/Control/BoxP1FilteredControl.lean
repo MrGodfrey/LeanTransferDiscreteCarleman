@@ -4,21 +4,20 @@ public import Carleman.Control.BoxP1PhysicalControl
 public import Carleman.Control.FilterPenaltyBound
 
 /-! Terminal-filtered observability and actual regional filtered controls for the full P1 spaces. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 12000000
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_p1_filtered_observation_control (hdim : d+1 ≤ 3)
-    (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {ω : Set (SpatialCoordinates (d+1))} (hω : IsOpen ω) (hne : ω.Nonempty)
+theorem box_p1_filtered_observation_control (hdim : d + 1 ≤ 3)
+    (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
     (hωS : ω ⊆ openCoordinateBox lo hi)
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
-    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d+1)) :
+    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1)) :
     let S := openCoordinateBox lo hi
     let a := boundedDirichletOriginalForm (openCoordinateBox_isOpen lo hi) (Nat.zero_lt_succ d)
       (openCoordinateBox_isBounded lo hi)
@@ -44,7 +43,8 @@ theorem box_p1_filtered_observation_control (hdim : d+1 ≤ 3)
       ∀ (θ : ℝ) (F : Submodule ℝ ↥(M.conformingSpace (dirichletSubspace S))),
         T*filterRayleigh (galerkinStiffness a X hX) F ≤ θ*d0*Smax →
         Mbound*T+Mbound^2*T^2/2+Real.log (4*C0)/2 ≤ (1-θ)*d0*Smax →
-        PhysicalFilteredObservationControl g (fun i => galerkinStiffness a X hX+conformingPotential X (b i))
+        PhysicalFilteredObservationControl g (fun i => galerkinStiffness a X hX+conformingPotential
+            X (b i))
           (conformingRegionControl X ω) C0 θ d0 Smax F := by
   let S := openCoordinateBox lo hi
   dsimp only
@@ -70,7 +70,8 @@ theorem box_p1_filtered_observation_control (hdim : d+1 ≤ 3)
   have hrelax := (hdata ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hmesh
     g hgT hdt hS hmeshS hsmall hdtT b hb).1
   have ho (z : Fin (g.steps+1) → X)
-      (hz : AdjointEquation g.dt (fun i => galerkinStiffness a X hX+conformingPotential X (b i)) z) :
+      (hz : AdjointEquation g.dt (fun i => galerkinStiffness a X hX+conformingPotential X (b i)) z)
+        :
       ‖z 0‖^2 ≤ C0*((g.dt*∑ i : Fin g.steps,
         ‖(conformingRegionControl X ω).adjoint (z i.castSucc)‖^2)+
         Real.exp (-2*d0*Smax)*‖z (Fin.last g.steps)‖^2) := by
@@ -84,7 +85,8 @@ theorem box_p1_filtered_observation_control (hdim : d+1 ≤ 3)
     simpa only [hgT] using hgap
   refine ⟨?_,?_⟩
   · exact filtered_observation_of_relaxed g Mbound θ d0 Smax C0 hMb hsmall hC0
-      (galerkinStiffness a X hX) (galerkinStiffness_symmetric a X hX) (galerkinStiffness_nonneg a X hX)
+      (galerkinStiffness a X hX) (galerkinStiffness_symmetric a X hX)
+        (galerkinStiffness_nonneg a X hX)
       (fun i => conformingPotential X (b i)) (fun i => conformingPotential_symmetric X (b i))
       (fun i => (conformingPotential_norm X (b i)).trans (hb i)) (conformingRegionControl X ω)
       ho F hΛg hgapg
@@ -104,7 +106,8 @@ theorem box_p1_filtered_observation_control (hdim : d+1 ≤ 3)
     have h2 := mul_le_mul_of_nonneg_right
       (filter_terminal_constant_budget T Mbound C0 (zero_le_one.trans hC0) hbudget)
       (mul_nonneg (Real.exp_pos (-(1-θ)*d0*Smax)).le (norm_nonneg y0))
-    change Real.sqrt (2*C0)*(Real.sqrt (1+2*(Real.exp (2*Mbound*T))^2)*Real.exp (Mbound*T+Mbound^2*T^2/2))*
+    change Real.sqrt (2*C0)*(Real.sqrt (1+2*(Real.exp (2*Mbound*T))^2)*Real.exp
+        (Mbound*T+Mbound^2*T^2/2))*
       (Real.exp (-(1-θ)*d0*Smax)*‖y0‖) ≤ _ at h2
     nlinarith only [hterm,h1,h2]
 

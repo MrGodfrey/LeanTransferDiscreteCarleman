@@ -3,10 +3,10 @@ module
 public import Carleman.Spatial.BochnerBoxIntegral
 public import Carleman.Spatial.PeriodicClassicalRepresentatives
 
-/-! The same smooth representative identifies all four actual heat energies with manuscript integrals. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+/-! The same smooth representative identifies all four actual heat energies
+   with manuscript integrals. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff
 namespace Carleman
@@ -29,7 +29,8 @@ theorem smooth_oriented_heat_continuous (ε : ℝ) {F : (ℝ × SpatialCoordinat
     rw [spaceTime_timeD hF tx.1 tx.2,spaceTime_directionalLap hF tx.1 tx.2]
     rfl
   rw [he]
-  exact (continuous_const.mul (smoothD_contDiff hF _).continuous).sub (directionalLap_contDiff _ hF).continuous
+  exact (continuous_const.mul (smoothD_contDiff hF _).continuous).sub
+      (directionalLap_contDiff _ hF).continuous
 
 variable (a b : Fin d → ℝ) (hd : 0 < d) (g : TimeGrid)
   (ρ : SpatialProfile (volume.restrict (openCoordinateBox a b))) (w : TimeWeight)
@@ -55,15 +56,18 @@ theorem dirichletHeatLeft_eq_boxIntegral :
       filter_upwards [ht] with x hx
       simp only [hx,Real.norm_eq_abs,sq_abs,Pi.pow_apply])
   have hgrad := timeSq_eq_boxTimeIntegral_of_continuous a b g ρ w 1 hq hρ
-    (dirichletPeriodicGradient (openCoordinateBox_isOpen a b) hd (openCoordinateBox_isBounded a b) g p)
+    (dirichletPeriodicGradient (openCoordinateBox_isOpen a b) hd
+        (openCoordinateBox_isBounded a b) g p)
     (smooth_spatial_gradient_sq_continuous hF)
     (dirichletPeriodicGradient_smooth_norm (openCoordinateBox_isOpen a b) hd
       (openCoordinateBox_isBounded a b) g p hF htrace)
   unfold dirichletHeatLeft
-  simpa only [Nat.cast_ofNat,Nat.cast_one,pow_one,Pi.pow_apply] using congrArg₂ (fun x y : ℝ => x+y) hzero hgrad
+  simpa only [Nat.cast_ofNat,Nat.cast_one,pow_one,Pi.pow_apply] using congrArg₂ (fun x y : ℝ
+      => x+y) hzero hgrad
 
 include hq hρ hF htrace in
-theorem dirichletHeatRight_eq_boxIntegral (ε : ℝ) (W : Set (SpatialCoordinates d)) (hW : MeasurableSet W)
+theorem dirichletHeatRight_eq_boxIntegral (ε : ℝ) (W : Set (SpatialCoordinates d))
+    (hW : MeasurableSet W)
     (hfields : ∀ᵐ t ∂g.timeMeasure,
       (p.val.2.1 t =ᵐ[volume.restrict (openCoordinateBox a b)] (fun x => smoothD (1,0) F (t,x))) ∧
       (p.val.2.2 t =ᵐ[volume.restrict (openCoordinateBox a b)]

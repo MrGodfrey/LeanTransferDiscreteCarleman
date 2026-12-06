@@ -4,14 +4,15 @@ public import Carleman.Spatial.BoxHeatBoundary
 public import Carleman.Spatial.SmoothBoxDivergence
 
 /-! Nonpositive integral of the actual smooth heat flux divergence on a box. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-theorem coordinateFacePoint_mem_closed (a b : Fin (d+1) → ℝ) (hab : ∀ j, a j ≤ b j)
-    (i : Fin (d+1)) (upper : Bool) (y : Fin d → ℝ)
+theorem coordinateFacePoint_mem_closed (a b : Fin (d + 1) → ℝ) (hab : ∀ j, a j ≤ b j)
+    (i : Fin (d + 1)) (upper : Bool) (y : Fin d → ℝ)
     (hy : y ∈ Icc (a ∘ i.succAbove) (b ∘ i.succAbove)) :
     (WithLp.toLp 2 (i.insertNth (if upper then b i else a i) y) : SpatialCoordinates (d+1)) ∈
       closedCoordinateBox a b := by
@@ -20,14 +21,14 @@ theorem coordinateFacePoint_mem_closed (a b : Fin (d+1) → ℝ) (hab : ∀ j, a
   | x => cases upper <;> simp [hab i]
   | p j => simpa only [Fin.insertNth_apply_succAbove,Function.comp_apply] using ⟨hy.1 j,hy.2 j⟩
 
-theorem box_gaussian_heat_flux_integral (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    (c : SpatialCoordinates (d+1)) (hc : c ∈ openCoordinateBox a b)
+theorem box_gaussian_heat_flux_integral (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    (c : SpatialCoordinates (d + 1)) (hc : c ∈ openCoordinateBox a b)
     {l : ℝ} (hl : 0 ≤ l) {q : ℝ → ℝ}
-    {L u k p : (ℝ × SpatialCoordinates (d+1)) → ℝ}
+    {L u k p : (ℝ × SpatialCoordinates (d + 1)) → ℝ}
     (hL : ContDiff ℝ ∞ L) (hu : ContDiff ℝ ∞ u)
     (hk : ContDiff ℝ ∞ k) (hp : ContDiff ℝ ∞ p)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier (openCoordinateBox a b), u (s,y)=0)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier (openCoordinateBox a b), u (s,y) = 0)
     (t : ℝ) (hq : 0 ≤ q t) :
     let z := fun y => Real.exp (L y)*u y
     (∫ x in openCoordinateBox a b,

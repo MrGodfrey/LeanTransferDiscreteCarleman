@@ -5,7 +5,8 @@ public import Carleman.Spatial.SmoothH2PointBound
 
 /-! A pointwise limit and a strong L² limit of the same actual sequence
 represent the same L² class. All participating functions have genuine MemLp. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -19,7 +20,7 @@ theorem continuousOn_memLp_compact {d : ℕ} {K : Set (SpatialCoordinates d)}
 theorem l2_limit_ae_eq_of_ae_tendsto {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
     {f g : Ω → ℝ} {F : ℕ → Ω → ℝ}
     (hf : MemLp f 2 ν) (hg : MemLp g 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
-    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x-f x)) atTop (𝓝 0))
+    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x - f x)) atTop (𝓝 0))
     (hl : ∀ᵐ x ∂ν, Tendsto (fun n => F n x) atTop (𝓝 (g x))) : g =ᵐ[ν] f := by
   have hs (n : ℕ) : (∫ x, (F n x-f x)^2 ∂ν)=
       (bochnerL2Norm ν (fun x => F n x-f x))^2 := integral_sq_eq_bochnerL2Norm_sq ((hF n).sub hf)

@@ -6,13 +6,14 @@ public import Carleman.Geometry.CartesianKuhnShape
 public import Carleman.Geometry.CartesianInteriorVertex
 
 /-! Original nodal sampling and actual Kuhn reconstruction, with fixed-box mesh geometry. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology NNReal BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianNodalSample (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : SpatialCoordinates d → ℝ) : CartesianPhysicalState δ hδ N :=
   PhysicalFiniteSpace.valuesEquiv.symm (fun a => f (cartesianInteriorPoint o δ N a))
@@ -22,12 +23,14 @@ theorem cartesianNodalSample_apply (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j
     cartesianNodalSample o δ hδ N f a=f (cartesianInteriorPoint o δ N a) := rfl
 
 theorem cartesianInteriorData_test_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (φ : SpatialTest (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))
-    (i : CartesianCellIndex N) (k : Fin (d+1)) :
+    (N : Fin d → ℕ) (φ : SpatialTest (openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j)))
+    (i : CartesianCellIndex N) (k : Fin (d + 1)) :
     cartesianInteriorData o δ N (cartesianNodalSample o δ hδ N φ.value)
-      ((cartesianFiniteSimplex o δ hδ N i).points k)=φ.value ((cartesianFiniteSimplex o δ hδ N i).points k) := by
+      ((cartesianFiniteSimplex o δ hδ N i).points k)=φ.value
+          ((cartesianFiniteSimplex o δ hδ N i).points k) := by
   classical
-  by_cases hx : (cartesianFiniteSimplex o δ hδ N i).points k ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)
+  by_cases hx : (cartesianFiniteSimplex o δ hδ N i).points k ∈ openCoordinateBox o (fun j
+      => o j+(N j:ℝ)*δ j)
   · obtain ⟨a,ha⟩ := cartesianFiniteSimplex_interior_vertex o δ hδ N i k hx
     rw [← ha,cartesianInteriorData_at_node o δ hδ N,cartesianNodalSample_apply]
   · rw [cartesianInteriorData_zero_compl o δ hδ N _ hx]
@@ -35,7 +38,7 @@ theorem cartesianInteriorData_test_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0
     exact image_eq_zero_of_notMem_tsupport (fun hs => hx (φ.support hs))
 
 theorem cartesianKuhnReconstructionLp_test_eq_nodal (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (φ : SpatialTest (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) :
+    (N : Fin d → ℕ) (φ : SpatialTest (openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j))) :
     cartesianKuhnReconstructionLp o δ hδ N (cartesianNodalSample o δ hδ N φ.value)=
       (cartesianKuhnPartition o δ hδ N).nodalLp (openCoordinateBox_isOpen _ _).measurableSet
         (cartesianKuhnPartition_faceMatching o δ hδ N) φ.value := by
@@ -43,27 +46,28 @@ theorem cartesianKuhnReconstructionLp_test_eq_nodal (o δ : Fin d → ℝ) (hδ 
   exact (cartesianKuhnPartition o δ hδ N).nodalLp_congr _ _
     (cartesianInteriorData_test_vertex o δ hδ N φ)
 
+@[expose]
 def cartesianBoxKuhnPartition (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j) :
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j) :
     SimplicialPartition (openCoordinateBox lo hi) (CartesianCellIndex N) :=
   (funext hbox) ▸ cartesianKuhnPartition lo δ hδ N
 
 theorem cartesianBoxKuhnPartition_faceMatching (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j) :
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j) :
     (cartesianBoxKuhnPartition lo hi δ hδ N hbox).FaceMatching := by
   have he := funext hbox
   subst hi
   exact cartesianKuhnPartition_faceMatching lo δ hδ N
 
 theorem cartesianBoxKuhnPartition_boundaryFitted (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j) :
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j) :
     (cartesianBoxKuhnPartition lo hi δ hδ N hbox).BoundaryFitted := by
   have he := funext hbox
   subst hi
   exact cartesianKuhnPartition_boundaryFitted lo δ hδ N
 
 theorem cartesianBoxDirichletState_test_eq_nodal (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
     (φ : SpatialTest (openCoordinateBox lo hi)) :
     cartesianBoxDirichletState lo hi δ hδ N hbox (cartesianNodalSample lo δ hδ N φ.value)=
       (cartesianBoxKuhnPartition lo hi δ hδ N hbox).testDirichletState
@@ -81,7 +85,7 @@ theorem cartesianBoxDirichletState_test_eq_nodal (lo hi δ : Fin d → ℝ) (hδ
   exact cartesianKuhnReconstructionLp_test_eq_nodal lo δ hδ N φ
 
 theorem cartesianBoxKuhnPartition_maxDiameter_le (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
     (h : ℝ) (hh : 0 < h) (hstep : ∀ j, δ j ≤ h) :
     (cartesianBoxKuhnPartition lo hi δ hδ N hbox).maxDiameter ≤ (d+1:ℝ)*h := by
   have he := funext hbox

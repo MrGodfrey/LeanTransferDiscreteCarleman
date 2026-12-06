@@ -6,7 +6,8 @@ public import Carleman.Spatial.SecondOrderCommutatorEnergy
 /-! General-order actual spatial commutator absorption, with the remaining
 original-domain parameter interpolation input explicit. A1 is only used forward;
 no derivative is assumed to preserve the operator domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -20,7 +21,7 @@ The only unproved geometric input is explicitly `DomainParameterInterpolation`. 
 theorem interpolated_commutator_small_shift (Cinterp Creg Ccomm η : ℝ)
     (hCi : 1 ≤ Cinterp) (hCcomm : 0 ≤ Ccomm) (hη : 0 < η)
     (hI : DomainParameterInterpolation hS hν hD Cinterp)
-    (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖A v‖) :
+    (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖A v‖) :
     ∃ H : ℝ, 1 ≤ H ∧ ∀ q μ : ℝ, 1 ≤ q → H*q^n ≤ μ →
       ∀ (σ ξ : BoundedMultiplier ν)
         (hw : ∀ u : D, σ.map (u : Lp ℝ 2 ν) ∈ D)
@@ -75,7 +76,8 @@ theorem interpolated_commutator_small_shift (Cinterp Creg Ccomm η : ℝ)
     have hp := mul_le_mul_of_nonneg_left hlow hCcomm
     have hi' := mul_le_mul_of_nonneg_left hi hCcomm
     change Ccomm*WeakSobolevJet.parameterNorm (r*q) BoundedMultiplier.one
-      (domainSobolevJet hS hν hD v) ≤ Ccomm*(Cinterp*(‖domainSobolevJet hS hν hD v‖+(r*q)^n*U)) at hi'
+      (domainSobolevJet hS hν hD v) ≤
+        Ccomm*(Cinterp*(‖domainSobolevJet hS hν hD v‖+(r*q)^n*U)) at hi'
     calc
       r*R ≤ _ := hprod
       _ = Ccomm*(r*_) := by ring

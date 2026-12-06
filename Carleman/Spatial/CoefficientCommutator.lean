@@ -4,9 +4,8 @@ public import Carleman.Spatial.CoefficientDifferentialOperator
 public import Carleman.Spatial.HigherWeightedCoercivity
 /-! Uniform strictly lower-order commutators for the original general
 weak coefficient operator and the full allowed exponential weight family. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology BigOperators
 namespace Carleman
@@ -22,6 +21,7 @@ theorem list_sum_map_sub {ι E : Type*} [AddCommGroup E] (l : List ι) (f g : ι
 
 namespace WeakSobolevJet
 
+@[expose]
 def coefficientTermBound (a : BoundedWeakCoefficient S n) (l : List (Fin d)) : ℝ :=
   ((derivativeSplits l).map (fun p => (a.derivative p.1).bound)).sum
 
@@ -32,12 +32,11 @@ theorem coefficientTermBound_nonneg (a : BoundedWeakCoefficient S n) (l : List (
       obtain ⟨p,_,rfl⟩ := List.mem_map.mp ht
       exact (a.derivative p.1).bound_nonneg)
 
-set_option maxHeartbeats 1200000 in
 omit [IsFiniteMeasure (volume.restrict S)] in
 theorem coefficientDifferentialTerm_error_of_words
     (a : BoundedWeakCoefficient S n) (w : BoundedMultiplier (volume.restrict S))
     (u v : WeakSobolevJet d n (volume.restrict S) S)
-    (l r : List (Fin d)) (hl : l.length+r.length ≤ n) {E : ℝ}
+    (l r : List (Fin d)) (hl : l.length + r.length ≤ n) {E : ℝ}
     (hb : ∀ s : List (Fin d), s.length ≤ n → ‖wordField u s-w.map (wordField v s)‖ ≤ E) :
     ‖coefficientDifferentialTerm a u l r-w.map (coefficientDifferentialTerm a v l r)‖ ≤
       coefficientTermBound a l*E := by
@@ -51,7 +50,8 @@ theorem coefficientDifferentialTerm_error_of_words
     apply List.map_congr_left
     intro p hp
     rw [show (a.derivative p.1).map (wordField u (p.2++r)-w.map (wordField v (p.2++r)))=
-      (a.derivative p.1).map (wordField u (p.2++r))-(a.derivative p.1).map (w.map (wordField v (p.2++r))) from
+      (a.derivative p.1).map (wordField u (p.2++r))-(a.derivative p.1).map (w.map (wordField v
+          (p.2++r))) from
         (a.derivative p.1).linearMap.map_sub _ _]
     exact congrArg (fun x => (a.derivative p.1).map (wordField u (p.2++r))-x)
       (w.map_map_comm (a.derivative p.1) _).symm
@@ -72,23 +72,25 @@ theorem coefficientDifferentialTerm_error_of_words
   exact (hn.trans ht).trans_eq (by rw [List.sum_map_mul_right]; rfl)
 end WeakSobolevJet
 omit [IsFiniteMeasure (volume.restrict S)] in
+@[expose]
 def coefficientOperatorBound
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m)) : ℝ :=
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m →
+      BoundedWeakCoefficient S (2 * m)) : ℝ :=
   ∑ α, ∑ β, WeakSobolevJet.coefficientTermBound (a α β) (coordinateVector α.2).toList
 
 omit [IsFiniteMeasure (volume.restrict S)] in
 theorem coefficientOperatorBound_nonneg
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m)) :
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m)) :
     0 ≤ coefficientOperatorBound a := Finset.sum_nonneg fun α _ =>
-      Finset.sum_nonneg fun β _ => WeakSobolevJet.coefficientTermBound_nonneg (a α β) (coordinateVector α.2).toList
+      Finset.sum_nonneg fun β _ => WeakSobolevJet.coefficientTermBound_nonneg (a α β)
+        (coordinateVector α.2).toList
 
-set_option maxHeartbeats 6000000 in
 omit [IsFiniteMeasure (volume.restrict S)] in
 theorem coefficientDifferentialOperator_error_of_words
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
     (w : BoundedMultiplier (volume.restrict S))
-    (u v : WeakSobolevJet d (2*m) (volume.restrict S) S) {E : ℝ}
-    (hb : ∀ l : List (Fin d), l.length ≤ 2*m →
+    (u v : WeakSobolevJet d (2 * m) (volume.restrict S) S) {E : ℝ}
+    (hb : ∀ l : List (Fin d), l.length ≤ 2 * m →
       ‖WeakSobolevJet.wordField u l-w.map (WeakSobolevJet.wordField v l)‖ ≤ E) :
     ‖coefficientDifferentialOperator a u-w.map (coefficientDifferentialOperator a v)‖ ≤
       coefficientOperatorBound a*E := by
@@ -107,7 +109,8 @@ theorem coefficientDifferentialOperator_error_of_words
     _ ≤ ∑ α : MultiDerivativeIndex d m, ∑ β : MultiDerivativeIndex d m, ‖T α β‖ := by
       refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun α _ => ?_)
       simpa only [norm_smul,norm_pow,norm_neg,norm_one,one_pow,one_mul] using
-        norm_sum_le (Finset.univ : Finset (MultiDerivativeIndex d m)) (fun β => (-1:ℝ)^α.1.val • T α β)
+        norm_sum_le (Finset.univ : Finset (MultiDerivativeIndex d m))
+          (fun β => (-1:ℝ)^α.1.val • T α β)
     _ ≤ ∑ α : MultiDerivativeIndex d m, ∑ β : MultiDerivativeIndex d m,
         WeakSobolevJet.coefficientTermBound (a α β) (coordinateVector α.2).toList*E := by
       apply Finset.sum_le_sum
@@ -118,23 +121,23 @@ theorem coefficientDifferentialOperator_error_of_words
         (by simp only [List.Vector.toList_length]; omega) hb
     _ = coefficientOperatorBound a*E := by simp only [coefficientOperatorBound,Finset.sum_mul]
 
-set_option maxHeartbeats 6000000 in
 omit [IsFiniteMeasure (volume.restrict S)] in
 theorem coefficientDifferentialOperator_smooth_commutator (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
     (w ξ : BoundedMultiplier (volume.restrict S)) (hξ : BoundedSmoothOn ξ.value S)
-    (hinv : ∀ᵐ x ∂volume.restrict S, w.value x*ξ.value x=1)
+    (hinv : ∀ᵐ x ∂volume.restrict S, w.value x * ξ.value x = 1)
     {q C : ℝ} (hq : 1 ≤ q) (hC : 0 ≤ C)
-    (hb : ∀ l : List (Fin d), l.length ≤ 2*m → ∀ᵐ x ∂volume.restrict S,
-      |w.value x*wordDerivative l ξ.value x| ≤ C*q^l.length)
-    (u v : WeakSobolevJet d (2*m) (volume.restrict S) S)
-    (hv : WeakSobolevJet.value v=ξ.map (WeakSobolevJet.value u)) :
+    (hb : ∀ l : List (Fin d), l.length ≤ 2 * m → ∀ᵐ x ∂volume.restrict S,
+      |w.value x * wordDerivative l ξ.value x| ≤ C * q ^ l.length)
+    (u v : WeakSobolevJet d (2 * m) (volume.restrict S) S)
+    (hv : WeakSobolevJet.value v = ξ.map (WeakSobolevJet.value u)) :
     ‖coefficientDifferentialOperator a u-w.map (coefficientDifferentialOperator a v)‖ ≤
       coefficientOperatorBound a*((2:ℝ)^(2*m)*C*WeakSobolevJet.lowerParameterNorm q u) := by
   have hν : ∀ᵐ x ∂volume.restrict S, x ∈ S := ae_restrict_mem hS.measurableSet
   have hi : ∀ᵐ x ∂volume.restrict S, w.value x*(intrinsicWordMultiplier hS hν hξ []).value x=1 := by
     simpa only [intrinsicWordMultiplier,wordDerivative_nil] using hinv
-  have hv' : WeakSobolevJet.value v=(intrinsicWordMultiplier hS hν hξ []).map (WeakSobolevJet.value u) := by
+  have hv' : WeakSobolevJet.value v=(intrinsicWordMultiplier hS hν hξ []).map
+      (WeakSobolevJet.value u) := by
     rw [intrinsicWordMultiplier_nil hS hν hξ ξ rfl]
     exact hv
   apply coefficientDifferentialOperator_error_of_words a w u v
@@ -144,11 +147,10 @@ theorem coefficientDifferentialOperator_smooth_commutator (hS : IsOpen S)
     (intrinsicWordMultiplier hS hν hξ) (intrinsicWordMultiplier_smooth hS hν hξ)
     (intrinsicWordMultiplier_derivative hS hν hξ) w hi hq hC hb u v hv' l hl
 
-set_option maxHeartbeats 6000000 in
 omit [IsFiniteMeasure (volume.restrict S)] in
 theorem coefficientDifferentialOperator_allowed_commutator (hS : IsOpen S)
     {ρ : SpatialCoordinates d → ℝ} (hρ : BoundedSmoothOn ρ S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m)) :
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m)) :
     ∃ C > (0:ℝ), ∀ q : ℝ, 1 ≤ q → ∀ τ eta : ℝ, |eta|=1 →
       ∀ w : BoundedMultiplier (volume.restrict S),
         w.value=(fun x => q^τ*Real.exp (q*(eta*ρ x))) →
@@ -162,7 +164,8 @@ theorem coefficientDifferentialOperator_allowed_commutator (hS : IsOpen S)
   refine ⟨(1+coefficientOperatorBound a)*((2:ℝ)^(2*m)*J),by positivity,?_⟩
   intro q hq τ eta heta w hw u v hu
   obtain ⟨_,ξ,hξ,hi,_,hbξ⟩ := hweights q hq τ eta heta w hw
-  have hi' : ∀ᵐ x ∂volume.restrict S, ξ.value x*w.value x=1 := hi.mono fun x hx => by rw [mul_comm]; exact hx
+  have hi' : ∀ᵐ x ∂volume.restrict S, ξ.value x*w.value x=1 :=
+    hi.mono fun x hx => by rw [mul_comm]; exact hx
   have hv : WeakSobolevJet.value v=ξ.map (WeakSobolevJet.value u) := by
     rw [hu]
     exact (ξ.map_inverse w hi' _).symm
@@ -175,40 +178,51 @@ theorem coefficientDifferentialOperator_allowed_commutator (hS : IsOpen S)
     _ = _ := by ring
 
 theorem higherCoefficient_operator_multiplier_preserves (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (hsym : ∀ α β, ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (hsym : ∀ α β,
+      ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
     (hcoer : ∃ c > (0:ℝ), ∀ v : HigherDirichletEnergy S m,
-      c*‖v‖*‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
-    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain ≤
-      sobolevSubspace d (2*m) (volume.restrict S) S)
+      c * ‖v‖ * ‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
+    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain ≤
+      sobolevSubspace d (2 * m) (volume.restrict S) S)
     (w : BoundedMultiplier (volume.restrict S)) (hw : BoundedSmoothOn w.value S)
-    (z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain) :
+    (z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain) :
     w.map (z : Lp ℝ 2 (volume.restrict S)) ∈
-      (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain := by
+      (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+          []) hsym hcoer).model.domain := by
   apply (higherCoefficient_operator_domain_eq hS a hsym hcoer hreg).ge
   exact ⟨boundedSmooth_map_mem_higherDirichlet hS w hw z.val
-    ((higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).domain_le z.property),
+    ((higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).domain_le z.property),
     boundedSmooth_map_mem_sobolev hS w hw z.val (hreg z.property)⟩
 
-set_option maxHeartbeats 6000000 in
 theorem higherCoefficient_allowed_commutator (hS : IsOpen S) (hbounded : Bornology.IsBounded S)
     {ρ : SpatialCoordinates d → ℝ} (hρ : SmoothOnClosure ρ S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (hsym : ∀ α β, ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (hsym : ∀ α β,
+      ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
     (hcoer : ∃ c > (0:ℝ), ∀ v : HigherDirichletEnergy S m,
-      c*‖v‖*‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
-    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain ≤
-      sobolevSubspace d (2*m) (volume.restrict S) S) :
+      c * ‖v‖ * ‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
+    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain ≤
+      sobolevSubspace d (2 * m) (volume.restrict S) S) :
     ∃ C > (0:ℝ), ∀ q : ℝ, 1 ≤ q → ∀ τ eta : ℝ, |eta|=1 →
       ∀ w : BoundedMultiplier (volume.restrict S),
         w.value=(fun x => q^τ*Real.exp (q*(eta*ρ x))) →
-      (∀ z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain,
+      (∀ z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+          []) hsym hcoer).model.domain,
         w.map (z : Lp ℝ 2 (volume.restrict S)) ∈
-          (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain) ∧
-      ∀ z v : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain,
+          (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+              []) hsym hcoer).model.domain) ∧
+      ∀ z v : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+          []) hsym hcoer).model.domain,
         (z : Lp ℝ 2 (volume.restrict S))=w.map (v : Lp ℝ 2 (volume.restrict S)) →
-        ‖(higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.operator z-
-          w.map ((higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.operator v)‖ ≤
+        ‖(higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+            []) hsym hcoer).model.operator z-
+          w.map ((higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+              []) hsym hcoer).model.operator v)‖ ≤
           C*WeakSobolevJet.lowerParameterNorm q
             (domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hreg z) := by
   have hρb := hρ.boundedSmoothOn hbounded

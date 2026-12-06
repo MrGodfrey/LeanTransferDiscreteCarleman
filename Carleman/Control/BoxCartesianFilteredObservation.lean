@@ -4,16 +4,16 @@ public import Carleman.Control.BoxCartesianObservation
 public import Carleman.Control.FilteredObservation
 
 /-! Full Cartesian equations with filtering only of terminal adjoint data. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_cartesian_filtered_observability (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {W ω : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_cartesian_filtered_observability (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {W ω : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox lo hi) (hω : IsOpen ω) (hinc : closure W ⊆ ω)
     (ratio : ℝ) (hratio : 1 ≤ ratio) :
     ∃ qc κ h0 Δ0 Cb d0 : ℝ, 1 ≤ qc ∧ 0 < κ ∧ 0 < h0 ∧ h0 ≤ 1 ∧
@@ -43,14 +43,16 @@ theorem box_cartesian_filtered_observability (lo hi : Fin (d+1) → ℝ) (hpos :
   obtain ⟨C,_hC,hdata⟩ := hobs T M hT hM
   let C0 := max 1 C
   refine ⟨C0,le_max_left _ _,?_⟩
-  intro o δ hδ N hdom h hh hh0' hlower hupper g hg hdt Smax hS hmesh hsmall hdtT b hb θ F hΛ hgap p hp hF
+  intro o δ hδ N hdom h hh hh0' hlower hupper g hg hdt Smax hS hmesh hsmall hdtT b hb θ F hΛ hgap p
+      hp hF
   have ho (z : Fin (g.steps+1) → CartesianPhysicalState δ hδ N)
       (hz : AdjointEquation g.dt (fun i => cartesianPhysicalLaplacian o δ hδ N+
         PhysicalFiniteSpace.multiplier (b i)) z) :
       ‖z 0‖^2 ≤ C0*((g.dt*∑ i : Fin g.steps,
         ‖(cartesianPhysicalControlExtension o δ hδ N ω).adjoint (z i.castSucc)‖^2)+
         Real.exp (-2*d0*Smax)*‖z (Fin.last g.steps)‖^2) := by
-    apply (hdata o δ hδ N hdom h hh hh0' hlower hupper g hg hdt hS hmesh hsmall hdtT b hb z hz).trans
+    apply (hdata o δ hδ N hdom h hh hh0' hlower hupper g hg hdt hS hmesh hsmall hdtT b hb z
+        hz).trans
     apply mul_le_mul_of_nonneg_right (le_max_right _ _)
     exact add_nonneg (mul_nonneg g.dt_pos.le (Finset.sum_nonneg (fun _ _ => sq_nonneg _)))
       (mul_nonneg (Real.exp_pos _).le (sq_nonneg _))

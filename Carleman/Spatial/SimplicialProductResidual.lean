@@ -6,18 +6,20 @@ public import Carleman.Weights.SquaredCellGradient
 
 /-! The actual global nodal product residual restricts to the local residual,
 including the true derivative almost everywhere off the mesh skeleton. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} {S : Set (SpatialCoordinates d)} (M : SimplicialPartition S ι)
 
-theorem integrable_of_cells [Fintype ι] {F : Type*} [NormedAddCommGroup F]
+theorem integrable_of_cells [Finite ι] {F : Type*} [NormedAddCommGroup F]
     (f : SpatialCoordinates d → F) (hf : ∀ i, IntegrableOn f (M.cell i)) :
-    IntegrableOn f S :=
-  (integrableOn_finite_iUnion.mpr hf).mono_set M.cover
+    IntegrableOn f S := by
+  let := Fintype.ofFinite ι
+  exact (integrableOn_finite_iUnion.mpr hf).mono_set M.cover
 
-def nodalProductResidual (w f : SpatialCoordinates d → ℝ) : SpatialCoordinates d → ℝ :=
+@[expose] def nodalProductResidual (w f : SpatialCoordinates d → ℝ) : SpatialCoordinates d → ℝ :=
   fun x => w x*M.nodalFunction f x-M.nodalFunction (fun y => w y*f y) x
 
 theorem localNodal_weighted_interpolant (w f : SpatialCoordinates d → ℝ) (i : ι) :

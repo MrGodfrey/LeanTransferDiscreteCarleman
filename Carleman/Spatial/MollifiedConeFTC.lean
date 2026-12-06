@@ -7,14 +7,15 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-! Fundamental theorem of calculus along genuine inward-cone segments for
 the mollifications of a domain weak derivative pair. The domain margin is
 proved geometrically and supplies every admissible reflected kernel test. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Metric
 open scoped Convolution ContDiff
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
 theorem mollified_cone_ftc (p : InwardConePatch S) {x z : SpatialCoordinates d} {ε t : ℝ}
-    (hx : closedBall x ε ⊆ p.region ∩ S) (hz : ‖z-p.direction‖ ≤ 1)
+    (hx : closedBall x ε ⊆ p.region ∩ S) (hz : ‖z - p.direction‖ ≤ 1)
     (ht : 0 ≤ t) (hheight : t ≤ p.height)
     {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (hweak : IsWeakSpatialDerivative volume S z u v)
@@ -41,7 +42,8 @@ theorem mollified_cone_ftc (p : InwardConePatch S) {x z : SpatialCoordinates d} 
       ((κ.smooth_convolution u).differentiable (by simp) (x+s • z)).hasFDerivAt.comp_hasDerivAt s
       ((hasDerivAt_const s x).add ((hasDerivAt_id s).smul_const z))
   have hcont : Continuous (fun s : ℝ => V (x+s • z)) :=
-    (κ.smooth_convolution v).continuous.comp (continuous_const.add (continuous_id.smul continuous_const))
+    (κ.smooth_convolution v).continuous.comp (continuous_const.add
+        (continuous_id.smul continuous_const))
   have he := intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hcont.intervalIntegrable 0 t)
   simpa only [zero_smul,add_zero] using he.symm
 end Carleman

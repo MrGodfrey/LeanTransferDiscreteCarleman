@@ -5,14 +5,15 @@ public import Carleman.Spatial.BoxTimeIntegralLimit
 public import Carleman.Weights.PeriodicC2Mollification
 
 /-! The actual two-sign box estimate with global C² periodic weights and smooth states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Filter
 open scoped ContDiff Topology
 namespace Carleman
 variable {d : ℕ}
 
-theorem box_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_C2_gaussian_heat_both_signs (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
@@ -47,7 +48,8 @@ theorem box_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i,
   have hprofile : Continuous (fun p : ℝ × (ℝ × SpatialCoordinates (d+1)) =>
       Real.exp (p.1*interiorCarlemanProfile c l p.2.2)) :=
     Real.continuous_exp.comp
-      (continuous_fst.mul ((interiorCarlemanProfile_contDiff c l).continuous.comp continuous_snd.snd))
+      (continuous_fst.mul ((interiorCarlemanProfile_contDiff c l).continuous.comp
+          continuous_snd.snd))
   have hgrad : Continuous (fun tx : ℝ × SpatialCoordinates (d+1) =>
       ‖gradient (fun y => u (tx.1,y)) tx.2‖^2) := by
     have he : (fun tx : ℝ × SpatialCoordinates (d+1) => ‖gradient (fun y => u (tx.1,y)) tx.2‖^2)=
@@ -62,7 +64,8 @@ theorem box_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i,
       rw [spaceTime_timeD hu tx.1 tx.2,spaceTime_directionalLap hu tx.1 tx.2]
       rfl
     rw [he]
-    exact (continuous_const.mul (smoothD_contDiff hu _).continuous).sub (directionalLap_contDiff _ hu).continuous
+    exact (continuous_const.mul (smoothD_contDiff hu _).continuous).sub
+        (directionalLap_contDiff _ hu).continuous
   have hF₀ : Continuous (fun p : ℝ × (ℝ × SpatialCoordinates (d+1)) =>
       p.1^3*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*(u p.2)^2) :=
     ((continuous_fst.pow 3).mul (hprofile.pow 2)).mul ((hu.continuous.comp continuous_snd).pow 2)

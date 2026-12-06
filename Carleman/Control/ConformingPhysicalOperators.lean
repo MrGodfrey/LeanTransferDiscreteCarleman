@@ -7,7 +7,8 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-! Actual L2 conforming subspace operators: orthogonal loads, multiplication
 potentials and observed-region controls. No concrete mesh is asserted here. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -31,6 +32,7 @@ theorem multiplier_clm_symmetric (b : BoundedMultiplier ν) :
 
 variable (X : Submodule ℝ (Lp E 2 ν)) [CompleteSpace X]
 
+@[expose]
 def conformingPotential (b : BoundedMultiplier ν) : X →L[ℝ] X :=
   X.orthogonalProjectionOnto.comp (b.continuousLinearMap.comp X.subtypeL)
 
@@ -68,6 +70,7 @@ theorem conforming_load_right_inverse (x : X) :
 omit [CompleteSpace X] in
 theorem conforming_mass_norm (x : X) : ‖X.subtypeL x‖ = ‖x‖ := rfl
 
+@[expose]
 def conformingAmbientControl (ω : Set Ω) (hω : MeasurableSet ω) : Lp E 2 ν →L[ℝ] X :=
   X.orthogonalProjectionOnto.comp (BoundedMultiplier.cutoff ω hω).continuousLinearMap
 
@@ -86,7 +89,8 @@ theorem conformingAmbientControl_adjoint [CompleteSpace E] (ω : Set Ω) (hω : 
     (multiplier_clm_symmetric (E := E) (BoundedMultiplier.cutoff ω hω)).clm_adjoint_eq,
     X.adjoint_orthogonalProjectionOnto]
 
-theorem conforming_observation_integral [CompleteSpace E] (ω : Set Ω) (hω : MeasurableSet ω) (x : X) :
+theorem conforming_observation_integral [CompleteSpace E] (ω : Set Ω) (hω : MeasurableSet ω) (x : X)
+    :
     ‖(conformingAmbientControl X ω hω).adjoint x‖^2 = ∫ y in ω, ‖(x : Lp E 2 ν) y‖^2 ∂ν := by
   rw [conformingAmbientControl_adjoint,ContinuousLinearMap.comp_apply,
     BoundedMultiplier.continuousLinearMap_apply,Submodule.subtypeL_apply]

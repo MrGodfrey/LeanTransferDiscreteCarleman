@@ -6,7 +6,8 @@ public import Carleman.Continuous.WeightedTemporalDuality
 /-! The actual periodic adjoint for the squared reciprocal weight load. Its
 weighted derivative is estimated uniformly, retaining only the genuine spatial
 commutator. This is not the closed weighted graph or time-error theorem. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -18,7 +19,6 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   (ρ : SpatialProfile ν) (hρ : SmoothOnClosure ρ.value S)
 
 include hbounded hρ in
-set_option maxHeartbeats 800000 in
 /-- Here M is the inverse weight and W its reciprocal. The load is W(W e),
 and M cancels one W exactly. Every adjoint and weighted graph is constructed. -/
 theorem weighted_adjoint_remainder_uniform (m : ℕ) (hm : 0 < m)
@@ -43,8 +43,13 @@ theorem weighted_adjoint_remainder_uniform (m : ℕ) (hm : 0 < m)
             ‖M Y.val.2.1‖ ≤ 30*(‖W e‖ + ‖Z.val.2.2 - M Y.val.2.2‖) ∧
             (Z.val.2.2 - M Y.val.2.2) =ᵐ[g.timeMeasure]
               allowedCommutatorPath b.operator ρ w τ hw hξ Z.toTrajectory.domainValue := by
-  obtain ⟨L₀,δ,hL,hδ,hgraph⟩ := b.exists_weighted_frozen_graph_remainder_uniform
+  have hweighted := b.exists_weighted_frozen_graph_remainder_uniform
     hS hbounded hνS hD ρ hρ m hm β τStar hβ hτStar
+  let L₀ := hweighted.choose
+  let δ := hweighted.choose_spec.choose
+  have hL := hweighted.choose_spec.choose_spec.1
+  have hδ := hweighted.choose_spec.choose_spec.2.1
+  have hgraph := hweighted.choose_spec.choose_spec.2.2
   refine ⟨L₀,δ,hL,hδ,?_⟩
   intro g s extension w h L τ hLL hmesh hτ hw hξ C Creg hC hell hA2 e
   let M := ρ.timeMap (E := ℝ) g w τ h.aestronglyMeasurable
@@ -54,7 +59,11 @@ theorem weighted_adjoint_remainder_uniform (m : ℕ) (hm : 0 < m)
     change 0 ≤ extension.extension g (fun i => (L*w.nodes g i)^(2*m)) t
     cases extension <;> exact (even_two_mul m).pow_nonneg _
   obtain ⟨Y,hY,_⟩ := b.existsUnique_variable_periodic g s.opposite μ hn (W (W e))
-  obtain ⟨Z,hZ,hbound⟩ := hgraph g s.opposite extension w h L τ hLL hmesh hτ hw hξ C Creg hC hell hA2 Y
+  have happly :=
+    hgraph g s.opposite extension w h L τ hLL hmesh hτ hw hξ C Creg hC hell hA2 Y
+  let Z := happly.choose
+  have hZ := happly.choose_spec.1
+  have hbound := happly.choose_spec.2
   refine ⟨Y,Z,hY,hZ,?_,b.weighted_graph_commutator_ae ρ g w τ h.aestronglyMeasurable hw hξ Y Z hZ⟩
   have hcancel : M (b.evolution g s.opposite μ Y) = W e := by
     rw [hY]

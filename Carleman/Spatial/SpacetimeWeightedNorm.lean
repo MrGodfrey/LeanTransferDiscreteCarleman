@@ -4,7 +4,8 @@ public import Carleman.Spatial.SobolevTimeGraph
 
 /-! The original space-time N norm: a finite square sum of actual Bochner
 L² derivative norms. Its square is exactly the integral of spatial N². -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -22,11 +23,11 @@ namespace WeakSobolevJet
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
-def spacetimeWeightedSq (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
+@[expose] def spacetimeWeightedSq (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
     (u : ℝ → WeakSobolevJet d n ν S) : ℝ :=
   ∑ k, (bochnerL2Norm g.timeMeasure (parameterTimeField r σ u k))^2
 
-def spacetimeWeightedNorm (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
+@[expose] def spacetimeWeightedNorm (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
     (u : ℝ → WeakSobolevJet d n ν S) : ℝ := Real.sqrt (spacetimeWeightedSq g r σ u)
 
 theorem spacetimeWeightedNorm_nonneg (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
@@ -74,7 +75,7 @@ theorem spacetimeWeightedNorm_le (g : TimeGrid) (r s : ℝ → ℝ)
     (hr : ∀ᵐ t ∂g.timeMeasure, 0 ≤ r t) (hs : ∀ᵐ t ∂g.timeMeasure, 0 ≤ s t)
     {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ᵐ t ∂g.timeMeasure, weightedNorm (r t) (σ t) (u t) ≤
-      C*weightedNorm (s t) (ξ t) (v t)) :
+      C * weightedNorm (s t) (ξ t) (v t)) :
     spacetimeWeightedNorm g r σ u ≤ C*spacetimeWeightedNorm g s ξ v := by
   apply (sq_le_sq₀ (spacetimeWeightedNorm_nonneg _ _ _ _)
     (mul_nonneg hC (spacetimeWeightedNorm_nonneg _ _ _ _))).mp

@@ -5,7 +5,8 @@ public import Carleman.Spatial.TensorCoordinateL2
 
 /-! True iterated Fréchet derivatives under scalar affine precomposition.
 The same inward pullback scales every order-k coordinate by r^k. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped ContDiff
 namespace Carleman
@@ -29,7 +30,8 @@ theorem coordinateDerivative_inwardPullback {k : ℕ} {f : SpatialCoordinates d 
     coordinateDerivative v (inwardPullback a n f) =
       fun x => (inwardRatio n)^k*inwardPullback a n (coordinateDerivative v f) x := by
   funext x
-  change coordinateTensorEval v (iteratedFDeriv ℝ k (fun y => f (inwardRatio n • y+(1-inwardRatio n) • a)) x)=_
+  change coordinateTensorEval v (iteratedFDeriv ℝ k (fun y => f
+      (inwardRatio n • y+(1-inwardRatio n) • a)) x)=_
   rw [scalarAffine_iteratedFDeriv hf,map_smul]
   rfl
 

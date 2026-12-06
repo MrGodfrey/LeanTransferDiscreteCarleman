@@ -5,7 +5,8 @@ public import Carleman.Geometry.ClosedCoordinateFaces
 
 /-! Positive barycentric vertices of a boundary point stay on its supporting
 coordinate face. This proves actual boundary fitting without trace hypotheses. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -13,8 +14,8 @@ variable {d : ℕ}
 
 theorem simplex_affine_min_eq_of_pos (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
     (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) (c : ℝ) (hv : ∀ i, c ≤ p (T.points i))
-    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points) (he : p x=c)
-    (k : Fin (d+1)) (hk : 0 < simplexBarycentric T k x) : p (T.points k)=c := by
+    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points) (he : p x = c)
+    (k : Fin (d + 1)) (hk : 0 < simplexBarycentric T k x) : p (T.points k)=c := by
   have hm := congrArg (fun f : SpatialCoordinates d →ᵃ[ℝ] ℝ => f x)
     (simplexNodalInterpolant_reproduces T p)
   rw [simplexNodalInterpolant_apply,he] at hm
@@ -31,7 +32,7 @@ theorem simplex_coordinateBox_boundary_support (a b : Fin d → ℝ)
     (hab : ∀ j, a j < b j) (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
     (hT : simplicialCell T.points ⊆ closure (openCoordinateBox a b))
     {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points)
-    (hfront : x ∈ frontier (openCoordinateBox a b)) (k : Fin (d+1))
+    (hfront : x ∈ frontier (openCoordinateBox a b)) (k : Fin (d + 1))
     (hk : 0 < simplexBarycentric T k x) : T.points k ∈ frontier (openCoordinateBox a b) := by
   have hbox : simplicialCell T.points ⊆ closedCoordinateBox a b := by
     simpa only [closure_openCoordinateBox a b hab] using hT

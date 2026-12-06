@@ -9,7 +9,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
 /-! Test the genuine product-domain weak derivative with tensor tests and
 apply the fundamental lemma in the transverse variables. Every Fubini
 exchange uses actual integrable products of L² functions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -18,7 +19,7 @@ theorem product_weak_marginal [IsFiniteMeasure (volume.restrict S)]
     (hS : IsOpen S) (g : TimeGrid)
     (f v : Lp ℝ 2 ((volume.restrict S).prod g.timeMeasure))
     (hw : IsWeakSpatialDerivative ((volume.restrict S).prod g.timeMeasure)
-      (S ×ˢ Ioo 0 g.period) (0,1) f v)
+      (S ×ˢ Ioo 0 g.period) (0, 1) f v)
     (ψ : SpatialTest (Ioo 0 g.period)) :
     ∀ᵐ x ∂volume.restrict S,
       (∫ t, deriv ψ.value t*f (x,t) ∂g.timeMeasure)=
@@ -40,7 +41,8 @@ theorem product_weak_marginal [IsFiniteMeasure (volume.restrict S)]
           (μ.prod g.timeMeasure) := by
         have he := memLp_one_iff_integrable.mp
           (((Φ.tensor ψ).memLp_derivative (μ.prod g.timeMeasure) (0,1)).mul (Lp.memLp f))
-        change Integrable (fun p => fderiv ℝ (Φ.tensor ψ).value p (0,1)*f p) (μ.prod g.timeMeasure) at he
+        change Integrable (fun p => fderiv ℝ (Φ.tensor ψ).value p (0,1)*f p)
+          (μ.prod g.timeMeasure) at he
         simp_rw [SpatialTest.tensor_interval_derivative] at he
         exact he
       have hi2 : Integrable (fun p : SpatialCoordinates d × ℝ => φ p.1*ψ.value p.2*v p)

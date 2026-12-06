@@ -7,20 +7,22 @@ public import Carleman.Spatial.AffineWeakGradient
 /-! Exact coordinate derivatives on the actual physical Kuhn simplex.
 The adjacent-vertex formula follows from the real affine polynomial, not
 from a separately assigned discrete gradient. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesianKuhnNodalDerivative_basis (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (c : Fin (d+1) → ℝ)
+    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (c : Fin (d + 1) → ℝ)
     (x : SpatialCoordinates d) (k : Fin d) :
     fderiv ℝ (simplexNodalInterpolant (cartesianKuhnSimplex o δ hδ z π) c) x
       (EuclideanSpace.basisFun (Fin d) ℝ (π k))=(c k.succ-c k.castSucc)/δ (π k) := by
   let T := cartesianKuhnSimplex o δ hδ z π
   let p := simplexNodalInterpolant T c
-  have he : affineScalarDerivative p (T.points k.succ-T.points k.castSucc)=c k.succ-c k.castSucc := by
+  have he : affineScalarDerivative p (T.points k.succ-T.points k.castSucc)=c k.succ-c k.castSucc :=
+      by
     change p.linear (T.points k.succ-T.points k.castSucc)=_
     rw [← vsub_eq_sub, p.linear_apply_vsub]
     exact congrArg₂ (fun a b : ℝ => a-b) (simplexNodalInterpolant_vertex T c k.succ)
@@ -32,7 +34,8 @@ theorem cartesianKuhnNodalDerivative_basis (o δ : Fin d → ℝ) (hδ : ∀ j, 
 
 theorem derivativeOneFiber_inner (A B : SpatialCoordinates d →L[ℝ] ℝ) :
     inner ℝ (derivativeOneFiber A) (derivativeOneFiber B)=
-      ∑ j : Fin d, A (EuclideanSpace.basisFun (Fin d) ℝ j)*B (EuclideanSpace.basisFun (Fin d) ℝ j) := by
+      ∑ j : Fin d, A (EuclideanSpace.basisFun (Fin d) ℝ j)*B (EuclideanSpace.basisFun (Fin d) ℝ j)
+        := by
   rw [PiLp.inner_apply,← Equiv.sum_comp Sym.oneEquiv]
   apply Finset.sum_congr rfl
   intro j _
@@ -42,10 +45,12 @@ theorem derivativeOneFiber_inner (A B : SpatialCoordinates d →L[ℝ] ℝ) :
   exact real_inner_comm _ _
 
 theorem cartesianKuhnNodalGradient_inner (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (c b : Fin (d+1) → ℝ) (x : SpatialCoordinates d) :
+    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (c b : Fin (d + 1) → ℝ) (x : SpatialCoordinates d) :
     inner ℝ
-      (derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant (cartesianKuhnSimplex o δ hδ z π) c) x))
-      (derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant (cartesianKuhnSimplex o δ hδ z π) b) x))=
+      (derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant
+          (cartesianKuhnSimplex o δ hδ z π) c) x))
+      (derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant
+          (cartesianKuhnSimplex o δ hδ z π) b) x))=
       ∑ k : Fin d, ((c k.succ-c k.castSucc)/δ (π k))*((b k.succ-b k.castSucc)/δ (π k)) := by
   rw [derivativeOneFiber_inner,← Equiv.sum_comp π]
   apply Finset.sum_congr rfl
@@ -53,7 +58,7 @@ theorem cartesianKuhnNodalGradient_inner (o δ : Fin d → ℝ) (hδ : ∀ j, 0 
   rw [cartesianKuhnNodalDerivative_basis,cartesianKuhnNodalDerivative_basis]
 
 theorem cartesianKuhnNodalGradientLp_inner (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (c b : Fin (d+1) → ℝ) :
+    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (c b : Fin (d + 1) → ℝ) :
     inner ℝ (simplexNodalGradientLp (cartesianKuhnSimplex o δ hδ z π) c)
       (simplexNodalGradientLp (cartesianKuhnSimplex o δ hδ z π) b)=
       volume.real (simplicialCell (cartesianKuhnSimplex o δ hδ z π).points)*

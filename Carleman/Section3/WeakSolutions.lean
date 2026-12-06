@@ -4,7 +4,8 @@ public import Carleman.Section3.Statements
 
 /-! Original a.e.-domain weak solutions and the complete graph equations.
 Representatives outside [0,T] are immaterial; no all-time D(A) premise is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.PeriodicWeakTrajectory
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -23,7 +24,8 @@ theorem graph_equation_iff (u : PeriodicWeakTrajectory g b.domain b.operator)
         b.operator (u.toPeriodicGraph.toTrajectory.domainValue t) +
         μ.value t • u.toPeriodicGraph.toTrajectory.value t =
       s.sign • u.derivative t + b.operator (u.domainValue t) + μ.value t • u.value t := by
-    filter_upwards [u.toPeriodicGraph_derivative_ae,u.toPeriodicGraph_operator_ae,g.ae_mem_period] with t hd ha ht
+    filter_upwards [u.toPeriodicGraph_derivative_ae,u.toPeriodicGraph_operator_ae,g.ae_mem_period]
+        with t hd ha ht
     rw [hd,ha,u.toPeriodicGraph_value_on t (Ioo_subset_Icc_self ht)]
   constructor <;> intro h
   · filter_upwards [he,h] with t he ht

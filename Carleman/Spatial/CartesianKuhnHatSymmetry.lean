@@ -4,14 +4,15 @@ public import Carleman.Geometry.KuhnReflection
 
 /-! Central symmetry of the actual finite-domain interior-node hats,
 including nodes in the first and last interior grid layers. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesianKuhnHat_reflection_of_nonzero (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (x : SpatialCoordinates d) (hx : cartesianKuhnHat o δ hδ N a x ≠ 0) :
     cartesianKuhnHat o δ hδ N a (AffineEquiv.pointReflection ℝ (cartesianGridPoint o δ a) x)=
       cartesianKuhnHat o δ hδ N a x := by
@@ -35,7 +36,7 @@ theorem cartesianKuhnHat_reflection_of_nonzero (o δ : Fin d → ℝ) (hδ : ∀
 
 theorem cartesianKuhnHat_reflection (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (x : SpatialCoordinates d) :
     cartesianKuhnHat o δ hδ N a (AffineEquiv.pointReflection ℝ (cartesianGridPoint o δ a) x)=
       cartesianKuhnHat o δ hδ N a x := by

@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeakProduct
 
 /-! The manuscript's actual spatial N norm on genuine weak derivative
 collections. The underlying conforming space keeps its Sobolev topology. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -13,10 +14,10 @@ namespace WeakSobolevJet
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
-def weightedSq (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet d m ν S) : ℝ :=
+@[expose] def weightedSq (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet d m ν S) : ℝ :=
   ∑ k : Fin (m+1), (q^(m-k.val) * w.seminorm (field k u))^2
 
-def weightedNorm (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet d m ν S) : ℝ :=
+@[expose] def weightedNorm (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet d m ν S) : ℝ :=
   Real.sqrt (weightedSq q w u)
 
 theorem weightedSq_nonneg (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet d m ν S) :
@@ -29,7 +30,7 @@ theorem weightedNorm_sq (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet
     (weightedNorm q w u)^2 = weightedSq q w u := Real.sq_sqrt (weightedSq_nonneg q w u)
 
 theorem weighted_component_le {q : ℝ} (hq : 0 ≤ q) (w : BoundedMultiplier ν)
-    (u : WeakSobolevJet d m ν S) (k : Fin (m+1)) :
+    (u : WeakSobolevJet d m ν S) (k : Fin (m + 1)) :
     q^(m-k.val) * w.seminorm (field k u) ≤ weightedNorm q w u := by
   apply (sq_le_sq₀ (mul_nonneg (pow_nonneg hq _) (apply_nonneg _ _)) (weightedNorm_nonneg q w u)).mp
   rw [weightedNorm_sq]

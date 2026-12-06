@@ -4,18 +4,18 @@ public import Carleman.Control.BoxCartesianLoadCarleman
 public import Carleman.Control.PhysicalObservationUniformProfiles
 public import Carleman.Control.ConformingHeatControl
 
-/-! Original relaxed observability for all Cartesian box states and arbitrary bounded nodal potentials. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+/-! Original relaxed observability for all Cartesian box states and arbitrary bounded nodal
+   potentials. -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_cartesian_physical_observability (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {W ω : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_cartesian_physical_observability (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {W ω : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox lo hi) (hω : IsOpen ω) (hinc : closure W ⊆ ω)
     (ratio : ℝ) (hratio : 1 ≤ ratio) :
     ∃ qc κ h0 Δ0 Cb d0 : ℝ, 1 ≤ qc ∧ 0 < κ ∧ 0 < h0 ∧ h0 ≤ 1 ∧

@@ -5,7 +5,8 @@ public import Carleman.Continuous.L2Pairing
 
 /-! The closed associated operator lifts to actual Bochner L² time classes.
 The resolvent characterizes its a.e. graph without pointwise domain regularity. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -13,12 +14,14 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   (b : CoerciveForm H V) (μ : Measure ℝ)
 
 /-- The defect of the genuine resolvent graph equation in L². -/
+@[expose]
 def timeGraphDefect : (Lp H 2 μ × Lp H 2 μ) →L[ℝ] Lp H 2 μ :=
   (b.resolventH.compLpL 2 μ).comp
     ((ContinuousLinearMap.snd ℝ (Lp H 2 μ) (Lp H 2 μ)) +
       ContinuousLinearMap.fst ℝ (Lp H 2 μ) (Lp H 2 μ)) -
     ContinuousLinearMap.fst ℝ (Lp H 2 μ) (Lp H 2 μ)
 
+@[expose]
 def timeOperatorGraph : Submodule ℝ (Lp H 2 μ × Lp H 2 μ) :=
   (b.timeGraphDefect μ).ker
 
@@ -60,7 +63,7 @@ theorem timeOperatorGraph_ae (u a : Lp H 2 μ) :
 /-- Any a.e. equal H representative inherits a.e. domain membership and its
 actual operator agrees with the prescribed L² class. -/
 theorem timeOperatorGraph_representative {u a : Lp H 2 μ}
-    (hp : (u,a) ∈ b.timeOperatorGraph μ) (v : ℝ → H) (hv : u =ᵐ[μ] v) :
+    (hp : (u, a) ∈ b.timeOperatorGraph μ) (v : ℝ → H) (hv : u =ᵐ[μ] v) :
     (∀ᵐ t ∂μ, v t ∈ b.domain) ∧
     (fun t => b.operator (domainRepresentative b.domain v t)) =ᵐ[μ] a := by
   have hg := (b.timeOperatorGraph_ae μ u a).mp hp

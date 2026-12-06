@@ -4,20 +4,21 @@ public import Carleman.Spatial.SmoothDirichletGraph
 public import Carleman.Continuous.HarmonicStateDensity
 
 /-! Actual globally smooth periodic functions with zero boundary, inside the original time graph. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0 < d)
   (hb : Bornology.IsBounded S) (g : TimeGrid)
 
+@[expose]
 def smoothDirichletTimeCore :
     Submodule ℝ ((boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) where
-  carrier := fun p => ∃ F : (ℝ × SpatialCoordinates d) → ℝ,
+  carrier := {p | ∃ F : (ℝ × SpatialCoordinates d) → ℝ,
     ContDiff ℝ ∞ F ∧ Function.Periodic F (g.period,0) ∧
     (∀ t : ℝ, ∀ x ∈ frontier S, F (t,x)=0) ∧
-    ∀ t : Icc 0 g.period, p.val.1 t =ᵐ[volume.restrict S] (fun x => F (t,x))
+    ∀ t : Icc 0 g.period, p.val.1 t =ᵐ[volume.restrict S] (fun x => F (t,x))}
   zero_mem' := by
     refine ⟨0,contDiff_const,fun _ => rfl,fun _ _ _ => rfl,?_⟩
     intro t
@@ -49,9 +50,9 @@ def smoothDirichletTimeCore :
 theorem harmonicGraph_mem_smoothDirichletTimeCore (n : ℤ)
     (x y : (boundedDirichletOriginalForm hS hd hb).model.operatorGraph)
     (φ ψ : SpatialTest (univ : Set (SpatialCoordinates d)))
-    (hx : (boundedDirichletOriginalForm hS hd hb).model.graphH x=φ.toLp (volume.restrict S))
-    (hy : (boundedDirichletOriginalForm hS hd hb).model.graphH y=ψ.toLp (volume.restrict S))
-    (hφ : ∀ z ∈ frontier S, φ.value z=0) (hψ : ∀ z ∈ frontier S, ψ.value z=0) :
+    (hx : (boundedDirichletOriginalForm hS hd hb).model.graphH x = φ.toLp (volume.restrict S))
+    (hy : (boundedDirichletOriginalForm hS hd hb).model.graphH y = ψ.toLp (volume.restrict S))
+    (hφ : ∀ z ∈ frontier S, φ.value z = 0) (hψ : ∀ z ∈ frontier S, ψ.value z = 0) :
     (boundedDirichletOriginalForm hS hd hb).model.harmonicGraph g n x y ∈
       smoothDirichletTimeCore hS hd hb g := by
   let B := (boundedDirichletOriginalForm hS hd hb).model
@@ -59,18 +60,21 @@ theorem harmonicGraph_mem_smoothDirichletTimeCore (n : ℤ)
   let F := fun tx : ℝ × SpatialCoordinates d =>
     Real.cos (freq*tx.1)*φ.value tx.2 + Real.sin (freq*tx.1)*ψ.value tx.2
   refine ⟨F,?_,?_,?_,?_⟩
-  · exact ((Real.contDiff_cos.comp (contDiff_const.mul contDiff_fst)).mul (φ.smooth.comp contDiff_snd)).add
+  · exact ((Real.contDiff_cos.comp (contDiff_const.mul contDiff_fst)).mul
+      (φ.smooth.comp contDiff_snd)).add
       ((Real.contDiff_sin.comp (contDiff_const.mul contDiff_fst)).mul (ψ.smooth.comp contDiff_snd))
   · intro tx
     change Real.cos (freq*(tx.1+g.period))*φ.value (tx.2+0) +
       Real.sin (freq*(tx.1+g.period))*ψ.value (tx.2+0)=F tx
-    rw [add_zero,mul_add,g.angularFrequency_period,Real.cos_add_int_mul_two_pi,Real.sin_add_int_mul_two_pi]
+    rw [add_zero,mul_add,g.angularFrequency_period,Real.cos_add_int_mul_two_pi,
+        Real.sin_add_int_mul_two_pi]
   · intro t z hz
     change Real.cos (freq*t)*φ.value z+Real.sin (freq*t)*ψ.value z=0
     rw [hφ z hz,hψ z hz,mul_zero,mul_zero,add_zero]
   · intro t
     rw [B.harmonicGraph_trace,hx,hy]
-    change (Real.cos (freq*t) • φ.toLp (volume.restrict S)+Real.sin (freq*t) • ψ.toLp (volume.restrict S) :
+    change (Real.cos (freq*t) • φ.toLp (volume.restrict S)+Real.sin (freq*t) • ψ.toLp
+        (volume.restrict S) :
       Lp ℝ 2 (volume.restrict S)) =ᵐ[volume.restrict S] (fun z => F (t,z))
     filter_upwards [Lp.coeFn_add (Real.cos (freq*t) • φ.toLp (volume.restrict S))
       (Real.sin (freq*t) • ψ.toLp (volume.restrict S)),

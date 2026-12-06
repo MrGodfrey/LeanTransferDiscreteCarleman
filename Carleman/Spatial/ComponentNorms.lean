@@ -5,7 +5,8 @@ public import Carleman.Spatial.MultiplierAlgebra
 
 /-! Relate all symmetric coordinate components to the actual Euclidean L²
 field norm, with no change of derivative convention. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -36,7 +37,7 @@ theorem derivativeField_norm_sq (u : Lp (DerivativeFiber d k) 2 ν) :
 
 theorem derivativeField_scaled_bound (u : Lp (DerivativeFiber d k) 2 ν)
     {r B : ℝ} (hr : 0 ≤ r) (hB : 0 ≤ B)
-    (h : ∀ α, r*‖derivativeComponent α u‖ ≤ B) :
+    (h : ∀ α, r * ‖derivativeComponent α u‖ ≤ B) :
     r*‖u‖ ≤ Real.sqrt (Fintype.card (Sym (Fin d) k))*B := by
   apply (sq_le_sq₀ (mul_nonneg hr (norm_nonneg _))
     (mul_nonneg (Real.sqrt_nonneg _) hB)).mp
@@ -64,7 +65,7 @@ theorem wordField_vector (u : WeakSobolevJet d n ν S) {k : ℕ} (hk : k ≤ n)
 theorem weighted_leibnizField_bound (a : List (Fin d) → BoundedMultiplier ν)
     (outer w : BoundedMultiplier ν) {q C : ℝ} (hq : 0 ≤ q) (hC : 0 ≤ C)
     (ha : ∀ l, l.length ≤ n → ∀ᵐ x ∂ν,
-      |outer.value x*(a l).value x| ≤ C*q^l.length*|w.value x|)
+      |outer.value x * (a l).value x| ≤ C * q ^ l.length * |w.value x|)
     (u : WeakSobolevJet d n ν S) (l : List (Fin d)) (hl : l.length ≤ n) :
     q^(n-l.length)*outer.seminorm (leibnizField a u l) ≤
       (2:ℝ)^l.length*C*parameterNorm q w u := by

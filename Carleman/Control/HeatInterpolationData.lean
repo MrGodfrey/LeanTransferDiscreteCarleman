@@ -6,7 +6,8 @@ public import Carleman.Control.GalerkinSuperapproxInterpolation
 /-! Reduction of the heat N3 and N4 spatial estimates to the original
 weighted gradient interpolation, projection and inverse estimates. The
 auxiliary weights are explicit; their concrete mesh construction remains open. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}

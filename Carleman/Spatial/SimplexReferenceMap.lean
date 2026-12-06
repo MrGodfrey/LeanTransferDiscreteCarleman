@@ -3,15 +3,17 @@ module
 public import Carleman.Spatial.AffineSimplexShapeInverse
 
 /-! A genuine affine change between any two full-dimensional simplices. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 variable {d : ℕ} (T U : Affine.Simplex ℝ (SpatialCoordinates d) d)
 
+@[expose]
 def simplexCoordinateLinearEquiv : SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d :=
   (((simplexAffineBasis T).basisOf 0).equiv ((simplexAffineBasis U).basisOf 0)
     (Equiv.refl _)).toContinuousLinearEquiv
 
-theorem simplexCoordinateLinearEquiv_sub (i : Fin (d+1)) :
+theorem simplexCoordinateLinearEquiv_sub (i : Fin (d + 1)) :
     simplexCoordinateLinearEquiv T U (T.points i-T.points 0) = U.points i-U.points 0 := by
   by_cases hi : i=0
   · subst i
@@ -22,6 +24,7 @@ theorem simplexCoordinateLinearEquiv_sub (i : Fin (d+1)) :
       vsub_eq_sub] at h
     exact h
 
+@[expose]
 def simplexCoordinateShift : SpatialCoordinates d :=
   U.points 0-simplexCoordinateLinearEquiv T U (T.points 0)
 

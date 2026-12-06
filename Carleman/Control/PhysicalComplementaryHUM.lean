@@ -4,19 +4,20 @@ public import Carleman.Control.ComplementaryObservation
 public import Carleman.Control.PhysicalHUM
 
 /-! Complementary HUM produces an actual control for the full physical time scheme. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.Physical
 variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] {N : ℕ}
 
-theorem physical_complementary_hum_control (dt M : ℝ) (hpos : 0 < dt) (hsmall : dt*M ≤ 1/2)
-    (L : Fin N → X →ₗ[ℝ] X) (hL : ∀ i x, -M*‖x‖^2 ≤ inner ℝ (L i x) x)
+theorem physical_complementary_hum_control (dt M : ℝ) (hpos : 0 < dt) (hsmall : dt * M ≤ 1 / 2)
+    (L : Fin N → X →ₗ[ℝ] X) (hL : ∀ i x, -M * ‖x‖ ^ 2 ≤ inner ℝ (L i x) x)
     (B : U →L[ℝ] X) (hSym : ∀ i, (L i).IsSymmetric)
     (F : Submodule ℝ X) (η C : ℝ) (hη : 0 < η) (hC : 0 ≤ C)
-    (hobs : ∀ p : Fin (N+1) → X, Adjoint dt L p →
-      ‖p 0‖^2 ≤ C*(dt*(∑ i : Fin N, ‖B.adjoint (p i.castSucc)‖^2)+
-        η^2*‖Fᗮ.starProjection (p (Fin.last N))‖^2)) (y0 : X) :
+    (hobs : ∀ p : Fin (N + 1) → X, Adjoint dt L p →
+      ‖p 0‖ ^ 2 ≤ C * (dt * (∑ i : Fin N, ‖B.adjoint (p i.castSucc)‖ ^ 2)+
+        η ^ 2 * ‖Fᗮ.starProjection (p (Fin.last N))‖ ^ 2)) (y0 : X) :
     ∃ u : Fin N → U, ∃ y : Fin (N+1) → X,
       y 0 = y0 ∧ Forward dt L (fun i => B (u i)) y ∧
       controlNorm dt u ≤ Real.sqrt C*‖y0‖ ∧ F.starProjection (y (Fin.last N)) = 0 ∧

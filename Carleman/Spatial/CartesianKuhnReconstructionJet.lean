@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplicialLocalGradient
 
 /-! The actual Cartesian reconstruction belongs to the original H¹₀
 closure and has the actual polynomial weak gradient on each physical cell. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -17,10 +18,12 @@ theorem cartesianKuhnReconstruction_eq_nodal (o δ : Fin d → ℝ) (hδ : ∀ j
       (cartesianKuhnPartition o δ hδ N).nodalFunction (cartesianInteriorData o δ N f) := by
   classical
   funext x
-  by_cases hx : ∃ i : CartesianCellIndex N, x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points
+  by_cases hx : ∃ i : CartesianCellIndex N,
+    x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points
   · obtain ⟨i,hi⟩ := hx
     rw [cartesianKuhnReconstruction_on_cell o δ hδ N f i hi,
-      (cartesianKuhnPartition o δ hδ N).nodalFunction_on_cell (cartesianKuhnPartition_faceMatching o δ hδ N)
+      (cartesianKuhnPartition o δ hδ N).nodalFunction_on_cell
+          (cartesianKuhnPartition_faceMatching o δ hδ N)
         (cartesianInteriorData o δ N f) i hi]
     rfl
   · have hn : x ∉ closure (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) := by
@@ -55,6 +58,7 @@ theorem cartesianKuhnReconstructionLp_mem_dirichlet (o δ : Fin d → ℝ) (hδ 
   apply cartesianInteriorData_zero_compl o δ hδ N f
   exact fun hi => hk.2 ((openCoordinateBox_isOpen _ _).interior_eq.symm ▸ hi)
 
+@[expose]
 def cartesianKuhnReconstructionJet (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) :
     WeakSobolevJet d 1 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))
@@ -63,7 +67,8 @@ def cartesianKuhnReconstructionJet (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j
 
 theorem cartesianKuhnReconstructionJet_value (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) :
-    WeakSobolevJet.value (cartesianKuhnReconstructionJet o δ hδ N f)=cartesianKuhnReconstructionLp o δ hδ N f :=
+    WeakSobolevJet.value (cartesianKuhnReconstructionJet o δ hδ N f)=cartesianKuhnReconstructionLp o
+        δ hδ N f :=
   (cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ N f).choose_spec.2
 
 theorem cartesianKuhnReconstructionJet_mem_dirichlet (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
@@ -76,8 +81,10 @@ theorem cartesianKuhnReconstructionJet_gradient_on_cell (o δ : Fin d → ℝ) (
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) (i : CartesianCellIndex N) :
     WeakSobolevJet.field 1 (cartesianKuhnReconstructionJet o δ hδ N f)
       =ᵐ[volume.restrict (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)]
-      (fun x => derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant (cartesianFiniteSimplex o δ hδ N i)
-        (fun k => cartesianInteriorData o δ N f ((cartesianFiniteSimplex o δ hδ N i).points k))) x)) := by
+      (fun x => derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant
+          (cartesianFiniteSimplex o δ hδ N i)
+        (fun k => cartesianInteriorData o δ N f ((cartesianFiniteSimplex o δ hδ N i).points k))) x))
+          := by
   apply (cartesianKuhnPartition o δ hδ N).gradient_on_cell
     (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _)
   rw [cartesianKuhnReconstructionJet_value]

@@ -5,9 +5,8 @@ public import Carleman.Control.P1TensorTestConsistency
 
 /-! The actual full P1 nodal test and its original Dirichlet energy lift. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators
 namespace Carleman
@@ -16,6 +15,7 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 namespace SimplicialPartition
 variable {ι : Type*} [Fintype ι] [IsFiniteMeasure (volume.restrict S)]
 
+@[expose]
 def testGalerkinState (M : SimplicialPartition S ι) (hS : IsOpen S) (hc : Convex ℝ S)
     (hM : M.FaceMatching) (hB : M.BoundaryFitted) (ψ : SpatialTest S) :
     M.conformingSpace (dirichletSubspace S) :=
@@ -43,7 +43,8 @@ theorem testGalerkinState_finite_lift (M : SimplicialPartition S ι)
     (hM : M.FaceMatching) (hB : M.BoundaryFitted)
     {L : Type*} [Fintype L] (ψ : L → SpatialTest S) (c : L → ℝ) :
     dirichletGalerkinState hS hd hSb (M.conformingSpace (dirichletSubspace S))
-      (M.conformingSpace_le (dirichletSubspace S)) (∑ l, c l • M.testGalerkinState hS hc hM hB (ψ l))=
+      (M.conformingSpace_le (dirichletSubspace S)) (∑ l,
+        c l • M.testGalerkinState hS hc hM hB (ψ l))=
       ∑ l, c l • M.testDirichletState hS hc hM hB (ψ l) := by
   simp only [map_sum,map_smul,testGalerkinState_lift]
 

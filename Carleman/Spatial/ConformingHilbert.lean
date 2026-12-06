@@ -5,16 +5,19 @@ public import Carleman.Continuous.CoerciveForm
 
 /-! The original conforming V, with its actual weak Sobolev Hilbert topology.
 Closedness is in H^m, not in H. The zero-order embedding has range exactly V. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)} (V : Submodule ℝ (Lp ℝ 2 ν))
 
+@[expose]
 def conformingHilbert : Submodule ℝ (SobolevHilbert d m ν S) :=
   V.comap SobolevHilbert.value.toLinearMap
 
+@[expose]
 def conformingEmbed : conformingHilbert (m := m) (S := S) V →L[ℝ] Lp ℝ 2 ν :=
   SobolevHilbert.value.comp (conformingHilbert (m := m) (S := S) V).subtypeL
 
@@ -59,10 +62,11 @@ theorem conformingEmbed_injective : Function.Injective (conformingEmbed (m := m)
 
 /-- Original continuous symmetric coercive form on V, now on a genuine
 Hilbert realization. No resolvent, evolution solution or graph estimate is input. -/
+@[expose]
 def conformingCoerciveForm (hV : V ≤ sobolevSubspace d m ν S) (hd : Dense (V : Set (Lp ℝ 2 ν)))
     (a : conformingHilbert (m := m) (S := S) V →L[ℝ]
       conformingHilbert (m := m) (S := S) V →L[ℝ] ℝ)
-    (hsym : ∀ u v, a u v = a v u) (hcoer : ∃ c > (0 : ℝ), ∀ u, c*‖u‖*‖u‖ ≤ a u u) :
+    (hsym : ∀ u v, a u v = a v u) (hcoer : ∃ c > (0 : ℝ), ∀ u, c * ‖u‖ * ‖u‖ ≤ a u u) :
     CoerciveForm (Lp ℝ 2 ν) (conformingHilbert (m := m) (S := S) V) where
   embed := conformingEmbed V
   injective := conformingEmbed_injective V hS hν

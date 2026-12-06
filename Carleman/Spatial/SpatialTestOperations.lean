@@ -4,23 +4,27 @@ public import Carleman.Spatial.DirichletSpace
 
 /-! The actual smooth test jets form a linear space. Thus the Dirichlet
 definition is also literally the H¹ closure of these tests. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialTest
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def zeroTest : SpatialTest S where
   value := 0
   smooth := contDiff_const
   compact := HasCompactSupport.zero
   support := by simp
 
+@[expose]
 def addTest (φ ψ : SpatialTest S) : SpatialTest S where
   value := φ.value + ψ.value
   smooth := φ.smooth.add ψ.smooth
   compact := φ.compact.add ψ.compact
   support := (tsupport_add _ _).trans (union_subset φ.support ψ.support)
 
+@[expose]
 def smulTest (c : ℝ) (φ : SpatialTest S) : SpatialTest S where
   value x := c * φ.value x
   smooth := contDiff_const.mul φ.smooth
@@ -31,7 +35,8 @@ theorem zeroTest_jet (hS : IsOpen S) : (zeroTest (S := S)).sobolevJet = 0 := by
   apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
   rw [sobolevJet_value,map_zero]
   apply Lp.ext
-  filter_upwards [(zeroTest (S := S)).toLp_ae (volume.restrict S),Lp.coeFn_zero ℝ 2 (volume.restrict S)] with x hx hz
+  filter_upwards [(zeroTest (S :=
+    S)).toLp_ae (volume.restrict S),Lp.coeFn_zero ℝ 2 (volume.restrict S)] with x hx hz
   rw [hx,hz]
   rfl
 
@@ -41,7 +46,8 @@ theorem addTest_jet (hS : IsOpen S) (φ ψ : SpatialTest S) :
   rw [map_add,sobolevJet_value,sobolevJet_value,sobolevJet_value]
   apply Lp.ext
   filter_upwards [(φ.addTest ψ).toLp_ae (volume.restrict S),φ.toLp_ae (volume.restrict S),
-    ψ.toLp_ae (volume.restrict S),Lp.coeFn_add (φ.toLp (volume.restrict S)) (ψ.toLp (volume.restrict S))] with x hx hy hz ha
+    ψ.toLp_ae (volume.restrict S),Lp.coeFn_add (φ.toLp (volume.restrict S))
+      (ψ.toLp (volume.restrict S))] with x hx hy hz ha
   rw [hx,ha,Pi.add_apply,hy,hz]
   rfl
 

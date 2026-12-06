@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeightedSobolevNorm
 
 /-! Quantitative high-order Leibniz bounds on genuine L² derivative fields.
 All combinatorial losses depend only on the fixed dimension and order. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -23,7 +24,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCom
   {S : Set (SpatialCoordinates d)}
 
 /-- The actual R-type spatial norm with the parameter factors. -/
-def parameterNorm (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet d n ν S) : ℝ :=
+@[expose] def parameterNorm (q : ℝ) (w : BoundedMultiplier ν) (u : WeakSobolevJet d n ν S) : ℝ :=
   ∑ k : Fin (n+1), q^(n-k.val) * w.seminorm (field k u)
 
 theorem parameterNorm_nonneg {q : ℝ} (hq : 0 ≤ q) (w : BoundedMultiplier ν)
@@ -31,7 +32,7 @@ theorem parameterNorm_nonneg {q : ℝ} (hq : 0 ≤ q) (w : BoundedMultiplier ν)
   Finset.sum_nonneg fun _ _ => mul_nonneg (pow_nonneg hq _) (apply_nonneg _ _)
 
 theorem parameterNorm_component {q : ℝ} (hq : 0 ≤ q) (w : BoundedMultiplier ν)
-    (u : WeakSobolevJet d n ν S) (k : Fin (n+1)) :
+    (u : WeakSobolevJet d n ν S) (k : Fin (n + 1)) :
     q^(n-k.val)*w.seminorm (field k u) ≤ parameterNorm q w u :=
   Finset.single_le_sum (f := fun j : Fin (n+1) => q^(n-j.val)*w.seminorm (field j u))
     (fun _ _ => mul_nonneg (pow_nonneg hq _) (apply_nonneg _ _)) (Finset.mem_univ k)
@@ -53,7 +54,7 @@ theorem wordField_weighted_le (w : BoundedMultiplier ν) (u : WeakSobolevJet d n
 /-- A single Leibniz term has exactly the original q power after scaling. -/
 theorem leibniz_term_bound (a : List (Fin d) → BoundedMultiplier ν) (w : BoundedMultiplier ν)
     {q C : ℝ} (hq : 0 ≤ q) (hC : 0 ≤ C)
-    (ha : ∀ l, l.length ≤ n → ∀ᵐ x ∂ν, |(a l).value x| ≤ C*q^l.length*|w.value x|)
+    (ha : ∀ l, l.length ≤ n → ∀ᵐ x ∂ν, |(a l).value x| ≤ C * q ^ l.length * |w.value x|)
     (u : WeakSobolevJet d n ν S) (l : List (Fin d)) (hl : l.length ≤ n)
     (p : List (Fin d) × List (Fin d)) (hp : p ∈ derivativeSplits l) :
     q^(n-l.length) * ‖(a p.1).map (wordField u p.2)‖ ≤ C*parameterNorm q w u := by
@@ -80,7 +81,7 @@ theorem leibniz_term_bound (a : List (Fin d) → BoundedMultiplier ν) (w : Boun
 /-- A real norm estimate for the entire expansion, with its 2^k multiplicity. -/
 theorem leibnizField_bound (a : List (Fin d) → BoundedMultiplier ν) (w : BoundedMultiplier ν)
     {q C : ℝ} (hq : 0 ≤ q) (hC : 0 ≤ C)
-    (ha : ∀ l, l.length ≤ n → ∀ᵐ x ∂ν, |(a l).value x| ≤ C*q^l.length*|w.value x|)
+    (ha : ∀ l, l.length ≤ n → ∀ᵐ x ∂ν, |(a l).value x| ≤ C * q ^ l.length * |w.value x|)
     (u : WeakSobolevJet d n ν S) (l : List (Fin d)) (hl : l.length ≤ n) :
     q^(n-l.length) * ‖leibnizField a u l‖ ≤ (2:ℝ)^l.length*C*parameterNorm q w u := by
   have hn := norm_list_sum_le (derivativeSplits l) (fun p => (a p.1).map (wordField u p.2))
@@ -93,6 +94,7 @@ theorem leibnizField_bound (a : List (Fin d) → BoundedMultiplier ν) (w : Boun
       (2:ℝ)^l.length*C*parameterNorm q w u := by
     simp [derivativeSplits_length, nsmul_eq_mul, mul_assoc]
   change q^(n-l.length)*‖((derivativeSplits l).map _).sum‖ ≤ _
-  exact ((mul_le_mul_of_nonneg_left hn (pow_nonneg hq _)).trans_eq hscale).trans (hh.trans_eq hconst)
+  exact ((mul_le_mul_of_nonneg_left hn (pow_nonneg hq _)).trans_eq hscale).trans
+      (hh.trans_eq hconst)
 end WeakSobolevJet
 end Carleman

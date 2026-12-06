@@ -6,11 +6,13 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-! Reflection across an actual coordinate hyperplane as a volume-preserving
 smooth affine isometry, with exact coordinate and derivative formulas. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinateSignFlip (r : Fin d) : SpatialCoordinates d ≃ₗᵢ[ℝ] SpatialCoordinates d :=
   LinearIsometryEquiv.piLpCongrRight 2
     (fun j => if j=r then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ)
@@ -20,6 +22,7 @@ theorem coordinateSignFlip_apply (r : Fin d) (x : SpatialCoordinates d) (j : Fin
   classical
   by_cases hj : j=r <;> simp [coordinateSignFlip,hj]
 
+@[expose]
 def coordinateReflection (r : Fin d) (c : ℝ) : SpatialCoordinates d ≃ₜ SpatialCoordinates d :=
   affineSpatialChart (coordinateSignFlip r).toContinuousLinearEquiv
     ((2*c) • EuclideanSpace.basisFun (Fin d) ℝ r)
@@ -52,6 +55,7 @@ theorem coordinateReflection_measurePreserving (r : Fin d) (c : ℝ) :
   (measurePreserving_add_right volume ((2*c) • EuclideanSpace.basisFun (Fin d) ℝ r)).comp
     (coordinateSignFlip r).measurePreserving
 
+@[expose]
 def coordinateReflectionSign (r i : Fin d) : ℝ := if i=r then -1 else 1
 
 theorem coordinateReflectionSign_sq (r i : Fin d) : (coordinateReflectionSign r i)^2=1 := by
@@ -66,7 +70,8 @@ theorem coordinateSignFlip_basis (r i : Fin d) :
   rw [coordinateSignFlip_apply]
   by_cases hji : j=i
   · subst j
-    by_cases hi : i=r <;> simp [EuclideanSpace.basisFun_apply,EuclideanSpace.single,coordinateReflectionSign,hi]
+    by_cases hi : i=r <;> simp [EuclideanSpace.basisFun_apply,EuclideanSpace.single,
+        coordinateReflectionSign,hi]
   · simp [EuclideanSpace.basisFun_apply,EuclideanSpace.single,hji]
 
 end Carleman

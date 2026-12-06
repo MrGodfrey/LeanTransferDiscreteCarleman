@@ -6,7 +6,8 @@ public import Carleman.Section3.Statements
 /-! The full energy-error and reconstructed-state conclusions with the
 actual source norm. This layer composes N3 and Cea with Section 3's proved
 Euler estimate, on the original associated operator and all solutions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section4
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -20,6 +21,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
 
 /-- The energy half of Lemma 4.1, together with its reconstructed-state
 stability conclusion. This is an output proposition, not numerical data. -/
+@[expose]
 def EnergyEstimate : Prop :=
   ∀ (f : g.Sequence (Lp ℝ 2 ν)) (u : g.Sequence a.model.domain) (z : g.Sequence X),
     a.model.eulerResidual g s (fun i => (L*w.nodes g i)^(2*m)) u = f →
@@ -28,7 +30,7 @@ def EnergyEstimate : Prop :=
       K*(aE+ηA)*g.l2Norm (ρ.nodeMap g w τ f) ∧
     energyNorm hS hν a.sobolev g ρ w τ (fun i => r.R (z i)) ≤ K*g.l2Norm (ρ.nodeMap g w τ f)
 
-variable (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+variable (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
 
 /-- The graph conclusion supplies the source norm; no final error bound
 is assumed. A common constant serves error and state stability. -/
@@ -38,12 +40,12 @@ theorem energy_estimate_of_cea {aE a0 ηA Kc Cf Kg : ℝ}
     (ha : WeightedApproximation hS hν a.sobolev hD a.domain_le r g ρ w τ aE a0)
     (heuler : Section3.EulerEstimate hS hν a.model hD g s w ρ L τ Kg)
     (hcea : ∀ (f : g.Sequence (Lp ℝ 2 ν)) (u : g.Sequence a.model.domain) (z : g.Sequence X),
-      a.model.eulerResidual g s (fun i => (L*w.nodes g i)^(2*m)) u = f →
-      (∀ i, s.difference g z i+A (z i)+(L*w.nodes g i)^(2*m) • r.G (z i) = r.J (f i)) →
+      a.model.eulerResidual g s (fun i => (L * w.nodes g i) ^ (2 * m)) u = f →
+      (∀ i, s.difference g z i + A (z i) + (L * w.nodes g i) ^ (2 * m) • r.G (z i) = r.J (f i)) →
       energyNorm hS hν a.sobolev g ρ w τ (fun i => r.R (z i-r.J (u i : Lp ℝ 2 ν))) ≤
-        Kc*(Cf*energyNorm hS hν a.sobolev g ρ w τ
+        Kc * (Cf * energyNorm hS hν a.sobolev g ρ w τ
           (fun i => Submodule.inclusion a.domain_le (u i)-r.Q (u i : Lp ℝ 2 ν))+
-          ηA*energyNorm hS hν a.sobolev g ρ w τ (fun i => r.Q (u i : Lp ℝ 2 ν)))) :
+          ηA * energyNorm hS hν a.sobolev g ρ w τ (fun i => r.Q (u i : Lp ℝ 2 ν)))) :
     EnergyEstimate a r A g s ρ w L τ aE ηA (((m+2)+Kc*(Cf+(m+2)))*Kg) := by
   intro f u z hu hz
   obtain ⟨herr,hstate⟩ := energy_rates_of_cea hS hν a.sobolev hD a.domain_le r g ρ w τ

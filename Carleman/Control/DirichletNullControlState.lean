@@ -3,16 +3,18 @@ module
 public import Carleman.Control.DirichletTimeEndpoints
 public import Carleman.Control.DirichletDualTimeDerivative
 
-/-! The same original energy state solves the actual dual equation and has a continuous null-control trace. -/
+/-! The same original energy state solves the actual dual equation and has a continuous null-control
+   trace. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators
 namespace Carleman
 open scoped ContDiff in
-/-- The actual energy state has a closed-interval H trace and solves the original V'-valued null-control equation. -/
+/-- The actual energy state has a closed-interval H trace and solves the original V'-valued
+   null-control equation. -/
+@[expose]
 def DirichletNullControlState {d : ℕ} (T : ℝ) (S : Set (SpatialCoordinates d))
     (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))

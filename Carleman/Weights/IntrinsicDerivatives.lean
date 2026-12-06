@@ -4,7 +4,8 @@ public import Carleman.Weights.IntrinsicSmoothClosure
 
 /-! Uniform relative bounds for actual interior derivatives of the allowed
 weights. Neither derivatives on the boundary nor an exterior extension occur. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman

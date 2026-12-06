@@ -6,13 +6,14 @@ public import Carleman.Weights.SecondOrderEulerGraph
 
 /-! The manuscript sum of derivative-field sequence norms, and the full m=1
 weighted Euler estimate on every D(A)-valued periodic sequence. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.WeakSobolevJet
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] {S : Set (SpatialCoordinates d)}
 
-def nodeParameterNorm (g : TimeGrid) (r : g.Sequence ℝ)
+@[expose] def nodeParameterNorm (g : TimeGrid) (r : g.Sequence ℝ)
     (σ : g.Index → BoundedMultiplier ν) (u : g.Sequence (WeakSobolevJet d n ν S)) : ℝ :=
   ∑ k : Fin (n+1), g.l2Norm (fun i => r i^(n-k.val) • (σ i).map (field k (u i)))
 end Carleman.WeakSobolevJet
@@ -33,7 +34,7 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
 include hbounded hρ htest
 theorem secondOrder_weighted_euler_sobolev_uniform (c C Ccomm Creg β τStar : ℝ)
     (hc : 0 < c) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
-    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖b.operator v‖) :
+    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖b.operator v‖) :
     ∃ L₀ δ K : ℝ, 1 ≤ L₀ ∧ 0 < δ ∧ 0 < K ∧
       ∀ (g : TimeGrid) (s : Orientation) (w : TimeWeight) (_h : TimeWeightRegularity w g β)
         (L τ : ℝ), L₀ ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
@@ -57,7 +58,8 @@ theorem secondOrder_weighted_euler_sobolev_uniform (c C Ccomm Creg β τStar : �
   have hL1 : 1 ≤ L := hH.trans ((le_max_left _ _).trans hL)
   have hHL : H ≤ L^2 := by nlinarith [(le_max_left H L₁).trans hL]
   have hfield (k : Fin 3) : g.l2Norm (fun i => (w.nodes g i)^(2-k.val) •
-      (ρ.multiplier w τ (g.nodeTime i)).map (WeakSobolevJet.field k (domainSobolevJet hS hν hD (u i)))) ≤
+      (ρ.multiplier w τ (g.nodeTime i)).map (WeakSobolevJet.field k (domainSobolevJet hS hν hD
+          (u i)))) ≤
       K*(g.l2Norm X+g.l2Norm Y) := by
     apply g.l2Norm_le_two _ X Y hK.le
     intro i
@@ -79,7 +81,8 @@ theorem secondOrder_weighted_euler_sobolev_uniform (c C Ccomm Creg β τStar : �
   have hg := hgraph g s w h L τ ((le_max_right _ _).trans hL) hmesh hτ
     (fun i => pos.form_preserving _) (fun i => pos.domain_preserving _)
     (fun i => pos.inverse_preserving _) (fun i => pos.coercive _) (fun i => pos.commutator _) u
-  change g.l2Norm (M (s.difference g (fun i => (u i : Lp ℝ 2 ν))))+g.l2Norm X+g.l2Norm Y ≤ 12*F at hg
+  change g.l2Norm (M (s.difference g (fun i => (u i : Lp ℝ 2 ν))))+g.l2Norm X+g.l2Norm Y ≤
+    12*F at hg
   have hd0 := g.l2Norm_nonneg (M (s.difference g (fun i => (u i : Lp ℝ 2 ν))))
   have hx0 := g.l2Norm_nonneg X
   have hy0 := g.l2Norm_nonneg Y

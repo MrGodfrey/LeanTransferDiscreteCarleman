@@ -4,7 +4,8 @@ public import Carleman.Spatial.CartesianKuhnReconstruction
 
 /-! Exact assembly of the genuine cell vertex masses into the original
 diagonal nodal mass, without a mesh-cardinality loss. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -18,11 +19,12 @@ theorem cartesianInteriorData_sq (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
   · obtain ⟨a,rfl⟩ := hx
     rw [cartesianInteriorData_at_node o δ hδ N,cartesianInteriorData_at_node o δ hδ N]
   · have hn (a : CartesianInteriorIndex N) : cartesianInteriorPoint o δ N a ≠ x := fun h => hx ⟨a,h⟩
-    simp only [cartesianInteriorData,ite_eq_right (hn _),Finset.sum_const_zero,zero_pow (by decide : 2≠0)]
+    simp only [cartesianInteriorData,ite_eq_right (hn _),Finset.sum_const_zero,zero_pow
+        (by decide : 2≠0)]
 
 theorem cartesianInteriorData_zero_compl (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) {x : SpatialCoordinates d}
-    (hx : x ∉ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
+    (hx : x ∉ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
     cartesianInteriorData o δ N f x=0 := by
   classical
   apply Finset.sum_eq_zero
@@ -32,7 +34,8 @@ theorem cartesianInteriorData_zero_compl (o δ : Fin d → ℝ) (hδ : ∀ j, 0 
   exact hx (he ▸ cartesianInteriorPoint_mem o δ hδ N a)
 
 theorem cartesianKuhnLoadCoefficients_interiorData (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) (i : CartesianCellIndex N) (k : Fin (d+1)) :
+    (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) (i : CartesianCellIndex N)
+      (k : Fin (d + 1)) :
     cartesianKuhnLoadCoefficients o δ hδ N (cartesianInteriorData o δ N f) i k=
       cartesianInteriorData o δ N f ((cartesianFiniteSimplex o δ hδ N i).points k) := by
   unfold cartesianKuhnLoadCoefficients
@@ -44,7 +47,8 @@ theorem cartesianKuhn_vertex_mass (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : CartesianInteriorIndex N) :
     (∑ i : CartesianCellIndex N, ∑ k : Fin (d+1),
       if (cartesianFiniteSimplex o δ hδ N i).points k=cartesianInteriorPoint o δ N a
-      then volume.real (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)/(d+1:ℝ) else 0)=∏ j, δ j := by
+      then volume.real (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)/(d+1:ℝ) else 0)=∏
+          j, δ j := by
   have ha := cartesianInteriorPoint_mem o δ hδ N a
   have hm := (cartesianKuhnPartition o δ hδ N).integral_eq_sum_cells
     (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _)
@@ -69,7 +73,8 @@ theorem cartesianKuhn_vertex_mass_assembly (o δ : Fin d → ℝ) (hδ : ∀ j, 
       (∑ k, cartesianInteriorData o δ N f ((cartesianFiniteSimplex o δ hδ N i).points k))=
       ∑ a : CartesianInteriorIndex N, f a*(∑ k : Fin (d+1),
         if (cartesianFiniteSimplex o δ hδ N i).points k=cartesianInteriorPoint o δ N a
-        then volume.real (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)/(d+1:ℝ) else 0) := by
+        then volume.real (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)/(d+1:ℝ) else 0)
+          := by
     simp only [cartesianInteriorData,Finset.mul_sum,mul_ite,mul_zero]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl

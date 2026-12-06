@@ -5,7 +5,8 @@ public import Carleman.Spatial.DerivativeFiberNorm
 
 /-! Reference inverse estimates transported by genuine affine coordinates.
 The uniform h⁻¹ bound uses an explicit geometric inverse-map bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
@@ -13,9 +14,9 @@ variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
 theorem affineSimplex_gradient_bound_sq (D : ℝ) (hD : 0 ≤ D)
     (hb : ∀ (L : SpatialCoordinates d →L[ℝ] ℝ)
       (B : SpatialCoordinates d →L[ℝ] SpatialCoordinates d),
-      ‖derivativeOneFiber (L.comp B)‖ ≤ D*‖B‖*‖derivativeOneFiber L‖)
+      ‖derivativeOneFiber (L.comp B)‖ ≤ D * ‖B‖ * ‖derivativeOneFiber L‖)
     (A : SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d) (b : SpatialCoordinates d)
-    (c : Fin (d+1) → ℝ) :
+    (c : Fin (d + 1) → ℝ) :
     ‖simplexNodalGradientLp (affineSimplex T A b) c‖^2 ≤
       affineJacobian A * ((D*‖A.symm.toContinuousLinearMap‖)^2*‖simplexNodalGradientLp T c‖^2) := by
   rw [affineSimplex_gradient_norm_sq,simplexNodalGradientLp_norm_sq]
@@ -46,7 +47,8 @@ theorem affineSimplex_inverse : ∃ C > (0:ℝ),
       _ ≤ affineJacobian A*((D*‖A.symm.toContinuousLinearMap‖)^2*
           (R*‖simplexNodalLp T c‖)^2) := by
         gcongr
-      _ = (D*R*‖A.symm.toContinuousLinearMap‖)^2*(affineJacobian A*‖simplexNodalLp T c‖^2) := by ring
+      _ = (D*R*‖A.symm.toContinuousLinearMap‖)^2*(affineJacobian A*‖simplexNodalLp T c‖^2) := by
+        ring
       _ = (D*R*‖A.symm.toContinuousLinearMap‖)^2*‖simplexNodalLp (affineSimplex T A b) c‖^2 := by
         rw [affineSimplex_nodal_norm_sq]
       _ = _ := by ring

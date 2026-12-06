@@ -7,12 +7,14 @@ public import Carleman.Spatial.WeakLaplacian
 /-! Every original compactly supported smooth test has its actual H² jet.
 The Hessian estimate follows from the proved interior energy identity,
 and the resulting Laplacian is the sum of its genuine second derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SpatialTest
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def laplacianLp (φ : SpatialTest S) : Lp ℝ 2 (volume.restrict S) :=
   ∑ i : Fin d, (φ.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeLp
     (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)

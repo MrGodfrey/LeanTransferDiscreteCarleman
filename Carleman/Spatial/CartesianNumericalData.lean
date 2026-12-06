@@ -10,13 +10,13 @@ public import Carleman.Transfer.OriginalData
 /-! Assembly of the original Cartesian N1--N5 data for the actual operators.
 The continuous Dirichlet domain H² inclusion is explicitly the original A1
 input; it is not assumed proved by this numerical assembly. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2400000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 attribute [local instance] Classical.propDecidable
 
-def cartesianErrorScales (C h : ℝ) (hC : 0 ≤ C) (hh : 0 ≤ h) : ErrorScales where
+@[expose] def cartesianErrorScales (C h : ℝ) (hC : 0 ≤ C) (hh : 0 ≤ h) : ErrorScales where
   aE := C*h
   a₀ := C*h^2
   ηA := 0
@@ -24,11 +24,11 @@ def cartesianErrorScales (C h : ℝ) (hC : 0 ≤ C) (hh : 0 ≤ h) : ErrorScales
   a₀_nonneg := mul_nonneg hC (sq_nonneg h)
   ηA_nonneg := le_rfl
 
-theorem cartesian_numericalData {d : ℕ} {S : Set (SpatialCoordinates (d+1))}
+theorem cartesian_numericalData {d : ℕ} {S : Set (SpatialCoordinates (d + 1))}
     (hS : IsOpen S) (hc : Convex ℝ S) (hcompact : IsCompact (closure S))
     (ρ : SpatialProfile (volume.restrict S)) (hρ : ContDiffOn ℝ 2 ρ.value (closure S))
     (κ β τStar : ℝ) (hκ : 1 ≤ κ) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
-    (ω₀ ω : Set (SpatialCoordinates (d+1))) (hω₀ : MeasurableSet ω₀)
+    (ω₀ ω : Set (SpatialCoordinates (d + 1))) (hω₀ : MeasurableSet ω₀)
     (hcompact₀ : IsCompact (closure ω₀)) (hω : IsOpen ω) (hinc : closure ω₀ ⊆ ω) :
     let a := boundedDirichletOriginalForm hS (Nat.succ_pos d)
       (hcompact.isBounded.subset subset_closure)
@@ -54,7 +54,8 @@ theorem cartesian_numericalData {d : ℕ} {S : Set (SpatialCoordinates (d+1))}
   dsimp only
   have hρ₁ := hρ.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)
   obtain ⟨ε,hε,he1,Ctime,hCt,Csuper,hCs,htest⟩ :=
-    cartesian_weightedTest_interface hS hc hcompact ρ hρ κ β τStar (lt_of_lt_of_le zero_lt_one hκ) hβ hτStar
+    cartesian_weightedTest_interface hS hc hcompact ρ hρ κ β τStar
+        (lt_of_lt_of_le zero_lt_one hκ) hβ hτStar
   obtain ⟨Capp,hCa,happrox⟩ := cartesian_weightedApproximation_interface hS hc hcompact ρ hρ₁ κ hκ
   obtain ⟨Cm,hCm,hmass⟩ := allowed_weight_cartesian_physical_stability hS hc hcompact ρ hρ₁
   obtain ⟨h₀,hh₀,Co,hCo,hobs⟩ := allowed_weight_cartesian_hilbert_observation
@@ -96,16 +97,20 @@ theorem cartesian_numericalData {d : ℕ} {S : Set (SpatialCoordinates (d+1))}
       have he := (Classical.choose_spec (hsigned e)).2
       rw [← he]
       exact Classical.choose (htest o δ hδ N rfl h hh hlower hupper w g H τ η hτ hη hmε)
-    defect := by intros; simp only [LinearMap.zero_apply,abs_zero,cartesianErrorScales,zero_mul,le_refl]
+    defect := by intros; simp only [LinearMap.zero_apply,abs_zero,cartesianErrorScales,zero_mul,
+        le_refl]
     reconstruction_upper := by
       intro i f
-      exact (hb (g.nodeTime i) f).2.1.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (sq_nonneg Co)) (sq_nonneg _))
+      exact (hb (g.nodeTime i) f).2.1.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right
+          (sq_nonneg Co)) (sq_nonneg _))
     reconstruction_lower := by
       intro i f
-      exact (hb (g.nodeTime i) f).1.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (sq_nonneg Co)) (sq_nonneg _))
+      exact (hb (g.nodeTime i) f).1.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right
+          (sq_nonneg Co)) (sq_nonneg _))
     lift_bound := by
       intro i f
-      exact (hb (g.nodeTime i) f).2.2.1.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (sq_nonneg Co)) (sq_nonneg _))
+      exact (hb (g.nodeTime i) f).2.2.1.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right
+          (sq_nonneg Co)) (sq_nonneg _))
     observation_bound := by
       intro i f
       have ho := hobs o δ hδ N (Subset.refl _) h hh hh₀' hupper w 0 (g.nodeTime i) 1
@@ -113,6 +118,7 @@ theorem cartesian_numericalData {d : ℕ} {S : Set (SpatialCoordinates (d+1))}
       simp only [SpatialProfile.scaled_one] at ho
       have hs := sq_le_sq₀ (apply_nonneg _ _) (mul_nonneg hCo.le (norm_nonneg _)) |>.mpr ho
       rw [mul_pow] at hs
-      exact hs.trans (mul_le_mul_of_nonneg_right (by linarith only [hCm] : Co^2 ≤ Cm+Co^2) (sq_nonneg _)) }⟩
+      exact hs.trans (mul_le_mul_of_nonneg_right (by linarith only [hCm] : Co^2 ≤
+        Cm+Co^2) (sq_nonneg _)) }⟩
 
 end Carleman

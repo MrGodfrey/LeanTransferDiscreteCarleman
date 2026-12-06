@@ -3,10 +3,10 @@ module
 public import Carleman.Continuous.WeakTimeEnergy
 public import Carleman.Continuous.TimeTraceBound
 
-/-! The full closed-interval H trace is bounded by the actual value and mass-weighted derivative L2 norms. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+/-! The full closed-interval H trace is bounded by the actual value and mass-weighted derivative L2
+   norms. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -22,7 +22,8 @@ theorem ac_time_norm_sub_bound {g : TimeGrid} {f : ℝ → ℝ}
   rw [← hsub]
   apply intervalIntegral.norm_integral_le_integral_norm_uIoc.trans
   have hi : IntegrableOn (fun t => ‖deriv f t‖) (Icc 0 g.period) volume :=
-    ((intervalIntegrable_iff_integrableOn_Icc_of_le g.period_pos.le).mp hf.intervalIntegrable_deriv).norm
+    ((intervalIntegrable_iff_integrableOn_Icc_of_le g.period_pos.le).mp
+        hf.intervalIntegrable_deriv).norm
   change _ ≤ ∫ t in Ioo 0 g.period, ‖deriv f t‖
   rw [restrict_Ioo_eq_restrict_Icc]
   apply setIntegral_mono_set hi (Eventually.of_forall fun t => norm_nonneg _)
@@ -41,8 +42,10 @@ theorem integral_norm_mul_le_l2 {α H F : Type*} [MeasurableSpace α]
     change U t=‖u t‖ at ht
     change V t=‖v t‖ at hs
     simp [ht,hs,mul_comm]
-  have hU : ‖U‖=‖hu.toLp u‖ := by rw [Lp.norm_toLp,Lp.norm_toLp,eLpNorm_norm _ hu.aestronglyMeasurable]
-  have hV : ‖V‖=‖hv.toLp v‖ := by rw [Lp.norm_toLp,Lp.norm_toLp,eLpNorm_norm _ hv.aestronglyMeasurable]
+  have hU : ‖U‖=‖hu.toLp u‖ := by
+    rw [Lp.norm_toLp,Lp.norm_toLp,eLpNorm_norm _ hu.aestronglyMeasurable]
+  have hV : ‖V‖=‖hv.toLp v‖ := by
+    rw [Lp.norm_toLp,Lp.norm_toLp,eLpNorm_norm _ hv.aestronglyMeasurable]
   rw [← he,← hU,← hV]
   exact real_inner_le_norm U V
 
@@ -72,7 +75,8 @@ theorem HasWeakTimeDerivative.pivot_energy_variation
     memLp_one_iff_integrable.mp ((g.memLp_of_continuousOn hu).norm.mul hD.norm)
   have hvar : (∫ t, ‖deriv (fun t => ‖E (u t)‖^2) t‖ ∂g.timeMeasure) ≤
       2*(∫ t, ‖u t‖*‖D t‖ ∂g.timeMeasure) := by
-    have hdi := (intervalIntegrable_iff_integrableOn_Ioo_of_le g.period_pos.le).mp hsq.intervalIntegrable_deriv
+    have hdi := (intervalIntegrable_iff_integrableOn_Ioo_of_le g.period_pos.le).mp
+        hsq.intervalIntegrable_deriv
     have hi₂ := hi.const_mul 2
     rw [← integral_const_mul]
     apply integral_mono_ae hdi.norm hi₂
@@ -106,7 +110,8 @@ theorem HasWeakTimeDerivative.pivot_trace_bound
     apply integral_congr_ae
     filter_upwards [hE.coeFn_toLp] with a ha
     rw [ha,real_inner_self_eq_norm_sq]
-  have hint := integral_mono_ae (integrable_const (‖E (u t)‖^2)) (hi.fun_add (integrable_const C)) hp
+  have hint := integral_mono_ae (integrable_const (‖E (u t)‖^2))
+    (hi.fun_add (integrable_const C)) hp
   rw [integral_const,integral_add hi (integrable_const C),integral_const,
     g.timeMeasure_real_univ,smul_eq_mul,smul_eq_mul,he] at hint
   have heq : g.period*(‖hE.toLp (fun t => E (u t))‖^2/g.period+C)=

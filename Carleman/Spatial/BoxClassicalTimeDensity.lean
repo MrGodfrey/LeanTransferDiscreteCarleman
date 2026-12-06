@@ -3,9 +3,10 @@ module
 public import Carleman.Spatial.ClassicalHarmonicTimeCore
 public import Carleman.Spatial.BoxSmoothGraphDensity
 
-/-! Full weak graph approximation with the actual classical time derivative and negative Laplacian. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+/-! Full weak graph approximation with the actual classical time derivative and negative Laplacian.
+   -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman

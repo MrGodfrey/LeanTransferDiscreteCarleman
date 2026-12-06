@@ -5,11 +5,11 @@ public import Carleman.Spatial.ConformingAllowedInverse
 
 /-! The original allowed weights, both signs and every power and time,
 in the full weak H²∩H¹₀ nodal interpolation estimates. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
-set_option maxHeartbeats 800000 in
 theorem weak_h2_allowed_nodal_approximation {d : ℕ} (hd : d ≤ 3)
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) [IsFiniteMeasure (volume.restrict S)]
@@ -33,10 +33,18 @@ theorem weak_h2_allowed_nodal_approximation {d : ℕ} (hd : d ≤ 3)
       let σ := (ρ.scaled η).multiplier w τ t
       σ.seminorm (WeakSobolevJet.value e) ≤
         C*(M.cellWeight (fun i => (ℓ i)^2) σ).seminorm (WeakSobolevJet.field 2 u) ∧
-      σ.seminorm (WeakSobolevJet.field 1 e)+(M.inverseWeight ℓ σ).seminorm (WeakSobolevJet.value e) ≤
+      σ.seminorm (WeakSobolevJet.field 1 e)+(M.inverseWeight ℓ σ).seminorm
+          (WeakSobolevJet.value e) ≤
         C*(M.cellWeight ℓ σ).seminorm (WeakSobolevJet.field 2 u) := by
-  obtain ⟨L,hL,hLip⟩ := smooth_profile_lipschitz hS hc hcompact hρ
-  obtain ⟨C,hC,hbound⟩ := weak_h2_weighted_nodal_approximation d hd κ B (Real.exp L) hB (Real.exp_pos L)
+  have hlipschitz := smooth_profile_lipschitz hS hc hcompact hρ
+  let L := hlipschitz.choose
+  have hL := hlipschitz.choose_spec.1
+  have hLip := hlipschitz.choose_spec.2
+  have happroximation :=
+    weak_h2_weighted_nodal_approximation d hd κ B (Real.exp L) hB (Real.exp_pos L)
+  let C := happroximation.choose
+  have hC := happroximation.choose_spec.1
+  have hbound := happroximation.choose_spec.2
   refine ⟨C,hC,?_⟩
   intro ι _ M hM hBnd a r ℓ hr hℓ hball hshape hscale u hu
   obtain ⟨f,e,hf,hfu,hzero,hI,he,hev,hweight⟩ := hbound ι S M hS hc

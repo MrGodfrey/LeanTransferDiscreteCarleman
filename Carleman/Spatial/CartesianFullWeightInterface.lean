@@ -6,8 +6,8 @@ public import Carleman.Spatial.CartesianHilbertObservation
 
 /-! The full original weighted norm, load, positive test and observation
 statements, including the properties not stored in the transfer interface. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2400000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 attribute [local instance] Classical.propDecidable
@@ -29,7 +29,8 @@ theorem cartesian_full_weight_interface {d : ℕ} {S : Set (SpatialCoordinates d
       (ae_restrict_mem hS.measurableSet) (dirichletSubspace_sobolev S)
       (hdom ▸ cartesianReconstruction o δ hδ N) g (ρ.scaled η) w τ Ctime Csuper h,
       T.op=(fun t => (cartesianPhysicalTest o δ hδ N ρ.value w τ η t).toLinearMap) ∧
-      T.derivative=(fun t => (cartesianPhysicalTestDerivative o δ hδ N ρ.value H τ η t).toLinearMap) ∧
+      T.derivative=(fun t => (cartesianPhysicalTestDerivative o δ hδ N ρ.value H τ η t).toLinearMap)
+          ∧
       ∀ (t : ℝ) (z : CartesianPhysicalState δ hδ N),
         let σ := ((ρ.scaled η).multiplier w τ t).onSubdomain hdom.subset
         let r := cartesianReconstruction o δ hδ N

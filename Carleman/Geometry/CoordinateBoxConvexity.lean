@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Measure.OpenPos
 
 /-! The actual coordinate box is convex and has positive finite volume when
 all side lengths are positive. The unit cube has a dimension-only diameter bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -17,7 +18,8 @@ theorem openCoordinateBox_convex (a b : Fin d → ℝ) : Convex ℝ (openCoordin
     simp only [openCoordinateBox,mem_ofPred_eq,mem_iInter,mem_preimage,mem_Ioo]
     rfl
   rw [he]
-  exact convex_iInter fun j => (convex_Ioo (a j) (b j)).linear_preimage (EuclideanSpace.proj j).toLinearMap
+  exact convex_iInter fun j => (convex_Ioo (a j) (b j)).linear_preimage
+      (EuclideanSpace.proj j).toLinearMap
 
 theorem openCoordinateBox_nonempty (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j) :
     (openCoordinateBox a b).Nonempty := by

@@ -8,22 +8,22 @@ public import Carleman.Weights.DirichletAllowedData
 public import Carleman.Spatial.ConformingUniformInverse
 public import Carleman.Geometry.FiniteHalfspaceCharts
 
-/-! The actual consistent-mass full P1 physical load estimate on the original bounded convex polytope. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 12000000
+/-! The actual consistent-mass full P1 physical load estimate on the original bounded convex
+   polytope. -/
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κidx] (hdim : d+1 ≤ 3)
-    (L : κidx → SpatialCoordinates (d+1) →L[ℝ] ℝ) (b : κidx → ℝ)
+theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κidx] (hdim : d + 1 ≤ 3)
+    (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (b : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<L i x})
-    {ω : Set (SpatialCoordinates (d+1))} (hω : IsOpen ω) (hne : ω.Nonempty)
+    {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
     (hωS : ω ⊆ {x | ∀ i, b i<L i x})
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
-    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d+1)) :
+    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1)) :
     let S := {x | ∀ i, b i<L i x}
     letI : IsFiniteMeasure (volume.restrict S) :=
       ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
@@ -63,7 +63,8 @@ theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κid
     ((interiorCarlemanProfile_contDiff c l).of_le (by norm_num)).contDiffOn
   obtain ⟨Creg,hCr,hreg⟩ :=
     finite_halfspace_dirichlet_graph_estimate (Nat.zero_lt_succ d) L b hbounded (hωS hc)
-  obtain ⟨Ca,Ccomm,hCa,hCc,hfamily⟩ := dirichlet_allowed_family_uniform hS (Nat.zero_lt_succ d) hb ρ hρ
+  obtain ⟨Ca,Ccomm,hCa,hCc,hfamily⟩ :=
+    dirichlet_allowed_family_uniform hS (Nat.zero_lt_succ d) hb ρ hρ
   have hallowed := hfamily hD
   obtain ⟨ε,hε,_he1,Ctime,hCt,Csuper,hCs,Capp,hCap,hnum⟩ :=
     full_p1_numericalData (Nat.zero_lt_succ d) hdim hS (finite_halfspace_convex L b)
@@ -73,7 +74,8 @@ theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κid
     rw [CarlemanExponents.heat_scale_exponents.1,CarlemanExponents.heat_scale_exponents.2.1]
     norm_num
   obtain ⟨κ0,h0,Δ0,Cfinal,hκ0,hh0,hh01,hΔ0,hΔ01,hCf,htransfer⟩ :=
-    conforming_heat_load_uniform (finite_halfspace_bounded_lipschitz L b c (hωS hc) hbounded) a hD ρ hρ
+    conforming_heat_load_uniform (finite_halfspace_bounded_lipschitz L b c
+        (hωS hc) hbounded) a hD ρ hρ
       heatDifferentialFamily ω hω.measurableSet Capp Creg (1/2) Ca Ccomm β 2 Ctime Csuper ε 1 Cce
       hCap.le (by norm_num) (zero_le_one.trans hCa) hCc.le hβ (by norm_num)
       hCt.le hCs.le hε (by norm_num) hCce.le hcover hreg
@@ -94,7 +96,8 @@ theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κid
       (zero_le_one.trans w.max_ge_one) hκ.le (by norm_num) (by norm_num : (4/5:ℝ)*1 ≤ 1) hsx
     have hx' : M.maxDiameter*w.max ≤ κ := by simpa only [Real.rpow_one] using hx
     exact hx'.trans (min_le_right κ0 ε)
-  obtain ⟨ND⟩ := hnum ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hD w g hq.toRegularity hsmall
+  obtain ⟨ND⟩ := hnum ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hD w g hq.toRegularity
+      hsmall
   let H : GalerkinHeatData a hD ρ heatDifferentialFamily ω hω.measurableSet X hX g w
       (1/2) Ca Ccomm 2 Ctime Csuper Cce M.maxDiameter
       (p1ErrorScales Capp M.maxDiameter hCap.le M.maxDiameter_nonneg) := {
@@ -108,6 +111,7 @@ theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κid
       (fun t f => (ρ.seminorm_definite w 0 t f).mp) g w hq }
   exact htransfer X hX (galerkinStiffness a X hX) 0 g w hq.toRegularity M.maxDiameter
     (p1ErrorScales Capp M.maxDiameter hCap.le M.maxDiameter_nonneg) hm hmesh hdt hscale0
-    (by simp only [p1ErrorScales,le_refl]) (by simp only [p1ErrorScales,add_zero,le_refl]) H.toConforming
+    (by simp only [p1ErrorScales,le_refl])
+      (by simp only [p1ErrorScales,add_zero,le_refl]) H.toConforming
 
 end Carleman.Physical

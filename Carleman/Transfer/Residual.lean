@@ -24,7 +24,8 @@ representative belongs to `D(A)` at every time. Both half-open cell choices
 are concrete and share the extensions of the shift, load, and state.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman.LoadInterface
 

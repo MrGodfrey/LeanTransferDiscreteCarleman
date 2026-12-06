@@ -11,7 +11,8 @@ with indices interpreted modulo `N` and `T = N * δt`. The shared interface
 allows every `N > 0`; in particular it includes the paper's `N ≥ 2` grids.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman
 
@@ -35,7 +36,7 @@ abbrev Index := Fin g.steps
 abbrev Sequence (E : Type*) := g.Index → E
 
 /-- The time period `T = N * δt`. -/
-def period : ℝ := g.steps * g.dt
+@[expose] def period : ℝ := g.steps * g.dt
 
 theorem period_pos : 0 < g.period :=
   mul_pos (Nat.cast_pos.mpr g.steps_pos) g.dt_pos
@@ -45,10 +46,10 @@ theorem dt_eq_period_div_steps : g.dt = g.period / g.steps := by
   exact (mul_div_cancel_left₀ g.dt (Nat.cast_ne_zero.mpr (NeZero.ne g.steps))).symm
 
 /-- Cyclic successor, including the step from `N - 1` to `0`. -/
-def next : Equiv.Perm g.Index := finRotate g.steps
+@[expose] def next : Equiv.Perm g.Index := finRotate g.steps
 
 /-- Cyclic predecessor, including the step from `0` to `N - 1`. -/
-def prev : Equiv.Perm g.Index := g.next.symm
+@[expose] def prev : Equiv.Perm g.Index := g.next.symm
 
 theorem next_eq_add_one (i : g.Index) : g.next i = i + 1 :=
   finRotate_apply i

@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplicialDiameter
 
 /-! The actual upper mesh-size comparison converts local mesh powers to
 powers of the maximum diameter, uniformly in the number of cells. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
@@ -14,7 +15,7 @@ variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
 
 theorem cellWeight_mesh_power_le (hS : IsOpen S) (hc : Convex ℝ S)
     (ℓ : ι → ℝ) (hℓ : ∀ i, 0 ≤ ℓ i) {B : ℝ} (hB : 0 ≤ B)
-    (hscale : ∀ i, ℓ i ≤ B*M.cellDiameter i)
+    (hscale : ∀ i, ℓ i ≤ B * M.cellDiameter i)
     (w : BoundedMultiplier (volume.restrict S)) (u : Lp E 2 (volume.restrict S)) (p : ℕ) :
     (M.cellWeight (fun i => (ℓ i)^p) w).seminorm u ≤ (B*M.maxDiameter)^p*w.seminorm u := by
   apply M.cellWeight_seminorm_le hS hc _ w (by positivity [M.maxDiameter_nonneg])

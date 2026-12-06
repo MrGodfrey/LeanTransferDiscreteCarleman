@@ -3,9 +3,10 @@ module
 public import Carleman.Control.TimeTestSampling
 public import Carleman.Control.DirichletTimeWeakCompactness
 
-/-! Actual scalar-vector Bochner tensors, varying spatial factors, finite sums and endpoint consistency. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Actual scalar-vector Bochner tensors, varying spatial factors,
+   finite sums and endpoint consistency. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology BigOperators NNReal
 namespace Carleman
@@ -20,6 +21,7 @@ private theorem bilinear_seq_tendsto
     Tendsto (fun n => B (v n) (f n)) atTop (𝓝 (B v₀ f₀)) := by
   exact (B.continuous₂.tendsto (v₀,f₀)).comp (hv.prodMk_nhds hf)
 
+@[expose]
 def timeTensor (T : ℝ) : H →L[ℝ] Lp ℝ 2 (volume.restrict (Ioc 0 T)) →L[ℝ]
     Lp H 2 (volume.restrict (Ioc 0 T)) :=
   ((ContinuousLinearMap.smulRightL ℝ ℝ H) (ContinuousLinearMap.id ℝ ℝ)).compLpL₂ 2 _
@@ -28,7 +30,7 @@ theorem timeTensor_ae (T : ℝ) (v : H) (f : Lp ℝ 2 (volume.restrict (Ioc 0 T)
     timeTensor T v f =ᵐ[volume.restrict (Ioc 0 T)] fun t => f t • v := by
   exact (((ContinuousLinearMap.smulRightL ℝ ℝ H) (ContinuousLinearMap.id ℝ ℝ)) v).coeFn_compLp f
 
-theorem timeTensor_reconstruction (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+theorem timeTensor_reconstruction (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (v : H) (a : Fin g.steps → ℝ) :
     timeTensor T v (fixedTimeCellReconstruction T g hT a)=
       fixedTimeCellReconstruction T g hT (fun i => a i • v) := by
@@ -37,7 +39,6 @@ theorem timeTensor_reconstruction (T : ℝ) (g : TimeGrid) (hT : g.period=T)
 
 attribute [local irreducible] timeTensor
 
-set_option backward.isDefEq.respectTransparency true in
 theorem timeTensor_strong_convergence (T : ℝ) (v : ℕ → H) (v₀ : H)
     (f : ℕ → Lp ℝ 2 (volume.restrict (Ioc 0 T))) (f₀ : Lp ℝ 2 (volume.restrict (Ioc 0 T)))
     (hv : Tendsto v atTop (𝓝 v₀)) (hf : Tendsto f atTop (𝓝 f₀)) :
@@ -45,7 +46,7 @@ theorem timeTensor_strong_convergence (T : ℝ) (v : ℕ → H) (v₀ : H)
   exact bilinear_seq_tendsto (timeTensor T) v v₀ f f₀ hv hf
 
 theorem tensor_time_test_consistency (T : ℝ) (hTpos : 0 ≤ T)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (φ f : ℝ → ℝ) (hφ : ContinuousOn φ (Icc 0 T)) (hf : ContinuousOn f (Icc 0 T))
     (hd : ∀ t ∈ Icc 0 T, HasDerivWithinAt φ (f t) (Icc 0 T) t)
@@ -63,7 +64,7 @@ theorem tensor_time_test_consistency (T : ℝ) (hTpos : 0 ≤ T)
 
 omit [NormedSpace ℝ H] in
 theorem fixedTimeCellReconstruction_sum {ι : Type*} [Fintype ι]
-    (T : ℝ) (g : TimeGrid) (hT : g.period=T) (u : ι → Fin g.steps → H) :
+    (T : ℝ) (g : TimeGrid) (hT : g.period = T) (u : ι → Fin g.steps → H) :
     fixedTimeCellReconstruction T g hT (fun i => ∑ l, u l i)=
       ∑ l, fixedTimeCellReconstruction T g hT (u l) := by
   subst T
@@ -81,7 +82,7 @@ theorem fixedTimeCellReconstruction_sum {ι : Type*} [Fintype ι]
   by_cases hi : t ∈ g.physicalTimeCell i <;> simp [hi]
 
 theorem finite_tensor_time_test_consistency {ι : Type*} [Fintype ι]
-    (T : ℝ) (hTpos : 0 ≤ T) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (T : ℝ) (hTpos : 0 ≤ T) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (φ f : ι → ℝ → ℝ) (hφ : ∀ l, ContinuousOn (φ l) (Icc 0 T))
     (hf : ∀ l, ContinuousOn (f l) (Icc 0 T))

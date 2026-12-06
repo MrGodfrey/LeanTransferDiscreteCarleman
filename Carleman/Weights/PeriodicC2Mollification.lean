@@ -3,7 +3,8 @@ module
 public import Carleman.Weights.TemporalMollificationBounds
 
 /-! Actual smooth periodic approximations of C² weights with uniform derivative orders. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Filter
 open scoped ContDiff Topology
 namespace Carleman
@@ -11,8 +12,8 @@ namespace Carleman
 theorem periodic_time_weight_bounds_global {q : ℝ → ℝ} {T qc β : ℝ}
     (hT : 0 < T) (hp : Function.Periodic q T)
     (hmin : ∀ t ∈ Icc 0 T, qc ≤ q t)
-    (h1 : ∀ t ∈ Icc 0 T, |deriv q t| ≤ β*(q t)^2)
-    (h2 : ∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β^2*(q t)^3) :
+    (h1 : ∀ t ∈ Icc 0 T, |deriv q t| ≤ β * (q t) ^ 2)
+    (h2 : ∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β ^ 2 * (q t) ^ 3) :
     ∀ t, qc ≤ q t ∧ |deriv q t| ≤ β*(q t)^2 ∧
       |deriv (deriv q) t| ≤ β^2*(q t)^3 := by
   have hp' : Function.Periodic (deriv q) T := smoothD_periodic hp 1
@@ -27,15 +28,16 @@ theorem periodic_time_weight_bounds_global {q : ℝ → ℝ} {T qc β : ℝ}
   have hddq := congrArg (fun p : ℝ × ℝ × ℝ => p.2.2) he
   dsimp only at hq hdq hddq
   rw [hq,hdq,hddq]
-  exact ⟨hmin s (Ico_subset_Icc_self hs),h1 s (Ico_subset_Icc_self hs),h2 s (Ico_subset_Icc_self hs)⟩
+  exact ⟨hmin s (Ico_subset_Icc_self hs),h1 s (Ico_subset_Icc_self hs),h2 s
+      (Ico_subset_Icc_self hs)⟩
 
 theorem temporalMollification_qclass {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
     {T qc β D : ℝ} (hT : 0 < T) (hp : Function.Periodic q T)
     (hqc : 0 < qc) (hβ : 0 ≤ β) (hmin : ∀ t, qc ≤ q t)
-    (h1 : ∀ t, |deriv q t| ≤ β*(q t)^2)
-    (h2 : ∀ t, |deriv (deriv q) t| ≤ β^2*(q t)^3)
+    (h1 : ∀ t, |deriv q t| ≤ β * (q t) ^ 2)
+    (h2 : ∀ t, |deriv (deriv q) t| ≤ β ^ 2 * (q t) ^ 3)
     (hD0 : 0 ≤ D) (hD : ∀ t, |deriv q t| ≤ D)
-    (n : ℕ) (hn : D*(temporalBump n).rOut ≤ qc/2) :
+    (n : ℕ) (hn : D * (temporalBump n).rOut ≤ qc / 2) :
     ∀ t, qc ≤ temporalMollification q n t ∧
       |deriv (temporalMollification q n) t| ≤ (9*β)*(temporalMollification q n t)^2 ∧
       |deriv (deriv (temporalMollification q n)) t| ≤ (27*β^2)*(temporalMollification q n t)^3 := by
@@ -64,8 +66,8 @@ theorem temporalMollification_qclass {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
 theorem exists_periodic_C2_smooth_qclass {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
     {T qc β : ℝ} (hT : 0 < T) (hp : Function.Periodic q T) (hqc : 0 < qc) (hβ : 0 ≤ β)
     (hmin : ∀ t ∈ Icc 0 T, qc ≤ q t)
-    (h1 : ∀ t ∈ Icc 0 T, |deriv q t| ≤ β*(q t)^2)
-    (h2 : ∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β^2*(q t)^3) :
+    (h1 : ∀ t ∈ Icc 0 T, |deriv q t| ≤ β * (q t) ^ 2)
+    (h2 : ∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β ^ 2 * (q t) ^ 3) :
     ∃ B : ℝ, 0 < B ∧ ∃ qs : ℕ → ℝ → ℝ,
       (∀ n, ContDiff ℝ ∞ (qs n) ∧ Function.Periodic (qs n) T ∧
       ∀ t, qc ≤ qs n t ∧ qs n t ≤ B ∧ |deriv (qs n) t| ≤ (9*β)*(qs n t)^2 ∧
@@ -94,8 +96,8 @@ theorem exists_periodic_C2_smooth_qclass {q : ℝ → ℝ} (hq : ContDiff ℝ 2 
 theorem exists_periodic_C2_smooth_qclass_exact {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
     {T qc β : ℝ} (hT : 0 < T) (hp : Function.Periodic q T) (hqc : 0 < qc) (hβ : 0 ≤ β)
     (hmin : ∀ t ∈ Icc 0 T, qc ≤ q t)
-    (h1 : ∀ t ∈ Icc 0 T, |deriv q t| ≤ (β/9)*(q t)^2)
-    (h2 : ∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ (β/9)^2*(q t)^3) :
+    (h1 : ∀ t ∈ Icc 0 T, |deriv q t| ≤ (β / 9) * (q t) ^ 2)
+    (h2 : ∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ (β / 9) ^ 2 * (q t) ^ 3) :
     ∃ B : ℝ, 0 < B ∧ ∃ qs : ℕ → ℝ → ℝ,
       (∀ n, ContDiff ℝ ∞ (qs n) ∧ Function.Periodic (qs n) T ∧
       ∀ t, qc ≤ qs n t ∧ qs n t ≤ B ∧ |deriv (qs n) t| ≤ β*(qs n t)^2 ∧

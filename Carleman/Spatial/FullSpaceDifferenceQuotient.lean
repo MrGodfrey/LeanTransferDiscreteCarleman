@@ -4,13 +4,14 @@ public import Carleman.Spatial.MollifiedConeTranslation
 public import Carleman.Spatial.StrongMollifierLimit
 public import Carleman.Spatial.WeakDirections
 public import Carleman.Spatial.AffineWeakTransport
-set_option backward.isDefEq.respectTransparency false
 open MeasureTheory Set Filter Metric
 open scoped Topology Convolution
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def spatialTranslationLp (z : SpatialCoordinates d) :
     Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) →ₗᵢ[ℝ]
       Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
@@ -34,7 +35,8 @@ theorem spatialTranslationLp_zero (u : Lp ℝ 2 (volume : Measure (SpatialCoordi
 theorem spatialTranslationLp_add (z w : SpatialCoordinates d)
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
     spatialTranslationLp z (spatialTranslationLp w u)=spatialTranslationLp (z+w) u := by
-  change Lp.compMeasurePreserving _ _ (Lp.compMeasurePreserving _ _ u)=Lp.compMeasurePreserving _ _ u
+  change Lp.compMeasurePreserving _ _ (Lp.compMeasurePreserving _ _ u)=Lp.compMeasurePreserving _ _
+      u
   rw [← Lp.compMeasurePreserving_comp_apply]
   congr 2
   funext x
@@ -49,7 +51,8 @@ theorem spatialTranslationLp_inner (z : SpatialCoordinates d)
 theorem mollified_full_translation_bound (z : SpatialCoordinates d) {t : ℝ} (ht : 0 ≤ t)
     {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (hw : IsWeakSpatialDerivative volume univ z u v) (n : ℕ) :
-    ‖spatialTranslationLp (t • z) (spatialMollificationLp n u)-spatialMollificationLp n u‖ ≤ t*‖v‖ := by
+    ‖spatialTranslationLp (t • z) (spatialMollificationLp n u)-spatialMollificationLp n u‖ ≤
+      t*‖v‖ := by
   let κ := spatialMollifier d n
   obtain ⟨ε,hε⟩ := κ.compact.isBounded.subset_closedBall (0 : SpatialCoordinates d)
   let p : InwardConePatch (univ : Set (SpatialCoordinates d)) :=
@@ -98,6 +101,7 @@ theorem IsWeakSpatialDerivative.translation_bound
     simpa only [neg_smul,smul_neg,neg_neg,norm_neg,abs_of_neg (lt_of_not_ge ht)] using
       hn.translation_bound_nonneg ht'
 
+@[expose]
 def spatialDifferenceQuotient (z : SpatialCoordinates d) (h : ℝ) :
     Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) →L[ℝ]
       Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
@@ -116,12 +120,14 @@ theorem IsWeakSpatialDerivative.differenceQuotient_bound
     simp only [spatialDifferenceQuotient_apply,inv_zero,zero_smul,norm_zero,norm_nonneg]
   rw [spatialDifferenceQuotient_apply,norm_smul,Real.norm_eq_abs,abs_inv]
   calc
-    _ ≤ |h|⁻¹*(|h| *‖v‖) := mul_le_mul_of_nonneg_left (hw.translation_bound h) (inv_nonneg.mpr (abs_nonneg h))
+    _ ≤ |h|⁻¹*(|h| *‖v‖) :=
+      mul_le_mul_of_nonneg_left (hw.translation_bound h) (inv_nonneg.mpr (abs_nonneg h))
     _ = ‖v‖ := by rw [← mul_assoc,inv_mul_cancel₀ (abs_ne_zero.mpr hh),one_mul]
 
 theorem spatialDifferenceQuotient_inner (z : SpatialCoordinates d) (h : ℝ)
     (u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
-    inner ℝ (spatialDifferenceQuotient z h u) v = -inner ℝ u (spatialDifferenceQuotient z (-h) v) := by
+    inner ℝ (spatialDifferenceQuotient z h u) v =
+      -inner ℝ u (spatialDifferenceQuotient z (-h) v) := by
   simp only [spatialDifferenceQuotient_apply,real_inner_smul_left,real_inner_smul_right,
     inner_sub_left,inner_sub_right,spatialTranslationLp_inner,neg_smul,inv_neg,inner_neg_right]
   ring
@@ -129,7 +135,8 @@ theorem spatialDifferenceQuotient_inner (z : SpatialCoordinates d) (h : ℝ)
 theorem IsWeakSpatialDerivative.translation
     {e : SpatialCoordinates d} {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (hw : IsWeakSpatialDerivative volume univ e u v) (z : SpatialCoordinates d) :
-    IsWeakSpatialDerivative volume univ e (spatialTranslationLp z u) (spatialTranslationLp z v) := by
+    IsWeakSpatialDerivative volume univ e (spatialTranslationLp z u) (spatialTranslationLp z v)
+      := by
   let A := ContinuousLinearEquiv.refl ℝ (SpatialCoordinates d)
   have hm : MeasurePreserving (affineSpatialChart A (-z)) volume volume :=
     measurePreserving_add_right volume (-z)

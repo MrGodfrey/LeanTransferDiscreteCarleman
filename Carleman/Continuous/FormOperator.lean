@@ -4,7 +4,8 @@ public import Carleman.Continuous.FormSolve
 
 /-! Closedness and dense definition of the actual A1 associated operator,
 derived from its coercive form and constructed resolvent. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -12,11 +13,12 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   (b : CoerciveForm H V)
 
 /-- The ambient-space resolvent at shift one, obtained by embedding the variational solution. -/
-def resolventH : H →L[ℝ] H := b.embed.comp (b.resolventEnergy 1 zero_le_one)
+@[expose] def resolventH : H →L[ℝ] H := b.embed.comp (b.resolventEnergy 1 zero_le_one)
 
 theorem resolventH_eq (f : H) : b.resolventH f = (b.resolvent 1 zero_le_one f : H) := rfl
 
 /-- The graph of the operator associated with the form, as a submodule of the product space. -/
+@[expose]
 def operatorGraph : Submodule ℝ (H × H) :=
   (b.domain.subtype.prod b.operator).range
 
@@ -49,7 +51,8 @@ theorem operatorGraph_eq : (b.operatorGraph : Set (H × H)) =
 
 theorem operatorGraph_isClosed : IsClosed (b.operatorGraph : Set (H × H)) := by
   rw [b.operatorGraph_eq]
-  exact isClosed_eq (b.resolventH.continuous.comp (continuous_snd.add continuous_fst)) continuous_fst
+  exact isClosed_eq (b.resolventH.continuous.comp (continuous_snd.add continuous_fst))
+      continuous_fst
 
 variable [CompleteSpace H]
 

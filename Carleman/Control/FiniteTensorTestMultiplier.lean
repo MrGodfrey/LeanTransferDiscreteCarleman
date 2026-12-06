@@ -3,9 +3,10 @@ module
 public import Carleman.Control.TensorTestUniformConsistency
 public import Carleman.Control.AveragedPotentialWeakPairing
 
-/-! The original finite smooth tensor test as an actual bounded multiplier; L-infinity errors imply product L2 convergence. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! The original finite smooth tensor test as an actual bounded multiplier; L-infinity errors imply
+   product L2 convergence. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology NNReal BigOperators ContDiff
 namespace Carleman
@@ -27,6 +28,7 @@ theorem finite_tensor_test_bounded {S : Set (SpatialCoordinates d)}
   exact mul_le_mul ((hA l z.1 (Ioc_subset_Icc_self hz)).trans (le_abs_self _))
     ((hB l z.2).trans (le_abs_self _)) (abs_nonneg _) (abs_nonneg _)
 
+@[expose]
 def finiteTensorTestMultiplier {S : Set (SpatialCoordinates d)}
     {L : Type*} [Fintype L] (T : ℝ) (η : L → ℝ → ℝ) (ψ : L → SpatialTest S)
     (hη : ∀ l, ContinuousOn (η l) (Icc 0 T)) :
@@ -54,7 +56,8 @@ theorem L2_tendsto_of_Linfty_error {Ω : Type*} [MeasurableSpace Ω]
   have hbound n := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 2) (q := ⊤)
     le_top (Lp.aestronglyMeasurable (u n-φ.toL2))
   norm_num only [ENNReal.toReal_ofNat,ENNReal.toReal_top,div_zero,sub_zero] at hbound
-  have hpow : ν univ ^ (1/(2:ℝ)) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity) (measure_ne_top ν univ)
+  have hpow : ν univ ^ (1/(2:ℝ)) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) (measure_ne_top ν univ)
   have hlim : Tendsto (fun n => eLpNorm (u n-φ.toL2) 2 ν) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ => bot_le) hbound
     simpa only [zero_mul,ENNReal.bot_eq_zero] using ENNReal.Tendsto.mul_const htop (Or.inr hpow)

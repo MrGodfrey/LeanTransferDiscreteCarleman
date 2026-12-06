@@ -4,7 +4,8 @@ public import Carleman.Spatial.CellwiseScaledWeight
 
 /-! Exact summation of weighted local L² errors on the actual finite mesh.
 The same argument handles the inverse-size value error without overlap loss. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SimplicialPartition
@@ -16,8 +17,8 @@ variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
 theorem weighted_cell_errors_sum (hS : IsOpen S) (hc : Convex ℝ S)
     (w : BoundedMultiplier (volume.restrict S)) (u : Lp E 2 (volume.restrict S))
     (v : Lp F 2 (volume.restrict S)) (c : ι → ℝ) {A : ℝ} (hA : 0 ≤ A)
-    (hcell : ∀ i, (∫ x in M.cell i, |w.value x|^2*‖u x‖^2) ≤
-      A*(c i)^2*(∫ x in M.cell i, |w.value x|^2*‖v x‖^2)) :
+    (hcell : ∀ i, (∫ x in M.cell i, |w.value x| ^ 2 * ‖u x‖ ^ 2) ≤
+      A * (c i) ^ 2 * (∫ x in M.cell i, |w.value x| ^ 2 * ‖v x‖ ^ 2)) :
     w.seminorm u ≤ Real.sqrt A*(M.cellWeight c w).seminorm v := by
   apply (sq_le_sq₀ (apply_nonneg _ _) (by positivity)).mp
   rw [mul_pow,Real.sq_sqrt hA,M.cellWeight_sq_sum hS hc,w.seminorm_sq_integral,
@@ -28,8 +29,8 @@ theorem weighted_cell_inverse_errors_sum (hS : IsOpen S) (hc : Convex ℝ S)
     (w : BoundedMultiplier (volume.restrict S)) (u : Lp ℝ 2 (volume.restrict S))
     (v : Lp F 2 (volume.restrict S)) (ℓ : ι → ℝ)
     {A : ℝ} (hA : 0 ≤ A)
-    (hcell : ∀ i, (∫ x in M.cell i, |w.value x|^2*‖u x‖^2) ≤
-      A*(ℓ i)^4*(∫ x in M.cell i, |w.value x|^2*‖v x‖^2)) :
+    (hcell : ∀ i, (∫ x in M.cell i, |w.value x| ^ 2 * ‖u x‖ ^ 2) ≤
+      A * (ℓ i) ^ 4 * (∫ x in M.cell i, |w.value x| ^ 2 * ‖v x‖ ^ 2)) :
     (M.inverseWeight ℓ w).seminorm u ≤ Real.sqrt A*(M.cellWeight ℓ w).seminorm v := by
   apply (sq_le_sq₀ (apply_nonneg _ _) (by positivity)).mp
   rw [mul_pow,Real.sq_sqrt hA,M.cellWeight_sq_sum hS hc,M.inverseWeight_sq_sum hS hc,

@@ -4,7 +4,8 @@ public import Carleman.Continuous.WeakTimeFTC
 
 /-! A proved H¹-to-C bound, with its explicit period dependence. This is
 the trace convergence estimate; it is not a T-uniform graph estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace TimeGrid
@@ -13,6 +14,7 @@ variable (g : TimeGrid)
 theorem timeMeasure_real_univ : g.timeMeasure.real univ = g.period := by
   simp [timeMeasure, Measure.real, g.period_pos.le]
 
+@[expose]
 def timeUnit : Lp ℝ 2 g.timeMeasure := (memLp_const (1 : ℝ)).toLp (fun _ => 1)
 
 theorem timeUnit_ae : g.timeUnit =ᵐ[g.timeMeasure] (fun _ => 1) :=
@@ -81,7 +83,8 @@ theorem HasWeakTimeDerivative.trace_bound {g : TimeGrid} {u du : ℝ → H}
       ‖u t‖ ≤ ‖u a‖ + ‖u t - u a‖ := by
         simpa only [add_sub_cancel] using norm_add_le (u a) (u t - u a)
       _ ≤ _ := add_le_add le_rfl (hw.norm_sub_le_integral_norm hu hd ⟨ha.1.le, ha.2.le⟩ ht)
-  have hint := integral_mono_ae (integrable_const ‖u t‖) (hui.norm.fun_add (integrable_const _)) hpoint
+  have hint := integral_mono_ae (integrable_const ‖u t‖)
+    (hui.norm.fun_add (integrable_const _)) hpoint
   rw [integral_const, integral_add hui.norm (integrable_const _), integral_const,
     g.timeMeasure_real_univ, smul_eq_mul, smul_eq_mul] at hint
   have hb1 := g.integral_norm_le_l2 (g.memLp_of_continuousOn hu)

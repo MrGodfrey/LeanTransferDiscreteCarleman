@@ -5,7 +5,8 @@ public import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 /-! The original A1 form data and its associated operator. The operator domain
 is constructed from the variational identity; no resolvent or evolution
 existence statement is an input. H and V need not be finite dimensional. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set InnerProductSpace
 namespace Carleman
 variable (H V : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -38,7 +39,7 @@ theorem eq_of_tests {f g : H} (h : ∀ w, inner ℝ f (b.embed w) = inner ℝ g 
   exact ext_inner_right ℝ (congrFun he)
 
 /-- Energy vectors whose form pairing is represented by an ambient Hilbert-space vector. -/
-def domainV : Submodule ℝ V where
+@[expose] def domainV : Submodule ℝ V where
   carrier := {v | ∃ f : H, ∀ w, b.form v w = inner ℝ f (b.embed w)}
   zero_mem' := ⟨0, by simp⟩
   add_mem' := by
@@ -49,9 +50,10 @@ def domainV : Submodule ℝ V where
     exact ⟨c • f, by intro w; simp [hf, real_inner_smul_left]⟩
 
 /-- The image in the ambient space of the energy vectors in the operator domain. -/
-def domain : Submodule ℝ H := b.domainV.map b.embed.toLinearMap
+@[expose] def domain : Submodule ℝ H := b.domainV.map b.embed.toLinearMap
 
 /-- The energy-space representative of a vector in the operator domain. -/
+@[expose]
 def energyRaw (v : b.domain) : V := Classical.choose v.property
 
 theorem energyRaw_mem (v : b.domain) : b.energyRaw v ∈ b.domainV :=
@@ -61,6 +63,7 @@ theorem embed_energyRaw (v : b.domain) : b.embed (b.energyRaw v) = (v : H) :=
   (Classical.choose_spec v.property).2
 
 /-- The linear map taking an operator-domain element to its energy-space representative. -/
+@[expose]
 def energy : b.domain →ₗ[ℝ] V where
   toFun := b.energyRaw
   map_add' v z := by
@@ -73,14 +76,14 @@ def energy : b.domain →ₗ[ℝ] V where
 theorem embed_energy (v : b.domain) : b.embed (b.energy v) = (v : H) := b.embed_energyRaw v
 
 /-- The ambient vector representing the form pairing against a given domain element. -/
-def operatorRaw (v : b.domain) : H := Classical.choose (b.energyRaw_mem v)
+@[expose] def operatorRaw (v : b.domain) : H := Classical.choose (b.energyRaw_mem v)
 
 theorem operatorRaw_test (v : b.domain) (w : V) :
     inner ℝ (b.operatorRaw v) (b.embed w) = b.form (b.energy v) w :=
   (Classical.choose_spec (b.energyRaw_mem v) w).symm
 
 /-- The actual associated unbounded operator on a submodule of H. -/
-def operator : b.domain →ₗ[ℝ] H where
+@[expose] def operator : b.domain →ₗ[ℝ] H where
   toFun := b.operatorRaw
   map_add' v z := by
     apply b.eq_of_tests
@@ -97,6 +100,7 @@ theorem operator_test (v : b.domain) (w : V) :
   b.operatorRaw_test v w
 
 /-- Membership is the original associated-operator variational definition. -/
+@[expose]
 def domainElement (v : V) (f : H) (hf : ∀ w, b.form v w = inner ℝ f (b.embed w)) : b.domain :=
   ⟨b.embed v, ⟨v, ⟨f, hf⟩, rfl⟩⟩
 

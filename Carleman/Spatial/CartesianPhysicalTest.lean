@@ -7,17 +7,20 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-! The original squared-weight test on the actual physical Hilbert space,
 including its genuine operator-norm derivative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianPhysicalTest (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
     (ρ : SpatialCoordinates d → ℝ) (w : TimeWeight) (τ η t : ℝ) :
     CartesianPhysicalState δ hδ N →L[ℝ] CartesianPhysicalState δ hδ N :=
   PhysicalFiniteSpace.multiplierFamily (fun a =>
     (TimeWeightRegularity.allowedWeight (w := w) τ (η*ρ (cartesianInteriorPoint o δ N a)) t)^2)
 
+@[expose]
 def cartesianPhysicalTestDerivative (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ρ : SpatialCoordinates d → ℝ) {w : TimeWeight} {g : TimeGrid}
     {β : ℝ} (H : TimeWeightRegularity w g β) (τ η t : ℝ) :
@@ -46,7 +49,8 @@ theorem cartesianPhysicalTest_hasDerivWithinAt (o δ : Fin d → ℝ) (hδ : ∀
       (cartesianPhysicalTestDerivative o δ hδ N ρ H τ η t) (Icc 0 g.period) t := by
   apply PhysicalFiniteSpace.multiplierFamily_hasDerivWithinAt
   intro a
-  convert (H.hasDerivWithinAt_allowedWeight τ (η*ρ (cartesianInteriorPoint o δ N a)) ht).pow 2 using 1
+  convert (H.hasDerivWithinAt_allowedWeight τ (η*ρ (cartesianInteriorPoint o δ N a)) ht).pow 2
+      using 1
   ring
 
 theorem cartesianPhysicalTest_pairing_hasDerivWithinAt (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)

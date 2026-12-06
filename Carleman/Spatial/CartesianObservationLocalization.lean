@@ -6,13 +6,15 @@ public import Mathlib.Topology.MetricSpace.Thickening
 
 /-! Actual Cartesian node restriction and reconstruction locality on the
 inner observation region, with a mesh threshold from compact containment. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 attribute [local instance] Classical.propDecidable
 
+@[expose]
 def cartesianObservedState (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) :
     (CartesianInteriorIndex N → ℝ) →ₗ[ℝ] (CartesianInteriorIndex N → ℝ) :=

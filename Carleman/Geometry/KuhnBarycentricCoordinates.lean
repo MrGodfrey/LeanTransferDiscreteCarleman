@@ -6,12 +6,14 @@ public import Mathlib.Analysis.Convex.Combination
 
 /-! Explicit barycentric coordinates of the actual prefix Kuhn simplex.
 They are adjacent differences of (1,x₀,...,x_{d-1},0). -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def kuhnExtendedCoordinate (x : SpatialCoordinates d) : Fin (d+2) → ℝ :=
   Fin.cons 1 (Fin.snoc (fun j => x j) 0)
 
@@ -25,7 +27,8 @@ theorem kuhnExtendedCoordinate_inner (x : SpatialCoordinates d) (j : Fin d) :
     kuhnExtendedCoordinate x j.succ.castSucc=x j := by
   rw [kuhnExtendedCoordinate,Fin.castSucc_succ,Fin.cons_succ,Fin.snoc_castSucc]
 
-def kuhnBarycentricWeight (x : SpatialCoordinates d) (k : Fin (d+1)) : ℝ :=
+@[expose]
+def kuhnBarycentricWeight (x : SpatialCoordinates d) (k : Fin (d + 1)) : ℝ :=
   kuhnExtendedCoordinate x k.castSucc-kuhnExtendedCoordinate x k.succ
 
 theorem kuhnBarycentricWeight_sum (x : SpatialCoordinates d) :
@@ -47,7 +50,8 @@ theorem kuhnBarycentricWeight_reconstruct (x : SpatialCoordinates d) :
   change (∑ k, kuhnBarycentricWeight x k*(kuhnReferenceSimplex d).points k j)=x j
   simp_rw [kuhnReferenceSimplex_points,mul_ite,mul_one,mul_zero]
   rw [← Finset.sum_filter]
-  have he : Finset.univ.filter (fun k : Fin (d+1) => j.val < k.val)=Finset.Icc j.succ (Fin.last d) := by
+  have he : Finset.univ.filter (fun k : Fin (d+1) => j.val < k.val)=Finset.Icc j.succ (Fin.last d)
+    := by
     ext k
     simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_Icc,Fin.le_def,
       Fin.val_succ,Fin.val_last]

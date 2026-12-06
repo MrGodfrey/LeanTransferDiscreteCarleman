@@ -3,17 +3,18 @@ module
 public import Carleman.Spatial.SpatialTestAllOrders
 public import Carleman.Spatial.ConformingHilbert
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
 variable {d : ℕ} (S : Set (SpatialCoordinates d)) (m : ℕ)
 
+@[expose]
 def higherDirichletJetSpace : Submodule ℝ (WeakSobolevJet d m (volume.restrict S) S) :=
   (Submodule.span ℝ (Set.range (fun φ : SpatialTest S => φ.allOrderJet m))).topologicalClosure
 
+@[expose]
 def higherDirichletSubspace : Submodule ℝ (Lp ℝ 2 (volume.restrict S)) :=
   (higherDirichletJetSpace S m).map WeakSobolevJet.value
 
@@ -33,7 +34,8 @@ theorem test_mem_higherDirichletSubspace (φ : SpatialTest S) :
 theorem higherDirichletJetSpace_eq_closure (hS : IsOpen S) :
     (higherDirichletJetSpace S m : Set (WeakSobolevJet d m (volume.restrict S) S))=
       closure (Set.range (fun φ : SpatialTest S => φ.allOrderJet m)) := by
-  change closure (↑(Submodule.span ℝ (Set.range (fun φ : SpatialTest S => φ.allOrderJet m))) : Set (WeakSobolevJet d m (volume.restrict S) S))=_
+  change closure (↑(Submodule.span ℝ (Set.range (fun φ : SpatialTest S => φ.allOrderJet m))) : Set
+      (WeakSobolevJet d m (volume.restrict S) S))=_
   congr 1
   ext u
   constructor
@@ -62,8 +64,10 @@ theorem mem_higherDirichletJetSpace_iff (hS : IsOpen S)
     rwa [he] at hv
 
 theorem higherDirichletSubspace_closed (hS : IsOpen S) :
-    IsClosed {u : WeakSobolevJet d m (volume.restrict S) S | WeakSobolevJet.value u ∈ higherDirichletSubspace S m} := by
-  have he : {u : WeakSobolevJet d m (volume.restrict S) S | WeakSobolevJet.value u ∈ higherDirichletSubspace S m}=
+    IsClosed {u : WeakSobolevJet d m (volume.restrict S) S | WeakSobolevJet.value u ∈
+        higherDirichletSubspace S m} := by
+  have he : {u : WeakSobolevJet d m (volume.restrict S) S | WeakSobolevJet.value u ∈
+      higherDirichletSubspace S m}=
       (higherDirichletJetSpace S m : Set (WeakSobolevJet d m (volume.restrict S) S)) := by
     ext u
     exact (mem_higherDirichletJetSpace_iff S m hS u).symm
@@ -77,7 +81,8 @@ theorem higherDirichletSubspace_dense (hS : IsOpen S) :
   intro u hu
   apply spatial_eq_zero_of_tests hS (ae_restrict_mem hS.measurableSet)
   intro φ
-  exact ((higherDirichletSubspace S m).mem_orthogonal' u).mp hu _ (test_mem_higherDirichletSubspace S m φ)
+  exact ((higherDirichletSubspace S m).mem_orthogonal' u).mp hu _
+      (test_mem_higherDirichletSubspace S m φ)
 
 theorem higherDirichletSubspace_one (hS : IsOpen S) :
     higherDirichletSubspace S 1=dirichletSubspace S := by

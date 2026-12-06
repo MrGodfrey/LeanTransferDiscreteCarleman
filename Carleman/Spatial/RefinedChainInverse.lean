@@ -4,7 +4,8 @@ public import Carleman.Spatial.UniformLinearProlongation
 
 /-! The one-dimensional physical diagonal mass inverse inequality for all
 zero-boundary coarse nodal values and every positive integer refinement. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 
@@ -16,7 +17,7 @@ theorem trapezoid_square_sum (n : ℕ) (z : ℕ → ℝ) :
   | succ n ih => rw [Finset.sum_range_succ,Finset.sum_range_succ,ih]; ring
 
 theorem uniformLinearProlongation_inverse (m K : ℕ) (hm : 0 < m) (u : ℕ → ℝ)
-    (h0 : u 0=0) (hK : u K=0) :
+    (h0 : u 0 = 0) (hK : u K = 0) :
     (∑ k ∈ Finset.range (m*K),
       (uniformLinearProlongation m u (k+1)-uniformLinearProlongation m u k)^2) ≤
       12/(m:ℝ)^2*(∑ k ∈ Finset.range (m*K), (uniformLinearProlongation m u k)^2) := by
@@ -32,7 +33,7 @@ theorem uniformLinearProlongation_inverse (m K : ℕ) (hm : 0 < m) (u : ℕ → 
   exact Finset.sum_le_sum fun j _ => linearRefinement_inverse m hm (u j) (u (j+1))
 
 theorem uniformLinearProlongation_physical_inverse (m K : ℕ) (hm : 0 < m)
-    (u : ℕ → ℝ) (h0 : u 0=0) (hK : u K=0) {h : ℝ} (hh : 0 < h) :
+    (u : ℕ → ℝ) (h0 : u 0 = 0) (hK : u K = 0) {h : ℝ} (hh : 0 < h) :
     h*(∑ k ∈ Finset.range (m*K),
       ((uniformLinearProlongation m u (k+1)-uniformLinearProlongation m u k)/h)^2) ≤
       12/((m:ℝ)*h)^2*(h*∑ k ∈ Finset.range (m*K), (uniformLinearProlongation m u k)^2) := by
@@ -42,7 +43,8 @@ theorem uniformLinearProlongation_physical_inverse (m K : ℕ) (hm : 0 < m)
       simp only [div_pow,← Finset.sum_div]
       field_simp
     _ ≤ h⁻¹*(12/(m:ℝ)^2*(∑ k ∈ Finset.range (m*K), (uniformLinearProlongation m u k)^2)) :=
-      mul_le_mul_of_nonneg_left (uniformLinearProlongation_inverse m K hm u h0 hK) (inv_nonneg.mpr hh.le)
+      mul_le_mul_of_nonneg_left (uniformLinearProlongation_inverse m K hm u h0 hK)
+        (inv_nonneg.mpr hh.le)
     _ = _ := by
       field_simp
 

@@ -4,12 +4,14 @@ public import Carleman.Spatial.WeakDerivative
 
 /-! Zero extension as an actual isometry of L² classes. No claim is made
 that zero extension preserves a Sobolev derivative across the boundary. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E]
   {μ : Measure X} {S : Set X} (hS : MeasurableSet S)
 
+@[expose]
 def zeroExtendLp (u : Lp E 2 (μ.restrict S)) : Lp E 2 μ :=
   ((memLp_indicator_iff_restrict hS.nullMeasurableSet).mpr (Lp.memLp u)).toLp (S.indicator u)
 

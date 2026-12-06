@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.WeightedSobolevNorm
 
 /-! The actual order-one weighted Sobolev norm and nonnegative square bounds. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -18,7 +19,7 @@ theorem WeakSobolevJet.heat_weightedNorm_sq
   ring
 
 theorem nonneg_le_sqrt_mul_of_sq_le {x C b : ℝ} (hx : 0 ≤ x) (hC : 0 ≤ C)
-    (hb : 0 ≤ b) (h : x^2 ≤ C*b^2) : x ≤ Real.sqrt C*b := by
+    (hb : 0 ≤ b) (h : x ^ 2 ≤ C * b ^ 2) : x ≤ Real.sqrt C*b := by
   apply (sq_le_sq₀ hx (mul_nonneg (Real.sqrt_nonneg _) hb)).mp
   simpa only [mul_pow,Real.sq_sqrt hC] using h
 

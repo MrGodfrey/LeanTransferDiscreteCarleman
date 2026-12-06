@@ -6,7 +6,8 @@ public import Carleman.Spatial.WeakProductComponents
 /-! Mollification of the actual weak Poisson equation on the interior.
 Only the support of the reflected kernel is required to stay in the domain;
 no second weak derivative or H² extension of the original state is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution BigOperators
 namespace Carleman
@@ -16,7 +17,7 @@ theorem IsWeakSpatialDerivative.mixed_convolution_first
     {e₀ : SpatialCoordinates d} {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (h : IsWeakSpatialDerivative volume S e₀ u v)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d))) (x e₁ : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     fderiv ℝ (fun y => fderiv ℝ
       (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) y e₁) x e₀ =
       (v ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (fun y => fderiv ℝ κ.value y e₁)) x := by
@@ -40,7 +41,8 @@ theorem IsWeakNegativeLaplacian.integral_test
   · apply Finset.sum_congr rfl
     intro i _
     apply integral_congr_ae
-    filter_upwards [φ.derivativeLp_ae (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)] with x hx
+    filter_upwards [φ.derivativeLp_ae (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)]
+        with x hx
     simp only [hx,RCLike.inner_apply,conj_trivial]
   · apply integral_congr_ae
     filter_upwards [φ.toLp_ae (volume.restrict S)] with x hx
@@ -50,7 +52,7 @@ theorem IsWeakNegativeLaplacian.convolution_identity (hS : MeasurableSet S)
     {u : WeakSobolevJet d 1 (volume.restrict S) S} {f : Lp ℝ 2 (volume.restrict S)}
     (h : IsWeakNegativeLaplacian u f)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d))) (x : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     -(∑ i : Fin d, (zeroExtendLp hS
       (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))
       ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
@@ -74,8 +76,9 @@ theorem IsWeakNegativeLaplacian.mollified_laplacian (hS : MeasurableSet S)
     {u : WeakSobolevJet d 1 (volume.restrict S) S} {f : Lp ℝ 2 (volume.restrict S)}
     (h : IsWeakNegativeLaplacian u f)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d))) (x : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) :
-    let U := zeroExtendLp hS (WeakSobolevJet.value u) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value;
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) :
+    let U := zeroExtendLp hS (WeakSobolevJet.value u) ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+      volume] κ.value;
     -(∑ i : Fin d, fderiv ℝ (fun y => fderiv ℝ U y (EuclideanSpace.basisFun (Fin d) ℝ i))
       x (EuclideanSpace.basisFun (Fin d) ℝ i)) =
       (zeroExtendLp hS f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x := by

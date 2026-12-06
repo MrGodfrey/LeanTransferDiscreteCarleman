@@ -5,7 +5,8 @@ public import Carleman.Spatial.FiberEndpointIntegral
 /-! The product endpoint integrals are actual endpoint values of continuous
 representatives for almost every genuine weak H¹ slice. Passing from the
 full spatial weak-test relation to these slice identities remains explicit. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ]
@@ -13,8 +14,8 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ]
 omit [MeasurableSpace X] [SFinite μ] in
 theorem fiberEndpointIntegral_eq_weak_trace (g : TimeGrid) (f v : X × ℝ → ℝ) (x : X)
     (z : weakTimeSubmodule (H := ℝ) g)
-    (hf : z.val.1 =ᵐ[g.timeMeasure] (fun t => f (x,t)))
-    (hv : z.val.2 =ᵐ[g.timeMeasure] (fun t => v (x,t))) :
+    (hf : z.val.1 =ᵐ[g.timeMeasure] (fun t => f (x, t)))
+    (hv : z.val.2 =ᵐ[g.timeMeasure] (fun t => v (x, t))) :
     fiberEndpointIntegral g g.period f v x=g.weakIntervalTrace ⟨0,le_rfl,g.period_pos.le⟩ z ∧
       fiberEndpointIntegral g 0 f v x=g.weakIntervalTrace ⟨g.period,g.period_pos.le,le_rfl⟩ z := by
   have he (c : ℝ) : (∫ t, (z.val.1 t+(t-c)*z.val.2 t) ∂g.timeMeasure)=
@@ -33,7 +34,7 @@ theorem fiberEndpointIntegral_eq_weak_trace (g : TimeGrid) (f v : X × ℝ → �
 
 theorem weak_slices_actual_endpoint_traces (g : TimeGrid) {f v : X × ℝ → ℝ}
     (hf : MemLp f 2 (μ.prod g.timeMeasure)) (hv : MemLp v 2 (μ.prod g.timeMeasure))
-    (hw : ∀ᵐ x ∂μ, HasWeakTimeDerivative g (fun t => f (x,t)) (fun t => v (x,t))) :
+    (hw : ∀ᵐ x ∂μ, HasWeakTimeDerivative g (fun t => f (x, t)) (fun t => v (x, t))) :
     ∀ᵐ x ∂μ, ∃ U : ℝ → ℝ, ContinuousOn U (Icc 0 g.period) ∧
       ((fun t => f (x,t)) =ᵐ[g.timeMeasure] U) ∧
       HasWeakTimeDerivative g U (fun t => v (x,t)) ∧

@@ -7,7 +7,8 @@ public import Carleman.Spatial.WeakH2Continuous
 /-! In dimensions at most three, every original weak H² state on a bounded
 open convex domain has a unique continuous representative on its closure.
 It is obtained from the same actual smooth inward mollifications. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter Metric
 open scoped Topology ContDiff
 namespace Carleman
@@ -62,7 +63,8 @@ theorem WeakSobolevJet.exists_closure_continuous_representative
 
 theorem WeakSobolevJet.closure_continuous_representative_unique
     (hS : IsOpen S) (u : WeakSobolevJet d 2 (volume.restrict S) S)
-    {f g : SpatialCoordinates d → ℝ} (hf : ContinuousOn f (closure S)) (hg : ContinuousOn g (closure S))
+    {f g : SpatialCoordinates d →
+      ℝ} (hf : ContinuousOn f (closure S)) (hg : ContinuousOn g (closure S))
     (hfu : f =ᵐ[volume.restrict S] WeakSobolevJet.value u)
     (hgu : g =ᵐ[volume.restrict S] WeakSobolevJet.value u) : EqOn f g (closure S) :=
   (WeakSobolevJet.continuous_representative_unique hS u (hf.mono subset_closure)

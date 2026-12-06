@@ -6,7 +6,8 @@ public import Carleman.Periodic.CellIntegral
 /-! Genuine graph-space reconstruction errors and their weighted finiteness.
 Both orientations and every discrete sequence are included. No mesh smallness
 is needed for finiteness; such thresholds belong to uniform error estimates. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 open scoped BigOperators
 namespace Carleman.Orientation
@@ -60,6 +61,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   {g : TimeGrid} {A : D →ₗ[ℝ] Lp ℝ 2 ν} (u : PeriodicWeakTrajectory g D A)
 
 /-- v is the genuine Sobolev reconstruction of the original arbitrary nodes. -/
+@[expose]
 def sobolevError (s : Orientation) (v : g.Sequence (WeakSobolevJet d n ν S))
     (t : ℝ) : WeakSobolevJet d n ν S :=
   domainSobolevJet hS hν hD (u.domainValue t) - s.extension g v t
@@ -83,7 +85,7 @@ theorem sobolevError_field_finite (C : ℝ)
     (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ C * ‖A v‖)
     (s : Orientation) (v : g.Sequence (WeakSobolevJet d n ν S))
     (w : TimeWeight) (ρ : SpatialProfile ν) (τ b : ℝ)
-    (hq : AEStronglyMeasurable w.q g.timeMeasure) (k : Fin (n+1)) :
+    (hq : AEStronglyMeasurable w.q g.timeMeasure) (k : Fin (n + 1)) :
     TimeSquareIntegrable g w.q b (fun t =>
       (ρ.multiplier w τ t).seminorm.comp (WeakSobolevJet.field k))
       (u.sobolevError hS hν hD s v) :=
@@ -92,7 +94,7 @@ theorem sobolevError_field_finite (C : ℝ)
 
 theorem sobolevError_expression_finite {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {j : ℕ}
-    (P : DifferentialExpression ν (fun k : Fin (n+1) => DerivativeFiber d k.val) F j)
+    (P : DifferentialExpression ν (fun k : Fin (n + 1) => DerivativeFiber d k.val) F j)
     (C : ℝ) (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ C * ‖A v‖)
     (s : Orientation) (v : g.Sequence (WeakSobolevJet d n ν S))
     (w : TimeWeight) (ρ : SpatialProfile ν) (τ b : ℝ)

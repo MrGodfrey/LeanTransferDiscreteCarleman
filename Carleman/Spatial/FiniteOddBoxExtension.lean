@@ -5,8 +5,8 @@ public import Carleman.Spatial.FiniteBoxPoissonExtension
 public import Carleman.Spatial.DoubleOddSlab
 
 /-! Full finite Poisson extension, retaining local oddness at every original face. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -69,8 +69,10 @@ theorem exists_finite_odd_box_extension (a b : Fin d → ℝ) (hpos : ∀ i, a i
         ∀ (hT' : IsOpen T') (hST' : openCoordinateBox a b ⊆ T'),
           ∃ v' g', IsPoissonExtension hST' (4^(insert r s).card) u f v' g' ∧
             ∀ j ∈ insert r s,
-              IsOddInSlab (zeroExtendLp hT'.measurableSet (WeakSobolevJet.value v')) j (a j) (b j-a j) ∧
-              IsOddInSlab (zeroExtendLp hT'.measurableSet (WeakSobolevJet.value v')) j (b j) (b j-a j) := by
+              IsOddInSlab (zeroExtendLp hT'.measurableSet (WeakSobolevJet.value v')) j (a j)
+                (b j-a j) ∧
+              IsOddInSlab (zeroExtendLp hT'.measurableSet (WeakSobolevJet.value v')) j (b j)
+                (b j-a j) := by
       intro T' he hT' hST'
       subst T'
       exact ⟨v₂,g₂,ht,hodd⟩

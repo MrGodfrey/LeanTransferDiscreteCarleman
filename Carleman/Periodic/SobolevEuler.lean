@@ -7,7 +7,8 @@ public import Carleman.Continuous.SobolevGraph
 /-! Instantiate cyclic well-posedness on the original conforming Sobolev
 space and bound the genuine weak derivative fields from original A1.
 The scaled intermediate derivative interpolation is not assumed or claimed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -19,7 +20,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   (a : conformingHilbert (m := m) (S := S) V →L[ℝ]
     conformingHilbert (m := m) (S := S) V →L[ℝ] ℝ)
   (hsym : ∀ u v, a u v = a v u)
-  (hcoer : ∃ c > (0 : ℝ), ∀ u, c*‖u‖*‖u‖ ≤ a u u)
+  (hcoer : ∃ c > (0 : ℝ), ∀ u, c * ‖u‖ * ‖u‖ ≤ a u u)
 
 /-- Existence and uniqueness for the original spatial operator A, from
 closed dense conforming V and its original associated-form definition. -/
@@ -41,11 +42,11 @@ This is unscaled; no parameter interpolation is hidden in its hypotheses. -/
 theorem euler_sobolev_fields_bound {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
     (b : CoerciveForm (Lp ℝ 2 ν) W) {D : Submodule ℝ (Lp ℝ 2 ν)}
     (A : D →ₗ[ℝ] Lp ℝ 2 ν) (hA : b.IsAssociated A)
-    (hD : D ≤ sobolevSubspace d (2*m) ν S) (C : ℝ) (hC : 0 ≤ C)
-    (hell : ∀ u : D, ‖domainSobolevJet hS hν hD u‖ ≤ C*‖A u‖)
+    (hD : D ≤ sobolevSubspace d (2 * m) ν S) (C : ℝ) (hC : 0 ≤ C)
+    (hell : ∀ u : D, ‖domainSobolevJet hS hν hD u‖ ≤ C * ‖A u‖)
     (hm : 0 < m) {β L : ℝ} (hL : eulerShiftThreshold m β ≤ L)
     (g : TimeGrid) (w : TimeWeight) (hw : TimeWeightRegularity w g β)
-    (hmesh : g.dt*w.max^2 ≤ cellThreshold β 0 0) (s : Orientation) (u : g.Sequence D) :
+    (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β 0 0) (s : Orientation) (u : g.Sequence D) :
     (∑ k : Fin (2*m+1), g.l2Norm (fun i => WeakSobolevJet.field k
       (domainSobolevJet hS hν hD (u i)))) ≤
       (2*m+1 : ℝ)*C*3*g.l2Norm (fun i => s.difference g (fun k => (u k : Lp ℝ 2 ν)) i +

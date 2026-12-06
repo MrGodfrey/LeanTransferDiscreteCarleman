@@ -4,7 +4,8 @@ public import Carleman.Spatial.BoxDirichletSmoothDensity
 public import Carleman.Spatial.InteriorSmoothCutoff
 
 /-! A fixed spatial cutoff makes the same zero-boundary H2 approximation compact. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -20,17 +21,21 @@ theorem coordinateDerivative_eqOn_of_eqOn (hS : IsOpen S)
 theorem exists_box_dirichlet_compact_h2_approximation (a b : Fin d → ℝ)
     (hpos : ∀ i, a i < b i)
     (u : WeakSobolevJet d 2 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b))
-    (hu : WeakSobolevJet.truncate (by decide : 1 ≤ 2) u ∈ dirichletJetSpace (openCoordinateBox a b)) :
+    (hu : WeakSobolevJet.truncate (by decide : 1 ≤
+      2) u ∈ dirichletJetSpace (openCoordinateBox a b)) :
     ∃ U : ℕ → SpatialTest (univ : Set (SpatialCoordinates d)),
       (∀ n, ∀ x ∈ frontier (openCoordinateBox a b), (U n).value x=0) ∧
       Tendsto (fun n => bochnerL2Norm (volume.restrict (openCoordinateBox a b))
         (fun x => (U n).value x-WeakSobolevJet.value u x)) atTop (𝓝 0) ∧
-      (∀ v : Fin 1 → Fin d, Tendsto (fun n => bochnerL2Norm (volume.restrict (openCoordinateBox a b))
+      (∀ v : Fin 1 →
+        Fin d, Tendsto (fun n => bochnerL2Norm (volume.restrict (openCoordinateBox a b))
         (fun x => coordinateDerivative v (U n).value x-
           derivativeComponent (Sym.cons (v 0) Sym.nil) (WeakSobolevJet.field 1 u) x)) atTop (𝓝 0)) ∧
-      (∀ v : Fin 2 → Fin d, Tendsto (fun n => bochnerL2Norm (volume.restrict (openCoordinateBox a b))
+      (∀ v : Fin 2 →
+        Fin d, Tendsto (fun n => bochnerL2Norm (volume.restrict (openCoordinateBox a b))
         (fun x => coordinateDerivative v (U n).value x-
-          derivativeComponent (Sym.cons (v 1) (Sym.cons (v 0) Sym.nil)) (WeakSobolevJet.field 2 u) x)) atTop (𝓝 0)) := by
+          derivativeComponent (Sym.cons (v 1) (Sym.cons (v 0) Sym.nil))
+            (WeakSobolevJet.field 2 u) x)) atTop (𝓝 0)) := by
   obtain ⟨F,hF,hb,h0,h1,h2⟩ := exists_box_dirichlet_smooth_h2_approximation a b hpos u hu
   obtain ⟨η,hη⟩ := exists_spatialTest_eq_one_on_compact isOpen_univ
     (openCoordinateBox_isBounded a b).isCompact_closure (subset_univ _)
@@ -56,8 +61,10 @@ theorem exists_box_dirichlet_compact_h2_approximation (a b : Fin d → ℝ)
     change η.value x*F n x=0
     rw [hb n x hx,mul_zero]
   · intro v
-    exact herr (fun n => coordinateDerivative_eqOn_of_eqOn (openCoordinateBox_isOpen a b) (he n) v) _ (h1 v)
+    exact herr (fun n => coordinateDerivative_eqOn_of_eqOn (openCoordinateBox_isOpen a b)
+      (he n) v) _ (h1 v)
   · intro v
-    exact herr (fun n => coordinateDerivative_eqOn_of_eqOn (openCoordinateBox_isOpen a b) (he n) v) _ (h2 v)
+    exact herr (fun n => coordinateDerivative_eqOn_of_eqOn (openCoordinateBox_isOpen a b)
+      (he n) v) _ (h2 v)
 
 end Carleman

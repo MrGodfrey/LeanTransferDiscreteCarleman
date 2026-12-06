@@ -5,7 +5,8 @@ public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! Genuine barycentric superlevel sets and their Lebesgue volumes. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
@@ -17,14 +18,14 @@ theorem mem_simplexCell_iff_barycentric {x : SpatialCoordinates d} :
   rw [h]
   rfl
 
-theorem simplexBarycentric_homothety (i j : Fin (d+1)) (r : ℝ) (x : SpatialCoordinates d) :
+theorem simplexBarycentric_homothety (i j : Fin (d + 1)) (r : ℝ) (x : SpatialCoordinates d) :
     simplexBarycentric T j (AffineMap.homothety (T.points i) r x) =
       r*simplexBarycentric T j x+(1-r)*(if j=i then 1 else 0) := by
   rw [AffineMap.homothety_apply,AffineMap.map_vadd,map_smul,AffineMap.linear_apply_vsub]
   simp only [vsub_eq_sub,vadd_eq_add,smul_eq_mul,simplexBarycentric_vertex]
   ring
 
-theorem simplexBarycentric_superlevel_image (i : Fin (d+1)) {t : ℝ}
+theorem simplexBarycentric_superlevel_image (i : Fin (d + 1)) {t : ℝ}
     (ht : 0 ≤ t) (ht1 : t < 1) :
     AffineMap.homothety (T.points i) (1-t) '' simplicialCell T.points =
       simplicialCell T.points ∩ {x | t ≤ simplexBarycentric T i x} := by
@@ -58,33 +59,36 @@ theorem simplexBarycentric_superlevel_image (i : Fin (d+1)) {t : ℝ}
     · rw [← AffineMap.homothety_mul_apply,mul_inv_cancel₀ hr.ne',AffineMap.homothety_one]
       rfl
 
-theorem simplexBarycentric_superlevel_volume (i : Fin (d+1)) {t : ℝ}
+theorem simplexBarycentric_superlevel_volume (i : Fin (d + 1)) {t : ℝ}
     (ht : 0 ≤ t) (ht1 : t < 1) :
     volume (simplicialCell T.points ∩ {x | t ≤ simplexBarycentric T i x}) =
       ENNReal.ofReal ((1-t)^d)*volume (simplicialCell T.points) := by
   rw [← simplexBarycentric_superlevel_image T i ht ht1,Measure.addHaar_image_homothety]
-  simp only [SpatialCoordinates,finrank_euclideanSpace,Fintype.card_fin,abs_of_nonneg (pow_nonneg (sub_nonneg.mpr ht1.le) d)]
+  simp only [SpatialCoordinates,finrank_euclideanSpace,Fintype.card_fin,abs_of_nonneg (pow_nonneg
+      (sub_nonneg.mpr ht1.le) d)]
 
-theorem simplexBarycentric_superlevel_real (i : Fin (d+1)) {t : ℝ}
+theorem simplexBarycentric_superlevel_real (i : Fin (d + 1)) {t : ℝ}
     (ht : 0 ≤ t) (ht1 : t < 1) :
     (volume.restrict (simplicialCell T.points)).real {x | t ≤ simplexBarycentric T i x} =
       (1-t)^d*volume.real (simplicialCell T.points) := by
   rw [Measure.real_def,Measure.restrict_apply
-    (measurableSet_le measurable_const (simplexBarycentric T i).continuous_of_finiteDimensional.measurable),
+    (measurableSet_le measurable_const (simplexBarycentric T
+        i).continuous_of_finiteDimensional.measurable),
     inter_comm,simplexBarycentric_superlevel_volume T i ht ht1,ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (pow_nonneg (sub_nonneg.mpr ht1.le) d)]
   rfl
 
-theorem simplexBarycentric_le_one (i : Fin (d+1)) {x : SpatialCoordinates d}
+theorem simplexBarycentric_le_one (i : Fin (d + 1)) {x : SpatialCoordinates d}
     (hx : x ∈ simplicialCell T.points) : simplexBarycentric T i x ≤ 1 := by
   rw [← simplexBarycentric_sum T x]
   exact Finset.single_le_sum (fun j _ => simplexBarycentric_nonneg T hx j) (Finset.mem_univ i)
 
-theorem integral_simplexBarycentric (i : Fin (d+1)) :
+theorem integral_simplexBarycentric (i : Fin (d + 1)) :
     (∫ x in simplicialCell T.points, simplexBarycentric T i x) =
       volume.real (simplicialCell T.points)/(d+1:ℝ) := by
   have hint : Integrable (simplexBarycentric T i) (volume.restrict (simplicialCell T.points)) :=
-    (simplexBarycentric T i).continuous_of_finiteDimensional.continuousOn.integrableOn_compact (simplicialCell_compact _)
+    (simplexBarycentric T i).continuous_of_finiteDimensional.continuousOn.integrableOn_compact
+        (simplicialCell_compact _)
   have hnonneg : 0 ≤ᵐ[volume.restrict (simplicialCell T.points)] simplexBarycentric T i := by
     filter_upwards [ae_restrict_mem (simplicialCell_measurable T.points)] with x hx
     exact simplexBarycentric_nonneg T hx i

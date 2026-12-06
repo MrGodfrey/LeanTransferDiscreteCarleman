@@ -7,7 +7,8 @@ public import Carleman.Weights.WeightedAffineDefect
 /-! Exact weighted temporal duality with the actual periodic adjoint solution.
 The derivative factor remains visible: its uniform weighted load bound is a
 separate analytic obligation, not an assumed final error estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.CoerciveForm
 variable {Ω E V : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -25,7 +26,8 @@ theorem weighted_temporal_duality (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i
     (hp : b.evolution g s (s.frozenMultiplier g μ) p = s.extensionLp g f)
     (hqeq : b.evolution g s.opposite (s.frozenMultiplier g μ) q =
       ρ.timeMap g w τ hq (ρ.timeMap g w τ hq
-        (g.pathL2 p.val.1 - s.extensionLp g (fun i => (b.eulerSolution g s μ hμ f i : Lp E 2 ν))))) :
+        (g.pathL2 p.val.1 -
+          s.extensionLp g (fun i => (b.eulerSolution g s μ hμ f i : Lp E 2 ν))))) :
     let u := fun i => (b.eulerSolution g s μ hμ f i : Lp E 2 ν)
     ‖ρ.timeMap g w τ hq (g.pathL2 p.val.1 - s.extensionLp g u)‖^2 =
       -s.sign * inner ℝ (ρ.timeMap g w τ hq (g.affineLp u - s.extensionLp g u))
@@ -41,7 +43,8 @@ theorem weighted_temporal_duality_bound (μ : g.Sequence ℝ) (hμ : ∀ i, 0 �
     (hp : b.evolution g s (s.frozenMultiplier g μ) p = s.extensionLp g f)
     (hqeq : b.evolution g s.opposite (s.frozenMultiplier g μ) q =
       ρ.timeMap g w τ hq (ρ.timeMap g w τ hq
-        (g.pathL2 p.val.1 - s.extensionLp g (fun i => (b.eulerSolution g s μ hμ f i : Lp E 2 ν))))) :
+        (g.pathL2 p.val.1 -
+          s.extensionLp g (fun i => (b.eulerSolution g s μ hμ f i : Lp E 2 ν))))) :
     let u := fun i => (b.eulerSolution g s μ hμ f i : Lp E 2 ν)
     ‖ρ.timeMap g w τ hq (g.pathL2 p.val.1 - s.extensionLp g u)‖^2 ≤
       ‖ρ.timeMap g w τ hq (g.affineLp u - s.extensionLp g u)‖ *
@@ -81,7 +84,8 @@ theorem weighted_temporal_duality_uniform (β τStar : ℝ) (hβ : 0 < β) (hτS
     Filter.Eventually.of_forall fun t => by
       change 0 ≤ s.extension g μ t
       cases s <;> exact hμ _
-  obtain ⟨p,hp,_⟩ := b.existsUnique_variable_periodic g s (s.frozenMultiplier g μ) hn (s.extensionLp g f)
+  obtain ⟨p,hp,_⟩ :=
+    b.existsUnique_variable_periodic g s (s.frozenMultiplier g μ) hn (s.extensionLp g f)
   let F := ρ.timeMap g w τ h.aestronglyMeasurable
     (ρ.timeMap g w τ h.aestronglyMeasurable (g.pathL2 p.val.1 - s.extensionLp g u))
   obtain ⟨q,hq,_⟩ := b.existsUnique_variable_periodic g s.opposite (s.frozenMultiplier g μ) hn F

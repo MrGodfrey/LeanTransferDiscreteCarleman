@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplexLoadNorm
 
 /-! Mesh-independent unweighted reconstruction and load estimates in the
 actual domain, using the exact diagonal physical nodal mass. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -27,7 +28,8 @@ theorem cartesianKuhnReconstruction_cell_sq_bounds (o δ : Fin d → ℝ) (hδ :
     filter_upwards [ae_restrict_mem (simplicialCell_measurable T.points)] with x hx
     rw [cartesianKuhnReconstruction_on_cell o δ hδ N f i hx]
   rw [he]
-  have h := integral_simplexNodalInterpolant_sq_bounds T (fun k => cartesianInteriorData o δ N f (T.points k))
+  have h := integral_simplexNodalInterpolant_sq_bounds T (fun k => cartesianInteriorData o δ N f
+      (T.points k))
   have hd1 : (d+1:ℝ) ≠ 0 := by positivity
   have hd2 : (d+2:ℝ) ≠ 0 := by positivity
   constructor
@@ -47,8 +49,10 @@ theorem cartesianKuhnReconstruction_cell_sq_bounds (o δ : Fin d → ℝ) (hδ :
 theorem cartesianKuhnReconstruction_sq_bounds (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) :
     (d+2:ℝ)⁻¹*((∏ j, δ j)*(∑ a, (f a)^2)) ≤
-      (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j), (cartesianKuhnReconstruction o δ hδ N f x)^2) ∧
-    (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j), (cartesianKuhnReconstruction o δ hδ N f x)^2) ≤
+      (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j),
+        (cartesianKuhnReconstruction o δ hδ N f x)^2) ∧
+    (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j),
+      (cartesianKuhnReconstruction o δ hδ N f x)^2) ≤
       (∏ j, δ j)*(∑ a, (f a)^2) := by
   rw [(cartesianKuhnPartition o δ hδ N).integral_eq_sum_cells
     (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _) _
@@ -67,7 +71,8 @@ theorem cartesianKuhnLoadLift_cell_sq_bound (o δ : Fin d → ℝ) (hδ : ∀ j,
       (cartesianKuhnLoadLift o δ hδ N f x)^2) ≤
       (d+2:ℝ)*(volume.real (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)/(d+1:ℝ))*
       (∑ k, (cartesianInteriorData o δ N f ((cartesianFiniteSimplex o δ hδ N i).points k))^2) := by
-  have he := integral_congr_ae ((cartesianKuhnLoad_on_cell o δ hδ N (cartesianInteriorData o δ N f) i).fun_comp
+  have he := integral_congr_ae ((cartesianKuhnLoad_on_cell o δ hδ N
+      (cartesianInteriorData o δ N f) i).fun_comp
     (fun r => r^2))
   simp only [Function.comp_apply] at he
   change (∫ x in simplicialCell (cartesianFiniteSimplex o δ hδ N i).points,
@@ -79,7 +84,8 @@ theorem cartesianKuhnLoadLift_cell_sq_bound (o δ : Fin d → ℝ) (hδ : ∀ j,
 
 theorem cartesianKuhnLoadLift_sq_bound (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) :
-    (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j), (cartesianKuhnLoadLift o δ hδ N f x)^2) ≤
+    (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j),
+      (cartesianKuhnLoadLift o δ hδ N f x)^2) ≤
       (d+2:ℝ)*((∏ j, δ j)*(∑ a, (f a)^2)) := by
   have hi : Integrable (fun x => (cartesianKuhnLoadLift o δ hδ N f x)^2)
       (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) := by

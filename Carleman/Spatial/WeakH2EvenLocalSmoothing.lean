@@ -6,7 +6,8 @@ public import Carleman.Spatial.MollifiedHessianEnergy
 /-! Coordinate-even actual smooth approximations to every original weak H² jet on compact
 interior subsets, simultaneously in value and every first/second derivative
 component. No smooth representative of the input is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology Convolution ContDiff
 namespace Carleman
@@ -24,8 +25,10 @@ theorem WeakSobolevJet.local_even_mollification_strong_h2
       fderiv ℝ (U n) x (EuclideanSpace.basisFun (Fin d) ℝ i)-
         derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u) x)) atTop (𝓝 0)) ∧
     (∀ i j : Fin d, Tendsto (fun n => bochnerL2Norm (volume.restrict K) (fun x =>
-      iteratedFDeriv ℝ 2 (U n) x ![EuclideanSpace.basisFun (Fin d) ℝ i,EuclideanSpace.basisFun (Fin d) ℝ j]-
-        derivativeComponent (Sym.cons j (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 u) x)) atTop (𝓝 0)) := by
+      iteratedFDeriv ℝ 2 (U n) x ![EuclideanSpace.basisFun (Fin d) ℝ i,EuclideanSpace.basisFun
+          (Fin d) ℝ j]-
+        derivativeComponent (Sym.cons j (Sym.cons i Sym.nil))
+          (WeakSobolevJet.field 2 u) x)) atTop (𝓝 0)) := by
   intro U
   have hreplace (w : Lp ℝ 2 (volume.restrict S)) (F : ℕ → SpatialCoordinates d → ℝ)
       (ht : Tendsto (fun n => bochnerL2Norm (volume.restrict K)
@@ -40,13 +43,18 @@ theorem WeakSobolevJet.local_even_mollification_strong_h2
     rw [hx]
   refine ⟨fun n => (evenSpatialMollifier d n).smooth_convolution _,?_,?_,?_⟩
   · exact hreplace (WeakSobolevJet.value u) U
-      (evenSpatialMollifier_L2_error_restrict_tendsto (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u)) K)
+      (evenSpatialMollifier_L2_error_restrict_tendsto (zeroExtendLp hS.measurableSet
+          (WeakSobolevJet.value u)) K)
   · intro i
     exact hreplace (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)) _
-      (((WeakSobolevJet.field_weak_derivative u (0 : Fin 2) Sym.nil i).zeroExtend hS.measurableSet).local_even_mollification_strong_first hS hK hKS)
+      (((WeakSobolevJet.field_weak_derivative u (0 : Fin 2) Sym.nil i).zeroExtend
+          hS.measurableSet).local_even_mollification_strong_first hS hK hKS)
   · intro i j
-    exact hreplace (derivativeComponent (Sym.cons j (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 u)) _
-      (((WeakSobolevJet.field_weak_derivative u (0 : Fin 2) Sym.nil i).zeroExtend hS.measurableSet).local_even_mollification_strong_second hS hK hKS
-          ((WeakSobolevJet.field_weak_derivative u (1 : Fin 2) (Sym.cons i Sym.nil) j).zeroExtend hS.measurableSet))
+    exact hreplace (derivativeComponent (Sym.cons j (Sym.cons i Sym.nil))
+        (WeakSobolevJet.field 2 u)) _
+      (((WeakSobolevJet.field_weak_derivative u (0 : Fin 2) Sym.nil i).zeroExtend
+          hS.measurableSet).local_even_mollification_strong_second hS hK hKS
+          ((WeakSobolevJet.field_weak_derivative u (1 : Fin 2)
+            (Sym.cons i Sym.nil) j).zeroExtend hS.measurableSet))
 
 end Carleman

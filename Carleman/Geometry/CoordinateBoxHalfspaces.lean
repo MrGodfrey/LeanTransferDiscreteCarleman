@@ -4,15 +4,18 @@ public import Carleman.Geometry.HalfspaceOutwardNormal
 public import Carleman.Geometry.ClosedCoordinateFaces
 
 /-! Coordinate boxes as actual halfspace intersections, with explicit facet witnesses. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinateBoxFunctional (j : Fin d × Bool) : SpatialCoordinates d →L[ℝ] ℝ :=
   if j.2 then -(InnerProductSpace.toDual ℝ _ (EuclideanSpace.basisFun (Fin d) ℝ j.1))
   else InnerProductSpace.toDual ℝ _ (EuclideanSpace.basisFun (Fin d) ℝ j.1)
 
+@[expose]
 def coordinateBoxThreshold (a b : Fin d → ℝ) (j : Fin d × Bool) : ℝ :=
   if j.2 then -b j.1 else a j.1
 

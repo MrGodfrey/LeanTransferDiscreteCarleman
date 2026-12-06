@@ -2,9 +2,10 @@ module
 
 public import Carleman.Control.TensorTestUniformError
 
-/-! The original P1 and Cartesian sampled tests converge in product L-infinity, with independent mesh limits. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! The original P1 and Cartesian sampled tests converge in product L-infinity,
+   with independent mesh limits. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology NNReal BigOperators ContDiff
 namespace Carleman
@@ -28,7 +29,8 @@ theorem cartesian_finite_time_test_uniform_bound (lo hi : Fin d → ℝ)
   refine ⟨∑ l, (A l:ℝ)*D l*(d+1:ℝ),∑ l, (C l:ℝ)*B l,by positivity,by positivity,?_⟩
   intro δ hδ N hbox g hT h hh hstep
   let v l := cartesianBoxCellIsometry lo hi δ hδ N hbox (cartesianNodalSample lo δ hδ N (ψ l).value)
-  have hv l : ∀ᵐ x ∂volume.restrict (openCoordinateBox lo hi), |v l x-(ψ l).value x| ≤ D l*(d+1:ℝ)*h := by
+  have hv l : ∀ᵐ x ∂volume.restrict (openCoordinateBox lo hi), |v l x-(ψ l).value x| ≤
+    D l*(d+1:ℝ)*h := by
     filter_upwards [finiteCellLinear_ae (ν := volume.restrict (openCoordinateBox lo hi))
       (cartesianDualCell lo δ N) (cartesianDualCell_measurable lo δ N)
       (Finset.prod_pos (fun j _ => hδ j)) (cartesianNodalSample lo δ hδ N (ψ l).value),
@@ -66,7 +68,8 @@ theorem p1_finite_time_test_uniform_bound {S : Set (SpatialCoordinates d)}
     ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ {ι : Type*} [Fintype ι]
       (M : SimplicialPartition S ι) (hM : M.FaceMatching) (g : TimeGrid) (hT : g.period=T),
       eLpNorm (fun z => bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT
-        (fun i => M.nodalLp hS.measurableSet hM (fun x => ∑ l, η l (g.nodeTime i)*(ψ l).value x))) z-
+        (fun i => M.nodalLp hS.measurableSet hM (fun x => ∑ l,
+          η l (g.nodeTime i)*(ψ l).value x))) z-
         ∑ l, η l z.1*(ψ l).value z.2) ⊤ ((volume.restrict (Ioc 0 T)).prod (volume.restrict S))
         ≤ ENNReal.ofReal (A*M.maxDiameter+B*g.dt) := by
   obtain ⟨A,B,C,D,hA,hC,hB,hD⟩ := finite_tensor_test_bounds T η f ψ hη hf hd
@@ -90,10 +93,10 @@ theorem p1_finite_time_test_uniform_bound {S : Set (SpatialCoordinates d)}
 
 theorem cartesian_finite_time_test_Linfty_consistency (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
+    (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
     (h : ℕ → ℝ) (hh : ∀ n, 0 < h n) (hstep : ∀ n j, δ n j ≤ h n)
     (hlim : Tendsto h atTop (𝓝 0))
-    (T : ℝ) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (T : ℝ) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     {L : Type*} [Fintype L] (η f : L → ℝ → ℝ)
     (ψ : L → SpatialTest (openCoordinateBox lo hi))
@@ -105,9 +108,11 @@ theorem cartesian_finite_time_test_Linfty_consistency (lo hi : Fin d → ℝ)
           (cartesianNodalSample lo (δ n) (hδ n) (N n)
             (fun x => ∑ l, η l ((g n).nodeTime i)*(ψ l).value x)))) z-
         ∑ l, η l z.1*(ψ l).value z.2) ⊤
-      ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi)))) atTop (𝓝 0) := by
+      ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi)))) atTop (𝓝 0)
+        := by
   obtain ⟨A,B,_,_,he⟩ := cartesian_finite_time_test_uniform_bound lo hi T η f ψ hη hf hd
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ => bot_le) (fun n => he (δ n) (hδ n) (N n) (hbox n) (g n) (hT n) (h n) (hh n) (hstep n))
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ => bot_le)
+    (fun n => he (δ n) (hδ n) (N n) (hbox n) (g n) (hT n) (h n) (hh n) (hstep n))
   simpa only [mul_zero,add_zero,ENNReal.ofReal_zero,ENNReal.bot_eq_zero] using
     ENNReal.tendsto_ofReal ((tendsto_const_nhds.mul hlim).add (tendsto_const_nhds.mul htlim))
 
@@ -116,7 +121,7 @@ theorem p1_finite_time_test_Linfty_consistency {S : Set (SpatialCoordinates d)}
     {ι : ℕ → Type*} [∀ n, Fintype (ι n)] (M : ∀ n, SimplicialPartition S (ι n))
     (hM : ∀ n, (M n).FaceMatching)
     (hlim : Tendsto (fun n => (M n).maxDiameter) atTop (𝓝 0))
-    (T : ℝ) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (T : ℝ) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     {L : Type*} [Fintype L] (η f : L → ℝ → ℝ) (ψ : L → SpatialTest S)
     (hη : ∀ l, ContinuousOn (η l) (Icc 0 T)) (hf : ∀ l, ContinuousOn (f l) (Icc 0 T))
@@ -128,7 +133,8 @@ theorem p1_finite_time_test_Linfty_consistency {S : Set (SpatialCoordinates d)}
         ∑ l, η l z.1*(ψ l).value z.2) ⊤
       ((volume.restrict (Ioc 0 T)).prod (volume.restrict S))) atTop (𝓝 0) := by
   obtain ⟨A,B,_,_,he⟩ := p1_finite_time_test_uniform_bound hS T η f ψ hη hf hd
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ => bot_le) (fun n => he (M n) (hM n) (g n) (hT n))
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ => bot_le)
+    (fun n => he (M n) (hM n) (g n) (hT n))
   simpa only [mul_zero,add_zero,ENNReal.ofReal_zero,ENNReal.bot_eq_zero] using
     ENNReal.tendsto_ofReal ((tendsto_const_nhds.mul hlim).add (tendsto_const_nhds.mul htlim))
 

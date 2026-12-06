@@ -3,16 +3,14 @@ module
 public import Carleman.Control.PivotWeakEnergyIdentity
 public import Carleman.Control.DirichletTimeEndpoints
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
 variable {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.energy_identity
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hTpos : 0 < T) (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]

@@ -4,7 +4,8 @@ public import Carleman.Spatial.CellwiseInverseWeight
 
 /-! A genuine global weighted inverse estimate for every conforming P1 H¹
 state. Geometric shape and local weight comparisons remain explicit. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -22,7 +23,8 @@ theorem conforming_weighted_inverse (d : ℕ) (κ W : ℝ) (hκ : 0 < κ) (hW : 
     ∀ (V : Submodule ℝ (Lp ℝ 2 (volume.restrict S)))
       (u : WeakSobolevJet d 1 (volume.restrict S) S),
       WeakSobolevJet.value u ∈ M.conformingSpace V →
-      w.seminorm (WeakSobolevJet.field 1 u) ≤ C*(M.inverseWeight h w).seminorm (WeakSobolevJet.value u) := by
+      w.seminorm (WeakSobolevJet.field 1 u) ≤
+        C*(M.inverseWeight h w).seminorm (WeakSobolevJet.value u) := by
   obtain ⟨C,hC,hbound⟩ := simplex_weighted_inverse_integral d κ W hκ hW
   refine ⟨C,hC,?_⟩
   intro ι _ S M hS hc _ a r h hr hh hball hshape w s hs hw V u hu

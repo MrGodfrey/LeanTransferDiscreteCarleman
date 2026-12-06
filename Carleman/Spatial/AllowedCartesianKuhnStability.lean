@@ -7,7 +7,8 @@ public import Carleman.Spatial.LocalWeightedNorm
 /-! For a fixed original smooth profile, one constant controls the actual
 Cartesian reconstruction and load for the complete allowed weight family.
 It precedes every grid, time period, time weight, power, sign and state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -33,7 +34,8 @@ theorem allowed_weight_cartesianKuhn_stability
   intro o δ hδ N hTS h hh hstep w τ t η hη hm f
   dsimp only
   let σ := (((ρ.scaled η).multiplier w τ t).onSubdomain hTS)
-  let s : CartesianCellIndex N → ℝ := fun i => σ.value ((cartesianFiniteSimplex o δ hδ N i).points 0)
+  let s : CartesianCellIndex N → ℝ :=
+    fun i => σ.value ((cartesianFiniteSimplex o δ hδ N i).points 0)
   have hpos (x : SpatialCoordinates d) : 0 < σ.value x := ρ.scaled_multiplier_pos η w τ t x
   have hs (i : CartesianCellIndex N) : 0 < s i := hpos _
   have hcomp (i : CartesianCellIndex N) {x : SpatialCoordinates d}
@@ -49,7 +51,8 @@ theorem allowed_weight_cartesianKuhn_stability
   have hw (i : CartesianCellIndex N) :
       ∀ᵐ x ∂volume.restrict (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points),
       |σ.value x| ≤ W*s i ∧ s i ≤ W*|σ.value x| := by
-    filter_upwards [ae_restrict_mem (simplicialCell_measurable (cartesianFiniteSimplex o δ hδ N i).points)] with x hx
+    filter_upwards [ae_restrict_mem (simplicialCell_measurable
+        (cartesianFiniteSimplex o δ hδ N i).points)] with x hx
     exact hcomp i hx
   have hbound := cartesianKuhn_weighted_norm_bounds o δ hδ N σ W hW s hs
     (fun _ _ => (hpos _).le) hb hw f

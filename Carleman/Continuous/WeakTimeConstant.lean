@@ -4,7 +4,8 @@ public import Carleman.Continuous.TimeTestPrimitive
 
 /-! A distributionally constant time function is genuinely constant a.e.;
 continuous representatives agree at every point of the closed period. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -35,7 +36,8 @@ theorem HasWeakTimeDerivative.ae_const_of_zero {g : TimeGrid} {u : ℝ → H}
     have hf : ContDiff ℝ ∞ f := hφ.sub (contDiff_const.mul hψ)
     have hcf : HasCompactSupport f := hcφ.sub (hcψ.mul_left (f := fun _ => k))
     have hsf : tsupport f ⊆ Ioo 0 g.period :=
-      (tsupport_sub _ _).trans (union_subset hsφ ((tsupport_mul_subset_right (f := fun _ => k) (g := ψ)).trans hsψ))
+      (tsupport_sub _ _).trans (union_subset hsφ ((tsupport_mul_subset_right (f := fun _ => k) (g :=
+        ψ)).trans hsψ))
     have hif : ∫ t, f t = 0 := by
       change (∫ t, φ t - k * ψ t) = 0
       rw [integral_sub (hφ.continuous.integrable_of_hasCompactSupport hcφ)
@@ -59,7 +61,8 @@ theorem HasWeakTimeDerivative.ae_const_of_zero {g : TimeGrid} {u : ℝ → H}
     ((huc.locallyIntegrable (by norm_num)).locallyIntegrableOn (Ioo 0 g.period))
     (fun φ hφ hcφ hsφ => by
       have hcint : Integrable (fun t => φ t • c) g.timeMeasure :=
-        (MemLp.integrable (by norm_num) (g.memLp_of_continuousOn hφ.continuous.continuousOn)).smul_const c
+        (MemLp.integrable (by norm_num)
+          (g.memLp_of_continuousOn hφ.continuous.continuousOn)).smul_const c
       simp_rw [smul_sub]
       rw [integral_sub (hint φ hφ.continuous) hcint, integral_smul_const, htest φ hφ hcφ hsφ]
       rw [g.timeIntegral_of_test_support (H := ℝ) ((subset_tsupport φ).trans hsφ)]

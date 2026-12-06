@@ -5,7 +5,8 @@ public import Carleman.Continuous.PeriodicEvolution
 
 /-! Uniqueness for arbitrary genuine weak periodic solutions. The operator
 domain is used only a.e., and both time orientations are covered. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -70,7 +71,8 @@ theorem weak_periodic_kernel {g : TimeGrid} (s : Orientation) (μ : ℝ → ℝ)
     rw [← hd, hz, Submodule.coe_zero]
   have ha : u.value =ᵐ[volume.restrict (Icc 0 g.period)] (fun _ => 0) := by
     simpa only [TimeGrid.timeMeasure, restrict_Ioo_eq_restrict_Icc] using huv
-  exact fun t ht => Measure.eqOn_Icc_of_ae_eq volume g.period_pos.ne ha u.continuous continuousOn_const ht
+  exact fun t ht => Measure.eqOn_Icc_of_ae_eq volume g.period_pos.ne ha u.continuous
+      continuousOn_const ht
 
 variable [CompleteSpace V]
 
@@ -94,7 +96,7 @@ theorem evolution_injective (g : TimeGrid) (s : Orientation) (μ : BoundedMultip
   rw [g.clampPath_on _ _ t.property] at ht
   exact ht
 
-/-- Two arbitrary original weak trajectories with the same load have identical closed-period values. -/
+/-- Two original weak trajectories with the same load agree on the closed period. -/
 theorem weak_periodic_unique (g : TimeGrid) (s : Orientation) (μ : BoundedMultiplier g.timeMeasure)
     (hμ : ∀ᵐ t ∂g.timeMeasure, 0 ≤ μ.value t) (f : Lp H 2 g.timeMeasure)
     (u v : PeriodicWeakTrajectory g b.domain b.operator)

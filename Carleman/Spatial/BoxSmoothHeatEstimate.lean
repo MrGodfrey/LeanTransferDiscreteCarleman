@@ -5,14 +5,15 @@ public import Carleman.Weights.InteriorHeatGradientReturn
 
 /-! A complete smooth periodic box estimate for the original state u and its actual
 spatial gradient. This does not yet assert the paper's C²-weight / weak-state extension. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-theorem box_smooth_gaussian_heat_estimate (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_smooth_gaussian_heat_estimate (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧

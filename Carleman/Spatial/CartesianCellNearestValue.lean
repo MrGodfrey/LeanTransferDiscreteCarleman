@@ -4,16 +4,16 @@ public import Carleman.Spatial.FiniteCellMultiplier
 public import Carleman.Geometry.CartesianDualCells
 
 /-! The original zero-extended cell reconstruction takes the value of its nearest lattice node. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesian_lattice_unique_nearest (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (z w : Fin d → ℤ) (x : SpatialCoordinates d)
-    (hz : ∀ j, |x j-cartesianGridPoint o δ z j| < δ j/2)
-    (hw : ∀ j, |x j-cartesianGridPoint o δ w j| < δ j/2) : z=w := by
+    (hz : ∀ j, |x j - cartesianGridPoint o δ z j| < δ j / 2)
+    (hw : ∀ j, |x j - cartesianGridPoint o δ w j| < δ j / 2) : z=w := by
   funext j
   have h1 := abs_lt.mp (hz j)
   have h2 := abs_lt.mp (hw j)
@@ -30,10 +30,12 @@ theorem cartesian_lattice_unique_nearest (o δ : Fin d → ℝ) (hδ : ∀ j, 0 
 
 theorem cartesianCellFunction_nearest_value (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) (z : Fin d → ℤ)
-    (x : SpatialCoordinates d) (hx : ∀ j, |x j-cartesianGridPoint o δ z j| < δ j/2) :
-    finiteCellFunction (cartesianDualCell o δ N) f x=cartesianInteriorData o δ N f (cartesianGridPoint o δ z) := by
+    (x : SpatialCoordinates d) (hx : ∀ j, |x j - cartesianGridPoint o δ z j| < δ j / 2) :
+    finiteCellFunction (cartesianDualCell o δ N) f x=cartesianInteriorData o δ N f
+        (cartesianGridPoint o δ z) := by
   classical
-  by_cases ha : ∃ a : CartesianInteriorIndex N, cartesianInteriorPoint o δ N a=cartesianGridPoint o δ z
+  by_cases ha : ∃ a : CartesianInteriorIndex N,
+    cartesianInteriorPoint o δ N a=cartesianGridPoint o δ z
   · obtain ⟨a,ha⟩ := ha
     have hm : x ∈ cartesianDualCell o δ N a := by
       intro j
@@ -45,7 +47,8 @@ theorem cartesianCellFunction_nearest_value (o δ : Fin d → ℝ) (hδ : ∀ j,
   · have hout : x ∉ ⋃ a, cartesianDualCell o δ N a := by
       intro hm
       obtain ⟨a,ha'⟩ := mem_iUnion.mp hm
-      have hclose : ∀ j, |x j-cartesianGridPoint o δ (cartesianInteriorLatticeIndex N a) j| < δ j/2 := by
+      have hclose : ∀ j,
+        |x j-cartesianGridPoint o δ (cartesianInteriorLatticeIndex N a) j| < δ j/2 := by
         intro j
         apply abs_lt.mpr
         have hh := ha' j

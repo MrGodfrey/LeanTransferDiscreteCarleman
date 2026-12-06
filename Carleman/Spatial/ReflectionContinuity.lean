@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.CoordinateReflectionH1
 
 /-! Continuity of genuine reflection in the complete weak H1 graph topology. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -24,9 +25,11 @@ theorem WeakSobolevJet.reflectCoordinate_tendsto (r : Fin d) (c : ℝ)
   fin_cases k
   · change Tendsto (fun n => (OperatorMultiplier.const scalarZeroFiber).continuousLinearMap
       (coordinateReflectionLp r c (value (u n)))) atTop
-      (𝓝 ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap (coordinateReflectionLp r c (value v))))
+      (𝓝 ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap (coordinateReflectionLp r c
+          (value v))))
     exact ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap.continuous.tendsto _).comp
-      (((coordinateReflectionLp_continuous r c).tendsto _).comp (valueCLM.continuous.tendsto v |>.comp hu))
+      (((coordinateReflectionLp_continuous r c).tendsto _).comp
+          (valueCLM.continuous.tendsto v |>.comp hu))
   · change Tendsto (fun n => firstGradientAssembly (fun i => coordinateReflectionSign r i •
       coordinateReflectionLp r c (derivativeComponent (Sym.cons i Sym.nil) (field 1 (u n))))) atTop
       (𝓝 (firstGradientAssembly (fun i => coordinateReflectionSign r i •

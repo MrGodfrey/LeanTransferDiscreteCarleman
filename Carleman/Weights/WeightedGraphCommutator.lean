@@ -4,7 +4,8 @@ public import Carleman.Weights.WeightedGraphConstruction
 
 /-! The graph remainder is precisely the manuscript's conjugated spatial
 commutator, on the canonical a.e. domain representatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.CoerciveForm
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}

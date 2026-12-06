@@ -6,7 +6,8 @@ public import Carleman.Spatial.TestPoincare
 /-! Exact Hessian--Laplacian energy for actual compactly supported smooth
 tests. This interior identity has no boundary term; extending it to
 Dirichlet functions with nonzero normal derivative requires separate work. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SpatialTest
@@ -20,7 +21,8 @@ theorem mixed_derivative_norm_sq (φ : SpatialTest S) (e f : SpatialCoordinates 
   have h2 := (φ.derivativeTest e).weakDerivative f ((φ.derivativeTest f).derivativeTest e)
   simp only [derivativeTest_toLp] at h1 h2
   rw [(φ.derivativeTest f).derivativeTest_derivativeLp_commute f e (volume.restrict S)] at h1
-  rw [φ.derivativeTest_derivativeLp_commute f e (volume.restrict S),real_inner_self_eq_norm_sq] at h2
+  rw [φ.derivativeTest_derivativeLp_commute f e (volume.restrict S),real_inner_self_eq_norm_sq]
+      at h2
   linarith
 
 theorem hessian_energy_eq_laplacian (φ : SpatialTest S) :

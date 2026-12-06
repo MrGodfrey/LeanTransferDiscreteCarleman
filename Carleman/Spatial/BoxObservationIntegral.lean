@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.BoxTimeIntegralOrder
 
 /-! The actual observation-cylinder integral, including integrability of its indicator. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -33,7 +34,7 @@ theorem boxTimeIntegral_mono_on_integrable (a b : Fin d → ℝ) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ}
     (hf : Integrable f ((volume.restrict (Icc 0 T)).prod (volume.restrict (openCoordinateBox a b))))
     (hg : Integrable g ((volume.restrict (Icc 0 T)).prod (volume.restrict (openCoordinateBox a b))))
-    (hfg : ∀ t ∈ Icc 0 T, ∀ x ∈ openCoordinateBox a b, f (t,x) ≤ g (t,x)) :
+    (hfg : ∀ t ∈ Icc 0 T, ∀ x ∈ openCoordinateBox a b, f (t, x) ≤ g (t, x)) :
     boxTimeIntegral a b T f ≤ boxTimeIntegral a b T g := by
   unfold boxTimeIntegral
   rw [Measure.prod_restrict] at hf hg ⊢
@@ -44,13 +45,14 @@ theorem boxTimeIntegral_mono_on_integrable (a b : Fin d → ℝ) (T : ℝ)
 theorem boxTimeIntegral_add_integrable (a b : Fin d → ℝ) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ}
     (hf : Integrable f ((volume.restrict (Icc 0 T)).prod (volume.restrict (openCoordinateBox a b))))
-    (hg : Integrable g ((volume.restrict (Icc 0 T)).prod (volume.restrict (openCoordinateBox a b)))) :
+    (hg : Integrable g ((volume.restrict (Icc 0 T)).prod (volume.restrict (openCoordinateBox a b))))
+      :
     boxTimeIntegral a b T (fun tx => f tx+g tx)=boxTimeIntegral a b T f+boxTimeIntegral a b T g :=
   integral_add hf hg
 
 theorem boxTimeIntegral_nonneg_on (a b : Fin d → ℝ) (T : ℝ)
     {f : (ℝ × SpatialCoordinates d) → ℝ}
-    (hf : ∀ t ∈ Icc 0 T, ∀ x ∈ openCoordinateBox a b, 0 ≤ f (t,x)) :
+    (hf : ∀ t ∈ Icc 0 T, ∀ x ∈ openCoordinateBox a b, 0 ≤ f (t, x)) :
     0 ≤ boxTimeIntegral a b T f := by
   unfold boxTimeIntegral
   rw [Measure.prod_restrict]

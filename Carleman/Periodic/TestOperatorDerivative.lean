@@ -7,7 +7,8 @@ public import Mathlib.Analysis.Calculus.MeanValue
 /-! Convert the actual time derivative of a test quadratic form to cyclic
 nodal increments. Endpoint compatibility handles the last cell explicitly.
 The scalar derivative bound is supplied by N4 and the cell weight comparison. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped BigOperators
 namespace Carleman.TimeGrid
@@ -19,7 +20,7 @@ theorem testOperator_cell_increment (T : ℝ → H →ₗ[ℝ] H)
       HasDerivWithinAt (fun x => inner ℝ z (T x z)) (inner ℝ z (T' t z))
         (Icc 0 g.period) t)
     (i : g.Index) (z : H) (K : ℝ)
-    (hbound : ∀ t ∈ Icc (g.cellTime i.val) (g.cellTime (i.val+1)),
+    (hbound : ∀ t ∈ Icc (g.cellTime i.val) (g.cellTime (i.val + 1)),
       |inner ℝ z (T' t z)| ≤ K) :
     |inner ℝ z ((T (g.nodeTime (g.next i)) - T (g.nodeTime i)) z)| ≤ g.dt * K := by
   have hsub : Icc (g.cellTime i.val) (g.cellTime (i.val+1)) ⊆ Icc 0 g.period := by
@@ -34,7 +35,8 @@ theorem testOperator_cell_increment (T : ℝ → H →ₗ[ℝ] H)
     (fun t ht => by simpa only [Real.norm_eq_abs] using hbound t (Ico_subset_Icc_self ht))
     (g.cellTime (i.val+1)) (right_mem_Icc.mpr (g.cellTime_lt_succ i.val).le)
   rw [g.cellTime_succ_sub, g.next_node_value T hend i] at he
-  simpa only [LinearMap.sub_apply, inner_sub_right, Real.norm_eq_abs, mul_comm, cellTime, nodeTime] using he
+  simpa only [LinearMap.sub_apply, inner_sub_right, Real.norm_eq_abs, mul_comm, cellTime,
+    nodeTime] using he
 
 /-- N4's genuine derivative, bounded relative to the left cell node, gives
 the complete lower bound for the positive time direction. -/
@@ -46,7 +48,7 @@ theorem pairing_testOperator_dPlus_lower (T : ℝ → H →ₗ[ℝ] H)
     (hsym : ∀ i v w, inner ℝ v (T (g.nodeTime i) w) = inner ℝ w (T (g.nodeTime i) v))
     (hpos : ∀ i v, 0 ≤ inner ℝ v (T (g.nodeTime i) v))
     (u : g.Sequence H) (b : g.Index → ℝ)
-    (hbound : ∀ i t, t ∈ Icc (g.cellTime i.val) (g.cellTime (i.val+1)) →
+    (hbound : ∀ i t, t ∈ Icc (g.cellTime i.val) (g.cellTime (i.val + 1)) →
       |inner ℝ (u i) (T' t (u i))| ≤ b i) :
     -(1 / 2) * g.dt * ∑ i, b i ≤
       g.pairing (g.dPlus u) (fun i => T (g.nodeTime i) (u i)) := by
@@ -66,7 +68,7 @@ theorem pairing_testOperator_dMinus_lower (T : ℝ → H →ₗ[ℝ] H)
     (hsym : ∀ i v w, inner ℝ v (T (g.nodeTime i) w) = inner ℝ w (T (g.nodeTime i) v))
     (hpos : ∀ i v, 0 ≤ inner ℝ v (T (g.nodeTime i) v))
     (u : g.Sequence H) (b : g.Index → ℝ)
-    (hbound : ∀ i t, t ∈ Icc (g.cellTime (g.prev i).val) (g.cellTime ((g.prev i).val+1)) →
+    (hbound : ∀ i t, t ∈ Icc (g.cellTime (g.prev i).val) (g.cellTime ((g.prev i).val + 1)) →
       |inner ℝ (u i) (T' t (u i))| ≤ b i) :
     -(1 / 2) * g.dt * ∑ i, b i ≤
       g.pairing (g.dMinus u) (fun i => T (g.nodeTime i) (u i)) := by

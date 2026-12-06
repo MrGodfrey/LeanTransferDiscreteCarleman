@@ -4,18 +4,21 @@ public import Carleman.Spatial.FirstGradientAssembly
 
 /-! Assemble the genuine H¹ jet of a scalar L² state from its proved weak
 coordinate derivatives; the full gradient norm is exactly their square sum. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def coordinateFirstFields (u : Lp ℝ 2 ν) (v : Fin d → Lp ℝ 2 ν) : JetFields d 1 ν :=
   Fin.cases ((OperatorMultiplier.const scalarZeroFiber).map u) (fun j => by
     have hj : j=0 := Fin.eq_zero j
     subst j
     exact firstGradientAssembly v)
 
+@[expose]
 def coordinateFirstJet (u : Lp ℝ 2 ν) (v : Fin d → Lp ℝ 2 ν)
     (h : ∀ i, IsWeakSpatialDerivative ν S (EuclideanSpace.basisFun (Fin d) ℝ i) u (v i)) :
     WeakSobolevJet d 1 ν S := by

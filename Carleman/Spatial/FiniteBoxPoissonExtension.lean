@@ -5,8 +5,8 @@ public import Carleman.Geometry.ExpandedCoordinateBox
 
 /-! Finite iteration through both faces of each coordinate. The enlarged
 box and the norm constant are fixed before the original state is chosen. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}

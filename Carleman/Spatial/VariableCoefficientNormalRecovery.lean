@@ -11,14 +11,15 @@ original H¹₀ weak solution, global bounded Lipschitz elliptic coefficients
 which are smooth on the half-space, and an L² load. Its constants are
 explicit and independent of difference-quotient steps. This does not yet
 provide nonlinear boundary pullback or general-polytope regularity. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 namespace BoundedMultiplier
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 
+@[expose]
 def reciprocal (a : BoundedMultiplier ν) {κ : ℝ} (hκ : 0 < κ)
     (ha : ∀ᵐ x ∂ν, κ ≤ |a.value x|) : BoundedMultiplier ν where
   value x := (a.value x)⁻¹
@@ -30,6 +31,7 @@ def reciprocal (a : BoundedMultiplier ν) {κ : ℝ} (hκ : 0 < κ)
     rw [abs_inv]
     exact inv_anti₀ hκ hx
 
+@[expose]
 def reciprocalDerivative (a da : BoundedMultiplier ν) {κ : ℝ} (hκ : 0 < κ)
     (ha : ∀ᵐ x ∂ν, κ ≤ |a.value x|) : BoundedMultiplier ν where
   value x := -((a.value x)⁻¹)^2 * da.value x
@@ -44,11 +46,14 @@ def reciprocalDerivative (a da : BoundedMultiplier ν) {κ : ℝ} (hκ : 0 < κ)
 end BoundedMultiplier
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
-def BoundedMultiplier.spatialDerivativeOn (a : BoundedMultiplier (volume : Measure (SpatialCoordinates d)))
+@[expose]
+def BoundedMultiplier.spatialDerivativeOn (a : BoundedMultiplier (volume : Measure
+    (SpatialCoordinates d)))
     (hS : IsOpen S) (ha : ContDiffOn ℝ ∞ a.value S) {C : NNReal}
     (hC : LipschitzWith C a.value) (j : Fin d) : BoundedMultiplier (volume.restrict S) where
   value x := fderiv ℝ a.value x (EuclideanSpace.basisFun (Fin d) ℝ j)
-  measurable := ((ha.continuousOn_fderiv_of_isOpen hS (by simp)).clm_apply continuousOn_const).aestronglyMeasurable hS.measurableSet
+  measurable := ((ha.continuousOn_fderiv_of_isOpen hS
+      (by simp)).clm_apply continuousOn_const).aestronglyMeasurable hS.measurableSet
   bound := C
   bound_nonneg := C.coe_nonneg
   bounded := Eventually.of_forall fun x => by
@@ -56,10 +61,11 @@ def BoundedMultiplier.spatialDerivativeOn (a : BoundedMultiplier (volume : Measu
     rw [Real.norm_eq_abs,(EuclideanSpace.basisFun (Fin d) ℝ).norm_eq_one j,mul_one] at hb
     exact hb.trans (norm_fderiv_le_of_lipschitz ℝ hC)
 
-theorem matrix_elliptic_diagonal (a : Fin d → Fin d → BoundedMultiplier (volume : Measure (SpatialCoordinates d)))
+theorem matrix_elliptic_diagonal (a : Fin d → Fin d →
+    BoundedMultiplier (volume : Measure (SpatialCoordinates d)))
     {C : Fin d → Fin d → NNReal} (hC : ∀ i j, LipschitzWith (C i j) (a i j).value)
     (κ : ℝ) (hA : ∀ᵐ x ∂volume, ∀ ξ : Fin d → ℝ,
-      κ*(∑ i, (ξ i)^2) ≤ ∑ i, ∑ j, (a i j).value x*(ξ i)*(ξ j))
+      κ * (∑ i, (ξ i) ^ 2) ≤ ∑ i, ∑ j, (a i j).value x * (ξ i) * (ξ j))
     (r : Fin d) (x : SpatialCoordinates d) : κ ≤ (a r r).value x := by
   classical
   have hae : ∀ᵐ y ∂volume, κ ≤ (a r r).value y := by
@@ -67,7 +73,7 @@ theorem matrix_elliptic_diagonal (a : Fin d → Fin d → BoundedMultiplier (vol
     simpa using hy (fun i => if i=r then 1 else 0)
   have hc : IsClosed {y | κ ≤ (a r r).value y} := isClosed_le continuous_const (hC r r).continuous
   have he : {y | κ ≤ (a r r).value y}=univ := hc.ae_eq_univ_iff_eq.mp
-    (hae.mono fun y hy => propext (iff_of_true hy (mem_univ y)))
+    (hae.mono fun y hy => iff_of_true hy (mem_univ y))
   have hx : x ∈ {y | κ ≤ (a r r).value y} := by rw [he]; exact mem_univ x
   exact hx
 
@@ -93,7 +99,8 @@ theorem weak_derivative_divide_coefficient (hS : IsOpen S)
     have hi := ((hasFDerivAt_inv (hn x hx)).comp x hdif.hasFDerivAt).fderiv
     change fderiv ℝ (fun y => (a.value y)⁻¹) x = _ at hi
     rw [hd,hi]
-    simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply,smul_eq_mul,inv_pow]
+    simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply,smul_eq_mul,
+        inv_pow]
     ring
   have hinv : b.map (a.map g)=g := b.map_inverse a (by
     filter_upwards [ae_restrict_mem hS.measurableSet] with x hx
@@ -107,7 +114,8 @@ theorem weak_derivative_divide_coefficient (hS : IsOpen S)
   exact add_le_add h1 (h2.trans (by
     change (κ⁻¹)^2*da.bound*‖a.map g‖ ≤ _
     calc
-      _ ≤ (κ⁻¹)^2*da.bound*(a.bound*‖g‖) := mul_le_mul_of_nonneg_left h3 (mul_nonneg (sq_nonneg _) da.bound_nonneg)
+      _ ≤ (κ⁻¹)^2*da.bound*(a.bound*‖g‖) :=
+        mul_le_mul_of_nonneg_left h3 (mul_nonneg (sq_nonneg _) da.bound_nonneg)
       _ = _ := by ring))
 
 theorem exists_normal_derivative_of_matrix_equation (hS : IsOpen S)
@@ -118,10 +126,10 @@ theorem exists_normal_derivative_of_matrix_equation (hS : IsOpen S)
     (r : Fin d) {κ : ℝ} (hκ : 0 < κ) (hpos : ∀ x ∈ S, κ ≤ |(a r r).value x|)
     (G : Fin d → Lp ℝ 2 (volume.restrict S)) (f : Lp ℝ 2 (volume.restrict S))
     (D : Fin d → Fin d → Lp ℝ 2 (volume.restrict S))
-    (hD : ∀ i j, (i,j) ≠ (r,r) → IsWeakSpatialDerivative (volume.restrict S) S
+    (hD : ∀ i j, (i, j) ≠ (r, r) → IsWeakSpatialDerivative (volume.restrict S) S
       (EuclideanSpace.basisFun (Fin d) ℝ j) (G i) (D i j))
     {M K : ℝ} (hM : 0 ≤ M) (hK : 0 ≤ K)
-    (hG : ∀ i, ‖G i‖ ≤ M) (hDn : ∀ i j, (i,j) ≠ (r,r) → ‖D i j‖ ≤ K)
+    (hG : ∀ i, ‖G i‖ ≤ M) (hDn : ∀ i j, (i, j) ≠ (r, r) → ‖D i j‖ ≤ K)
     (hf : ∀ φ : SpatialTest S,
       (∑ i, ∑ j, inner ℝ ((a i j).map (G i))
         (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j)))=
@@ -157,7 +165,8 @@ theorem exists_normal_derivative_of_matrix_equation (hS : IsOpen S)
   have hVn (p : Fin d × Fin d) (hp : p ∈ s) :
       ‖V p‖ ≤ (a p.1 p.2).bound*K+(da p.1 p.2).bound*M := by
     exact (norm_add_le _ _).trans (add_le_add
-      ((a _ _).seminorm_le _ |>.trans (mul_le_mul_of_nonneg_left (hDn _ _ (hs p hp)) (a _ _).bound_nonneg))
+      ((a _ _).seminorm_le _ |>.trans (mul_le_mul_of_nonneg_left (hDn _ _ (hs p hp))
+          (a _ _).bound_nonneg))
       ((da _ _).seminorm_le _ |>.trans (mul_le_mul_of_nonneg_left (hG _) (da _ _).bound_nonneg)))
   have hRn : ‖R‖ ≤ ‖f‖+∑ i, ∑ j, ((a i j).bound*K+(da i j).bound*M) := by
     apply (norm_sub_le _ _).trans
@@ -194,7 +203,7 @@ theorem exists_variable_H2_of_tangential_test_bounds (hS : IsOpen S)
     (ht : ∀ i j, j ≠ r → ∀ φ : SpatialTest S,
       |inner ℝ (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))
         (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j))| ≤
-      K*‖φ.toLp (volume.restrict S)‖) :
+      K * ‖φ.toLp (volume.restrict S)‖) :
     let M := ‖WeakSobolevJet.field 1 u‖
     let N := κ⁻¹*(‖f‖+∑ i, ∑ j, ((a i j).bound*K+(da i j).bound*M))+
       (κ⁻¹)^2*(da r r).bound*(a r r).bound*M
@@ -267,13 +276,14 @@ theorem exists_variable_dirichlet_H2_of_tangential_invariance (hS : IsOpen S)
     {C : Fin d → Fin d → NNReal} (hC : ∀ i j, LipschitzWith (C i j) (a i j).value)
     {κ : ℝ} (hκ : 0 < κ)
     (hA : ∀ᵐ x ∂volume, ∀ ξ : Fin d → ℝ,
-      κ*(∑ i, (ξ i)^2) ≤ ∑ i, ∑ j, (a i j).value x*(ξ i)*(ξ j))
+      κ * (∑ i, (ξ i) ^ 2) ≤ ∑ i, ∑ j, (a i j).value x * (ξ i) * (ξ j))
     (f : Lp ℝ 2 (volume.restrict S))
     (hf : ∀ φ : SpatialTest S, matrixGradientPairing a
-      (WeakSobolevJet.zeroExtendDirichlet hS u hu) φ.fullJet=inner ℝ f (φ.toLp (volume.restrict S)))
+      (WeakSobolevJet.zeroExtendDirichlet hS u hu) φ.fullJet = inner ℝ f
+          (φ.toLp (volume.restrict S)))
     (r : Fin d)
     (hSS : ∀ j : Fin d, j ≠ r → ∀ t : ℝ,
-      (fun x => x+t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' S ⊆ S) :
+      (fun x => x + t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' S ⊆ S) :
     let M := ‖WeakSobolevJet.field 1 u‖
     let K := κ⁻¹*(‖f‖+(∑ i, ∑ j, (C i j : ℝ))*M)
     let N := κ⁻¹*(‖f‖+∑ i, ∑ j, ((a i j).bound*K+(C i j : ℝ)*M))+
@@ -294,7 +304,8 @@ theorem exists_variable_dirichlet_H2_of_tangential_invariance (hS : IsOpen S)
     exact hf φ
   exact exists_variable_H2_of_tangential_test_bounds hS u b db ha
     (fun _ _ => Eventually.of_forall fun _ => rfl) r hκ hpos f heq (by positivity)
-    (fun i j hj φ => dirichlet_variable_tangential_test_bound hS u hu a hC hκ hA f hf j (hSS j hj) i φ)
+    (fun i j hj φ => dirichlet_variable_tangential_test_bound hS u hu a hC hκ hA f hf j
+        (hSS j hj) i φ)
 
 theorem exists_variable_halfspace_dirichlet_H2 (r : Fin d) (c : ℝ)
     (u : WeakSobolevJet d 1 (volume.restrict {x : SpatialCoordinates d | c < x r}) {x | c < x r})
@@ -304,11 +315,11 @@ theorem exists_variable_halfspace_dirichlet_H2 (r : Fin d) (c : ℝ)
     {C : Fin d → Fin d → NNReal} (hC : ∀ i j, LipschitzWith (C i j) (a i j).value)
     {κ : ℝ} (hκ : 0 < κ)
     (hA : ∀ᵐ x ∂volume, ∀ ξ : Fin d → ℝ,
-      κ*(∑ i, (ξ i)^2) ≤ ∑ i, ∑ j, (a i j).value x*(ξ i)*(ξ j))
+      κ * (∑ i, (ξ i) ^ 2) ≤ ∑ i, ∑ j, (a i j).value x * (ξ i) * (ξ j))
     (f : Lp ℝ 2 (volume.restrict {x : SpatialCoordinates d | c < x r}))
     (hf : ∀ φ : SpatialTest {x : SpatialCoordinates d | c < x r},
       (∑ i, ∑ j, ∫ x in {x : SpatialCoordinates d | c < x r},
-        (a i j).value x*(derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u) x)*
+        (a i j).value x * (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u) x)*
           (fderiv ℝ φ.value x (EuclideanSpace.basisFun (Fin d) ℝ j)))=
       inner ℝ f (φ.toLp (volume.restrict {x : SpatialCoordinates d | c < x r}))) :
     let M := ‖WeakSobolevJet.field 1 u‖
@@ -321,7 +332,8 @@ theorem exists_variable_halfspace_dirichlet_H2 (r : Fin d) (c : ℝ)
   have hopen : IsOpen {x : SpatialCoordinates d | c < x r} :=
     isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ : Fin d => ℝ) r)
   have hSS : ∀ j : Fin d, j ≠ r → ∀ t : ℝ,
-      (fun x => x+t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' {x : SpatialCoordinates d | c < x r} ⊆
+      (fun x => x+t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' {x : SpatialCoordinates d | c < x r}
+          ⊆
         {x | c < x r} := by
     intro j hj t x hx
     have hcoord : (x+t • EuclideanSpace.basisFun (Fin d) ℝ j) r=x r := by

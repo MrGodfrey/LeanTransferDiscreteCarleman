@@ -5,13 +5,11 @@ public import Carleman.Control.DirichletRegularizedPaths
 
 /-! The original weak control state has a true closed-interval H-continuous representative. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.continuous_H_representative
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hTpos : 0 < T) (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]

@@ -5,7 +5,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Algebra.Ring.Periodic
 
 /-! Exact cancellation of the actual smooth heat time flux over a period. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped ContDiff BigOperators
 namespace Carleman
@@ -49,7 +50,7 @@ theorem pointwiseHeatTimeFlux_periodic (e : ι → E) {k z : E → ℝ} {a : E}
 
 theorem spacetime_periodic_derivative_integral {d : ℕ}
     {f : (ℝ × SpatialCoordinates d) → ℝ} (hf : ContDiff ℝ ∞ f) (T : ℝ)
-    (hp : Function.Periodic f (T,0)) (x : SpatialCoordinates d) :
+    (hp : Function.Periodic f (T, 0)) (x : SpatialCoordinates d) :
     (∫ t in (0:ℝ)..T, smoothD (1,0) f (t,x))=0 := by
   have hc : ContDiff ℝ ∞ (fun t : ℝ => f (t,x)) :=
     hf.comp (contDiff_id.prodMk contDiff_const)
@@ -62,8 +63,8 @@ theorem spacetime_periodic_derivative_integral {d : ℕ}
 theorem spacetime_heat_time_flux_integral {d : ℕ}
     {l p u : (ℝ × SpatialCoordinates d) → ℝ}
     (hl : ContDiff ℝ ∞ l) (hp : ContDiff ℝ ∞ p) (hu : ContDiff ℝ ∞ u) (T : ℝ)
-    (hpl : Function.Periodic l (T,0)) (hpp : Function.Periodic p (T,0))
-    (hpu : Function.Periodic u (T,0)) (x : SpatialCoordinates d) :
+    (hpl : Function.Periodic l (T, 0)) (hpp : Function.Periodic p (T, 0))
+    (hpu : Function.Periodic u (T, 0)) (x : SpatialCoordinates d) :
     let e := spaceTimeSpatialDirection (d := d)
     let z := fun y => Real.exp (l y)*u y
     let k := heatConjugationK e (1,0) l p

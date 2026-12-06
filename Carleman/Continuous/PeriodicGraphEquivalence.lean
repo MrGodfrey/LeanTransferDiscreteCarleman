@@ -5,7 +5,8 @@ public import Carleman.Continuous.PeriodicGraphSpace
 /-! Every original B1 weak trajectory belongs to the complete periodic graph
 space. The conversion preserves the entire closed-period trace and the actual
 weak derivative and operator in L²; it adds no timewise D(A) hypothesis. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -15,6 +16,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
 namespace PeriodicWeakTrajectory
 variable (u : PeriodicWeakTrajectory g b.domain b.operator)
 
+@[expose]
 def tracePath : g.TracePath (H := H) :=
   ⟨(Icc 0 g.period).domRestrict u.value, continuousOn_iff_continuous_domRestrict.mp u.continuous⟩
 
@@ -30,6 +32,7 @@ theorem tracePathL2_ae : g.pathL2 u.tracePath =ᵐ[g.timeMeasure] u.value :=
 
 variable [CompleteSpace V]
 
+@[expose]
 def toPeriodicGraph : b.PeriodicGraph g :=
   ⟨(u.tracePath, u.derivative_L2.toLp u.derivative,
       u.operator_L2.toLp (fun t => b.operator (u.domainValue t))), by

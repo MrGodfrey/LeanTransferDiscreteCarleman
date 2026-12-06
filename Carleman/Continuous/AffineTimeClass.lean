@@ -5,18 +5,21 @@ public import Carleman.Continuous.BochnerNorm
 
 /-! The constructed affine path and its actual Bochner L² class. The order-dt
 bound compares the original half-open extension and signed discrete derivative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.TimeGrid
 variable (g : TimeGrid) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The continuous path on the closed period obtained by affine interpolation of the grid
 values. -/
+@[expose]
 def affinePath (u : g.Sequence H) : g.TracePath (H := H) :=
   ⟨(Icc 0 g.period).domRestrict (g.affineReconstruction u),
     continuousOn_iff_continuous_domRestrict.mp (g.affineReconstruction_continuousOn u)⟩
 
 /-- The Bochner L² class of the affine reconstruction on one period. -/
+@[expose]
 def affineLp (u : g.Sequence H) : Lp H 2 g.timeMeasure := g.pathL2 (g.affinePath u)
 
 theorem affineLp_ae (u : g.Sequence H) :
@@ -41,7 +44,8 @@ theorem affine_bochner_defect_le (s : Orientation) (u : g.Sequence H) :
     MemLp (fun t => g.affineReconstruction u t - s.extension g u t) 2 g.timeMeasure ∧
       bochnerL2Norm g.timeMeasure (fun t => g.affineReconstruction u t - s.extension g u t) ≤
         g.dt * g.l2Norm (s.difference g u) := by
-  have hm := (g.memLp_of_continuousOn (g.affineReconstruction_continuousOn u)).sub (s.memLp_extension g u)
+  have hm := (g.memLp_of_continuousOn (g.affineReconstruction_continuousOn u)).sub
+      (s.memLp_extension g u)
   change MemLp (fun t => g.affineReconstruction u t - s.extension g u t) 2 g.timeMeasure at hm
   refine ⟨hm, ?_⟩
   rw [bochnerL2Norm_eq _ hm]

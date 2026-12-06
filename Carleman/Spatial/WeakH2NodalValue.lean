@@ -6,7 +6,8 @@ public import Carleman.Spatial.DirichletZeroExtension
 
 /-! The actual local nodal value estimate for every original weak H² state.
 The right side is the original local Hessian field, not its whole-domain norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology ContDiff
 namespace Carleman
@@ -17,7 +18,8 @@ theorem derivativeComponent_local_integral_le {k : ℕ} (K : Set (SpatialCoordin
     (∫ x in K, (derivativeComponent α w x)^2) ≤ ∫ x in K, ‖w x‖^2 := by
   apply integral_mono_ae ((Lp.memLp (derivativeComponent α w)).restrict K).integrable_sq
     ((Lp.memLp w).restrict K).norm.integrable_sq
-  filter_upwards [(derivativeComponent_ae α w).filter_mono (ae_mono Measure.restrict_le_self)] with x hx
+  filter_upwards [(derivativeComponent_ae α w).filter_mono (ae_mono Measure.restrict_le_self)]
+      with x hx
   rw [hx]
   have h := (sq_le_sq₀ (norm_nonneg (w x α)) (norm_nonneg (w x))).mpr (PiLp.norm_apply_le (w x) α)
   simpa only [Real.norm_eq_abs,sq_abs] using h
@@ -30,13 +32,16 @@ theorem WeakSobolevJet.simplex_nodal_value_integral
     (T : Affine.Simplex ℝ (SpatialCoordinates d) d) (hKS : simplicialCell T.points ⊆ closure S)
     {D : ℝ} (hD : 0 ≤ D)
     (hdiam : ∀ x ∈ simplicialCell T.points, ∀ y ∈ simplicialCell T.points, dist x y ≤ D) :
-    (∫ x in simplicialCell T.points, (f x-simplexNodalInterpolant T (fun i => f (T.points i)) x)^2) ≤
+    (∫ x in simplicialCell T.points,
+      (f x-simplexNodalInterpolant T (fun i => f (T.points i)) x)^2) ≤
       16*D^4*(tensorCoordinateBound d 2)^2*(d:ℝ)^2*
-        (∫ x in simplicialCell T.points, ‖zeroExtendLp hS.measurableSet (WeakSobolevJet.field 2 u) x‖^2) := by
+        (∫ x in simplicialCell T.points,
+          ‖zeroExtendLp hS.measurableSet (WeakSobolevJet.field 2 u) x‖^2) := by
   have hne : (closure S).Nonempty :=
     ⟨T.points 0,hKS (subset_convexHull ℝ _ (mem_range_self 0))⟩
   obtain ⟨a,ha⟩ := closure_nonempty_iff.mp hne
-  obtain ⟨F,hF,hl,_,_,ht₂⟩ := WeakSobolevJet.exists_smooth_h2_pointwise_approximation hS hc hb hd ha u hf hfu
+  obtain ⟨F,hF,hl,_,_,ht₂⟩ :=
+    WeakSobolevJet.exists_smooth_h2_pointwise_approximation hS hc hb hd ha u hf hfu
   let K := simplicialCell T.points
   let Z := fun v : Fin 2 → Fin d => zeroExtendLp hS.measurableSet
     (derivativeComponent (Sym.cons (v 1) (Sym.cons (v 0) Sym.nil)) (WeakSobolevJet.field 2 u))
@@ -75,9 +80,11 @@ theorem WeakSobolevJet.exists_nodal_value_representative
       ∀ T : Affine.Simplex ℝ (SpatialCoordinates d) d,
         simplicialCell T.points ⊆ closure S → ∀ D : ℝ, 0 ≤ D →
         (∀ x ∈ simplicialCell T.points, ∀ y ∈ simplicialCell T.points, dist x y ≤ D) →
-        (∫ x in simplicialCell T.points, (f x-simplexNodalInterpolant T (fun i => f (T.points i)) x)^2) ≤
+        (∫ x in simplicialCell T.points,
+          (f x-simplexNodalInterpolant T (fun i => f (T.points i)) x)^2) ≤
           16*D^4*(tensorCoordinateBound d 2)^2*(d:ℝ)^2*
-            (∫ x in simplicialCell T.points, ‖zeroExtendLp hS.measurableSet (WeakSobolevJet.field 2 u) x‖^2) := by
+            (∫ x in simplicialCell T.points,
+              ‖zeroExtendLp hS.measurableSet (WeakSobolevJet.field 2 u) x‖^2) := by
   obtain ⟨f,hf,hu⟩ := WeakSobolevJet.exists_closure_continuous_representative hS hc hb hd u
   exact ⟨f,hf,hu,fun T hT _ hD hdiam =>
     WeakSobolevJet.simplex_nodal_value_integral hS hc hb hd u hf hu T hT hD hdiam⟩

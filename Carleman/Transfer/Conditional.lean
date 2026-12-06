@@ -10,12 +10,15 @@ before choosing the time grid, q, state, load or direction. The theorem
 uses actual node and integral norms, derives B2, applies the exact finite B4
 weight family, and proves B5. It is conditional on B1/B3/B4, not Theorem 2.1.
 -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 
 /-- Uniform comparison coefficient; no time-period parameter. -/
+@[expose]
 def comparisonConstant (K : ℝ) : ℝ := 2*K + 4*K^2 + 4*K^3
 /-- Uniform coefficient after combining the two exact defect budgets. -/
+@[expose]
 def transferConstant (a : CarlemanExponents) (K : ℝ) : ℝ :=
   comparisonConstant K * (1 + 2 * ((a.m : ℝ) + 3) * K^4)
 
@@ -37,10 +40,10 @@ variable {H X F Y : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Com
 
 /-- The actual Section 5 pre-absorption estimate, with the paper's Λ_f and Λ_z. -/
 theorem conditional_transfer_defect
-    (hK : 1 ≤ K) (hL : L ^ (4*a.m) ≤ K)
-    (hcover : max (a.dStar/2) (a.bStar/2) ≤ τ)
-    (hR : ∀ i x, (p.space (g.nodeTime i) (r.RH x))^2 ≤ K * (p.state (g.nodeTime i) x)^2)
-    (hLift : ∀ i v, (p.space (g.nodeTime i) (l.lift v))^2 ≤ K * (p.load (g.nodeTime i) v)^2)
+    (hK : 1 ≤ K) (hL : L ^ (4 * a.m) ≤ K)
+    (hcover : max (a.dStar / 2) (a.bStar / 2) ≤ τ)
+    (hR : ∀ i x, (p.space (g.nodeTime i) (r.RH x)) ^ 2 ≤ K * (p.state (g.nodeTime i) x) ^ 2)
+    (hLift : ∀ i v, (p.space (g.nodeTime i) (l.lift v)) ^ 2 ≤ K * (p.load (g.nodeTime i) v) ^ 2)
     (bc : ComparisonBridge p g r l A hDV Bstar s (frozenShift a p.weight g L) f z u K)
     (be : ErrorBridge p g r l A Ah hDV s (frozenShift a p.weight g L) f z u errors K τ)
     (hz : s.difference g z + g.map Ah z = fun i => l.Γ (f i)) :
@@ -100,10 +103,10 @@ theorem conditional_transfer_defect
 
 /-- B5: choose c_* only after the common constant, then obtain the load version. -/
 theorem conditional_transfer_load
-    (hK : 1 ≤ K) (hL : L ^ (4*a.m) ≤ K)
-    (hcover : max (a.dStar/2) (a.bStar/2) ≤ τ)
-    (hR : ∀ i x, (p.space (g.nodeTime i) (r.RH x))^2 ≤ K * (p.state (g.nodeTime i) x)^2)
-    (hLift : ∀ i v, (p.space (g.nodeTime i) (l.lift v))^2 ≤ K * (p.load (g.nodeTime i) v)^2)
+    (hK : 1 ≤ K) (hL : L ^ (4 * a.m) ≤ K)
+    (hcover : max (a.dStar / 2) (a.bStar / 2) ≤ τ)
+    (hR : ∀ i x, (p.space (g.nodeTime i) (r.RH x)) ^ 2 ≤ K * (p.state (g.nodeTime i) x) ^ 2)
+    (hLift : ∀ i v, (p.space (g.nodeTime i) (l.lift v)) ^ 2 ≤ K * (p.load (g.nodeTime i) v) ^ 2)
     (bc : ComparisonBridge p g r l A hDV Bstar s (frozenShift a p.weight g L) f z u K)
     (be : ErrorBridge p g r l A Ah hDV s (frozenShift a p.weight g L) f z u errors K τ)
     (hz : s.difference g z + g.map Ah z = fun i => l.Γ (f i))
@@ -129,7 +132,7 @@ theorem conditional_transfer_load
 
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman
 variable {H X F Y : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -179,7 +182,7 @@ theorem residual_estimate (hK : 1 ≤ K)
     (hf : errors.loadDefect g a p.weight.max ≤ 1)
     (hs : errors.stateDefect g a p.weight.max ≤ 1 / (2 * transferConstant a K))
     (I : X → F) (hI : ∀ x, l.Γ (I x) = x)
-    (hInorm : ∀ i x, (p.load (g.nodeTime i) (I x))^2 ≤ K * (p.state (g.nodeTime i) x)^2)
+    (hInorm : ∀ i x, (p.load (g.nodeTime i) (I x)) ^ 2 ≤ K * (p.state (g.nodeTime i) x) ^ 2)
     (s : Orientation) (z : g.Sequence X) :
     p.nodeEnergy g r z ≤ 4 * transferConstant a K * K *
       (g.weightedSq (p.node g p.state) (s.difference g z + g.map Ah z) +
@@ -239,3 +242,5 @@ theorem conditional_transfer_uniform (a : CarlemanExponents) (K : ℝ) (hK : 1 �
     exact b.residual_estimate hK hf hs I hI hInorm s z
 
 end Carleman
+
+end

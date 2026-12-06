@@ -6,14 +6,15 @@ public import Mathlib.Analysis.InnerProductSpace.Dual
 /-! A bounded functional on an actual test subspace has a Hilbert-space
 representative with the same bound. No completeness of the test space or
 pre-existing weak derivative is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 
 theorem exists_inner_of_bounded_test_functional
     {V H : Type*} [AddCommGroup V] [Module ℝ V]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     (J : V →ₗ[ℝ] H) (hJ : Function.Injective J) (L : V →ₗ[ℝ] ℝ)
-    {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ x, |L x| ≤ C*‖J x‖) :
+    {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ x, |L x| ≤ C * ‖J x‖) :
     ∃ v : H, ‖v‖ ≤ C ∧ ∀ x, inner ℝ v (J x) = L x := by
   let e := LinearEquiv.ofInjective J hJ
   let l : LinearMap.range J →ₗ[ℝ] ℝ := L.comp e.symm.toLinearMap

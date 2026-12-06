@@ -6,7 +6,8 @@ public import Carleman.Spatial.DiscreteInterpolation
 /-! Parameter interpolation on the original bounded Lipschitz domain, for
 all weak Sobolev jets of arbitrary finite order. One constant is fixed before
 the parameter and state. No extension or interpolation estimate is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators NNReal
 namespace Carleman
@@ -61,7 +62,8 @@ theorem boundedLipschitz_parameter_interpolation (hS : IsBoundedLipschitzDomain 
   have hB : 0 ≤ ‖u‖+r^n*‖value u‖ :=
     add_nonneg (norm_nonneg _) (mul_nonneg (pow_nonneg (zero_le_one.trans hr) _) (norm_nonneg _))
   have hsum : (∑ k : Fin (n+1), r^(n-k.val)*‖field k u‖) ≤ A*(C*(‖u‖+r^n*‖value u‖)) := by
-    rw [show A = ∑ k : Fin (n+1), Real.sqrt (Fintype.card (Sym (Fin d) k.val)) from rfl,Finset.sum_mul]
+    rw [show A = ∑ k : Fin (n+1),
+      Real.sqrt (Fintype.card (Sym (Fin d) k.val)) from rfl,Finset.sum_mul]
     apply Finset.sum_le_sum
     intro k _
     apply derivativeField_scaled_bound _ (pow_nonneg (zero_le_one.trans hr) _)

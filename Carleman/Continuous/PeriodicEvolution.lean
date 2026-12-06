@@ -7,13 +7,15 @@ public import Carleman.Periodic.CellIntegral
 /-! The actual signed evolution equation is a continuous map from the
 complete periodic graph space. Its a.e. interpretation matches B1, including
 frozen nodal coefficients, and strong graph limits preserve the equation. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory Filter
 open scoped Topology BigOperators
 namespace Carleman
 
 namespace Orientation
 
+@[expose]
 def frozenMultiplier (s : Orientation) (g : TimeGrid) (μ : g.Sequence ℝ) :
     BoundedMultiplier g.timeMeasure where
   value := s.extension g μ
@@ -39,10 +41,12 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
 
 /-- The multiplier norm here may depend on its size; no uniform a priori
 estimate is inferred from this continuity statement. -/
+@[expose]
 def evolutionFields (s : Orientation) (μ : BoundedMultiplier g.timeMeasure) :
     g.PeriodicFields (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
   s.sign • g.fieldsDerivative + g.fieldsOperator + μ.continuousLinearMap.comp g.fieldsValue
 
+@[expose]
 def evolution (s : Orientation) (μ : BoundedMultiplier g.timeMeasure) :
     b.PeriodicGraph g →L[ℝ] Lp H 2 g.timeMeasure :=
   (evolutionFields g s μ).comp (b.periodicGraphSubmodule g).subtypeL

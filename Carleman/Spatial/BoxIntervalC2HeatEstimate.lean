@@ -4,7 +4,8 @@ public import Carleman.Spatial.BoxC2HeatEstimate
 public import Carleman.Weights.PeriodicC2Extension
 
 /-! The original closed-interval C² time-weight class in the smooth box estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -12,16 +13,17 @@ variable {d : ℕ}
 
 theorem boxTimeIntegral_congr_on (a b : Fin d → ℝ) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ}
-    (he : ∀ t ∈ Icc 0 T, ∀ x ∈ openCoordinateBox a b, f (t,x)=g (t,x)) :
+    (he : ∀ t ∈ Icc 0 T, ∀ x ∈ openCoordinateBox a b, f (t, x) = g (t, x)) :
     boxTimeIntegral a b T f=boxTimeIntegral a b T g := by
   unfold boxTimeIntegral
   rw [Measure.prod_restrict]
   apply integral_congr_ae
-  filter_upwards [ae_restrict_mem (measurableSet_Icc.prod (openCoordinateBox_isOpen a b).measurableSet)] with tx htx
+  filter_upwards [ae_restrict_mem (measurableSet_Icc.prod
+      (openCoordinateBox_isOpen a b).measurableSet)] with tx htx
   exact he tx.1 htx.1 tx.2 htx.2
 
-theorem box_interval_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_interval_C2_gaussian_heat_both_signs (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
@@ -69,7 +71,8 @@ theorem box_interval_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos
   let F₀ := fun p : ℝ × (ℝ × SpatialCoordinates (d+1)) =>
     p.1^3*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*(u p.2)^2
   let F₁ := fun p : ℝ × (ℝ × SpatialCoordinates (d+1)) =>
-    p.1*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*‖gradient (fun y => u (p.2.1,y)) p.2.2‖^2
+    p.1*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*‖gradient (fun y => u (p.2.1,
+        y)) p.2.2‖^2
   let R := fun p : ℝ × (ℝ × SpatialCoordinates (d+1)) =>
     (Real.exp (p.1*interiorCarlemanProfile c l p.2.2)*spaceTimeOrientedHeat ε u p.2)^2
   change boxTimeIntegral a b T (fun tx => F₀ (Q tx.1,tx))+

@@ -8,7 +8,8 @@ public import Mathlib.Tactic.Ring
 
 /-! A finite interpolation maximum principle. It is applied below only to
 norms of actual weak derivative components after the analytic neighbor bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 
 theorem discrete_interpolation_maximum (n : ℕ) {δ K : ℝ} (hδ : 0 < δ) (hK : 1 ≤ K) :

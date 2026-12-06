@@ -4,12 +4,13 @@ public import Carleman.Control.FilterReverse
 
 /-! An energy estimate controls the paper's actual Rayleigh supremum,
 including its prescribed value zero for the zero terminal space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 theorem filterRayleigh_le_of_energy_bound (A : X →L[ℝ] X) (F : Submodule ℝ X)
-    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ x ∈ F, inner ℝ (A x) x ≤ C*‖x‖^2) :
+    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ x ∈ F, inner ℝ (A x) x ≤ C * ‖x‖ ^ 2) :
     filterRayleigh A F ≤ C := by
   classical
   by_cases hF : F=⊥

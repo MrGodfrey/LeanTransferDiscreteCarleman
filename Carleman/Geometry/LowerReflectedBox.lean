@@ -4,16 +4,18 @@ public import Carleman.Geometry.CoordinateReflection
 public import Carleman.Geometry.CoordinateBoxConvexity
 
 /-! Reflection across a lower face of the actual original coordinate box. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def lowerReflectedBox (a b : Fin d → ℝ) (r : Fin d) : Set (SpatialCoordinates d) :=
   openCoordinateBox (Function.update a r (2*a r-b r)) b
 
 theorem coordinateReflection_fixed_plane (r : Fin d) (c : ℝ)
-    {x : SpatialCoordinates d} (hx : x r=c) : coordinateReflection r c x=x := by
+    {x : SpatialCoordinates d} (hx : x r = c) : coordinateReflection r c x=x := by
   ext j
   rw [coordinateReflection_apply]
   by_cases hj : j=r
@@ -66,7 +68,8 @@ theorem lowerReflectedBox_contains_original (a b : Fin d → ℝ) (hpos : ∀ j,
   · simpa only [Function.update_of_ne hj] using hx j
 
 theorem lowerReflectedBox_contains_reflection (a b : Fin d → ℝ)
-    (r : Fin d) : (coordinateReflection r (a r)) ⁻¹' openCoordinateBox a b ⊆ lowerReflectedBox a b r := by
+    (r : Fin d) : (coordinateReflection r (a r)) ⁻¹' openCoordinateBox a b ⊆ lowerReflectedBox a b r
+        := by
   intro x hx j
   have hjx := hx j
   by_cases hj : j=r

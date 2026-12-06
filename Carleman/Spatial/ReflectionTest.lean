@@ -4,11 +4,13 @@ public import Carleman.Spatial.CoordinateReflectionH1
 public import Carleman.Spatial.DirichletExtensionContinuity
 
 /-! Actual full-space test jets and their coordinate reflections. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialTest
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def fullJet (φ : SpatialTest S) : WeakSobolevJet d 1 volume univ :=
   WeakSobolevJet.zeroExtendDirichlet isOpen_univ φ.toUniv.sobolevJet
     (test_mem_dirichletJetSpace univ φ.toUniv)
@@ -21,7 +23,7 @@ theorem fullJet_restrict (hS : IsOpen S) (φ : SpatialTest S) :
     WeakSobolevJet.restrictDomain S φ.fullJet=φ.sobolevJet :=
   restrictedJet_eq_test hS φ φ.fullJet φ.fullJet_value_ae
 
-def reflectCoordinate (φ : SpatialTest S) (r : Fin d) (c : ℝ) :
+@[expose] def reflectCoordinate (φ : SpatialTest S) (r : Fin d) (c : ℝ) :
     SpatialTest (univ : Set (SpatialCoordinates d)) :=
   φ.pullbackAffine (coordinateSignFlip r).toContinuousLinearEquiv
     ((2*c) • EuclideanSpace.basisFun (Fin d) ℝ r) (subset_univ _)
@@ -41,6 +43,7 @@ theorem reflectCoordinate_fullJet (φ : SpatialTest S) (r : Fin d) (c : ℝ) :
     with x h1 h2 h3
   exact h1.trans (h2.trans h3).symm
 
+@[expose]
 def oddReflectionTest (φ : SpatialTest S) (r : Fin d) (c : ℝ) :
     SpatialTest (univ : Set (SpatialCoordinates d)) :=
   φ.toUniv.addTest ((φ.reflectCoordinate r c).smulTest (-1))
@@ -59,7 +62,8 @@ theorem oddReflectionTest_fullJet (φ : SpatialTest S) (r : Fin d) (c : ℝ) :
   filter_upwards [(φ.oddReflectionTest r c).fullJet_value_ae,φ.fullJet_value_ae,
     coordinateReflectionLp_ae r c (WeakSobolevJet.value φ.fullJet),
     (coordinateReflection_measurePreserving r c).quasiMeasurePreserving.ae φ.fullJet_value_ae,
-    Lp.coeFn_sub (WeakSobolevJet.value φ.fullJet) (coordinateReflectionLp r c (WeakSobolevJet.value φ.fullJet))]
+    Lp.coeFn_sub (WeakSobolevJet.value φ.fullJet)
+      (coordinateReflectionLp r c (WeakSobolevJet.value φ.fullJet))]
     with x h1 h2 h3 h4 h5
   rw [h1,h5,Pi.sub_apply,h2,h3,Function.comp_apply,h4,oddReflectionTest_value]
 

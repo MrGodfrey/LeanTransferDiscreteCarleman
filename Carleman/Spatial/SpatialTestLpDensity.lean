@@ -3,8 +3,8 @@ module
 public import Carleman.Spatial.SpatialTestOperations
 
 /-! The original compactly supported smooth tests are dense in the physical L² space. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 

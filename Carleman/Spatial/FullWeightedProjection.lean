@@ -5,7 +5,8 @@ public import Carleman.Spatial.UniformNodalProjection
 
 /-! The original weighted L² projection estimate on the full H¹₀ piecewise
 affine space. Nodal representation and boundary values are supplied internally. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 

@@ -4,12 +4,14 @@ public import Carleman.Spatial.SimplicialNeighbors
 public import Mathlib.Data.Finset.Lattice.Fold
 
 /-! A single positive weight at each geometric vertex, from neighboring cell weights. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
+@[expose]
 def incidentCells (x : SpatialCoordinates d) : Finset ι := by
   classical
   exact Finset.univ.filter (fun i => ∃ k, (M.simplex i).points k=x)
@@ -19,7 +21,7 @@ theorem mem_incidentCells (x : SpatialCoordinates d) (i : ι) :
   classical
   simp [incidentCells]
 
-def nodalWeightMinimum (a : ι → ℝ) (x : SpatialCoordinates d) : ℝ := by
+@[expose] def nodalWeightMinimum (a : ι → ℝ) (x : SpatialCoordinates d) : ℝ := by
   classical
   exact if h : (M.incidentCells x).Nonempty then (M.incidentCells x).inf' h a else 1
 
@@ -33,7 +35,7 @@ theorem nodalWeightMinimum_pos (a : ι → ℝ) (ha : ∀ i, 0 < a i) (x : Spati
   · exact zero_lt_one
 
 theorem nodalWeightMinimum_vertex_bounds (a : ι → ℝ) {θ : ℝ} (hθ : 0 < θ)
-    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ θ*a j) (i : ι) (k : Fin (d+1)) :
+    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ θ * a j) (i : ι) (k : Fin (d + 1)) :
     a i/θ ≤ M.nodalWeightMinimum a ((M.simplex i).points k) ∧
       M.nodalWeightMinimum a ((M.simplex i).points k) ≤ a i := by
   classical
@@ -48,7 +50,7 @@ theorem nodalWeightMinimum_vertex_bounds (a : ι → ℝ) {θ : ℝ} (hθ : 0 < 
   · exact Finset.inf'_le _ hi
 
 theorem nodalWeightMinimum_local_ratio (a : ι → ℝ) {θ : ℝ} (hθ : 0 < θ)
-    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ θ*a j) (i : ι) (k l : Fin (d+1)) :
+    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ θ * a j) (i : ι) (k l : Fin (d + 1)) :
     M.nodalWeightMinimum a ((M.simplex i).points k) ≤
       θ*M.nodalWeightMinimum a ((M.simplex i).points l) := by
   have hk := (M.nodalWeightMinimum_vertex_bounds a hθ hg i k).2

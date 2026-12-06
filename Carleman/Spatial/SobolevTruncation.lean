@@ -4,13 +4,15 @@ public import Carleman.Continuous.SobolevGraph
 
 /-! Restriction to lower Sobolev order preserves the actual scalar L² class.
 Thus the original H^(2m) elliptic bound supplies the H^m bound used in transfer. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace WeakSobolevJet
 variable {d m n : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def truncate (h : m ≤ n) : WeakSobolevJet d n ν S →ₗ[ℝ] WeakSobolevJet d m ν S where
   toFun u := ⟨fun k => u.val ⟨k.val, lt_of_lt_of_le k.isLt (Nat.succ_le_succ h)⟩, by
     intro k α i
@@ -54,7 +56,7 @@ theorem domainSobolevJet_norm_mono (h : m ≤ n)
 theorem elliptic_bound_lower_order (h : m ≤ n)
     (hm : D ≤ sobolevSubspace d m ν S) (hn : D ≤ sobolevSubspace d n ν S)
     (A : D →ₗ[ℝ] Lp ℝ 2 ν) (C : ℝ)
-    (hell : ∀ v : D, ‖domainSobolevJet hS hν hn v‖ ≤ C*‖A v‖) :
+    (hell : ∀ v : D, ‖domainSobolevJet hS hν hn v‖ ≤ C * ‖A v‖) :
     ∀ v : D, ‖domainSobolevJet hS hν hm v‖ ≤ C*‖A v‖ :=
   fun v => (domainSobolevJet_norm_mono hS hν h hm hn v).trans (hell v)
 

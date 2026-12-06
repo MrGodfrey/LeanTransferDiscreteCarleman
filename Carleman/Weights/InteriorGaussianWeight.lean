@@ -6,18 +6,20 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! The actual interior Gaussian weight used in the continuous heat argument.
 All first and second derivatives below are genuine Frechet derivatives. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-def interiorQuadratic (c x : SpatialCoordinates d) : ℝ := -‖x-c‖^2
+@[expose] def interiorQuadratic (c x : SpatialCoordinates d) : ℝ := -‖x-c‖^2
 
+@[expose]
 def interiorGaussian (c : SpatialCoordinates d) (l : ℝ) (x : SpatialCoordinates d) : ℝ :=
   Real.exp (l*interiorQuadratic c x)
 
+@[expose]
 def interiorCarlemanProfile (c : SpatialCoordinates d) (l : ℝ) (x : SpatialCoordinates d) : ℝ :=
   interiorGaussian c l x-2
 

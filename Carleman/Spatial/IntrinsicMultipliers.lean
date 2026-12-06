@@ -5,7 +5,8 @@ public import Carleman.Weights.IntrinsicDerivatives
 
 /-! Interior coefficient derivatives as actual bounded L² multipliers. The
 measure is concentrated in the open domain; boundary values are irrelevant. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -13,7 +14,7 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S)
   (hνS : ∀ᵐ x ∂ν, x ∈ S) {f : SpatialCoordinates d → ℝ} (hf : BoundedSmoothOn f S)
 
-def intrinsicWordMultiplier (l : List (Fin d)) : BoundedMultiplier ν where
+@[expose] def intrinsicWordMultiplier (l : List (Fin d)) : BoundedMultiplier ν where
   value := wordDerivative l f
   measurable := by
     have hc := (wordDerivative_smooth hS hf.1 l).continuousOn

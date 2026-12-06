@@ -3,7 +3,8 @@ module
 public import Carleman.Weights.SpatialComparison
 
 /-! A positive mesh threshold strictly inside the prescribed grading bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 
 theorem exists_weight_grading_threshold {γ Γ L : ℝ} (hγ : 0 < γ) (hΓ : γ < Γ) (hL : 0 < L) :

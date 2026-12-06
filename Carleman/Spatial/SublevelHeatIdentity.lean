@@ -7,17 +7,19 @@ public import Carleman.Spatial.PeriodicHeatFlux
 
 /-! Actual space-time integration on bounded domains and the heat Carleman
 inequality on the genuine curved smooth inner domains. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def domainTimeIntegral (S : Set (SpatialCoordinates d)) (T : ℝ)
+@[expose] def domainTimeIntegral (S : Set (SpatialCoordinates d)) (T : ℝ)
     (f : (ℝ × SpatialCoordinates d) → ℝ) : ℝ :=
   ∫ tx, f tx ∂((volume.restrict (Icc 0 T)).prod (volume.restrict S))
 
-theorem continuous_domain_time_integrable (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S) (T : ℝ)
+theorem continuous_domain_time_integrable (S : Set (SpatialCoordinates d))
+    (hb : Bornology.IsBounded S) (T : ℝ)
     {f : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f) :
     Integrable f ((volume.restrict (Icc 0 T)).prod (volume.restrict S)) := by
   have hk : IsCompact ((Icc (0:ℝ) T) ×ˢ closure S) :=
@@ -26,7 +28,8 @@ theorem continuous_domain_time_integrable (S : Set (SpatialCoordinates d)) (hb :
   rw [Measure.prod_restrict]
   exact hi.mono_set (prod_mono subset_rfl subset_closure)
 
-theorem domainTimeIntegral_eq_iterated (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S) (T : ℝ)
+theorem domainTimeIntegral_eq_iterated (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S)
+    (T : ℝ)
     {f : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f) :
     domainTimeIntegral S T f = ∫ t in Icc 0 T, ∫ x in S, f (t,x) :=
   integral_prod f (continuous_domain_time_integrable S hb T hf)
@@ -34,23 +37,28 @@ theorem domainTimeIntegral_eq_iterated (S : Set (SpatialCoordinates d)) (hb : Bo
 theorem domainTimeIntegral_add (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f) (hg : Continuous g) :
     domainTimeIntegral S T (fun x => f x+g x)=domainTimeIntegral S T f+domainTimeIntegral S T g :=
-  integral_add (continuous_domain_time_integrable S hb T hf) (continuous_domain_time_integrable S hb T hg)
+  integral_add (continuous_domain_time_integrable S hb T hf)
+    (continuous_domain_time_integrable S hb T hg)
 
-theorem domainTimeIntegral_mono (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S) (T : ℝ)
+theorem domainTimeIntegral_mono (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S)
+    (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f) (hg : Continuous g)
     (hfg : ∀ x, f x ≤ g x) : domainTimeIntegral S T f ≤ domainTimeIntegral S T g :=
-  integral_mono (continuous_domain_time_integrable S hb T hf) (continuous_domain_time_integrable S hb T hg) hfg
+  integral_mono (continuous_domain_time_integrable S hb T hf)
+    (continuous_domain_time_integrable S hb T hg) hfg
 
-theorem domainTimeIntegral_nonpos_of_spatial (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S) (T : ℝ)
+theorem domainTimeIntegral_nonpos_of_spatial (S : Set (SpatialCoordinates d))
+    (hb : Bornology.IsBounded S) (T : ℝ)
     {f : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f)
-    (hs : ∀ t ∈ Icc 0 T, (∫ x in S, f (t,x)) ≤ 0) :
+    (hs : ∀ t ∈ Icc 0 T, (∫ x in S, f (t, x)) ≤ 0) :
     domainTimeIntegral S T f ≤ 0 := by
   rw [domainTimeIntegral_eq_iterated S hb T hf]
   exact setIntegral_nonpos measurableSet_Icc hs
 
-theorem domainTimeIntegral_periodic_derivative (S : Set (SpatialCoordinates d)) (hb : Bornology.IsBounded S) {T : ℝ} (hT : 0 ≤ T)
+theorem domainTimeIntegral_periodic_derivative (S : Set (SpatialCoordinates d))
+    (hb : Bornology.IsBounded S) {T : ℝ} (hT : 0 ≤ T)
     {f : (ℝ × SpatialCoordinates d) → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hp : Function.Periodic f (T,0)) :
+    (hp : Function.Periodic f (T, 0)) :
     domainTimeIntegral S T (smoothD (1,0) f)=0 := by
   unfold domainTimeIntegral
   rw [integral_prod_symm _ (continuous_domain_time_integrable S hb T
@@ -70,8 +78,8 @@ theorem halfspaceSmoothInner_heat_flux_integral {ι : Type*} [Fintype ι]
     {L u k p : (ℝ × SpatialCoordinates d) → ℝ}
     (hL : ContDiff ℝ ∞ L) (hu : ContDiff ℝ ∞ u)
     (hk : ContDiff ℝ ∞ k) (hp : ContDiff ℝ ∞ p)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hboundary : ∀ s y, y ∈ frontier (halfspaceSmoothInner ℓ b n) → u (s,y)=0)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hboundary : ∀ s y, y ∈ frontier (halfspaceSmoothInner ℓ b n) → u (s, y) = 0)
     (t : ℝ) (hq : 0 ≤ q t) :
     let z := fun y => Real.exp (L y)*u y
     (∫ x in halfspaceSmoothInner ℓ b n, ∑ i,
@@ -102,16 +110,17 @@ theorem halfspaceSmoothInner_smooth_heat_carleman_inequality {ι : Type*} [Finty
     {T l : ℝ} (hT : 0 ≤ T) (hl : 0 ≤ l) {q : ℝ → ℝ}
     {L p u : (ℝ × SpatialCoordinates d) → ℝ}
     (hL : ContDiff ℝ ∞ L) (hp : ContDiff ℝ ∞ p) (hu : ContDiff ℝ ∞ u)
-    (hpl : Function.Periodic L (T,0)) (hpp : Function.Periodic p (T,0))
-    (hpu : Function.Periodic u (T,0))
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier (halfspaceSmoothInner ℓ b n), u (s,y)=0)
+    (hpl : Function.Periodic L (T, 0)) (hpp : Function.Periodic p (T, 0))
+    (hpu : Function.Periodic u (T, 0))
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier (halfspaceSmoothInner ℓ b n), u (s,y) = 0)
     (hq : ∀ t ∈ Icc 0 T, 0 ≤ q t) :
     let e := spaceTimeSpatialDirection (d := d)
     let z := fun y => Real.exp (L y)*u y
     let k := heatConjugationK e (1,0) L p
     domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (heatCarlemanBulk e (1,0) L k p z) ≤
-      domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun y => (Real.exp (L y)*spaceTimeHeat u y)^2) := by
+      domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun y => (Real.exp
+          (L y)*spaceTimeHeat u y)^2) := by
   have hb := (halfspaceSmoothInner_compact ℓ b hbounded n).isBounded.subset subset_closure
   let e := spaceTimeSpatialDirection (d := d)
   let z := fun y => Real.exp (L y)*u y
@@ -132,7 +141,8 @@ theorem halfspaceSmoothInner_smooth_heat_carleman_inequality {ι : Type*} [Finty
   have hnonpos : domainTimeIntegral (halfspaceSmoothInner ℓ b n) T V ≤ 0 := by
     apply domainTimeIntegral_nonpos_of_spatial _ hb T hV.continuous
     intro t ht
-    exact halfspaceSmoothInner_heat_flux_integral ℓ b hbounded n c hc hl hL hu hk hp hformula hboundary t (hq t ht)
+    exact halfspaceSmoothInner_heat_flux_integral ℓ b hbounded n c hc hl hL hu hk hp hformula
+        hboundary t (hq t ht)
   have hi : domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (heatCarlemanBulk e (1,0) L k p z) ≤
       domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun y => R y+M y+V y) :=
     domainTimeIntegral_mono _ hb T (heatCarlemanBulk_contDiff e (1,0) hL hk hp hz).continuous

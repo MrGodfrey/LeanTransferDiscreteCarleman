@@ -4,14 +4,15 @@ public import Carleman.Spatial.BoxPoissonExtension
 public import Carleman.Spatial.CoordinateOddPart
 
 /-! The actual extension witness retains its global L2 reflection formula. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
 
 theorem zeroExtend_restrict_of_zero_outside (hT : MeasurableSet T)
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
-    (hu : ∀ᵐ x ∂volume, x ∉ T → u x=0) :
+    (hu : ∀ᵐ x ∂volume, x ∉ T → u x = 0) :
     zeroExtendLp hT (Physical.restrictRegionLp T u)=u := by
   apply Lp.ext
   filter_upwards [zeroExtendLp_ae hT (Physical.restrictRegionLp T u),
@@ -40,7 +41,7 @@ theorem exists_odd_dirichlet_extension_value (hS : IsOpen S) (hT : IsOpen T)
     (f : Lp ℝ 2 (volume.restrict S)) (hf : IsWeakNegativeLaplacian u f)
     (r : Fin d) (c : ℝ) (hST : S ⊆ T) (hRT : (coordinateReflection r c) ⁻¹' S ⊆ T)
     (hdisj : ∀ x ∈ S, coordinateReflection r c x ∉ S)
-    (htest : ∀ φ : SpatialTest T, ∀ x ∈ frontier S, (φ.oddReflectionTest r c).value x=0) :
+    (htest : ∀ φ : SpatialTest T, ∀ x ∈ frontier S, (φ.oddReflectionTest r c).value x = 0) :
     ∃ v g, IsPoissonExtension hST 2 u f v g ∧
       zeroExtendLp hT.measurableSet (WeakSobolevJet.value v)=
         coordinateOddPart r c (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u)) := by
@@ -51,10 +52,13 @@ theorem exists_odd_dirichlet_extension_value (hS : IsOpen S) (hT : IsOpen T)
       oddExtend_isWeakNegativeLaplacian hS hT hconv hb hne u hu f hf r c htest,?_,?_,?_,?_⟩
     · rw [WeakSobolevJet.restrictSubdomain_restrictDomain]
       exact oddExtend_restrict_original hS u hu r c hdisj
-    · exact (Physical.restrictRegionLp_norm_le T F).trans (oddExtendLp_norm_le hS.measurableSet f r c)
+    · exact (Physical.restrictRegionLp_norm_le T F).trans
+        (oddExtendLp_norm_le hS.measurableSet f r c)
     · rw [WeakSobolevJet.restrictDomain_value]
-      exact (Physical.restrictRegionLp_norm_le T _).trans (WeakSobolevJet.oddExtend_value_norm_le hS u hu r c)
-    · exact (Physical.restrictRegionLp_norm_le T _).trans (WeakSobolevJet.oddExtend_gradient_norm_le hS u hu r c)
+      exact (Physical.restrictRegionLp_norm_le T _).trans
+          (WeakSobolevJet.oddExtend_value_norm_le hS u hu r c)
+    · exact (Physical.restrictRegionLp_norm_le T _).trans
+        (WeakSobolevJet.oddExtend_gradient_norm_le hS u hu r c)
   · rw [WeakSobolevJet.restrictDomain_value]
     have he : WeakSobolevJet.value V=oddExtendLp hS.measurableSet (WeakSobolevJet.value u) r c := by
       simp only [V,WeakSobolevJet.oddExtend,map_sub,WeakSobolevJet.reflectCoordinate_value,

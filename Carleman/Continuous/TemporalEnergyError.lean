@@ -6,7 +6,8 @@ public import Carleman.Continuous.FormEnergyClass
 /-! Actual order-sqrt(dt) error in L²(0,T;V), derived from the proved L²
 error, the genuine operator graph bounds and A1 coercivity. This is the
 unweighted energy space, not the still-unproved weighted parameter N norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -24,7 +25,8 @@ theorem temporal_energy_error_uniform (m : ℕ) (hm : 0 < m) (β : ℝ) (hβ : 0
           b.evolution g s (s.frozenMultiplier g μ) p = s.extensionLp g f ∧
           ‖g.pathL2 p.val.1 - s.extensionLp g (fun i => (u i : H))‖ ≤ 12*g.dt*g.l2Norm f ∧
           ‖b.timeEnergy (g.pathL2 p.val.1 - s.extensionLp g (fun i => (u i : H)))
-            (p.val.2.2 - s.extensionLp g (fun i => b.operator (u i)))‖^2 ≤ C*g.dt*(g.l2Norm f)^2 := by
+            (p.val.2.2 - s.extensionLp g (fun i => b.operator (u i)))‖^2 ≤
+              C*g.dt*(g.l2Norm f)^2 := by
   obtain ⟨c,hc,hcoer⟩ := b.coercive
   obtain ⟨L₁,δ₁,hL₁,hδ₁,hsolve⟩ := b.temporal_l2_error_uniform m hm β hβ
   refine ⟨max L₁ (eulerShiftThreshold m β), min δ₁ (cellThreshold β 0 0),84/c,

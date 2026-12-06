@@ -2,8 +2,8 @@ module
 public import Carleman.Geometry.LevelBoundaryHessian
 public import Carleman.Spatial.GraphEllipticForm
 /-! The actual Miranda–Talenti flux on a convex level boundary. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
@@ -31,13 +31,14 @@ theorem graphSlopeVector_ne_zero {g : SpatialCoordinates d → ℝ} {c : Spatial
   simp
 
 theorem graphSlopeVector_multiple (u g : SpatialCoordinates d → ℝ) (c : SpatialCoordinates d)
-    (q : ℝ) (h : fderiv ℝ u c=q • fderiv ℝ g c) :
+    (q : ℝ) (h : fderiv ℝ u c = q • fderiv ℝ g c) :
     graphSlopeVector u c=q • graphSlopeVector g c := by
   ext i
   simp only [graphSlopeVector_apply,PiLp.smul_apply,smul_eq_mul]
   rw [h]
   rfl
 
+@[expose]
 def scaledLevelTangent (N : SpatialCoordinates d) (i : Fin d) : SpatialCoordinates d :=
   ‖N‖^2 • EuclideanSpace.basisFun (Fin d) ℝ i-N i • N
 
@@ -79,7 +80,7 @@ theorem spatialLaplacian_eq_hessian_trace (u : SpatialCoordinates d → ℝ)
       (EuclideanSpace.basisFun (Fin d) ℝ i) (EuclideanSpace.basisFun (Fin d) ℝ i) := by
   exact Finset.sum_congr rfl fun i _ => smooth_directional_fderiv_eq u hu c _ _
 
-def levelBoundaryFlux (u g : SpatialCoordinates d → ℝ) (c : SpatialCoordinates d) : ℝ :=
+@[expose] def levelBoundaryFlux (u g : SpatialCoordinates d → ℝ) (c : SpatialCoordinates d) : ℝ :=
   spatialLaplacian u c*inner ℝ (graphSlopeVector u c) (graphSlopeVector g c)-
     fderiv ℝ (fderiv ℝ u) c (graphSlopeVector u c) (graphSlopeVector g c)
 
@@ -103,12 +104,13 @@ theorem levelBoundaryFlux_contDiff (u g : SpatialCoordinates d → ℝ)
 
 theorem levelBoundaryFlux_scaled_identity (u g : SpatialCoordinates d → ℝ)
     (hu : ContDiff ℝ ∞ u) (c : SpatialCoordinates d) (q : ℝ)
-    (hgrad : fderiv ℝ u c=q • fderiv ℝ g c)
-    (hH : ∀ v : SpatialCoordinates d, fderiv ℝ g c v=0 →
-      fderiv ℝ (fderiv ℝ u) c v v=q*fderiv ℝ (fderiv ℝ g) c v v) :
+    (hgrad : fderiv ℝ u c = q • fderiv ℝ g c)
+    (hH : ∀ v : SpatialCoordinates d, fderiv ℝ g c v = 0 →
+      fderiv ℝ (fderiv ℝ u) c v v = q * fderiv ℝ (fderiv ℝ g) c v v) :
     ‖graphSlopeVector g c‖^2*levelBoundaryFlux u g c=
       q^2*∑ i, fderiv ℝ (fderiv ℝ g) c
-        (scaledLevelTangent (graphSlopeVector g c) i) (scaledLevelTangent (graphSlopeVector g c) i) := by
+        (scaledLevelTangent (graphSlopeVector g c) i) (scaledLevelTangent (graphSlopeVector g c) i)
+          := by
   let N := graphSlopeVector g c
   have ht (i : Fin d) : fderiv ℝ g c (scaledLevelTangent N i)=0 := by
     rw [← graphSlopeVector_inner]
@@ -126,13 +128,14 @@ theorem levelBoundaryFlux_scaled_identity (u g : SpatialCoordinates d → ℝ)
 theorem levelBoundaryFlux_nonneg (u g : SpatialCoordinates d → ℝ)
     (hu : ContDiff ℝ ∞ u) (c : SpatialCoordinates d)
     (hreg : fderiv ℝ g c ≠ 0)
-    (hdata : ∃ q : ℝ, fderiv ℝ u c=q • fderiv ℝ g c ∧
-      ∀ v : SpatialCoordinates d, fderiv ℝ g c v=0 →
-        fderiv ℝ (fderiv ℝ u) c v v=q*fderiv ℝ (fderiv ℝ g) c v v)
-    (hconv : ∀ v : SpatialCoordinates d, 0≤fderiv ℝ (fderiv ℝ g) c v v) :
+    (hdata : ∃ q : ℝ, fderiv ℝ u c = q • fderiv ℝ g c ∧
+      ∀ v : SpatialCoordinates d, fderiv ℝ g c v = 0 →
+        fderiv ℝ (fderiv ℝ u) c v v = q * fderiv ℝ (fderiv ℝ g) c v v)
+    (hconv : ∀ v : SpatialCoordinates d, 0 ≤ fderiv ℝ (fderiv ℝ g) c v v) :
     0≤levelBoundaryFlux u g c := by
   obtain ⟨q,hgrad,hH⟩ := hdata
-  have hp : 0<‖graphSlopeVector g c‖^2 := sq_pos_of_pos (norm_pos_iff.mpr (graphSlopeVector_ne_zero hreg))
+  have hp : 0<‖graphSlopeVector g c‖^2 :=
+    sq_pos_of_pos (norm_pos_iff.mpr (graphSlopeVector_ne_zero hreg))
   have hh : 0≤‖graphSlopeVector g c‖^2*levelBoundaryFlux u g c := by
     rw [levelBoundaryFlux_scaled_identity u g hu c q hgrad hH]
     exact mul_nonneg (sq_nonneg q) (Finset.sum_nonneg fun i _ => hconv _)
@@ -142,7 +145,7 @@ theorem halfspaceSmoothInner_boundaryFlux_nonneg {ι : Type*} [Fintype ι]
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ)
     {z : SpatialCoordinates d} (hz : z ∈ halfspaceSmoothInner ℓ b n)
     (u : SpatialCoordinates d → ℝ) (hu : ContDiff ℝ ∞ u)
-    (hzero : ∀ x ∈ frontier (halfspaceSmoothInner ℓ b n), u x=0)
+    (hzero : ∀ x ∈ frontier (halfspaceSmoothInner ℓ b n), u x = 0)
     {c : SpatialCoordinates d} (hc : c ∈ frontier (halfspaceSmoothInner ℓ b n)) :
     0≤levelBoundaryFlux u (halfspaceExpSum ℓ b n) c := by
   exact levelBoundaryFlux_nonneg u (halfspaceExpSum ℓ b n) hu c

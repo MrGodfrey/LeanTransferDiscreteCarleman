@@ -4,11 +4,13 @@ public import Carleman.Geometry.CoordinateBoxScaling
 
 /-! Exact reference-to-physical box geometry and integration, including closed
 faces and their lower-dimensional Jacobians. All lengths are strictly positive. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def physicalBoxChart (a ℓ : Fin d → ℝ) (hℓ : ∀ i, 0 < ℓ i) :
     SpatialCoordinates d ≃ₜ SpatialCoordinates d :=
   affineChange (coordinateDilation ℓ hℓ) (WithLp.toLp 2 a)
@@ -50,7 +52,7 @@ theorem physicalBoxChart_preimage_closed (a ℓ : Fin d → ℝ) (hℓ : ∀ i, 
   · rintro ⟨h1,h2⟩
     constructor <;> nlinarith [hℓ i]
 
-theorem physicalBoxChart_preimage_face (i : Fin (d+1)) (a ℓ : Fin (d+1) → ℝ)
+theorem physicalBoxChart_preimage_face (i : Fin (d + 1)) (a ℓ : Fin (d + 1) → ℝ)
     (hℓ : ∀ j, 0 < ℓ j) (upper : Bool) :
     physicalBoxChart a ℓ hℓ ⁻¹' coordinateClosedFace i a (fun j => a j+ℓ j) upper =
       coordinateClosedFace i (fun _ => 0) (fun _ => 1) upper := by
@@ -61,14 +63,14 @@ theorem physicalBoxChart_preimage_face (i : Fin (d+1)) (a ℓ : Fin (d+1) → �
   cases upper <;> simp only [Bool.false_eq_true,ite_false,ite_true] <;>
     constructor <;> intro h <;> nlinarith [hℓ i]
 
-theorem physicalBoxChart_image_face (i : Fin (d+1)) (a ℓ : Fin (d+1) → ℝ)
+theorem physicalBoxChart_image_face (i : Fin (d + 1)) (a ℓ : Fin (d + 1) → ℝ)
     (hℓ : ∀ j, 0 < ℓ j) (upper : Bool) :
     physicalBoxChart a ℓ hℓ '' coordinateClosedFace i (fun _ => 0) (fun _ => 1) upper =
       coordinateClosedFace i a (fun j => a j+ℓ j) upper := by
   rw [← physicalBoxChart_preimage_face i a ℓ hℓ upper]
   exact image_preimage_eq _ (physicalBoxChart a ℓ hℓ).surjective
 
-theorem physicalBoxChart_facePoint (i : Fin (d+1)) (a ℓ : Fin (d+1) → ℝ)
+theorem physicalBoxChart_facePoint (i : Fin (d + 1)) (a ℓ : Fin (d + 1) → ℝ)
     (hℓ : ∀ j, 0 < ℓ j) (upper : Bool) (x : SpatialCoordinates d) :
     physicalBoxChart a ℓ hℓ
       (WithLp.toLp 2 (i.insertNth (if upper then 1 else 0) (fun j => x j))) =
@@ -88,7 +90,8 @@ theorem physicalBoxChart_facePoint (i : Fin (d+1)) (a ℓ : Fin (d+1) → ℝ)
 theorem integral_physicalBoxChart (a ℓ : Fin d → ℝ) (hℓ : ∀ i, 0 < ℓ i)
     (f : SpatialCoordinates d → ℝ) :
     (∫ x in openCoordinateBox a (fun i => a i+ℓ i), f x) =
-      (∏ i, ℓ i) * ∫ y in openCoordinateBox (fun _ => 0) (fun _ => 1), f (physicalBoxChart a ℓ hℓ y) := by
+      (∏ i, ℓ i) * ∫ y in openCoordinateBox (fun _ => 0) (fun _ => 1),
+        f (physicalBoxChart a ℓ hℓ y) := by
   have h := integral_comp_affineChange (coordinateDilation ℓ hℓ) (WithLp.toLp 2 a)
     (openCoordinateBox (fun _ => 0) (fun _ => 1)) f
   change (∫ y in openCoordinateBox (fun _ => 0) (fun _ => 1), f (physicalBoxChart a ℓ hℓ y)) =
@@ -97,7 +100,7 @@ theorem integral_physicalBoxChart (a ℓ : Fin d → ℝ) (hℓ : ∀ i, 0 < ℓ
   rw [physicalBoxChart_image_open,coordinateDilation_jacobian] at h
   rw [h,← mul_assoc,mul_inv_cancel₀ (Finset.prod_pos fun i _ => hℓ i).ne',one_mul]
 
-theorem physicalBoxChart_face_jacobian (i : Fin (d+1)) (ℓ : Fin (d+1) → ℝ)
+theorem physicalBoxChart_face_jacobian (i : Fin (d + 1)) (ℓ : Fin (d + 1) → ℝ)
     (hℓ : ∀ j, 0 < ℓ j) :
     (∏ j : Fin d, ℓ (i.succAbove j))=(∏ j, ℓ j)/ℓ i := by
   rw [Fin.prod_univ_succAbove _ i]

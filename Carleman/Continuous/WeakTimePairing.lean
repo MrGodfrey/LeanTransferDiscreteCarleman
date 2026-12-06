@@ -6,7 +6,8 @@ public import Carleman.Continuous.WeakPeriodicUnique
 /-! Periodic integration by parts for arbitrary H-valued weak H¹ paths.
 The actual continuous endpoint representatives are used, with no pointwise
 operator-domain hypothesis. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]

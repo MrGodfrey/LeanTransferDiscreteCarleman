@@ -4,7 +4,8 @@ public import Carleman.Spatial.SimplicialNodalSobolev
 
 /-! Classical derivatives and L² fields for the actual global zero extension.
 The same local affine derivatives are used; no extension is postulated. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BigOperators Topology
 namespace Carleman.SimplicialPartition
@@ -38,12 +39,15 @@ theorem nodalFunction_hasFDerivAt_global_ae (hM : M.FaceMatching)
 theorem nodalDerivativeFunction_global_memLp (f : SpatialCoordinates d → ℝ) :
     MemLp (M.nodalDerivativeFunction f) 2 volume := by
   unfold nodalDerivativeFunction
-  apply memLp_finsetSum (f := fun i => (interior (M.cell i)).indicator (fun _ => M.localNodalDerivative f i)) Finset.univ
+  apply memLp_finsetSum (f :=
+    fun i => (interior (M.cell i)).indicator (fun _ => M.localNodalDerivative f i)) Finset.univ
   intro i _
   apply memLp_indicator_const _ isOpen_interior.measurableSet.nullMeasurableSet _
   right
-  exact (measure_mono interior_subset |>.trans_lt (simplicialCell_compact (M.simplex i).points).measure_lt_top).ne
+  exact (measure_mono interior_subset |>.trans_lt (simplicialCell_compact
+      (M.simplex i).points).measure_lt_top).ne
 
+@[expose]
 def nodalGlobalDerivativeLp (f : SpatialCoordinates d → ℝ) :
     Lp (SpatialCoordinates d →L[ℝ] ℝ) 2 (volume : Measure (SpatialCoordinates d)) :=
   (M.nodalDerivativeFunction_global_memLp f).toLp (M.nodalDerivativeFunction f)
@@ -51,16 +55,21 @@ def nodalGlobalDerivativeLp (f : SpatialCoordinates d → ℝ) :
 theorem nodalGlobalDerivativeLp_ae (f : SpatialCoordinates d → ℝ) :
     M.nodalGlobalDerivativeLp f =ᵐ[volume] M.nodalDerivativeFunction f := MemLp.coeFn_toLp _
 
-theorem nodalFunction_global_memLp (hS : IsOpen S) (hM : M.FaceMatching) (hB : M.BoundaryFitted)
+omit [Fintype ι] in
+theorem nodalFunction_global_memLp [Finite ι] (hS : IsOpen S) (hM : M.FaceMatching)
+    (hB : M.BoundaryFitted)
     (f : SpatialCoordinates d → ℝ)
     (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k) = 0) :
-    MemLp (M.nodalFunction f) 2 volume :=
-  (M.nodalFunction_continuous_of_boundary hS hM hB f hf).memLp_of_hasCompactSupport
+    MemLp (M.nodalFunction f) 2 volume := by
+  let := Fintype.ofFinite ι
+  exact (M.nodalFunction_continuous_of_boundary hS hM hB f hf).memLp_of_hasCompactSupport
     (M.nodalFunction_hasCompactSupport f)
 
+@[expose]
 def nodalGlobalLp (hS : IsOpen S) (hM : M.FaceMatching) (hB : M.BoundaryFitted)
     (f : SpatialCoordinates d → ℝ)
-    (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k) = 0) : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
+    (hf : ∀ i k, (M.simplex i).points k ∈ frontier S →
+      f ((M.simplex i).points k) = 0) : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
   (M.nodalFunction_global_memLp hS hM hB f hf).toLp (M.nodalFunction f)
 
 theorem nodalGlobalLp_ae (hS : IsOpen S) (hM : M.FaceMatching) (hB : M.BoundaryFitted)

@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 
 /-! Actual geometric properties of the paper's interior Gaussian weight.
 The supporting-plane sign is pointwise; no boundary integration formula is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -18,7 +19,7 @@ theorem interiorCarlemanProfile_smoothOnClosure (c : SpatialCoordinates d) (l : 
     (interiorCarlemanProfile_contDiff c l).contDiffOn
 
 /-- This profile has the same pointwise values on every measure, with a global bound of two. -/
-def interiorSpatialProfile (ν : Measure (SpatialCoordinates d)) (c : SpatialCoordinates d)
+@[expose] def interiorSpatialProfile (ν : Measure (SpatialCoordinates d)) (c : SpatialCoordinates d)
     {l : ℝ} (hl : 0 ≤ l) : SpatialProfile ν where
   value := interiorCarlemanProfile c l
   measurable := (interiorCarlemanProfile_contDiff c l).continuous.aestronglyMeasurable
@@ -67,7 +68,7 @@ theorem exists_interiorGaussian_gradient_threshold (c : SpatialCoordinates d)
   nlinarith
 
 theorem interiorGaussian_lower_bound (c : SpatialCoordinates d) {l R : ℝ}
-    (hl : 0 ≤ l) (hR : 0 ≤ R) {x : SpatialCoordinates d} (hx : ‖x-c‖ ≤ R) :
+    (hl : 0 ≤ l) (hR : 0 ≤ R) {x : SpatialCoordinates d} (hx : ‖x - c‖ ≤ R) :
     Real.exp (-l*R^2) ≤ interiorGaussian c l x := by
   apply Real.exp_le_exp.mpr
   dsimp only [interiorQuadratic]
@@ -75,7 +76,7 @@ theorem interiorGaussian_lower_bound (c : SpatialCoordinates d) {l R : ℝ}
   nlinarith
 
 theorem interiorGaussian_supporting_normal (c : SpatialCoordinates d) {l : ℝ}
-    (hl : 0 ≤ l) (x n : SpatialCoordinates d) (hn : inner ℝ (c-x) n ≤ 0) :
+    (hl : 0 ≤ l) (x n : SpatialCoordinates d) (hn : inner ℝ (c - x) n ≤ 0) :
     fderiv ℝ (interiorGaussian c l) x n ≤ 0 := by
   rw [interiorGaussian_fderiv_apply]
   have hn' : 0 ≤ inner ℝ (x-c) n := by
@@ -88,7 +89,7 @@ theorem interiorGaussian_supporting_normal (c : SpatialCoordinates d) {l : ℝ}
 /-- The actual face term in the paper has the correct sign for every normal derivative. -/
 theorem interiorGaussian_face_flux_nonpos {S : Set (SpatialCoordinates d)}
     {c : SpatialCoordinates d} (hc : c ∈ S) {l q : ℝ} (hl : 0 ≤ l) (hq : 0 ≤ q)
-    (x n : SpatialCoordinates d) (hn : ∀ y ∈ S, inner ℝ (y-x) n ≤ 0) (a : ℝ) :
+    (x n : SpatialCoordinates d) (hn : ∀ y ∈ S, inner ℝ (y - x) n ≤ 0) (a : ℝ) :
     2*q*(fderiv ℝ (interiorGaussian c l) x n)*a^2 ≤ 0 := by
   exact mul_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonneg_of_nonpos (by positivity)

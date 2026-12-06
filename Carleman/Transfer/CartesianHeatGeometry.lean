@@ -4,21 +4,22 @@ public import Carleman.Spatial.HeatGradientExpression
 public import Carleman.Spatial.CartesianNumericalData
 
 /-! The full Cartesian physical state, load and observation norms in the heat transfer geometry. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 attribute [local instance] Classical.propDecidable
 
+@[expose]
 def cartesianLoadInterfaceOn (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
-    (hdom : openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)=S) :
+    (hdom : openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j) = S) :
     LoadInterface (hdom ▸ cartesianReconstruction o δ hδ N) (CartesianPhysicalState δ hδ N) := by
   subst S
   exact cartesianLoadInterface o δ hδ N
 
 theorem cartesianLoadInterfaceOn_Γ (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
-    (hdom : openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)=S)
+    (hdom : openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j) = S)
     (f : CartesianPhysicalState δ hδ N) : (cartesianLoadInterfaceOn o δ hδ N hdom).Γ f = f := by
   subst S
   rfl
@@ -42,6 +43,7 @@ theorem cartesianHeatControl_definite (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < �
   simp only [SpatialProfile.multiplier,Real.rpow_zero,one_mul]
   exact (Real.exp_pos _).ne'
 
+@[expose]
 def cartesianHeatGeometry (hS : IsOpen S) (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ρ : SpatialProfile (volume.restrict S)) (w : TimeWeight)
     (W ω : Set (SpatialCoordinates d)) (hW : MeasurableSet W) :

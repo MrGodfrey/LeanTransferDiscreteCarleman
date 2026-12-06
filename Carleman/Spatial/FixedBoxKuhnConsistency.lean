@@ -4,14 +4,15 @@ public import Carleman.Spatial.CartesianCellKuhnConsistency
 public import Carleman.Spatial.FixedBoxCellReconstruction
 
 /-! The same actual Kuhn jet and cell error on a fixed physical box. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianBoxKuhnReconstructionJet (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j : ℝ) * δ j = hi j)
     (f : CartesianInteriorIndex N → ℝ) :
     WeakSobolevJet d 1 (volume.restrict (openCoordinateBox lo hi)) (openCoordinateBox lo hi) :=
   (funext hbox) ▸ cartesianKuhnReconstructionJet lo δ hδ N f
@@ -28,7 +29,8 @@ theorem cartesianBoxCell_kuhn_L2_consistency : ∃ C > (0:ℝ),
   intro lo hi δ hδ N hbox h hh hstep f
   have he := funext hbox
   subst hi
-  change ‖cartesianCellIsometry lo δ hδ N f-WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N f)‖ ≤ _
+  change ‖cartesianCellIsometry lo δ hδ N f-WeakSobolevJet.value
+      (cartesianKuhnReconstructionJet lo δ hδ N f)‖ ≤ _
   rw [cartesianKuhnReconstructionJet_value]
   exact hbound lo δ hδ N h hh hstep f
 

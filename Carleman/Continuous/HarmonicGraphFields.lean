@@ -3,7 +3,8 @@ module
 public import Carleman.Continuous.HarmonicGraphContinuity
 
 /-! The actual Bochner fields of each harmonic graph trajectory. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]

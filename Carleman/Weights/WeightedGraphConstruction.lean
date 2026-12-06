@@ -7,7 +7,8 @@ public import Carleman.Continuous.PeriodicGraphEquivalence
 /-! The weighted graph representative required by the remainder estimate is
 constructed from the original one-way elliptic regularity and A2. Neither a
 weighted graph estimate nor all-time operator-domain membership is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -25,9 +26,9 @@ theorem exists_weighted_graph {g : TimeGrid} {w : TimeWeight} {β : ℝ}
     (hw : ∀ t (u : b.domain), (ρ.multiplier w τ t).map (u : Lp ℝ 2 ν) ∈ b.domain)
     (hξ : ∀ t (u : b.domain), (ρ.neg.multiplier w (-τ) t).map (u : Lp ℝ 2 ν) ∈ b.domain)
     {C Creg : ℝ} (hC : 0 ≤ C)
-    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hνS hD v‖ ≤ Creg*‖b.operator v‖)
+    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hνS hD v‖ ≤ Creg * ‖b.operator v‖)
     (hA2 : ∀ t (v : b.domain), ‖allowedCommutatorPath b.operator ρ w τ hw hξ (fun _ => v) t‖ ≤
-      C*∑ k : Fin n, w.q t^(n-k.val)*
+      C*∑ k : Fin n, w.q t ^ (n-k.val)*
         ‖WeakSobolevJet.field k.castSucc (domainSobolevJet hS hνS hD v)‖)
     (p : b.PeriodicGraph g) :
     ∃ q : b.PeriodicGraph g,
@@ -62,7 +63,6 @@ theorem exists_weighted_graph {g : TimeGrid} {w : TimeWeight} {β : ℝ}
     rfl
 
 include hbounded hρ in
-set_option maxHeartbeats 800000 in
 /-- The weighted frozen graph bound with its real spatial commutator remainder.
 The weighted weak graph and its domain regularity are constructed, not assumed. -/
 theorem exists_weighted_frozen_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
@@ -84,11 +84,19 @@ theorem exists_weighted_frozen_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
             g.pathL2 q.val.1 = M (g.pathL2 p.val.1) ∧
               ‖M p.val.2.1‖ + ‖M p.val.2.2‖ + ‖μ.map (M (g.pathL2 p.val.1))‖ ≤
                 30*(‖M (b.evolution g s μ p)‖ + ‖q.val.2.2 - M p.val.2.2‖) := by
-  obtain ⟨L₀,δ,hL,hδ,hgraph⟩ := b.weighted_frozen_graph_remainder_uniform ρ m hm β τStar hβ hτStar
+  have hremainder := b.weighted_frozen_graph_remainder_uniform ρ m hm β τStar hβ hτStar
+  let L₀ := hremainder.choose
+  let δ := hremainder.choose_spec.choose
+  have hL := hremainder.choose_spec.choose_spec.1
+  have hδ := hremainder.choose_spec.choose_spec.2.1
+  have hgraph := hremainder.choose_spec.choose_spec.2.2
   refine ⟨L₀,δ,hL,hδ,?_⟩
   intro g s extension w h L τ hLL hmesh hτ hw hξ C Creg hC hell hA2 p
-  obtain ⟨q,hv,hd⟩ := b.exists_weighted_graph hS hbounded hνS hD ρ hρ
+  have hexists := b.exists_weighted_graph hS hbounded hνS hD ρ hρ
     h τ hw hξ hC hell hA2 p
+  let q := hexists.choose
+  have hv := hexists.choose_spec.1
+  have hd := hexists.choose_spec.2
   exact ⟨q,hv,hgraph g s extension w h L τ hLL hmesh hτ p q hv hd⟩
 
 end Carleman.CoerciveForm

@@ -4,7 +4,8 @@ public import Carleman.Continuous.ConstantPeriodicExistence
 
 /-! Actual time-dependent coefficient energy. Absolute continuity is a
 coefficient regularity condition, not a regularity assumption on D(A) values. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -38,7 +39,8 @@ theorem PeriodicWeakTrajectory.coefficient_energy {g : TimeGrid} {D : Submodule 
       u.weak_derivative.ae_hasDerivAt u.continuous u.derivative_L2,
       ae_restrict_mem measurableSet_Ioo] with t hμt hut ht
     have hm : t ∈ uIcc 0 g.period := by
-      simpa only [uIcc_of_le g.period_pos.le] using (show t ∈ Icc 0 g.period from ⟨ht.1.le, ht.2.le⟩)
+      simpa only [uIcc_of_le g.period_pos.le] using (show t ∈ Icc 0 g.period from ⟨ht.1.le,
+        ht.2.le⟩)
     rw [((hμt hm).hasDerivAt.fun_mul hut.norm_sq).deriv]
     ring
   rw [integral_congr_ae hder, integral_add hfirst (hsecond.const_mul 2), integral_const_mul] at he
@@ -50,7 +52,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteS
 
 theorem periodic_coefficient_inner (p : b.PeriodicGraph g) (μ : BoundedMultiplier g.timeMeasure) :
     inner ℝ p.val.2.1 (μ.map (g.pathL2 p.val.1)) =
-      ∫ t, μ.value t * inner ℝ (p.toTrajectory.value t) (p.toTrajectory.derivative t) ∂g.timeMeasure := by
+      ∫ t, μ.value t * inner ℝ (p.toTrajectory.value t)
+        (p.toTrajectory.derivative t) ∂g.timeMeasure := by
   rw [L2.inner_def]
   apply integral_congr_ae
   filter_upwards [μ.map_ae (g.pathL2 p.val.1), g.pathL2_ae p.val.1] with t hm hv
@@ -85,7 +88,7 @@ theorem variable_periodic_graph_sq (s : Orientation) (μ : BoundedMultiplier g.t
     (hμ : ∀ᵐ t ∂g.timeMeasure, 0 ≤ μ.value t)
     (hAC : AbsolutelyContinuousOnInterval μ.value 0 g.period)
     (hper : μ.value 0 = μ.value g.period) (δ : ℝ)
-    (hd : ∀ᵐ t ∂g.timeMeasure, |deriv μ.value t| ≤ δ * (μ.value t)^2)
+    (hd : ∀ᵐ t ∂g.timeMeasure, |deriv μ.value t| ≤ δ * (μ.value t) ^ 2)
     (p : b.PeriodicGraph g) :
     ‖p.val.2.1‖^2 + ‖p.val.2.2‖^2 + (1-δ)*‖μ.map (g.pathL2 p.val.1)‖^2 ≤
       ‖b.evolution g s μ p‖^2 := by

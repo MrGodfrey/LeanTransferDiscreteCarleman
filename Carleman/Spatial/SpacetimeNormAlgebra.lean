@@ -5,7 +5,8 @@ public import Carleman.Continuous.BochnerNormAlgebra
 
 /-! Norm algebra for the genuine sum of squared Bochner derivative norms.
 Field finiteness is explicit, so totalized L² norms cannot hide infinity. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.WeakSobolevJet
@@ -13,7 +14,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCom
   {S : Set (SpatialCoordinates d)}
 
 theorem parameterTimeField_add (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
-    (u v : ℝ → WeakSobolevJet d n ν S) (k : Fin (n+1)) :
+    (u v : ℝ → WeakSobolevJet d n ν S) (k : Fin (n + 1)) :
     parameterTimeField r σ (u+v) k = parameterTimeField r σ u k+parameterTimeField r σ v k := by
   funext t
   simp only [parameterTimeField,Pi.add_apply,map_add,BoundedMultiplier.map_add,smul_add]
@@ -22,7 +23,8 @@ theorem spacetimeWeightedNorm_add_le (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ 
     (u v : ℝ → WeakSobolevJet d n ν S)
     (hu : ∀ k, MemLp (parameterTimeField r σ u k) 2 g.timeMeasure)
     (hv : ∀ k, MemLp (parameterTimeField r σ v k) 2 g.timeMeasure) :
-    spacetimeWeightedNorm g r σ (u+v) ≤ spacetimeWeightedNorm g r σ u+spacetimeWeightedNorm g r σ v := by
+    spacetimeWeightedNorm g r σ (u+v) ≤
+      spacetimeWeightedNorm g r σ u+spacetimeWeightedNorm g r σ v := by
   let U := fun k => bochnerL2Norm g.timeMeasure (parameterTimeField r σ u k)
   let V := fun k => bochnerL2Norm g.timeMeasure (parameterTimeField r σ v k)
   have hU (k) : 0 ≤ U k := bochnerL2Norm_nonneg _

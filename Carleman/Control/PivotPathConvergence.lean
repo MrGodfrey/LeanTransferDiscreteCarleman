@@ -2,9 +2,8 @@ module
 
 public import Carleman.Control.PivotTimeContinuity
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -25,7 +24,8 @@ theorem pivot_path_limit_strong {g : TimeGrid} (E : V →L[ℝ] H)
       Tendsto P atTop (𝓝 p) := by
   intro P
   let U n := (g.memLp_of_continuousOn (hu n)).toLp (u n)
-  let Z n := ((hd n).continuousLinearMap_comp (E.adjoint.comp E)).toLp (fun t => E.adjoint (E (du n t)))
+  let Z n := ((hd n).continuousLinearMap_comp (E.adjoint.comp E)).toLp (fun t => E.adjoint (E
+      (du n t)))
   let p (n : ℕ) : g.TracePath (H := H) := ⟨fun t => E (u n t),
     E.continuous.comp (continuousOn_iff_continuous_domRestrict.mp (hu n))⟩
   have hpnorm (n m : ℕ) :
@@ -56,9 +56,11 @@ theorem pivot_path_limit_strong {g : TimeGrid} (E : V →L[ℝ] H)
     have heZ : ((hdc.continuousLinearMap_comp E).continuousLinearMap_comp E.adjoint).toLp
         (fun t => E.adjoint (E (du n t-du m t)))=Z n-Z m := by
       apply Lp.ext
-      filter_upwards [((hdc.continuousLinearMap_comp E).continuousLinearMap_comp E.adjoint).coeFn_toLp,
+      filter_upwards [((hdc.continuousLinearMap_comp E).continuousLinearMap_comp
+          E.adjoint).coeFn_toLp,
         ((hd n).continuousLinearMap_comp (E.adjoint.comp E)).coeFn_toLp,
-        ((hd m).continuousLinearMap_comp (E.adjoint.comp E)).coeFn_toLp,Lp.coeFn_sub (Z n) (Z m)] with x he hn hm hs
+        ((hd m).continuousLinearMap_comp (E.adjoint.comp E)).coeFn_toLp,Lp.coeFn_sub (Z n)
+          (Z m)] with x he hn hm hs
       rw [he,hs]
       change E.adjoint (E (du n x-du m x))=Z n x-Z m x
       change Z n x=E.adjoint (E (du n x)) at hn
@@ -82,7 +84,8 @@ theorem pivot_path_limit_strong {g : TimeGrid} (E : V →L[ℝ] H)
         2*‖U nm.1-U nm.2‖*‖Z nm.1-Z nm.2‖)) atTop (𝓝 0) := by
     have h := Real.continuous_sqrt.continuousAt.tendsto.comp
       ((hEd.norm.pow 2 |>.div_const g.period).add ((hUd.norm.const_mul 2).mul hZd.norm))
-    simpa only [Function.comp_def,map_zero,norm_zero,zero_pow (by decide : 2 ≠ 0),zero_div,mul_zero,zero_mul,add_zero,Real.sqrt_zero] using h
+    simpa only [Function.comp_def,map_zero,norm_zero,zero_pow (by decide : 2 ≠
+      0),zero_div,mul_zero,zero_mul,add_zero,Real.sqrt_zero] using h
   have hpc : CauchySeq p := by
     apply cauchySeq_iff_tendsto_dist_atTop_0.mpr
     apply squeeze_zero (fun _ => dist_nonneg) (fun nm => ?_) hbound
@@ -91,7 +94,8 @@ theorem pivot_path_limit_strong {g : TimeGrid} (E : V →L[ℝ] H)
   have hpclass n : g.pathL2 (p n)=E.compLpL 2 g.timeMeasure (U n) := by
     apply Lp.ext
     filter_upwards [g.pathL2_ae (p n),E.coeFn_compLpL (U n),
-      (g.memLp_of_continuousOn (hu n)).coeFn_toLp,ae_restrict_mem measurableSet_Ioo] with t hp he hu ht
+      (g.memLp_of_continuousOn (hu n)).coeFn_toLp,ae_restrict_mem measurableSet_Ioo]
+          with t hp he hu ht
     rw [hp,g.clampPath_on (p n) t ⟨ht.1.le,ht.2.le⟩,he,hu]
     rfl
   refine ⟨q,?_,hq⟩

@@ -4,7 +4,8 @@ public import Carleman.Control.PhysicalObservationAssembly
 
 /-! A conditional, fully quantified physical observation bridge. The actual
 periodic load Carleman estimate and numerical maps remain explicit inputs. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 universe u
@@ -50,7 +51,8 @@ theorem physical_observation_uniform_of_load_carleman (ρ : SpatialProfile ν)
   refine ⟨physicalObservationConstant ρ.bound T M qb Cmass CI CCE rstar,
     physicalObservationConstant_pos ρ.bound T M qb Cmass CI CCE rstar hT
       (by linarith only [hq2]) hC hCCE hrstar,?_⟩
-  intro X _ _ _ g hg S hS hmesh hsmall hdt A hAs hA V hVs hV R I Bstar Γ b hb hpot hI hRu hRl hce p hp
+  intro X _ _ _ g hg S hS hmesh hsmall hdt A hAs hA V hVs hV R I Bstar Γ b hb hpot hI hRu hRl hce p
+      hp
   subst T
   obtain ⟨w,hw,hwmax,hwclass,_⟩ := hweights g M S hM hS hmesh
   obtain ⟨hIw,hCE⟩ := hce w hwclass hwmax.le

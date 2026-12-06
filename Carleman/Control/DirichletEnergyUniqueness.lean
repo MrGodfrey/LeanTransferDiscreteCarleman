@@ -4,25 +4,23 @@ public import Carleman.Control.VolterraEnergyUniqueness
 public import Carleman.Control.TimeCutoffEnergyNorm
 public import Carleman.Control.DirichletLocalEnergy
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
 
-set_option backward.isDefEq.respectTransparency true in
 theorem dirichlet_mass_energy_zero
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
     (Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
-    (g : TimeGrid) (hT : g.period=T)
+    (g : TimeGrid) (hT : g.period = T)
     (hw : HasWeakTimeDerivative g ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y)
       (dirichletTimeLoad T hS b Y 0))
     (q : ℝ → Lp ℝ 2 (volume.restrict S)) (hc : ContinuousOn q (Icc 0 T))
     (hq : q =ᵐ[volume.restrict (Ioc 0 T)] (fun t => dirichletStateValue S (Y t)))
-    (hzero : q 0=0) : Y=0 ∧ ∀ t ∈ Icc 0 T, q t=0 := by
+    (hzero : q 0 = 0) : Y=0 ∧ ∀ t ∈ Icc 0 T, q t=0 := by
   let := dirichletEnergyState_complete hS
   have hTpos : 0 < T := hT ▸ g.period_pos
   have hμ : g.timeMeasure=volume.restrict (Ioc 0 T) := by
@@ -32,7 +30,8 @@ theorem dirichlet_mass_energy_zero
   have he := pivot_time_energy_identity (V := DirichletEnergyState S) hμ
     (dirichletStateValue S) hE Y (dirichletTimeLoad T hS b Y 0) hw q (by rwa [hT]) hq
   let Yv := (dirichletStateValue S).compLpL 2 (volume.restrict (Ioc 0 T)) Y
-  have hqv : q =ᵐ[volume.restrict (Ioc 0 T)] Yv := hq.trans ((dirichletStateValue S).coeFn_compLpL Y).symm
+  have hqv : q =ᵐ[volume.restrict (Ioc 0 T)] Yv :=
+    hq.trans ((dirichletStateValue S).coeFn_compLpL Y).symm
   have hbound (t : ℝ) (ht : t ∈ Icc 0 T) : ‖q t‖^2 ≤ (2*b.bound)*(∫ s in 0..t, ‖q s‖^2) := by
     let W := BoundedMultiplier.cutoff (ν := volume.restrict (Ioc 0 T)) (Ioc 0 t) measurableSet_Ioc
     have hh := he t (by rwa [hT])
@@ -41,7 +40,8 @@ theorem dirichlet_mass_energy_zero
         ∫ s in 0..t, inner ℝ (Y s) (dirichletTimeLoad T hS b Y 0 s) := by
       rw [cutoff_inner_integral,intervalIntegral.integral_of_le ht.1]
       have hm : (volume.restrict (Ioc 0 T)).restrict (Ioc 0 t)=volume.restrict (Ioc 0 t) := by
-        rw [Measure.restrict_restrict measurableSet_Ioc,inter_eq_left.mpr (Ioc_subset_Ioc le_rfl ht.2)]
+        rw [Measure.restrict_restrict measurableSet_Ioc,inter_eq_left.mpr
+            (Ioc_subset_Ioc le_rfl ht.2)]
       rw [hm]
       exact integral_congr_ae (Eventually.of_forall fun _ => real_inner_comm _ _)
     have hb := dirichletTimeLoad_cutoff_upper_bound T hS b Y 0 (Ioc 0 t) measurableSet_Ioc
@@ -52,7 +52,8 @@ theorem dirichlet_mass_energy_zero
     have hn := time_cutoff_norm_sq_of_ae ht Yv q hqv
     change ‖W.map Yv‖^2=_ at hn
     rw [← hn]
-    nlinarith [sq_nonneg (‖W.map ((dirichletStateGradient S).compLpL 2 (volume.restrict (Ioc 0 T)) Y)‖)]
+    nlinarith [sq_nonneg (‖W.map ((dirichletStateGradient S).compLpL 2 (volume.restrict
+        (Ioc 0 T)) Y)‖)]
   have hnorm := continuous_volterra_nonneg_eq_zero hTpos (by positivity [b.bound_nonneg])
     (hc.norm.pow 2) (fun _ _ => sq_nonneg _) hbound
   have hqzero : ∀ t ∈ Icc 0 T, q t=0 := fun t ht => norm_eq_zero.mp (sq_eq_zero_iff.mp (hnorm t ht))
@@ -66,26 +67,25 @@ theorem dirichlet_mass_energy_zero
   apply hE
   rw [map_zero,← ht,hqzero t ⟨hm.1.le,hm.2⟩]
 
-set_option backward.isDefEq.respectTransparency true in
 theorem dirichletTimeLoad_sub
     {d : ℕ} {S : Set (SpatialCoordinates d)} (T : ℝ) (hS : IsOpen S)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
     (Y Z : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
     (U W : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))) :
-    dirichletTimeLoad T hS b (Y-Z) (U-W)=dirichletTimeLoad T hS b Y U-dirichletTimeLoad T hS b Z W := by
+    dirichletTimeLoad T hS b (Y-Z)
+      (U-W)=dirichletTimeLoad T hS b Y U-dirichletTimeLoad T hS b Z W := by
   let := dirichletEnergyState_complete hS
   dsimp only [dirichletTimeLoad]
   simp only [← b.continuousLinearMap_apply,_root_.map_sub]
   abel
 
-set_option backward.isDefEq.respectTransparency true in
 theorem dirichlet_mass_energy_unique
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
     (Y Z : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
     (U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T)))
-    (g : TimeGrid) (hT : g.period=T)
+    (g : TimeGrid) (hT : g.period = T)
     (hY : HasWeakTimeDerivative g ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y)
       (dirichletTimeLoad T hS b Y U))
     (hZ : HasWeakTimeDerivative g ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Z)
@@ -94,7 +94,7 @@ theorem dirichlet_mass_energy_unique
     (hq : ContinuousOn q (Icc 0 T)) (hr : ContinuousOn r (Icc 0 T))
     (hqa : q =ᵐ[volume.restrict (Ioc 0 T)] (fun t => dirichletStateValue S (Y t)))
     (hra : r =ᵐ[volume.restrict (Ioc 0 T)] (fun t => dirichletStateValue S (Z t)))
-    (hinit : q 0=r 0) : Y=Z ∧ ∀ t ∈ Icc 0 T, q t=r t := by
+    (hinit : q 0 = r 0) : Y=Z ∧ ∀ t ∈ Icc 0 T, q t=r t := by
   let := dirichletEnergyState_complete hS
   have hμ : g.timeMeasure=volume.restrict (Ioc 0 T) := by
     rw [TimeGrid.timeMeasure,hT,restrict_Ioo_eq_restrict_Ioc]
@@ -121,7 +121,6 @@ theorem dirichlet_mass_energy_unique
     (sub_eq_zero.mpr hinit)
   exact ⟨sub_eq_zero.mp hz,fun t ht => sub_eq_zero.mp (hqt t ht)⟩
 
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.identifies_energy_solution
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
@@ -131,12 +130,12 @@ theorem FiniteDirichletControlIdentity.identifies_energy_solution
     {U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))}
     (hid : FiniteDirichletControlIdentity T S b y0 Y U)
     (Z : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
-    (g : TimeGrid) (hT : g.period=T)
+    (g : TimeGrid) (hT : g.period = T)
     (hZ : HasWeakTimeDerivative g ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Z)
       (dirichletTimeLoad T hS b Z U))
     (r : ℝ → Lp ℝ 2 (volume.restrict S)) (hr : ContinuousOn r (Icc 0 T))
     (hra : r =ᵐ[volume.restrict (Ioc 0 T)] (fun t => dirichletStateValue S (Z t)))
-    (hinit : r 0=y0) : Y=Z ∧ r T=0 := by
+    (hinit : r 0 = y0) : Y=Z ∧ r T=0 := by
   have hTpos : 0 < T := hT ▸ g.period_pos
   obtain ⟨q,hq,hqa,hq0,hqT⟩ := hid.continuous_H_trace hTpos hS
   obtain ⟨hYZ,hqr⟩ := dirichlet_mass_energy_unique hS b Y Z U g hT

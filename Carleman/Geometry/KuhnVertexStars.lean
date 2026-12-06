@@ -4,13 +4,14 @@ public import Carleman.Geometry.CartesianKuhnSimplex
 
 /-! The actual union of all Kuhn cells sharing a vertex with a fixed cell is
 contained in a fixed Cartesian patch, including boundary vertices. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesianKuhn_shared_vertex_index_bound (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z z' : Fin d → ℤ) (π π' : Equiv.Perm (Fin d)) (k l : Fin (d+1))
+    (z z' : Fin d → ℤ) (π π' : Equiv.Perm (Fin d)) (k l : Fin (d + 1))
     (hp : (cartesianKuhnSimplex o δ hδ z π).points k =
       (cartesianKuhnSimplex o δ hδ z' π').points l) (j : Fin d) :
     z j-1 ≤ z' j ∧ z' j ≤ z j+1 := by
@@ -24,7 +25,7 @@ theorem cartesianKuhn_shared_vertex_index_bound (o δ : Fin d → ℝ) (hδ : �
   exact_mod_cast hb
 
 theorem cartesianKuhn_shared_vertex_cell_subset (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z z' : Fin d → ℤ) (π π' : Equiv.Perm (Fin d)) (k l : Fin (d+1))
+    (z z' : Fin d → ℤ) (π π' : Equiv.Perm (Fin d)) (k l : Fin (d + 1))
     (hp : (cartesianKuhnSimplex o δ hδ z π).points k =
       (cartesianKuhnSimplex o δ hδ z' π').points l) :
     simplicialCell (cartesianKuhnSimplex o δ hδ z' π').points ⊆
@@ -39,6 +40,7 @@ theorem cartesianKuhn_shared_vertex_cell_subset (o δ : Fin d → ℝ) (hδ : �
   have hupp := mul_le_mul_of_nonneg_right hu (hδ j).le
   constructor <;> nlinarith [hxj.1,hxj.2]
 
+@[expose]
 def cartesianKuhnStarPatch (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) : Set (SpatialCoordinates d) :=
   {x | ∃ (z' : Fin d → ℤ) (π' : Equiv.Perm (Fin d)) (k l : Fin (d+1)),

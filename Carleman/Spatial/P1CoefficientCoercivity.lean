@@ -4,10 +4,12 @@ public import Carleman.Spatial.UniformNeighborGrading
 
 /-! Sharp finite coefficient algebra for the weighted P1 mass form.
 Identification with actual simplex integrals is a separate obligation. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 
+@[expose]
 def p1MassMargin (d : ℕ) (γ : ℝ) : ℝ := 1-((d+1:ℝ)*(γ-1)^2)/(4*γ)
 
 theorem p1MassMargin_pos {d : ℕ} {γ : ℝ} (hγ : 1 ≤ γ) (hg : γ < p1GradingLimit d) :
@@ -39,7 +41,7 @@ theorem weight_deviation_bound {a γ : ℝ} (ha : 1 ≤ a) (hag : a ≤ γ) :
 
 variable {ι : Type*} [Fintype ι]
 
-def p1CoefficientForm (c e : ι → ℝ) : ℝ :=
+@[expose] def p1CoefficientForm (c e : ι → ℝ) : ℝ :=
   (∑ i, c i*e i)+(∑ i, c i)*(∑ i, e i)
 
 theorem p1CoefficientForm_smul_right (c e : ι → ℝ) (a : ℝ) :
@@ -77,7 +79,7 @@ theorem weighted_coefficient_deviation (c ω : ι → ℝ) {γ : ℝ}
       nlinarith [sq_abs (ω i-γ/ω i),abs_nonneg (ω i-γ/ω i)]
     _ = _ := by simp
 
-theorem weighted_p1_coefficient_coercive (d : ℕ) (c ω : Fin (d+1) → ℝ) {γ : ℝ}
+theorem weighted_p1_coefficient_coercive (d : ℕ) (c ω : Fin (d + 1) → ℝ) {γ : ℝ}
     (hγ : 1 ≤ γ) (hω : ∀ i, 1 ≤ ω i) (hωγ : ∀ i, ω i ≤ γ) :
     p1MassMargin d γ*(∑ i, (ω i*c i)^2) ≤
       p1CoefficientForm c (fun i => (ω i)^2*c i) := by
@@ -101,9 +103,9 @@ theorem weighted_p1_coefficient_coercive (d : ℕ) (c ω : Fin (d+1) → ℝ) {�
   simp only [mul_pow] at hd
   nlinarith
 
-theorem weighted_p1_coefficient_coercive_scaled (d : ℕ) (c ω : Fin (d+1) → ℝ)
+theorem weighted_p1_coefficient_coercive_scaled (d : ℕ) (c ω : Fin (d + 1) → ℝ)
     {γ a : ℝ} (hγ : 1 ≤ γ) (ha : 0 < a)
-    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ*a) :
+    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ * a) :
     p1MassMargin d γ*(∑ i, (ω i*c i)^2) ≤
       p1CoefficientForm c (fun i => (ω i)^2*c i) := by
   have hl := weighted_p1_coefficient_coercive d c (fun i => ω i/a) hγ
@@ -124,9 +126,9 @@ theorem weighted_p1_coefficient_coercive_scaled (d : ℕ) (c ω : Fin (d+1) → 
   simpa only [mul_assoc,mul_left_comm (p1MassMargin d γ) (a^2)] using
     mul_le_mul_of_nonneg_left hl (sq_nonneg a)
 
-theorem weighted_p1_coefficient_form_pos (d : ℕ) (c ω : Fin (d+1) → ℝ)
+theorem weighted_p1_coefficient_form_pos (d : ℕ) (c ω : Fin (d + 1) → ℝ)
     {γ a : ℝ} (hγ : 1 ≤ γ) (hg : γ < p1GradingLimit d) (ha : 0 < a)
-    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ*a) (hc : c ≠ 0) :
+    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ * a) (hc : c ≠ 0) :
     0 < p1CoefficientForm c (fun i => (ω i)^2*c i) := by
   have hn : ∃ i, c i ≠ 0 := by
     by_contra h

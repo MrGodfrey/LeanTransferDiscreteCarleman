@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeakDerivativeStrongLimit
 public import Carleman.Spatial.SmoothLaplacianProduct
 
 /-! Componentwise strong limits give the actual L2 Laplacian graph limit. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff BigOperators
 namespace Carleman
@@ -14,7 +15,7 @@ variable {d : ℕ}
 theorem lp_tendsto_of_representative_L2_error {X : Type*} [MeasurableSpace X] {μ : Measure X}
     (u : ℕ → Lp ℝ 2 μ) (v : Lp ℝ 2 μ) (F : ℕ → X → ℝ)
     (he : ∀ n, u n =ᵐ[μ] F n)
-    (ht : Tendsto (fun n => bochnerL2Norm μ (fun x => F n x-v x)) atTop (𝓝 0)) :
+    (ht : Tendsto (fun n => bochnerL2Norm μ (fun x => F n x - v x)) atTop (𝓝 0)) :
     Tendsto u atTop (𝓝 v) := by
   apply tendsto_iff_norm_sub_tendsto_zero.mpr
   apply ht.congr'
@@ -39,11 +40,13 @@ theorem coordinateDerivative_two_diagonal {f : SpatialCoordinates d → ℝ}
   have he := fderiv_clm_apply (hdf.differentiable (by simp) x)
     (differentiableAt_const (EuclideanSpace.basisFun (Fin d) ℝ i))
   simp only [fderiv_const_apply,ContinuousLinearMap.comp_zero,zero_add] at he
-  exact (congrArg (fun A : SpatialCoordinates d →L[ℝ] ℝ => A (EuclideanSpace.basisFun (Fin d) ℝ i)) he).symm
+  exact (congrArg (fun A : SpatialCoordinates d →L[ℝ] ℝ => A (EuclideanSpace.basisFun
+      (Fin d) ℝ i)) he).symm
 
 namespace SpatialTest
 variable {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def laplacianOnLp (φ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (S : Set (SpatialCoordinates d)) : Lp ℝ 2 (volume.restrict S) :=
   ∑ i : Fin d, (φ.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeLp
@@ -73,8 +76,10 @@ theorem laplacianOnLp_tendsto (U : ℕ → SpatialTest (univ : Set (SpatialCoord
   have hc (i : Fin d) : Tendsto (fun n =>
       ((U n).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeLp
         (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i))
-      atTop (𝓝 (derivativeComponent (Sym.cons i (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 u))) := by
-    apply lp_tendsto_of_representative_L2_error _ _ (fun n => coordinateDerivative ![i,i] (U n).value) _
+      atTop (𝓝 (derivativeComponent (Sym.cons i (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 u)))
+        := by
+    apply lp_tendsto_of_representative_L2_error _ _ (fun n => coordinateDerivative ![i,i]
+        (U n).value) _
       (by simpa only [Matrix.cons_val_zero,Matrix.cons_val_one] using ht ![i,i])
     intro n
     filter_upwards [((U n).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeLp_ae

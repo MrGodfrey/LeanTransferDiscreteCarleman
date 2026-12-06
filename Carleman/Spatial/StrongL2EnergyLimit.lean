@@ -4,7 +4,8 @@ public import Carleman.Spatial.StrongL2Limit
 
 /-! Convergence of the actual L² energies, together with almost-everywhere
 convergence, implies strong L² convergence. No common majorant is needed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman
@@ -13,7 +14,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 theorem l2_square_tendsto_zero_of_ae_of_energy_tendsto {f : Ω → ℝ} {F : ℕ → Ω → ℝ}
     (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
     (hlim : ∀ᵐ x ∂ν, Tendsto (fun n => F n x) atTop (𝓝 (f x)))
-    (henergy : Tendsto (fun n => ∫ x, (F n x)^2 ∂ν) atTop (𝓝 (∫ x, (f x)^2 ∂ν))) :
+    (henergy : Tendsto (fun n => ∫ x, (F n x) ^ 2 ∂ν) atTop (𝓝 (∫ x, (f x) ^ 2 ∂ν))) :
     Tendsto (fun n => ∫ x, (F n x-f x)^2 ∂ν) atTop (𝓝 0) := by
   let E := ∫ x, (f x)^2 ∂ν
   have hid (n : ℕ) : (∫ x, (F n x+f x)^2 ∂ν)+(∫ x, (F n x-f x)^2 ∂ν) =
@@ -59,7 +60,7 @@ theorem l2_square_tendsto_zero_of_ae_of_energy_tendsto {f : Ω → ℝ} {F : ℕ
 theorem l2_error_tendsto_of_ae_of_energy_tendsto {f : Ω → ℝ} {F : ℕ → Ω → ℝ}
     (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
     (hlim : ∀ᵐ x ∂ν, Tendsto (fun n => F n x) atTop (𝓝 (f x)))
-    (henergy : Tendsto (fun n => ∫ x, (F n x)^2 ∂ν) atTop (𝓝 (∫ x, (f x)^2 ∂ν))) :
+    (henergy : Tendsto (fun n => ∫ x, (F n x) ^ 2 ∂ν) atTop (𝓝 (∫ x, (f x) ^ 2 ∂ν))) :
     Tendsto (fun n => bochnerL2Norm ν (fun x => F n x-f x)) atTop (𝓝 0) := by
   have he (n : ℕ) := integral_sq_eq_bochnerL2Norm_sq ((hF n).sub hf)
   simp only [Pi.sub_apply] at he

@@ -5,14 +5,15 @@ public import Carleman.Section4.ApproximationData
 /-! Compose the proved Cea inequality with the original N3 bounds. The
 actual reconstructed error has rate aE+ηA, and the reconstructed state is
 stable, in the genuine nodal Sobolev energy norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section4
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V D : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hD : D ≤ sobolevSubspace d (2*m) ν S) (hDV : D ≤ V)
+  (hD : D ≤ sobolevSubspace d (2 * m) ν S) (hDV : D ≤ V)
   {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   (r : Reconstruction V X) (g : TimeGrid) (ρ : SpatialProfile ν) (w : TimeWeight) (τ : ℝ)
 
@@ -27,10 +28,10 @@ theorem energy_rates_of_cea {aE a0 ηA Kc Cf : ℝ}
     (hKc : 0 ≤ Kc) (hCf : 0 ≤ Cf)
     (ha : WeightedApproximation hS hν hV hD hDV r g ρ w τ aE a0)
     (u : g.Sequence D) (z : g.Sequence X)
-    (hcea : energyNorm hS hν hV g ρ w τ (fun i => r.R (z i-r.J (u i : Lp ℝ 2 ν))) ≤
-      Kc*(Cf*energyNorm hS hν hV g ρ w τ
-        (fun i => Submodule.inclusion hDV (u i)-r.Q (u i : Lp ℝ 2 ν))+
-        ηA*energyNorm hS hν hV g ρ w τ (fun i => r.Q (u i : Lp ℝ 2 ν)))) :
+    (hcea : energyNorm hS hν hV g ρ w τ (fun i => r.R (z i - r.J (u i : Lp ℝ 2 ν))) ≤
+      Kc * (Cf * energyNorm hS hν hV g ρ w τ
+        (fun i => Submodule.inclusion hDV (u i) - r.Q (u i : Lp ℝ 2 ν)) +
+        ηA * energyNorm hS hν hV g ρ w τ (fun i => r.Q (u i : Lp ℝ 2 ν)))) :
     energyNorm hS hν hV g ρ w τ (fun i => Submodule.inclusion hDV (u i)-r.R (z i)) ≤
       (1+Kc*(Cf+(m+2)))*(aE+ηA)*regularityNorm hS hν hD g ρ w τ u ∧
     energyNorm hS hν hV g ρ w τ (fun i => r.R (z i)) ≤

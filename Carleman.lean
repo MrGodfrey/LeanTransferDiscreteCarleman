@@ -91,6 +91,7 @@ public import Carleman.Continuous.GraphMeasurability
 public import Carleman.Continuous.WeakTimeProduct
 public import Carleman.Spatial.ExponentialDerivative
 public import Carleman.Spatial.SobolevMeasurability
+public import Carleman.Spatial.SobolevTimeDomination
 public import Carleman.Spatial.SobolevTimeGraph
 public import Carleman.Weights.SobolevGraphRegularity
 public import Carleman.Weights.SpacetimeCommutator

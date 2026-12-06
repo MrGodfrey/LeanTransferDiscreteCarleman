@@ -5,8 +5,8 @@ public import Carleman.Spatial.LocalWeightedNorm
 
 /-! Local weighted boundary approximation for every original H²∩H¹₀ state.
 Only the actual positive local weight comparison enters; the anchor cancels. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 800000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -21,7 +21,8 @@ theorem weighted_dirichlet_h2_local_boundary_affine (d : ℕ) (κ W : ℝ) (hκ 
       ∀ u : WeakSobolevJet (d+1) 2 (volume.restrict S) S,
       WeakSobolevJet.value u ∈ dirichletSubspace S →
       ∃ (p : SpatialCoordinates (d+1) →ᵃ[ℝ] ℝ)
-        (r : WeakSobolevJet (d+1) 1 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b)),
+        (r : WeakSobolevJet (d+1) 1 (volume.restrict (openCoordinateBox a b))
+          (openCoordinateBox a b)),
         (∀ f ∈ J, ∀ y ∈ coordinateClosedFace f.1 a b f.2, p y=0) ∧
         (WeakSobolevJet.value r =ᵐ[volume.restrict (openCoordinateBox a b)]
           (fun x => WeakSobolevJet.value u x-p x)) ∧

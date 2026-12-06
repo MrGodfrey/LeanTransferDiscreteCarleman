@@ -4,11 +4,12 @@ public import Carleman.Spatial.LinearRefinementCell
 
 /-! Genuine piecewise linear interpolation of coarse nodal values on a
 uniform fine grid, and its exact cell decomposition. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 
-def uniformLinearProlongation (m : ℕ) (u : ℕ → ℝ) (k : ℕ) : ℝ :=
+@[expose] def uniformLinearProlongation (m : ℕ) (u : ℕ → ℝ) (k : ℕ) : ℝ :=
   linearRefinementValue m (u (k/m)) (u (k/m+1)) (k%m)
 
 theorem linearRefinementValue_zero (m : ℕ) (a b : ℝ) : linearRefinementValue m a b 0 = a := by

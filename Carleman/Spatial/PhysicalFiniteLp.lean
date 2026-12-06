@@ -5,18 +5,21 @@ public import Carleman.Spatial.AffineSimplexNorm
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-! An exact counting-L² realization of the finite physical Hilbert norm. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman.PhysicalFiniteSpace
 variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
   {mass : ℝ} {hmass : 0 < mass}
 
-theorem finiteMemLp (f : ι → ℝ) : MemLp f 2 Measure.count :=
-  MemLp.of_bound (measurable_of_countable f).aestronglyMeasurable ‖f‖
+omit [Fintype ι] in
+theorem finiteMemLp [Finite ι] (f : ι → ℝ) : MemLp f 2 Measure.count := by
+  let := Fintype.ofFinite ι
+  exact MemLp.of_bound (measurable_of_countable f).aestronglyMeasurable ‖f‖
     (Filter.Eventually.of_forall fun i => norm_le_pi_norm f i)
 
+@[expose]
 def toCountLp (f : PhysicalFiniteSpace ι mass hmass) : Lp ℝ 2 (Measure.count : Measure ι) :=
   (finiteMemLp (fun i => Real.sqrt mass*f i)).toLp _
 
@@ -24,7 +27,9 @@ theorem toCountLp_apply (f : PhysicalFiniteSpace ι mass hmass) (i : ι) :
     toCountLp f i = Real.sqrt mass*f i :=
   Measure.ae_count_iff.mp (finiteMemLp (fun i => Real.sqrt mass*f i)).coeFn_toLp i
 
-def toCountLpLinear : PhysicalFiniteSpace ι mass hmass →ₗ[ℝ] Lp ℝ 2 (Measure.count : Measure ι) where
+@[expose]
+def toCountLpLinear : PhysicalFiniteSpace ι mass hmass →ₗ[ℝ] Lp ℝ 2
+    (Measure.count : Measure ι) where
   toFun := toCountLp
   map_add' f g := by
     apply Lp.ext
@@ -46,6 +51,7 @@ theorem toCountLp_norm (f : PhysicalFiniteSpace ι mass hmass) : ‖toCountLp f�
   intro i _
   rw [toCountLp_apply,Real.norm_eq_abs,sq_abs,mul_pow,Real.sq_sqrt hmass.le]
 
+@[expose]
 def countLpEquiv : PhysicalFiniteSpace ι mass hmass ≃ₗᵢ[ℝ] Lp ℝ 2 (Measure.count : Measure ι) :=
   LinearIsometryEquiv.ofSurjective
     { toCountLpLinear with norm_map' := toCountLp_norm } (by

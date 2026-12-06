@@ -5,16 +5,17 @@ public import Carleman.Spatial.SeparableHeatPhase
 public import Carleman.Spatial.PeriodicHeatFlux
 
 /-! The manuscript's actual time-dependent Gaussian phase, correction, and k coefficient. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def interiorGaussianHeatPhase (c : SpatialCoordinates d) (l : ℝ) (q : ℝ → ℝ) :
+@[expose] def interiorGaussianHeatPhase (c : SpatialCoordinates d) (l : ℝ) (q : ℝ → ℝ) :
     (ℝ × SpatialCoordinates d) → ℝ :=
   separableHeatPhase q (interiorCarlemanProfile c l)
 
-def interiorGaussianHeatPsi (c : SpatialCoordinates d) (l : ℝ) (q : ℝ → ℝ)
+@[expose] def interiorGaussianHeatPsi (c : SpatialCoordinates d) (l : ℝ) (q : ℝ → ℝ)
     (tx : ℝ × SpatialCoordinates d) : ℝ :=
   -directionalLap spaceTimeSpatialDirection (interiorGaussianHeatPhase c l q) tx-
     8*l*separableHeatPhase q (interiorGaussian c l) tx

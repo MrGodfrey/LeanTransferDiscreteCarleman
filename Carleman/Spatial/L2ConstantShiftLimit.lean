@@ -4,7 +4,8 @@ public import Carleman.Spatial.StrongL2NormLimit
 
 /-! Strong L² convergence is preserved when subtracting convergent constants
 on a finite-measure set, with the actual constant-function L² norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman
@@ -12,7 +13,7 @@ namespace Carleman
 theorem l2_error_sub_constant_tendsto {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
     [IsFiniteMeasure ν] {f : Ω → ℝ} {F : ℕ → Ω → ℝ} {c : ℕ → ℝ} {b : ℝ}
     (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
-    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x-f x)) atTop (𝓝 0))
+    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x - f x)) atTop (𝓝 0))
     (hc : Tendsto c atTop (𝓝 b)) :
     Tendsto (fun n => bochnerL2Norm ν (fun x => (F n x-c n)-(f x-b))) atTop (𝓝 0) := by
   have h1 : MemLp (fun _ : Ω => (1:ℝ)) 2 ν := memLp_const 1

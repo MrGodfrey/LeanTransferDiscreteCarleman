@@ -5,7 +5,8 @@ public import Carleman.Spatial.MultiplierContinuity
 
 /-! Multiplication of actual weak derivatives by a bounded smooth spatial
 weight. Smoothness is required only on the open domain, not on all of space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 open scoped ContDiff
 namespace Carleman
@@ -27,7 +28,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Compact support inside S makes the product globally smooth, even when
 the coefficient is assumed smooth only on S. -/
-def mulOn (φ : SpatialTest S) (hS : IsOpen S) {f : E → ℝ}
+@[expose] def mulOn (φ : SpatialTest S) (hS : IsOpen S) {f : E → ℝ}
     (hf : ContDiffOn ℝ ∞ f S) : SpatialTest S where
   value := f * φ.value
   smooth := by
@@ -36,7 +37,7 @@ def mulOn (φ : SpatialTest S) (hS : IsOpen S) {f : E → ℝ}
     by_cases hx : x ∈ S
     · exact (hf.contDiffAt (hS.mem_nhds hx)).mul φ.smooth.contDiffAt
     · have hn : x ∉ tsupport φ.value := fun h => hx (φ.support h)
-      apply contDiffAt_const.congr_of_eventuallyEq
+      apply (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
       filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hn] with y hy
       change f y * φ.value y = 0
       simp only [Pi.zero_apply] at hy

@@ -5,7 +5,8 @@ public import Carleman.Spatial.CompactLipschitzLimit
 
 /-! Actual smooth convolution converges in the full H¹ graph norm for every
 compactly supported Lipschitz function. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Convolution ContDiff Topology NNReal
 namespace Carleman
@@ -22,21 +23,25 @@ theorem shrinkingBump_radius_le_two (n : ℕ) : (shrinkingBump d n).rOut ≤ 2 :
   have hn : 0 ≤ (n:ℝ) := Nat.cast_nonneg n
   linarith
 
+@[expose]
 def compactMollification (f : SpatialCoordinates d → ℝ) (n : ℕ) : SpatialCoordinates d → ℝ :=
   (spatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
 
 theorem compactMollification_smooth {f : SpatialCoordinates d → ℝ} (hf : Continuous f) (n : ℕ) :
     ContDiff ℝ ∞ (compactMollification f n) := (spatialMollifier d n).convolution_smooth hf
 
-theorem compactMollification_compact {f : SpatialCoordinates d → ℝ} (hf : HasCompactSupport f) (n : ℕ) :
+theorem compactMollification_compact {f : SpatialCoordinates d →
+    ℝ} (hf : HasCompactSupport f) (n : ℕ) :
     HasCompactSupport (compactMollification f n) := (spatialMollifier d n).convolution_compact hf
 
 theorem compactMollification_lipschitz {f : SpatialCoordinates d → ℝ} {C : ℝ≥0}
     (hf : LipschitzWith C f) (n : ℕ) : LipschitzWith C (compactMollification f n) :=
-  (spatialMollifier d n).convolution_lipschitz (spatialMollifier_nonneg n) (spatialMollifier_integral n) hf
+  (spatialMollifier d n).convolution_lipschitz (spatialMollifier_nonneg n)
+    (spatialMollifier_integral n) hf
 
 theorem compactMollification_support (f : SpatialCoordinates d → ℝ) (n : ℕ) :
-    tsupport (compactMollification f n) ⊆ Metric.cthickening (shrinkingBump d n).rOut (tsupport f) := by
+    tsupport (compactMollification f n) ⊆ Metric.cthickening (shrinkingBump d n).rOut (tsupport f)
+      := by
   apply (spatialMollifier d n).convolution_tsupport_subset_thickening
   change tsupport ((shrinkingBump d n).normed volume) ⊆ _
   rw [(shrinkingBump d n).tsupport_normed_eq]

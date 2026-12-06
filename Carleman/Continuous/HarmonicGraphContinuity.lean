@@ -4,8 +4,8 @@ public import Carleman.Continuous.RegularTimeCore
 public import Mathlib.Analysis.Normed.Operator.Banach
 
 /-! Harmonic trajectories depend continuously on both coefficients in the actual operator graph. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman.CoerciveForm
@@ -13,6 +13,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V) (g : TimeGrid) (n : ℤ)
 
+@[expose]
 def harmonicGraph (x y : b.operatorGraph) : b.PeriodicGraph g :=
   (b.harmonicTrajectory g n (b.graphDomain x) (b.graphDomain y)).toPeriodicGraph
 
@@ -20,6 +21,7 @@ theorem harmonicGraph_trace (x y : b.operatorGraph) (t : Icc 0 g.period) :
     (b.harmonicGraph g n x y).val.1 t=
       harmonicValue (g.angularFrequency n) (b.graphH x) (b.graphH y) t := rfl
 
+@[expose]
 def harmonicGraphLinear : (b.operatorGraph × b.operatorGraph) →ₗ[ℝ] b.PeriodicGraph g where
   toFun z := b.harmonicGraph g n z.1 z.2
   map_add' x y := by
@@ -40,7 +42,8 @@ def harmonicGraphLinear : (b.operatorGraph × b.operatorGraph) →ₗ[ℝ] b.Per
     module
 
 theorem harmonicGraph_continuous : Continuous (b.harmonicGraphLinear g n) := by
-  convert! LinearMap.continuous_of_seq_closed_graph (𝕜 := ℝ) (E := b.operatorGraph × b.operatorGraph)
+  convert! LinearMap.continuous_of_seq_closed_graph (𝕜 := ℝ) (E :=
+    b.operatorGraph × b.operatorGraph)
     (F := b.PeriodicGraph g) (b.harmonicGraphLinear g n) ?_ using 1
   intro U x p hU hp
   apply PeriodicGraph.trace_injective
@@ -53,10 +56,12 @@ theorem harmonicGraph_continuous : Continuous (b.harmonicGraphLinear g n) := by
     unfold harmonicValue
     fun_prop
   have hright := (hparam.tendsto x).comp hU
-  change Tendsto (fun k => (b.harmonicGraph g n (U k).1 (U k).2).val.1 t) atTop (𝓝 (p.val.1 t)) at hleft
+  change Tendsto (fun k => (b.harmonicGraph g n (U k).1 (U k).2).val.1 t) atTop (𝓝 (p.val.1 t))
+      at hleft
   simp only [b.harmonicGraph_trace] at hleft
   exact tendsto_nhds_unique hleft hright
 
+@[expose]
 def harmonicGraphCLM : (b.operatorGraph × b.operatorGraph) →L[ℝ] b.PeriodicGraph g where
   toLinearMap := b.harmonicGraphLinear g n
   cont := b.harmonicGraph_continuous g n

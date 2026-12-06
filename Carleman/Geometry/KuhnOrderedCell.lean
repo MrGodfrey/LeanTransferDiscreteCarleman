@@ -5,11 +5,13 @@ public import Mathlib.Data.Fin.Tuple.Sort
 
 /-! The reference Kuhn cell is exactly the unit cube sector with decreasing
 coordinates; every physical grid box is covered by its permutation cells. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def kuhnOrderedCube (d : ℕ) : Set (SpatialCoordinates d) :=
   {x | (∀ j, 0 ≤ x j ∧ x j ≤ 1) ∧ Antitone (fun j => x j)}
 
@@ -39,6 +41,7 @@ theorem kuhnReferenceSimplex_cell_eq_ordered :
   · intro x hx
     exact kuhnReferenceSimplex_mem_of_ordered x hx.1 hx.2
 
+@[expose]
 def cartesianKuhnChart (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) :
     SpatialCoordinates d ≃ᵃ[ℝ] SpatialCoordinates d :=

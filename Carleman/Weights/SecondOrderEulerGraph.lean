@@ -7,7 +7,8 @@ public import Carleman.Continuous.NormDomination
 /-! Closed actual weighted Euler operator graph for m=1. A3 absorbs the full
 spatial commutator on D(A); arbitrary-domain Sobolev extension is unnecessary
 for this estimate. This does not assert the higher-order manuscript theorem. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}

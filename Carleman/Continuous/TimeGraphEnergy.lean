@@ -5,7 +5,8 @@ public import Carleman.Continuous.WeakPeriodicUnique
 
 /-! Integrated energy and graph bounds for actual time trajectories.
 The spatial positivity constant is independent of the period. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -37,7 +38,7 @@ theorem exists_operator_positive_constant : ∃ α : ℝ, 0 < α ∧
 
 omit [CompleteSpace H] in
 theorem time_graph_positive {g : TimeGrid} (α : ℝ)
-    (hα : ∀ x : b.domain, α * ‖(x : H)‖^2 ≤ inner ℝ (x : H) (b.operator x))
+    (hα : ∀ x : b.domain, α * ‖(x : H)‖ ^ 2 ≤ inner ℝ (x : H) (b.operator x))
     (p : b.PeriodicGraph g) :
     α * ‖g.pathL2 p.val.1‖^2 ≤ inner ℝ (g.pathL2 p.val.1) p.val.2.2 := by
   rw [← real_inner_self_eq_norm_sq, L2.inner_def, L2.inner_def, ← integral_const_mul]
@@ -84,7 +85,8 @@ theorem regularTimeCore_cross_zero {g : TimeGrid} (p : b.PeriodicGraph g)
     exact he
   have hcont : Continuous (fun t => 2 * inner ℝ (b.graphH (dU t)) (b.graphA (U t))) :=
     continuous_const.mul ((b.graphH.continuous.comp hdU).inner (b.graphA.continuous.comp hU))
-  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := g.period) (fun t _ => hD t)
+  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b :=
+    g.period) (fun t _ => hD t)
     hcont.continuousOn.intervalIntegrable
   rw [← hper, sub_self, ← g.timeIntegral_eq_intervalIntegral, integral_const_mul] at he
   have hz : (∫ t, inner ℝ (b.graphH (dU t)) (b.graphA (U t)) ∂g.timeMeasure) = 0 := by linarith

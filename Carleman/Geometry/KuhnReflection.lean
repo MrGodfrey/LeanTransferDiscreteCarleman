@@ -6,18 +6,21 @@ public import Mathlib.Data.Fin.Rev
 
 /-! Reflection about an actual grid node sends every Kuhn cell to the
 oppositely ordered Kuhn cell, with the vertices in reverse order. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def kuhnReflectedOrigin (a z : Fin d → ℤ) : Fin d → ℤ := fun j => 2*a j-z j-1
 
+@[expose]
 def kuhnReflectedPermutation (π : Equiv.Perm (Fin d)) : Equiv.Perm (Fin d) :=
   Fin.revPerm.trans π
 
 theorem kuhnVertexIndex_reflection (a z : Fin d → ℤ) (π : Equiv.Perm (Fin d))
-    (k : Fin (d+1)) (j : Fin d) :
+    (k : Fin (d + 1)) (j : Fin d) :
     kuhnVertexIndex (kuhnReflectedOrigin a z) (kuhnReflectedPermutation π) k.rev j=
       2*a j-kuhnVertexIndex z π k j := by
   have he : ((kuhnReflectedPermutation π).symm j).val < k.rev.val ↔
@@ -31,10 +34,11 @@ theorem kuhnVertexIndex_reflection (a z : Fin d → ℤ) (π : Equiv.Perm (Fin d
   split_ifs <;> omega
 
 theorem cartesianKuhnSimplex_reflection_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (a z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d+1)) :
+    (a z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d + 1)) :
     AffineEquiv.pointReflection ℝ (cartesianGridPoint o δ a)
       ((cartesianKuhnSimplex o δ hδ z π).points k)=
-      (cartesianKuhnSimplex o δ hδ (kuhnReflectedOrigin a z) (kuhnReflectedPermutation π)).points k.rev := by
+      (cartesianKuhnSimplex o δ hδ (kuhnReflectedOrigin a z)
+        (kuhnReflectedPermutation π)).points k.rev := by
   rw [cartesianKuhnSimplex_points_eq_gridPoint,cartesianKuhnSimplex_points_eq_gridPoint,
     AffineEquiv.pointReflection_apply]
   apply PiLp.ext
@@ -56,7 +60,7 @@ theorem cartesianKuhnSimplex_reflection_cell (o δ : Fin d → ℝ) (hδ : ∀ j
 
 theorem cartesianKuhn_incident_finite_index (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (z : Fin d → ℤ) (π : Equiv.Perm (Fin d))
     (hvertex : cartesianGridPoint o δ a ∈ Set.range (cartesianKuhnSimplex o δ hδ z π).points) :
     ∃ i : CartesianCellIndex N, cartesianCellLatticeIndex N i=(z,π) := by
@@ -87,7 +91,7 @@ theorem cartesianKuhn_incident_finite_index (o δ : Fin d → ℝ) (hδ : ∀ j,
 
 theorem cartesianFiniteSimplex_of_latticeIndex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (i : CartesianCellIndex N) (z : Fin d → ℤ) (π : Equiv.Perm (Fin d))
-    (he : cartesianCellLatticeIndex N i=(z,π)) :
+    (he : cartesianCellLatticeIndex N i = (z, π)) :
     cartesianFiniteSimplex o δ hδ N i=cartesianKuhnSimplex o δ hδ z π := by
   change cartesianKuhnSimplex o δ hδ (cartesianCellLatticeIndex N i).1
     (cartesianCellLatticeIndex N i).2=_
@@ -95,7 +99,7 @@ theorem cartesianFiniteSimplex_of_latticeIndex (o δ : Fin d → ℝ) (hδ : ∀
 
 theorem cartesianFiniteSimplex_reflected_incident (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (i : CartesianCellIndex N)
     (hv : cartesianGridPoint o δ a ∈ Set.range (cartesianFiniteSimplex o δ hδ N i).points) :
     ∃ j : CartesianCellIndex N, ∀ k : Fin (d+1),

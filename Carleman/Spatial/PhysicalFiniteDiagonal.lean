@@ -6,12 +6,13 @@ public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.Linear
 
 /-! Continuous diagonal families on the actual finite physical Hilbert space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman.PhysicalFiniteSpace
 variable {ι : Type*} [Fintype ι] {mass : ℝ} {hmass : 0 < mass}
 
-def multiplierFamily : (ι → ℝ) →L[ℝ]
+@[expose] def multiplierFamily : (ι → ℝ) →L[ℝ]
     (PhysicalFiniteSpace ι mass hmass →L[ℝ] PhysicalFiniteSpace ι mass hmass) :=
   LinearMap.toContinuousLinearMap {
     toFun := multiplier

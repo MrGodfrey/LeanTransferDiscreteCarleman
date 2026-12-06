@@ -7,7 +7,8 @@ public import Carleman.Continuous.BochnerNormAlgebra
 
 /-! Uniform L² bounds for the actual localized Laplacian. The constant is
 chosen from the fixed smooth cutoff before the kernel and the weak solution. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution BigOperators ContDiff
 namespace Carleman
@@ -20,11 +21,14 @@ theorem SpatialTest.exists_laplacian_multiplier_bound (η : SpatialTest S) :
   obtain ⟨A,hA⟩ := η.compact.exists_bound_of_continuous η.smooth.continuous
   have hg (i : Fin d) : ∃ B : ℝ, 0 ≤ B ∧ ∀ x,
       |fderiv ℝ η.value x (EuclideanSpace.basisFun (Fin d) ℝ i)| ≤ B := by
-    obtain ⟨B,hB⟩ := (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).compact.exists_bound_of_continuous
+    obtain ⟨B,hB⟩ :=
+      (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).compact.exists_bound_of_continuous
       (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).smooth.continuous
     exact ⟨max 0 B,le_max_left _ _,fun x => (hB x).trans (le_max_right _ _)⟩
   choose B hB hg using hg
-  obtain ⟨D,hD⟩ := η.compact.exists_bound_of_continuousOn (spatialLaplacian_smooth η.smooth).continuous.continuousOn
+  obtain ⟨D,hD⟩ :=
+    η.compact.exists_bound_of_continuousOn (spatialLaplacian_smooth
+        η.smooth).continuous.continuousOn
   have hsum : 0 ≤ ∑ i : Fin d, B i := Finset.sum_nonneg fun i _ => hB i
   refine ⟨max 0 A + (∑ i : Fin d, B i) + max 0 D,by positivity,?_⟩
   intro x
@@ -42,7 +46,6 @@ theorem SpatialTest.exists_laplacian_multiplier_bound (η : SpatialTest S) :
     · rw [η.laplacian_eq_zero_of_notMem_tsupport hx,abs_zero]
       positivity
 
-set_option maxHeartbeats 800000 in
 theorem IsWeakNegativeLaplacian.cutoff_laplacian_bound (hS : MeasurableSet S)
     {u : WeakSobolevJet d 1 (volume.restrict S) S} {f : Lp ℝ 2 (volume.restrict S)}
     (h : IsWeakNegativeLaplacian u f) (η : SpatialTest S)
@@ -88,20 +91,24 @@ theorem IsWeakNegativeLaplacian.cutoff_laplacian_bound (hS : MeasurableSet S)
   have hGn (i : Fin d) : bochnerL2Norm (volume.restrict S) (G i) ≤
       M*‖derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)‖ :=
     (bochnerL2Norm_mul_le_of_ae_bound
-      (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).smooth.continuous.aestronglyMeasurable
-      (hc _).1 hM (Filter.Eventually.of_forall (hgrad i))).trans (mul_le_mul_of_nonneg_left (hc _).2 hM)
+      (η.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ
+          i)).smooth.continuous.aestronglyMeasurable
+      (hc _).1 hM (Filter.Eventually.of_forall (hgrad i))).trans (mul_le_mul_of_nonneg_left
+          (hc _).2 hM)
   have hBn : bochnerL2Norm (volume.restrict S) B ≤
       M*(∑ i : Fin d, ‖derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)‖) := by
     exact (bochnerL2Norm_finsetSum Finset.univ G (fun i _ => hG i)).trans
       (by simpa only [Finset.mul_sum] using Finset.sum_le_sum (fun i _ => hGn i))
   have hDn : bochnerL2Norm (volume.restrict S) D ≤ M*‖WeakSobolevJet.value u‖ :=
-    (bochnerL2Norm_mul_le_of_ae_bound (spatialLaplacian_smooth η.smooth).continuous.aestronglyMeasurable
+    (bochnerL2Norm_mul_le_of_ae_bound (spatialLaplacian_smooth
+        η.smooth).continuous.aestronglyMeasurable
       (hc _).1 hM (Filter.Eventually.of_forall hlap)).trans (mul_le_mul_of_nonneg_left (hc _).2 hM)
   have he : φ.laplacianLp =ᵐ[volume.restrict S] (fun x => -A x+2*B x+D x) := by
     filter_upwards [φ.laplacianLp_ae] with x hx
     rw [hx]
     change spatialLaplacian (fun y => η.value y*conv (WeakSobolevJet.value u) y) x =
-      -(η.value x*conv f x) + 2*(∑ i : Fin d, (fderiv ℝ η.value x (EuclideanSpace.basisFun (Fin d) ℝ i))*
+      -(η.value x*conv f x) +
+        2*(∑ i : Fin d, (fderiv ℝ η.value x (EuclideanSpace.basisFun (Fin d) ℝ i))*
         conv (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)) x) +
       spatialLaplacian η.value x*conv (WeakSobolevJet.value u) x
     rw [← neg_mul]
@@ -126,7 +133,8 @@ theorem exists_uniform_cutoff_H2 (hS : IsOpen S) (η : SpatialTest S) :
       ∀ (κ : SpatialTest (univ : Set (SpatialCoordinates d))),
       (∀ x, 0 ≤ κ.value x) → (∫ x, κ.value x = 1) →
       (∀ x ∈ tsupport η.value, ∀ y ∈ tsupport κ.value, x-y ∈ S) →
-      let φ := η.mulSmooth (κ.smooth_convolution (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u)));
+      let φ := η.mulSmooth (κ.smooth_convolution (zeroExtendLp hS.measurableSet
+          (WeakSobolevJet.value u)));
       ∃ v : WeakSobolevJet d 2 (volume.restrict S) S,
         WeakSobolevJet.truncate (by decide : 1 ≤ 2) v = φ.sobolevJet ∧
         negativeLaplacian v = -φ.laplacianLp ∧

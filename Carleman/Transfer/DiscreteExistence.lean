@@ -6,12 +6,14 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 /-! Existence for every load in the fully discrete auxiliary scheme. The
 finite-dimensional argument applies to the entire cyclic state space and
 uses the already proved uniqueness with the genuine mass G=JR. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Reconstruction
 variable {H X : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   {V : Submodule ℝ H} (r : Reconstruction V X) (g : TimeGrid)
 
+@[expose]
 def auxiliaryEuler (s : Orientation) (A : X →ₗ[ℝ] X) (μ : g.Sequence ℝ) :
     g.Sequence X →ₗ[ℝ] g.Sequence X where
   toFun z := s.difference g z + r.shiftedSpatial g A μ z

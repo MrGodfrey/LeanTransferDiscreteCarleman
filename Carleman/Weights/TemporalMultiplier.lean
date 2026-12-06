@@ -5,12 +5,14 @@ public import Carleman.Continuous.WeakTimeProduct
 
 /-! Actual allowed-weight operators: genuine operator-norm time derivatives,
 absolute continuity, periodic endpoints and the original logarithmic action. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
   {ν : Measure Ω} (ρ : SpatialProfile ν)
 
+@[expose]
 def weightCLM (w : TimeWeight) (τ t : ℝ) : Lp E 2 ν →L[ℝ] Lp E 2 ν :=
   Real.exp (τ*Real.log (w.q t)) • ρ.expCLM (w.q t)
 
@@ -22,6 +24,7 @@ theorem weightCLM_apply (w : TimeWeight) (τ t : ℝ) (u : Lp E 2 ν) :
 
 variable {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
 
+@[expose]
 def weightDerivativeCLM (τ t : ℝ) : Lp E 2 ν →L[ℝ] Lp E 2 ν :=
   (τ*(h.derivative t/w.q t)) • ρ.weightCLM w τ t +
     h.derivative t • (ρ.valueMultiplier.continuousLinearMap.comp (ρ.weightCLM w τ t))
@@ -62,7 +65,8 @@ theorem weightDerivativeCLM_norm_le (τ : ℝ) {t : ℝ} (ht : t ∈ Icc 0 g.per
     _ ≤ β*(|τ|+ρ.bound)*w.max^2 *
         ((max 1 (w.max^τ)*Real.exp (ρ.bound*w.max))*‖u‖) := by
       apply mul_le_mul
-      · exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (w.nonneg t) (w.upper t) 2) (by positivity)
+      · exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (w.nonneg t) (w.upper t) 2)
+          (by positivity)
       · exact ρ.seminorm_global_le w τ t u
       · exact norm_nonneg _
       · positivity
@@ -75,7 +79,7 @@ theorem weightCLM_absolutelyContinuous (τ : ℝ) :
   let C : ℝ := β*(|τ|+ρ.bound)*w.max^2 * (max 1 (w.max^τ)*Real.exp (ρ.bound*w.max))
   have hC : 0 ≤ C := by dsimp [C]; positivity [h.beta_pos, ρ.bound_nonneg]
   have hl : LipschitzOnWith ⟨C,hC⟩ (ρ.weightCLM (E := E) w τ) (Icc 0 g.period) := by
-    apply (convex_Icc (0 : ℝ) g.period).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+    apply (convex_Icc (0 : ℝ) g.period).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
       (f' := ρ.weightDerivativeCLM (E := E) h τ)
     · exact fun t ht => ρ.hasDerivWithinAt_weightCLM h τ ht
     · intro t ht

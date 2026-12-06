@@ -3,19 +3,22 @@ module
 public import Carleman.Spatial.FirstGradientAssembly
 
 /-! Assemble a genuine H1 jet from all actual scalar weak gradient components. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def firstComponentFields (u : Lp ℝ 2 ν) (g : Fin d → Lp ℝ 2 ν) : JetFields d 1 ν :=
   Fin.cases ((OperatorMultiplier.const scalarZeroFiber).map u) (fun j => by
     have hj : j=0 := Fin.eq_zero j
     subst j
     exact firstGradientAssembly g)
 
+@[expose]
 def firstComponentJet (u : Lp ℝ 2 ν) (g : Fin d → Lp ℝ 2 ν)
     (hg : ∀ i, IsWeakSpatialDerivative ν S (EuclideanSpace.basisFun (Fin d) ℝ i) u (g i)) :
     WeakSobolevJet d 1 ν S := by
@@ -36,8 +39,10 @@ theorem firstComponentJet_value (u : Lp ℝ 2 ν) (g : Fin d → Lp ℝ 2 ν)
     WeakSobolevJet.value (firstComponentJet u g hg)=u := scalarZeroFiber_component u Sym.nil
 
 theorem firstComponentJet_gradient (u : Lp ℝ 2 ν) (g : Fin d → Lp ℝ 2 ν)
-    (hg : ∀ i, IsWeakSpatialDerivative ν S (EuclideanSpace.basisFun (Fin d) ℝ i) u (g i)) (i : Fin d) :
-    derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 (firstComponentJet u g hg))=g i :=
+    (hg : ∀ i, IsWeakSpatialDerivative ν S (EuclideanSpace.basisFun (Fin d) ℝ i) u (g i))
+      (i : Fin d) :
+    derivativeComponent (Sym.cons i Sym.nil)
+      (WeakSobolevJet.field 1 (firstComponentJet u g hg))=g i :=
   firstGradientAssembly_component g i
 
 omit [IsFiniteMeasureOnCompacts ν] in

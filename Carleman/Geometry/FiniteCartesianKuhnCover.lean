@@ -5,7 +5,8 @@ public import Carleman.Geometry.KuhnVertexStars
 
 /-! The finite Kuhn family on an actual rectangular grid covers the whole
 open box. Its grid and permutation indices are concrete and injective. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -13,7 +14,7 @@ variable {d : ℕ}
 
 abbrev CartesianCellIndex (N : Fin d → ℕ) := (∀ j, Fin (N j)) × Equiv.Perm (Fin d)
 
-def cartesianCellLatticeIndex (N : Fin d → ℕ) (i : CartesianCellIndex N) :
+@[expose] def cartesianCellLatticeIndex (N : Fin d → ℕ) (i : CartesianCellIndex N) :
     (Fin d → ℤ) × Equiv.Perm (Fin d) := ((fun j => (i.1 j).val),i.2)
 
 theorem cartesianCellLatticeIndex_injective (N : Fin d → ℕ) :
@@ -31,7 +32,7 @@ theorem cartesianCellIndex_card (N : Fin d → ℕ) :
     Fintype.card (CartesianCellIndex N)=(∏ j, N j)*d.factorial := by
   simp [CartesianCellIndex,Fintype.card_perm]
 
-def cartesianFiniteSimplex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
+@[expose] def cartesianFiniteSimplex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (i : CartesianCellIndex N) : Affine.Simplex ℝ (SpatialCoordinates d) d :=
   cartesianKuhnSimplex o δ hδ (cartesianCellLatticeIndex N i).1 i.2
 
@@ -59,7 +60,8 @@ theorem cartesianFiniteSimplex_cover (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ
 theorem cartesianFiniteSimplex_ae_cover (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) :
     ∀ᵐ x ∂volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)),
-      ∃ i : CartesianCellIndex N, x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points := by
+      ∃ i : CartesianCellIndex N,
+        x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points := by
   filter_upwards [ae_restrict_mem (openCoordinateBox_isOpen _ _).measurableSet] with x hx
   exact mem_iUnion.mp (cartesianFiniteSimplex_cover o δ hδ N hx)
 

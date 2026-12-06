@@ -7,8 +7,8 @@ public import Carleman.Section4.TestData
 
 /-! The same original Cartesian diagonal test supplies the full WeightedTest
 interface, with constants fixed before every grid, period and allowed weight. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -27,7 +27,8 @@ theorem cartesian_weightedTest_interface
       (ae_restrict_mem hS.measurableSet) (dirichletSubspace_sobolev S)
       (hdom ▸ cartesianReconstruction o δ hδ N) g (ρ.scaled η) w τ Ctime Csuper h,
       T.op=(fun t => (cartesianPhysicalTest o δ hδ N ρ.value w τ η t).toLinearMap) ∧
-      T.derivative=(fun t => (cartesianPhysicalTestDerivative o δ hδ N ρ.value H τ η t).toLinearMap) := by
+      T.derivative=(fun t => (cartesianPhysicalTestDerivative o δ hδ N ρ.value H τ η t).toLinearMap)
+        := by
   obtain ⟨ε,hε,Csuper,hCs,hsuper⟩ :=
     allowed_weight_cartesian_test_superapproximation hS hc hcompact ρ hρ κ hκ
   obtain ⟨Ctime,hCt,htime⟩ := allowed_weight_cartesian_test_time hS hc hcompact ρ
@@ -43,8 +44,10 @@ theorem cartesian_weightedTest_interface
   let T : Section4.WeightedTest hS hν hV r g (ρ.scaled η) w τ Ctime Csuper h := {
     op := fun t => (cartesianPhysicalTest o δ hδ N ρ.value w τ η t).toLinearMap
     derivative := fun t => (cartesianPhysicalTestDerivative o δ hδ N ρ.value H τ η t).toLinearMap
-    endpoint := congrArg ContinuousLinearMap.toLinearMap (cartesianPhysicalTest_endpoint o δ hδ N ρ.value H τ η)
-    hasDeriv := fun z _ ht => cartesianPhysicalTest_pairing_hasDerivWithinAt o δ hδ N ρ.value H τ η ht z
+    endpoint := congrArg ContinuousLinearMap.toLinearMap
+        (cartesianPhysicalTest_endpoint o δ hδ N ρ.value H τ η)
+    hasDeriv := fun z _ ht => cartesianPhysicalTest_pairing_hasDerivWithinAt o δ hδ N ρ.value H τ η
+        ht z
     symmetric := fun t _ v z => cartesianPhysicalTest_symmetric o δ hδ N ρ.value w τ η t v z
     nonneg := fun t _ z => cartesianPhysicalTest_nonneg o δ hδ N ρ.value w τ η t z
     time_bound := by

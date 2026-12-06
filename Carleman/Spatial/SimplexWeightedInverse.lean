@@ -5,7 +5,8 @@ public import Carleman.Spatial.MultiplierAlgebra
 
 /-! Uniform local weighted inverse estimates on every physical simplex.
 Weight comparability is explicit and all fields are actual L² classes. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 
@@ -70,7 +71,7 @@ theorem simplex_local_weighted_inverse (n : ℕ) (κ W : ℝ) (hκ : 0 < κ) (hW
   exact hbound U a r h hr hh hball hshape w s hs hw c
 
 theorem simplexNodalLp_weighted_sq {n : ℕ} (U : Affine.Simplex ℝ (SpatialCoordinates n) n)
-    (w : BoundedMultiplier (volume.restrict (simplicialCell U.points))) (c : Fin (n+1) → ℝ) :
+    (w : BoundedMultiplier (volume.restrict (simplicialCell U.points))) (c : Fin (n + 1) → ℝ) :
     (w.seminorm (simplexNodalLp U c))^2 =
       ∫ x in simplicialCell U.points, |w.value x|^2*‖simplexNodalInterpolant U c x‖^2 := by
   rw [w.seminorm_sq_integral]
@@ -79,7 +80,7 @@ theorem simplexNodalLp_weighted_sq {n : ℕ} (U : Affine.Simplex ℝ (SpatialCoo
   rw [hx]
 
 theorem simplexNodalGradientLp_weighted_sq {n : ℕ} (U : Affine.Simplex ℝ (SpatialCoordinates n) n)
-    (w : BoundedMultiplier (volume.restrict (simplicialCell U.points))) (c : Fin (n+1) → ℝ) :
+    (w : BoundedMultiplier (volume.restrict (simplicialCell U.points))) (c : Fin (n + 1) → ℝ) :
     (w.seminorm (simplexNodalGradientLp U c))^2 =
       ∫ x in simplicialCell U.points,
         |w.value x|^2*‖derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant U c) x)‖^2 := by

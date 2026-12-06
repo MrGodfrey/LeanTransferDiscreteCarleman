@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.CartesianKuhnMassAssembly
 
 /-! Exact assembly of the original weighted diagonal nodal mass. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman

@@ -6,7 +6,8 @@ public import Carleman.Continuous.FrozenContinuousGraph
 /-! The first genuine time-discretization error estimate. The continuous and
 Euler solutions are both constructed for every load. The estimate is unweighted
 and therefore an auxiliary result, not the full weighted Theorem 3.5. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -64,13 +65,17 @@ theorem temporal_l2_error_uniform (m : ℕ) (hm : 0 < m) (β : ℝ) (hβ : 0 < �
     have hdelt : ‖Δ‖ ≤ 3*g.dt*g.l2Norm f := by
       exact hdef.trans (by nlinarith [mul_le_mul_of_nonneg_left hD g.dt_pos.le])
     have hsq : ‖e‖^2 ≤ (12*g.dt*g.l2Norm f)*‖e‖ :=
-      hcs.trans (by nlinarith [mul_le_mul hdelt hd (norm_nonneg _) (by positivity [g.dt_pos,g.l2Norm_nonneg f])])
+      hcs.trans (by
+        have hdt := g.dt_pos
+        have hnorm := g.l2Norm_nonneg f
+        nlinarith [mul_le_mul hdelt hd (norm_nonneg _) (by positivity)])
     change ‖e‖ ≤ _
     by_cases he0 : ‖e‖ = 0
     · rw [he0]
       positivity [g.dt_pos,g.l2Norm_nonneg f]
     · rw [pow_two] at hsq
-      exact (mul_le_mul_iff_right₀ (lt_of_le_of_ne (norm_nonneg e) (Ne.symm he0))).mp (by simpa only [mul_comm] using hsq)
+      exact (mul_le_mul_iff_right₀ (lt_of_le_of_ne (norm_nonneg e) (Ne.symm he0))).mp (by
+        simpa only [mul_comm] using hsq)
   · intro q hq
     have hn : ∀ᵐ t ∂g.timeMeasure, 0 ≤ (s.frozenMultiplier g μ).value t := by
       apply Filter.Eventually.of_forall

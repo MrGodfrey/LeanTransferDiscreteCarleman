@@ -5,7 +5,8 @@ public import Carleman.Weights.CellBounds
 
 /-! Discharge the cyclic increment bound for the actual manuscript shift.
 Both orientations use the same constant and no qmax-dependent graph constant. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 namespace TimeWeightRegularity
@@ -13,7 +14,7 @@ variable {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w 
 include h
 
 theorem shift_node_decrement (L : ℝ) (hL : 0 ≤ L) (k : ℕ) (hk : 1 ≤ k)
-    (hm : β*g.dt*w.max^2 ≤ 1/2) (i : g.Index) :
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) (i : g.Index) :
     |(L*w.nodes g (g.prev i))^k - (L*w.nodes g i)^k| ≤
       (2*(k:ℝ)*2^(k-1)*β) * L^k * g.dt * w.nodes g i^(k+1) := by
   let j := g.prev i
@@ -23,10 +24,11 @@ theorem shift_node_decrement (L : ℝ) (hL : 0 ≤ L) (k : ℕ) (hk : 1 ≤ k)
     rw [abs_sub_comm, g.cellTime_succ_sub, abs_of_pos g.dt_pos]
   have he := h.shift_difference L hL k hk ht hs hd hm
   rw [g.next_node_value w.q h.endpoint j] at he
-  simpa only [j, TimeGrid.next_prev, TimeWeight.nodes, TimeGrid.cellTime, TimeGrid.nodeTime] using he
+  simpa only [j, TimeGrid.next_prev, TimeWeight.nodes, TimeGrid.cellTime,
+    TimeGrid.nodeTime] using he
 
 theorem shift_oriented_increment (s : Orientation) (L : ℝ) (hL : 0 ≤ L)
-    (k : ℕ) (hk : 1 ≤ k) (hm : β*g.dt*w.max^2 ≤ 1/2) (i : g.Index) :
+    (k : ℕ) (hk : 1 ≤ k) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) (i : g.Index) :
     |(L*w.nodes g ((s.neighbor g).symm i))^k - (L*w.nodes g i)^k| ≤
       (2*(k:ℝ)*2^(k-1)*β) * L^k * g.dt * w.nodes g i^(k+1) := by
   cases s
@@ -36,8 +38,8 @@ theorem shift_oriented_increment (s : Orientation) (L : ℝ) (hL : 0 ≤ L)
 /-- The exact half-absorption needed by the graph estimate. -/
 theorem shift_increment_absorb (s : Orientation) (m : ℕ) (hm : 0 < m)
     (L : ℝ) (hL : 1 ≤ L)
-    (hlarge : 2*(2*(2*m:ℕ)*2^(2*m-1)*β) ≤ L^(2*m))
-    (hmesh : β*g.dt*w.max^2 ≤ 1/2) (i : g.Index) :
+    (hlarge : 2 * (2 * (2 * m : ℕ) * 2 ^ (2 * m - 1) * β) ≤ L ^ (2 * m))
+    (hmesh : β * g.dt * w.max ^ 2 ≤ 1 / 2) (i : g.Index) :
     (L*w.nodes g ((s.neighbor g).symm i))^(2*m) - (L*w.nodes g i)^(2*m) ≤
       g.dt/2 * ((L*w.nodes g i)^(2*m))^2 := by
   have hk : 1 ≤ 2*m := by omega
@@ -58,6 +60,7 @@ theorem shift_increment_absorb (s : Orientation) (m : ℕ) (hm : 0 < m)
 end TimeWeightRegularity
 
 /-- Explicit L threshold depends only on order and beta. -/
+@[expose]
 def eulerShiftThreshold (m : ℕ) (β : ℝ) : ℝ := max 1 (2*(2*(2*m:ℕ)*2^(2*m-1)*β))
 
 theorem eulerShiftThreshold_large {m : ℕ} (hm : 0 < m) {β L : ℝ}
@@ -76,21 +79,22 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 states, both orientations. Spatial interpolation/weighted conjugation remain. -/
 theorem euler_unweighted_graph {m : ℕ} (hm : 0 < m) {β L : ℝ}
     (hL : eulerShiftThreshold m β ≤ L) (g : TimeGrid) (w : TimeWeight)
-    (hw : TimeWeightRegularity w g β) (hmesh : g.dt*w.max^2 ≤ cellThreshold β 0 0)
+    (hw : TimeWeightRegularity w g β) (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β 0 0)
     (s : Orientation) (u : g.Sequence b.domain) :
     g.l2Norm (s.difference g (fun k => (u k : H))) +
       g.l2Norm (fun i => b.operator (u i)) +
       g.l2Norm (fun i => (L*w.nodes g i)^(2*m) • (u i : H)) ≤
       3 * g.l2Norm (b.eulerResidual g s (fun i => (L*w.nodes g i)^(2*m)) u) := by
   obtain ⟨hL1, hlarge⟩ := eulerShiftThreshold_large hm hL
-  exact b.euler_graph_norm g s _ (fun i => pow_nonneg (mul_nonneg (zero_le_one.trans hL1) (w.nonneg (g.nodeTime i))) _)
+  exact b.euler_graph_norm g s _ (fun i => pow_nonneg (mul_nonneg (zero_le_one.trans hL1) (w.nonneg
+      (g.nodeTime i))) _)
     (hw.shift_increment_absorb s m hm L hL1 hlarge (hw.mesh_bounds 0 0 le_rfl le_rfl hmesh).1) u
 
 /-- Actual unique solution and the bound in terms of the prescribed load,
 with all thresholds before T/grid/weight/orientation/load. -/
 theorem periodicEuler_wellposed [CompleteSpace V] {m : ℕ} (hm : 0 < m) {β L : ℝ}
     (hL : eulerShiftThreshold m β ≤ L) (g : TimeGrid) (w : TimeWeight)
-    (hw : TimeWeightRegularity w g β) (hmesh : g.dt*w.max^2 ≤ cellThreshold β 0 0)
+    (hw : TimeWeightRegularity w g β) (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β 0 0)
     (s : Orientation) (f : g.Sequence H) :
     ∃! u : g.Sequence b.domain,
       (∀ i, b.eulerResidual g s (fun i => (L*w.nodes g i)^(2*m)) u i = f i) ∧

@@ -17,7 +17,8 @@ Completeness and finite dimensionality are unnecessary for these finite sums.
 This is an auxiliary interface, not a Section 5 estimate.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman.TimeGrid
 
@@ -30,11 +31,11 @@ section Differences
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- The paper's `D₊`, using the cyclic predecessor. -/
-noncomputable def dPlus (u : g.Sequence E) : g.Sequence E :=
+@[expose] noncomputable def dPlus (u : g.Sequence E) : g.Sequence E :=
   fun i => g.dt⁻¹ • (u i - u (g.prev i))
 
 /-- The paper's `D₋`, with the sign of the negative continuous derivative. -/
-noncomputable def dMinus (u : g.Sequence E) : g.Sequence E :=
+@[expose] noncomputable def dMinus (u : g.Sequence E) : g.Sequence E :=
   fun i => g.dt⁻¹ • (u i - u (g.next i))
 
 theorem dPlus_apply (u : g.Sequence E) (i : g.Index) :
@@ -60,7 +61,7 @@ section InnerProduct
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The actual `ℓ²_{δt}(H)` pairing, including the time-step factor. -/
-noncomputable def pairing (u v : g.Sequence H) : ℝ :=
+@[expose] noncomputable def pairing (u v : g.Sequence H) : ℝ :=
   g.dt * ∑ i, inner ℝ (u i) (v i)
 
 theorem pairing_comm (u v : g.Sequence H) : g.pairing u v = g.pairing v u := by

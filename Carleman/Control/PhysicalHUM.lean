@@ -5,12 +5,14 @@ public import Carleman.Control.PenalizedHUM
 /-! The actual physical control obtained from relaxed observation.
 The observation estimate is an explicit hypothesis: this conditional bridge
 does not yet establish the original Theorem 7.2 or unconditional Theorem 7.3. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.Physical
 variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] {N : ℕ}
 
+@[expose]
 def controlVector (dt : ℝ) (u : Fin N → U) : PiLp 2 (fun _ : Fin N => U) :=
   WithLp.toLp 2 (fun i => Real.sqrt dt • u i)
 
@@ -19,7 +21,8 @@ theorem controlVector_norm (dt : ℝ) (hdt : 0 ≤ dt) (u : Fin N → U) :
   have he : ‖controlVector dt u‖^2 = dt*∑ i, ‖u i‖^2 := by
     rw [PiLp.norm_sq_eq_of_L2]
     change (∑ i : Fin N, ‖Real.sqrt dt • u i‖^2) = _
-    simp only [norm_smul,Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg dt),mul_pow,Real.sq_sqrt hdt]
+    simp only [norm_smul,Real.norm_eq_abs,abs_of_nonneg (Real.sqrt_nonneg dt),mul_pow,
+        Real.sq_sqrt hdt]
     exact (Finset.mul_sum ..).symm
   rw [controlNorm,← he,Real.sqrt_sq (norm_nonneg _)]
 
@@ -29,8 +32,8 @@ theorem controlVector_unscale (dt : ℝ) (hdt : 0 < dt) (v : PiLp 2 (fun _ : Fin
   change Real.sqrt dt • ((Real.sqrt dt)⁻¹ • v i) = v i
   rw [smul_smul,mul_inv_cancel₀ (ne_of_gt (Real.sqrt_pos.mpr hdt)),one_smul]
 
-variable [CompleteSpace U] (dt M : ℝ) (hdt : 0 ≤ dt) (hsmall : dt*M ≤ 1/2)
-  (L : Fin N → X →ₗ[ℝ] X) (hL : ∀ i x, -M*‖x‖^2 ≤ inner ℝ (L i x) x)
+variable [CompleteSpace U] (dt M : ℝ) (hdt : 0 ≤ dt) (hsmall : dt * M ≤ 1 / 2)
+  (L : Fin N → X →ₗ[ℝ] X) (hL : ∀ i x, -M * ‖x‖ ^ 2 ≤ inner ℝ (L i x) x)
   (B : U →L[ℝ] X)
 
 theorem control_observation_pairing (u : Fin N → U) (z : X) :
@@ -43,7 +46,7 @@ theorem control_observation_pairing (u : Fin N → U) (z : X) :
   exact (Finset.mul_sum ..).symm
 
 theorem terminal_representation (hSym : ∀ i, (L i).IsSymmetric)
-    (u : Fin N → U) (y : Fin (N+1) → X) (hy : Forward dt L (fun i => B (u i)) y) :
+    (u : Fin N → U) (y : Fin (N + 1) → X) (hy : Forward dt L (fun i => B (u i)) y) :
     y (Fin.last N) = (initialMap dt M hdt hsmall L hL).adjoint (y 0)+
       (observationMap dt M hdt hsmall L hL B).adjoint (controlVector dt u) := by
   apply ext_inner_right ℝ
@@ -61,8 +64,9 @@ theorem terminal_representation (hSym : ∀ i, (L i).IsSymmetric)
 include M hdt hsmall hL in
 theorem physical_hum_control (hpos : 0 < dt) (hSym : ∀ i, (L i).IsSymmetric)
     (ε C : ℝ) (hε : 0 < ε) (hC : 0 ≤ C)
-    (hobs : ∀ p : Fin (N+1) → X, Adjoint dt L p →
-      ‖p 0‖^2 ≤ C*(dt*(∑ i : Fin N, ‖B.adjoint (p i.castSucc)‖^2)+ε^2*‖p (Fin.last N)‖^2))
+    (hobs : ∀ p : Fin (N + 1) → X, Adjoint dt L p →
+      ‖p 0‖ ^ 2 ≤ C * (dt * (∑ i : Fin N,
+        ‖B.adjoint (p i.castSucc)‖ ^ 2) + ε ^ 2 * ‖p (Fin.last N)‖ ^ 2))
     (y0 : X) :
     ∃ u : Fin N → U, ∃ y : Fin (N+1) → X,
       y 0 = y0 ∧ Forward dt L (fun i => B (u i)) y ∧

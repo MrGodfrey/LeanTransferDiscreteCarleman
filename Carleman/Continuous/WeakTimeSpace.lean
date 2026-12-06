@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeakDerivativeUnique
 
 /-! The actual vector-valued weak time derivative is a closed relation on
 Bochner L² classes, with uniqueness. No pointwise derivative is postulated. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -22,7 +23,7 @@ theorem HasWeakTimeDerivative.congr_derivative {g : TimeGrid} {u du dv : ℝ →
   rw [ht]
 
 /-- All smooth compactly supported scalar tests and all H directions. -/
-def IsWeakTimeClass (g : TimeGrid) (u du : Lp H 2 g.timeMeasure) : Prop :=
+@[expose] def IsWeakTimeClass (g : TimeGrid) (u du : Lp H 2 g.timeMeasure) : Prop :=
   ∀ (φ : SpatialTest (Ioo 0 g.period)) (h : H),
     inner ℝ u (scalarTensor g.timeMeasure (φ.derivativeLp g.timeMeasure 1) h) =
       -inner ℝ du (scalarTensor g.timeMeasure (φ.toLp g.timeMeasure) h)
@@ -111,14 +112,16 @@ theorem unique (hu : IsWeakTimeClass g u du) (hv : IsWeakTimeClass g u dv) : du 
 end IsWeakTimeClass
 
 /-- The genuine distributional graph in the product of two Bochner spaces. -/
-def weakTimeSubmodule (g : TimeGrid) : Submodule ℝ (Lp H 2 g.timeMeasure × Lp H 2 g.timeMeasure) where
+@[expose] def weakTimeSubmodule (g : TimeGrid)
+    : Submodule ℝ (Lp H 2 g.timeMeasure × Lp H 2 g.timeMeasure) where
   carrier := {p | IsWeakTimeClass g p.1 p.2}
   zero_mem' := IsWeakTimeClass.zero
   add_mem' := fun hu hv => hu.add hv
   smul_mem' := fun c _ hu => hu.smul c
 
 theorem weakTimeSubmodule_isClosed (g : TimeGrid) :
-    IsClosed (weakTimeSubmodule (H := H) g : Set (Lp H 2 g.timeMeasure × Lp H 2 g.timeMeasure)) := by
+    IsClosed (weakTimeSubmodule (H :=
+      H) g : Set (Lp H 2 g.timeMeasure × Lp H 2 g.timeMeasure)) := by
   change IsClosed {p : Lp H 2 g.timeMeasure × Lp H 2 g.timeMeasure |
     ∀ (φ : SpatialTest (Ioo 0 g.period)) (h : H),
       inner ℝ p.1 (scalarTensor g.timeMeasure (φ.derivativeLp g.timeMeasure 1) h) =

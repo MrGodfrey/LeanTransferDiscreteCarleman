@@ -5,12 +5,12 @@ public import Carleman.Spatial.NodalMultiplierUniqueness
 
 /-! The full weak residual estimates for the prescribed actual nodal data.
 The interpolation operator is identified, not left as an existential test. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-set_option maxHeartbeats 800000 in
 theorem allowed_prescribed_nodal_weak_norms
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))

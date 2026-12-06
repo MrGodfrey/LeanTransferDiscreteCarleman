@@ -5,7 +5,8 @@ public import Carleman.Spatial.PhysicalBoxBoundaryCorrection
 
 /-! Uniform h² affine approximation of every original weak H² state on the
 physical box. The convex-domain mean construction is applied on that box. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -13,8 +14,8 @@ variable {d : ℕ}
 theorem physicalBox_diameter_bound (a ℓ : Fin d → ℝ) (hℓ : ∀ i, 0 < ℓ i)
     (L : ℝ) (hL : 0 ≤ L) (hupper : ∀ i, ℓ i ≤ L)
     (x y : SpatialCoordinates d)
-    (hx : x ∈ openCoordinateBox a (fun i => a i+ℓ i))
-    (hy : y ∈ openCoordinateBox a (fun i => a i+ℓ i)) : dist x y ≤ (d:ℝ)*L := by
+    (hx : x ∈ openCoordinateBox a (fun i => a i + ℓ i))
+    (hy : y ∈ openCoordinateBox a (fun i => a i + ℓ i)) : dist x y ≤ (d:ℝ)*L := by
   let Φ := physicalBoxChart a ℓ hℓ
   have hx' : Φ.symm x ∈ openCoordinateBox (fun _ => 0) (fun _ => 1) := by
     rw [← physicalBoxChart_preimage_open a ℓ hℓ]

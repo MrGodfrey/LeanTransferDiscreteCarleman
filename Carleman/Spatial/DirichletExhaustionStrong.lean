@@ -3,9 +3,8 @@ public import Carleman.Spatial.DirichletSubdomainSolve
 public import Carleman.Spatial.SpatialTestExhaustion
 public import Carleman.Spatial.FiniteHalfspaceRegularity
 /-! Strong H¹ convergence of actual inner-domain Poisson solves to the same original solution. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
@@ -14,7 +13,8 @@ variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
 theorem WeakSobolevJet.extendDirichlet_pairing_extend (hT : IsOpen T) (hTS : T⊆S)
     (u v : WeakSobolevJet d 1 (volume.restrict T) T)
     (hu : u∈dirichletJetSpace T) (hv : v∈dirichletJetSpace T) :
-    weakGradientPairing (WeakSobolevJet.extendDirichlet S hT u hu) (WeakSobolevJet.extendDirichlet S hT v hv)=weakGradientPairing u v := by
+    weakGradientPairing (WeakSobolevJet.extendDirichlet S hT u hu)
+      (WeakSobolevJet.extendDirichlet S hT v hv)=weakGradientPairing u v := by
   rw [weakGradientPairing_apply,weakGradientPairing_apply]
   change inner ℝ (subdomainZeroExtend S hT.measurableSet (WeakSobolevJet.field 1 u))
     (subdomainZeroExtend S hT.measurableSet (WeakSobolevJet.field 1 v))=_
@@ -35,14 +35,17 @@ theorem IsWeakNegativeLaplacian.subdomain_orthogonal (hS : IsOpen S) (hT : IsOpe
       inner ℝ (subdomainLp hTS f) (WeakSobolevJet.value w) := by
     rw [WeakSobolevJet.extendDirichlet_value]
     calc
-      _ = inner ℝ (subdomainZeroExtend S hT.measurableSet (WeakSobolevJet.value w)) f := real_inner_comm _ _
+      _ = inner ℝ (subdomainZeroExtend S hT.measurableSet (WeakSobolevJet.value w)) f :=
+        real_inner_comm _ _
       _ = _ := (subdomainZeroExtend_inner hT.measurableSet hTS (WeakSobolevJet.value w) f).trans
         (real_inner_comm _ _)
-  change inner ℝ (WeakSobolevJet.field 1 u-WeakSobolevJet.field 1 (WeakSobolevJet.extendDirichlet S hT v hv))
+  change inner ℝ (WeakSobolevJet.field 1 u-WeakSobolevJet.field 1
+      (WeakSobolevJet.extendDirichlet S hT v hv))
     (WeakSobolevJet.field 1 (WeakSobolevJet.extendDirichlet S hT w hw))=0
   rw [inner_sub_left]
   change weakGradientPairing u (WeakSobolevJet.extendDirichlet S hT w hw)-
-    weakGradientPairing (WeakSobolevJet.extendDirichlet S hT v hv) (WeakSobolevJet.extendDirichlet S hT w hw)=0
+    weakGradientPairing (WeakSobolevJet.extendDirichlet S hT v hv)
+      (WeakSobolevJet.extendDirichlet S hT w hw)=0
   rw [h1,WeakSobolevJet.extendDirichlet_pairing_extend hT hTS,h2,hload,sub_self]
 
 theorem dirichlet_subdomain_gradient_best_test (hS : IsOpen S) (hT : IsOpen T) (hTS : T⊆S)
@@ -54,15 +57,18 @@ theorem dirichlet_subdomain_gradient_best_test (hS : IsOpen S) (hT : IsOpen T) (
     ‖WeakSobolevJet.field 1 (u-WeakSobolevJet.extendDirichlet S hT v hv)‖≤
       ‖WeakSobolevJet.field 1 (u-φ.sobolevJet)‖ := by
   let ψ : SpatialTest T := ⟨φ.value,φ.smooth,φ.compact,hφ⟩
-  have heψ : WeakSobolevJet.extendDirichlet S hT ψ.sobolevJet (test_mem_dirichletJetSpace T ψ)=φ.sobolevJet := by
+  have heψ : WeakSobolevJet.extendDirichlet S hT ψ.sobolevJet
+      (test_mem_dirichletJetSpace T ψ)=φ.sobolevJet := by
     rw [WeakSobolevJet.extendDirichlet_test hS hT hTS]
   have ho := IsWeakNegativeLaplacian.subdomain_orthogonal hS hT hTS u f huf v hv hvf v hv
-  have hp := IsWeakNegativeLaplacian.subdomain_orthogonal hS hT hTS u f huf v hv hvf ψ.sobolevJet (test_mem_dirichletJetSpace T ψ)
+  have hp := IsWeakNegativeLaplacian.subdomain_orthogonal hS hT hTS u f huf v hv hvf ψ.sobolevJet
+      (test_mem_dirichletJetSpace T ψ)
   rw [heψ] at hp
   let e := WeakSobolevJet.field 1 (u-WeakSobolevJet.extendDirichlet S hT v hv)
   have hid : ‖e‖^2=inner ℝ e (WeakSobolevJet.field 1 (u-φ.sobolevJet)) := by
     rw [← real_inner_self_eq_norm_sq]
-    change inner ℝ e (WeakSobolevJet.field 1 u-WeakSobolevJet.field 1 (WeakSobolevJet.extendDirichlet S hT v hv))=
+    change inner ℝ e (WeakSobolevJet.field 1 u-WeakSobolevJet.field 1
+        (WeakSobolevJet.extendDirichlet S hT v hv))=
       inner ℝ e (WeakSobolevJet.field 1 u-WeakSobolevJet.field 1 φ.sobolevJet)
     rw [inner_sub_right,inner_sub_right,ho,hp]
   have hc := real_inner_le_norm e (WeakSobolevJet.field 1 (u-φ.sobolevJet))
@@ -72,7 +78,7 @@ theorem dirichlet_subdomain_gradient_best_test (hS : IsOpen S) (hT : IsOpen T) (
   nlinarith
 
 theorem dirichlet_subdomain_norm_best_test (hS : IsOpen S) (hT : IsOpen T) (hTS : T⊆S)
-    (i : Fin d) {R : ℝ} (hR0 : 0≤R) (hR : ∀ x∈S, |x i|≤R)
+    (i : Fin d) {R : ℝ} (hR0 : 0 ≤ R) (hR : ∀ x∈S, |x i|≤R)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u∈dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) (huf : IsWeakNegativeLaplacian u f)
     (v : WeakSobolevJet d 1 (volume.restrict T) T) (hv : v∈dirichletJetSpace T)

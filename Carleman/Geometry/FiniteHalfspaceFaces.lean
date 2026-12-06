@@ -3,7 +3,8 @@ module
 public import Carleman.Geometry.FiniteHalfspaceCharts
 
 /-! Actual flat faces of a finite strict halfspace intersection. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Metric
 open scoped Topology
 namespace Carleman
@@ -41,12 +42,14 @@ theorem finite_halfspace_closure_iff (ℓ : ι → E →L[ℝ] ℝ) (b : ι → 
       (isClosed_le continuous_const (ℓ i).continuous) hy
   · exact finite_halfspace_mem_closure ℓ b c hc y
 
-theorem finite_halfspace_face_neighborhood (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ)
+omit [Fintype ι] in
+theorem finite_halfspace_face_neighborhood [Finite ι] (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ)
     (c : E) (hc : ∀ i, b i < ℓ i c) (j : ι) (x : E)
-    (hj : ℓ j x=b j) (hother : ∀ i, i ≠ j → b i < ℓ i x) :
+    (hj : ℓ j x = b j) (hother : ∀ i, i ≠ j → b i < ℓ i x) :
     ∃ r : ℝ, 0 < r ∧ ∀ y, ‖y-x‖ < r → ℓ j (y-x)=0 →
       y ∈ frontier {z | ∀ i, b i < ℓ i z} := by
   classical
+  let := Fintype.ofFinite ι
   let U : Set E := {y | ∀ i, i ≠ j → b i < ℓ i y}
   have hU : IsOpen U := by
     have he : U=⋂ i, {y | i ≠ j → b i < ℓ i y} := by ext y; simp [U]
@@ -76,8 +79,8 @@ theorem finite_halfspace_face_neighborhood (ℓ : ι → E →L[ℝ] ℝ) (b : �
 
 omit [Fintype ι] in
 theorem finite_halfspace_face_mem_closure (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ)
-    (j : ι) (w : E) (hw : ℓ j w=b j) (hwi : ∀ i, i ≠ j → b i < ℓ i w)
-    (x : E) (hx : ℓ j x=b j) (hxi : ∀ i, b i ≤ ℓ i x) :
+    (j : ι) (w : E) (hw : ℓ j w = b j) (hwi : ∀ i, i ≠ j → b i < ℓ i w)
+    (x : E) (hx : ℓ j x = b j) (hxi : ∀ i, b i ≤ ℓ i x) :
     x ∈ closure {y | ℓ j y=b j ∧ ∀ i, i ≠ j → b i < ℓ i y} := by
   let f : ℝ → E := fun t => (1-t) • x+t • w
   have hf : Continuous f :=

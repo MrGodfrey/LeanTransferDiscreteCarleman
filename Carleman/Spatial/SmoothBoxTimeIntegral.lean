@@ -4,13 +4,14 @@ public import Carleman.Spatial.SmoothBoxDivergence
 public import Carleman.Spatial.PeriodicHeatFlux
 
 /-! Actual space-time integration on finite cylinders, with internal integrability. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def boxTimeIntegral (a b : Fin d → ℝ) (T : ℝ)
+@[expose] def boxTimeIntegral (a b : Fin d → ℝ) (T : ℝ)
     (f : (ℝ × SpatialCoordinates d) → ℝ) : ℝ :=
   ∫ tx, f tx ∂((volume.restrict (Icc 0 T)).prod (volume.restrict (openCoordinateBox a b)))
 
@@ -36,18 +37,19 @@ theorem boxTimeIntegral_add (a b : Fin d → ℝ) (T : ℝ)
 theorem boxTimeIntegral_mono (a b : Fin d → ℝ) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f) (hg : Continuous g)
     (hfg : ∀ x, f x ≤ g x) : boxTimeIntegral a b T f ≤ boxTimeIntegral a b T g :=
-  integral_mono (continuous_box_time_integrable a b T hf) (continuous_box_time_integrable a b T hg) hfg
+  integral_mono (continuous_box_time_integrable a b T hf)
+    (continuous_box_time_integrable a b T hg) hfg
 
 theorem boxTimeIntegral_nonpos_of_spatial (a b : Fin d → ℝ) (T : ℝ)
     {f : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f)
-    (hs : ∀ t ∈ Icc 0 T, (∫ x in openCoordinateBox a b, f (t,x)) ≤ 0) :
+    (hs : ∀ t ∈ Icc 0 T, (∫ x in openCoordinateBox a b, f (t, x)) ≤ 0) :
     boxTimeIntegral a b T f ≤ 0 := by
   rw [boxTimeIntegral_eq_iterated a b T hf]
   exact setIntegral_nonpos measurableSet_Icc hs
 
 theorem boxTimeIntegral_periodic_derivative (a b : Fin d → ℝ) {T : ℝ} (hT : 0 ≤ T)
     {f : (ℝ × SpatialCoordinates d) → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hp : Function.Periodic f (T,0)) :
+    (hp : Function.Periodic f (T, 0)) :
     boxTimeIntegral a b T (smoothD (1,0) f)=0 := by
   unfold boxTimeIntegral
   rw [integral_prod_symm _ (continuous_box_time_integrable a b T

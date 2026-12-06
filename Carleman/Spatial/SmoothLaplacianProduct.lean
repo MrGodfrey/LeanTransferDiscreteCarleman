@@ -4,13 +4,14 @@ public import Carleman.Spatial.CompactTestH2Jet
 
 /-! The classical Laplacian product rule for actual smooth functions,
 and compactly supported localization by an original spatial test. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-def spatialLaplacian (f : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) : ℝ :=
+@[expose] def spatialLaplacian (f : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) : ℝ :=
   ∑ i : Fin d, fderiv ℝ (fun y => fderiv ℝ f y (EuclideanSpace.basisFun (Fin d) ℝ i)) x
     (EuclideanSpace.basisFun (Fin d) ℝ i)
 
@@ -56,6 +57,7 @@ theorem spatialLaplacian_mul {f g : SpatialCoordinates d → ℝ}
 namespace SpatialTest
 variable {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def mulSmooth (η : SpatialTest S) {f : SpatialCoordinates d → ℝ}
     (hf : ContDiff ℝ ∞ f) : SpatialTest S where
   value x := η.value x*f x

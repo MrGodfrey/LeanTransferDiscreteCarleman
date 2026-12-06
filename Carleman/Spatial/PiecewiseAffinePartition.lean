@@ -4,7 +4,8 @@ public import Carleman.Spatial.PiecewiseAffineLp
 
 /-! Exact cellwise polynomial characterization for a measurable partition,
 up to null sets. Cell boundaries may overlap on a null set. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -12,14 +13,14 @@ variable {d : ℕ} {ι : Type*} [Fintype ι]
   (K : ι → Set (SpatialCoordinates d))
 
 /-- Actual affine polynomial with the displayed constant and linear part. -/
-theorem affineCoordinate_sum (c : Fin (d+1) → ℝ) (x : SpatialCoordinates d) :
+theorem affineCoordinate_sum (c : Fin (d + 1) → ℝ) (x : SpatialCoordinates d) :
     ∑ k, c k*affineCoordinate k x = c 0+∑ j : Fin d, c j.succ*x j := by
   rw [Fin.sum_univ_succ]
   simp only [affineCoordinate,Fin.cases_zero,Fin.cases_succ,mul_one]
 
-theorem piecewiseAffine_formula_on_cell (c : ι → Fin (d+1) → ℝ)
+theorem piecewiseAffine_formula_on_cell (c : ι → Fin (d + 1) → ℝ)
     (x : SpatialCoordinates d) (i : ι) (hi : x ∈ K i)
-    (hunique : ∀ j, x ∈ K j → j=i) :
+    (hunique : ∀ j, x ∈ K j → j = i) :
     (∑ j, ∑ k, c j k*(K j).indicator (affineCoordinate k) x) =
       c i 0+∑ k : Fin d, c i k.succ*x k := by
   classical
@@ -34,7 +35,7 @@ theorem piecewiseAffine_formula_on_cell (c : ι → Fin (d+1) → ℝ)
 variable {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasure ν]
   (hK : ∀ i, MeasurableSet (K i)) (R : ℝ)
   (hR : ∀ i, ∀ᵐ x ∂ν, x ∈ K i → ‖x‖ ≤ R)
-  (hpartition : ∀ᵐ x ∂ν, ∃ i, x ∈ K i ∧ ∀ j, x ∈ K j → j=i)
+  (hpartition : ∀ᵐ x ∂ν, ∃ i, x ∈ K i ∧ ∀ j, x ∈ K j → j = i)
 
 include hpartition in
 /-- The finite dimensional range equals all cellwise affine L² states on

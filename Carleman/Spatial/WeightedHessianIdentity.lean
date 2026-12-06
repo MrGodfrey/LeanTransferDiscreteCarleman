@@ -3,8 +3,8 @@ public import Carleman.Geometry.ConvexBoundaryFlux
 public import Carleman.Spatial.SmoothDirectionalCalculus
 public import Carleman.Spatial.WeakDerivativeStrongLimit
 /-! Weighted integration by parts for the actual classical Hessian. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Topology BigOperators ContDiff
 namespace Carleman
@@ -20,7 +20,8 @@ theorem integral_smoothD_compact (f g : SpatialCoordinates d → ℝ)
     (e : SpatialCoordinates d) :
     (∫ x, f x*smoothD e g x) = -(∫ x, smoothD e f x*g x) := by
   exact integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
-    (compact_smooth_product_integrable (smoothD e f) g (smoothD_contDiff hf e) (hc.fderiv_apply ℝ e) hg)
+    (compact_smooth_product_integrable (smoothD e f) g (smoothD_contDiff hf e)
+      (hc.fderiv_apply ℝ e) hg)
     (compact_smooth_product_integrable f (smoothD e g) hf hc (smoothD_contDiff hg e))
     (compact_smooth_product_integrable f g hf hc hg)
     (fun x _ => hf.differentiable (by simp) x) (fun x _ => hg.differentiable (by simp) x)
@@ -38,8 +39,10 @@ theorem weighted_mixed_derivative_pair (η f g : SpatialCoordinates d → ℝ)
   have hcB : HasCompactSupport B := hc.mul_right
   have iA := compact_smooth_product_integrable A (smoothD v g) hA hcA (smoothD_contDiff hg v)
   have iB := compact_smooth_product_integrable B (smoothD e g) hB hcB (smoothD_contDiff hg e)
-  have iDA := compact_smooth_product_integrable (smoothD v A) g (smoothD_contDiff hA v) (hcA.fderiv_apply ℝ v) hg
-  have iDB := compact_smooth_product_integrable (smoothD e B) g (smoothD_contDiff hB e) (hcB.fderiv_apply ℝ e) hg
+  have iDA := compact_smooth_product_integrable (smoothD v A) g (smoothD_contDiff hA v)
+    (hcA.fderiv_apply ℝ v) hg
+  have iDB := compact_smooth_product_integrable (smoothD e B) g (smoothD_contDiff hB e)
+    (hcB.fderiv_apply ℝ e) hg
   calc
     _ = (∫ x, A x*smoothD v g x)-(∫ x, B x*smoothD e g x) := by
       rw [← integral_sub iA iB]
@@ -49,11 +52,13 @@ theorem weighted_mixed_derivative_pair (η f g : SpatialCoordinates d → ℝ)
       rw [integral_smoothD_compact A g hA hcA hg,integral_smoothD_compact B g hB hcB hg]
       ring
     _ = _ := by
-      rw [← integral_neg,← integral_add (show Integrable (fun x => -(smoothD v A x*g x)) volume from iDA.neg) iDB]
+      rw [← integral_neg,← integral_add (show Integrable (fun x
+          => -(smoothD v A x*g x)) volume from iDA.neg) iDB]
       apply integral_congr_ae
       exact Filter.Eventually.of_forall fun x => by
         dsimp only [A,B]
-        rw [smoothD_mul hη (smoothD_contDiff hf e),smoothD_mul hη (smoothD_contDiff hf v),smoothD_comm hf e v]
+        rw [smoothD_mul hη (smoothD_contDiff hf e),smoothD_mul hη (smoothD_contDiff hf v),
+            smoothD_comm hf e v]
         ring
 
 theorem weighted_hessian_pair (η u : SpatialCoordinates d → ℝ)
@@ -77,6 +82,7 @@ theorem weighted_hessian_pair (η u : SpatialCoordinates d → ℝ)
       apply integral_congr_ae
       exact Filter.Eventually.of_forall fun x => by ring
 
+@[expose]
 def smoothHessianSq (u : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) : ℝ :=
   ∑ i : Fin d, ∑ j : Fin d, (smoothD (EuclideanSpace.basisFun (Fin d) ℝ i)
     (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x)^2
@@ -84,19 +90,23 @@ def smoothHessianSq (u : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d
 theorem smoothHessianSq_contDiff (u : SpatialCoordinates d → ℝ) (hu : ContDiff ℝ ∞ u) :
     ContDiff ℝ ∞ (smoothHessianSq u) :=
   ContDiff.sum fun i _ => ContDiff.sum fun j _ =>
-    (smoothD_contDiff (smoothD_contDiff hu (EuclideanSpace.basisFun (Fin d) ℝ j)) (EuclideanSpace.basisFun (Fin d) ℝ i)).pow 2
+    (smoothD_contDiff (smoothD_contDiff hu (EuclideanSpace.basisFun (Fin d) ℝ j))
+      (EuclideanSpace.basisFun (Fin d) ℝ i)).pow 2
 
 theorem levelBoundaryFlux_eq_double_sum (u g : SpatialCoordinates d → ℝ)
     (hu : ContDiff ℝ ∞ u) (x : SpatialCoordinates d) :
     levelBoundaryFlux u g x=∑ i : Fin d, ∑ j : Fin d,
       (smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) u x*
         smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) g x*
-        smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x-
+        smoothD (EuclideanSpace.basisFun (Fin d) ℝ j)
+          (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x-
       smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) u x*
         smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) g x*
-        smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x) := by
+        smoothD (EuclideanSpace.basisFun (Fin d) ℝ i)
+          (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x) := by
   let e := EuclideanSpace.basisFun (Fin d) ℝ
-  have hi : inner ℝ (graphSlopeVector u x) (graphSlopeVector g x)=∑ i, smoothD (e i) u x*smoothD (e i) g x := by
+  have hi : inner ℝ (graphSlopeVector u x) (graphSlopeVector g x)=∑ i,
+    smoothD (e i) u x*smoothD (e i) g x := by
     rw [real_inner_comm,graphSlopeVector_inner]
     simp only [graphSlopeVector,map_sum,map_smul,smul_eq_mul,smoothD,e]
   have hH : fderiv ℝ (fderiv ℝ u) x (graphSlopeVector u x) (graphSlopeVector g x)=
@@ -129,28 +139,35 @@ theorem weighted_hessian_identity (η u : SpatialCoordinates d → ℝ)
       -(∫ x, ∑ i : Fin d, ∑ j : Fin d,
         (smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) η x*
           smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) u x*
-          smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x-
+          smoothD (EuclideanSpace.basisFun (Fin d) ℝ j)
+            (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x-
         smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) η x*
           smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) u x*
-          smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x)) := by
+          smoothD (EuclideanSpace.basisFun (Fin d) ℝ i)
+            (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j) u) x)) := by
   let e := EuclideanSpace.basisFun (Fin d) ℝ
   let L := fun (i j : Fin d) x => η x*(smoothD (e i) (smoothD (e i) u) x*
     smoothD (e j) (smoothD (e j) u) x-(smoothD (e i) (smoothD (e j) u) x)^2)
-  let R := fun (i j : Fin d) x => smoothD (e i) η x*smoothD (e i) u x*smoothD (e j) (smoothD (e j) u) x-
+  let R := fun (i j : Fin d) x => smoothD (e i) η x*smoothD (e i) u x*smoothD (e j)
+    (smoothD (e j) u) x-
     smoothD (e j) η x*smoothD (e i) u x*smoothD (e i) (smoothD (e j) u) x
   have hL (i j : Fin d) : Integrable (L i j) volume :=
     compact_smooth_product_integrable η _ hη hc
-      (((smoothD_contDiff (smoothD_contDiff hu _) _).mul (smoothD_contDiff (smoothD_contDiff hu _) _)).sub
+      (((smoothD_contDiff (smoothD_contDiff hu _) _).mul (smoothD_contDiff
+          (smoothD_contDiff hu _) _)).sub
         ((smoothD_contDiff (smoothD_contDiff hu _) _).pow 2))
   have hR (i j : Fin d) : Integrable (R i j) volume := by
     have ha := compact_smooth_product_integrable (smoothD (e i) η)
       (fun x => smoothD (e i) u x*smoothD (e j) (smoothD (e j) u) x)
-      (smoothD_contDiff hη _) (hc.fderiv_apply ℝ _) ((smoothD_contDiff hu _).mul (smoothD_contDiff (smoothD_contDiff hu _) _))
+      (smoothD_contDiff hη _) (hc.fderiv_apply ℝ _)
+        ((smoothD_contDiff hu _).mul (smoothD_contDiff (smoothD_contDiff hu _) _))
     have hb := compact_smooth_product_integrable (smoothD (e j) η)
       (fun x => smoothD (e i) u x*smoothD (e i) (smoothD (e j) u) x)
-      (smoothD_contDiff hη _) (hc.fderiv_apply ℝ _) ((smoothD_contDiff hu _).mul (smoothD_contDiff (smoothD_contDiff hu _) _))
+      (smoothD_contDiff hη _) (hc.fderiv_apply ℝ _)
+        ((smoothD_contDiff hu _).mul (smoothD_contDiff (smoothD_contDiff hu _) _))
     simpa only [R,Pi.sub_def,mul_assoc] using ha.sub hb
-  have he (x : SpatialCoordinates d) : η x*((spatialLaplacian u x)^2-smoothHessianSq u x)=∑ i, ∑ j, L i j x := by
+  have he (x : SpatialCoordinates d) : η x*((spatialLaplacian u x)^2-smoothHessianSq u x)=∑ i, ∑ j,
+    L i j x := by
     change η x*((∑ i, smoothD (e i) (smoothD (e i) u) x)^2-
       ∑ i, ∑ j, (smoothD (e i) (smoothD (e j) u) x)^2)=_
     simp only [L,pow_two,Finset.sum_mul,Finset.mul_sum,Finset.sum_sub_distrib,mul_sub]
@@ -184,7 +201,7 @@ theorem weighted_hessian_identity (η u : SpatialCoordinates d → ℝ)
 
 theorem weighted_level_hessian_identity (η u g κ : SpatialCoordinates d → ℝ)
     (hη : ContDiff ℝ ∞ η) (hc : HasCompactSupport η) (hu : ContDiff ℝ ∞ u)
-    (hchain : ∀ x, fderiv ℝ η x=(-κ x) • fderiv ℝ g x) :
+    (hchain : ∀ x, fderiv ℝ η x = (-κ x) • fderiv ℝ g x) :
     (∫ x, η x*((spatialLaplacian u x)^2-smoothHessianSq u x)) =
       ∫ x, κ x*levelBoundaryFlux u g x := by
   rw [weighted_hessian_identity η u hη hc hu,← integral_neg]
@@ -210,7 +227,8 @@ theorem weighted_laplacian_identity (η g : SpatialCoordinates d → ℝ)
   have hL (i : Fin d) : Integrable (fun x => η x*smoothD (e i) (smoothD (e i) g) x) volume :=
     compact_smooth_product_integrable η _ hη hc (smoothD_contDiff (smoothD_contDiff hg _) _)
   have hR (i : Fin d) : Integrable (fun x => smoothD (e i) η x*smoothD (e i) g x) volume :=
-    compact_smooth_product_integrable _ _ (smoothD_contDiff hη _) (hc.fderiv_apply ℝ _) (smoothD_contDiff hg _)
+    compact_smooth_product_integrable _ _ (smoothD_contDiff hη _) (hc.fderiv_apply ℝ _)
+      (smoothD_contDiff hg _)
   calc
     _ = ∫ x, ∑ i, η x*smoothD (e i) (smoothD (e i) g) x := by
       apply integral_congr_ae
@@ -229,7 +247,7 @@ theorem weighted_laplacian_identity (η g : SpatialCoordinates d → ℝ)
 
 theorem weighted_level_gradient_mass (η g κ : SpatialCoordinates d → ℝ)
     (hη : ContDiff ℝ ∞ η) (hc : HasCompactSupport η) (hg : ContDiff ℝ ∞ g)
-    (hchain : ∀ x, fderiv ℝ η x=(-κ x) • fderiv ℝ g x) :
+    (hchain : ∀ x, fderiv ℝ η x = (-κ x) • fderiv ℝ g x) :
     (∫ x, κ x*‖graphSlopeVector g x‖^2) = ∫ x, η x*spatialLaplacian g x := by
   rw [weighted_laplacian_identity η g hη hc hg,← integral_neg]
   apply integral_congr_ae

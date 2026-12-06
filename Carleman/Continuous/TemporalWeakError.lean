@@ -5,7 +5,8 @@ public import Carleman.Continuous.TemporalEnergyError
 /-! Function-level error for the original associated operator. The continuous
 solution has only a.e. D(A) values, a true H weak derivative and periodic H traces.
 The Bochner norm comparison includes an explicit finiteness conclusion. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 namespace TimeGrid

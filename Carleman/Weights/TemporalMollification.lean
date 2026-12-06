@@ -6,17 +6,19 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Algebra.Field.Periodic
 
 /-! Actual normalized smooth convolutions on real time, retaining periodicity and bounds. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution ContDiff Topology
 namespace Carleman
 
-def temporalBump (n : ℕ) : ContDiffBump (0:ℝ) where
+@[expose] def temporalBump (n : ℕ) : ContDiffBump (0:ℝ) where
   rIn := 1/((n:ℝ)+1)
   rOut := 2/((n:ℝ)+1)
   rIn_pos := by positivity
   rIn_lt_rOut := by apply div_lt_div_of_pos_right (by norm_num); positivity
 
+@[expose]
 def temporalMollification (q : ℝ → ℝ) (n : ℕ) : ℝ → ℝ :=
   (temporalBump n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] q
 

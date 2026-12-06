@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 
 /-! Full-space mollification commutes with the actual distributional spatial
 derivative. The exchange is proved by testing against the reflected kernel. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff Convolution
 namespace Carleman
@@ -14,6 +15,7 @@ variable {d : ℕ}
 namespace SpatialTest
 variable (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
 
+@[expose]
 def reflected (x : (SpatialCoordinates d)) : SpatialTest (univ : Set (SpatialCoordinates d)) where
   value y := κ.value (x-y)
   smooth := κ.smooth.comp (contDiff_const.sub contDiff_id)
@@ -33,7 +35,8 @@ end SpatialTest
 
 namespace IsWeakSpatialDerivative
 variable {e : (SpatialCoordinates d)} {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
-  (h : IsWeakSpatialDerivative volume univ e u v) (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
+  (h : IsWeakSpatialDerivative volume univ e u v)
+    (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
 
 include h
 
@@ -45,7 +48,8 @@ theorem convolution_exchange (x : (SpatialCoordinates d)) :
   have hh := IsWeakSpatialDerivative.iff_integral.mp h (κ.reflected x)
   simp_rw [κ.reflected_derivative x _ e, neg_mul, integral_neg] at hh
   have he := neg_injective hh
-  simpa only [convolution, ContinuousLinearMap.lsmul_apply, smul_eq_mul, SpatialTest.reflected, mul_comm] using he
+  simpa only [convolution, ContinuousLinearMap.lsmul_apply, smul_eq_mul, SpatialTest.reflected,
+    mul_comm] using he
 
 theorem fderiv_convolution (x : (SpatialCoordinates d)) :
     fderiv ℝ (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x e =

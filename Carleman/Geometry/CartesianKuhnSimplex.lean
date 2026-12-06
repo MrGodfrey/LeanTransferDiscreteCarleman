@@ -6,11 +6,13 @@ public import Carleman.Geometry.CartesianPatchOverlap
 
 /-! Every physical Kuhn simplex is the actual affine image of the prefix
 simplex under coordinate permutation, positive grid scaling and translation. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinatePermutation (π : Equiv.Perm (Fin d)) :
     SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d :=
   (show SpatialCoordinates d ≃ₗ[ℝ] SpatialCoordinates d from
@@ -21,16 +23,17 @@ def coordinatePermutation (π : Equiv.Perm (Fin d)) :
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }).toContinuousLinearEquiv
 
-theorem coordinatePermutation_apply (π : Equiv.Perm (Fin d)) (x : SpatialCoordinates d) (j : Fin d) :
+theorem coordinatePermutation_apply (π : Equiv.Perm (Fin d)) (x : SpatialCoordinates d) (j : Fin d)
+    :
     coordinatePermutation π x j=x (π.symm j) := rfl
 
-def cartesianKuhnSimplex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
+@[expose] def cartesianKuhnSimplex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) : Affine.Simplex ℝ (SpatialCoordinates d) d :=
   affineSimplex (kuhnReferenceSimplex d) ((coordinatePermutation π).trans (coordinateDilation δ hδ))
     (WithLp.toLp 2 (fun j => o j+(z j:ℝ)*δ j))
 
 theorem cartesianKuhnSimplex_points (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d+1)) (j : Fin d) :
+    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d + 1)) (j : Fin d) :
     (cartesianKuhnSimplex o δ hδ z π).points k j =
       o j+((z j:ℝ)+(if (π.symm j).val < k.val then 1 else 0))*δ j := by
   rw [cartesianKuhnSimplex,affineSimplex_points,affineChange_apply]
@@ -67,7 +70,8 @@ theorem closedCoordinateBox_convex (a b : Fin d → ℝ) : Convex ℝ (closedCoo
     simp only [closedCoordinateBox,mem_ofPred_eq,mem_iInter,mem_preimage,mem_Icc]
     rfl
   rw [he]
-  exact convex_iInter fun j => (convex_Icc (a j) (b j)).linear_preimage (EuclideanSpace.proj j).toLinearMap
+  exact convex_iInter fun j => (convex_Icc (a j) (b j)).linear_preimage
+      (EuclideanSpace.proj j).toLinearMap
 
 theorem cartesianKuhnSimplex_cell_subset_box (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) :

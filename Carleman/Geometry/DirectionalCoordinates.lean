@@ -5,11 +5,13 @@ public import Mathlib.Tactic.Module
 
 /-! Actual linear coordinates whose vertical unit direction is a prescribed
 nonzero Euclidean vector. No orthogonality is needed for Lipschitz charts. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def shearDirectionCoordinates (v : SpatialCoordinates d) (s : ℝ) (hs : s ≠ 0) :
     (SpatialCoordinates d × ℝ) ≃L[ℝ] SpatialCoordinates d × ℝ :=
   (show (SpatialCoordinates d × ℝ) ≃ₗ[ℝ] SpatialCoordinates d × ℝ from
@@ -39,7 +41,7 @@ theorem shearDirectionCoordinates_direction (v : SpatialCoordinates d) (s : ℝ)
   change (v-(s/s) • v,s/s)=(0,1)
   simp [hs]
 
-theorem exists_directional_coordinates (v : SpatialCoordinates (d+1)) (hv : v ≠ 0) :
+theorem exists_directional_coordinates (v : SpatialCoordinates (d + 1)) (hv : v ≠ 0) :
     ∃ e : SpatialCoordinates (d+1) ≃L[ℝ] SpatialCoordinates d × ℝ, e v=(0,1) := by
   have hex : ∃ i, v i ≠ 0 := by
     by_contra! h

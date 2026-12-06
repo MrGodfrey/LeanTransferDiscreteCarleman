@@ -9,7 +9,8 @@ public import Carleman.Weights.SpacetimeCommutator
 the A3 energy range. This proves their smallness on actual operator-domain
 states without an arbitrary-domain Sobolev extension or reverse elliptic bound.
 The higher-order commutator gap is not discharged by this special case. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -30,17 +31,21 @@ theorem secondOrder_lower_sum_le {q : ℝ} (hq : 0 ≤ q) (v : D) :
   have h0 := WeakSobolevJet.weighted_component_le hq BoundedMultiplier.one K (0 : Fin 2)
   have h1 := WeakSobolevJet.weighted_component_le hq BoundedMultiplier.one K (1 : Fin 2)
   simp only [BoundedMultiplier.one_seminorm] at h0 h1
-  have hf0 : WeakSobolevJet.field (0 : Fin 2) K = WeakSobolevJet.field (0 : Fin 3) J := by rw [he]; rfl
-  have hf1 : WeakSobolevJet.field (1 : Fin 2) K = WeakSobolevJet.field (1 : Fin 3) J := by rw [he]; rfl
+  have hf0 : WeakSobolevJet.field (0 : Fin 2) K = WeakSobolevJet.field (0 : Fin 3) J := by
+    rw [he]; rfl
+  have hf1 : WeakSobolevJet.field (1 : Fin 2) K = WeakSobolevJet.field (1 : Fin 3) J := by
+    rw [he]; rfl
   rw [hf0] at h0
   rw [hf1] at h1
-  norm_num only [Fin.val_zero,Fin.val_one,Nat.sub_zero,Nat.sub_self,pow_one,pow_zero,one_mul] at h0 h1
+  norm_num only [Fin.val_zero,Fin.val_one,Nat.sub_zero,Nat.sub_self,pow_one,pow_zero,one_mul]
+      at h0 h1
   change (∑ k : Fin 2, q^(2-k.val)*‖WeakSobolevJet.field k.castSucc J‖) ≤
     2*q*WeakSobolevJet.weightedNorm q BoundedMultiplier.one K
   rw [Fin.sum_univ_two]
   norm_num only [Fin.val_zero,Fin.val_one,Nat.sub_zero,Nat.reduceSub,pow_one]
   change q^2*‖WeakSobolevJet.field (0 : Fin 3) J‖ +
-    q*‖WeakSobolevJet.field (1 : Fin 3) J‖ ≤ 2*q*WeakSobolevJet.weightedNorm q BoundedMultiplier.one K
+    q*‖WeakSobolevJet.field (1 : Fin 3) J‖ ≤
+      2*q*WeakSobolevJet.weightedNorm q BoundedMultiplier.one K
   nlinarith [mul_le_mul_of_nonneg_left h0 hq,mul_le_mul_of_nonneg_left h1 hq]
 
 variable (a : V → V → ℝ) (A : D →ₗ[ℝ] Lp ℝ 2 ν)
@@ -50,7 +55,7 @@ omit [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν] in
 theorem conjugatedCommutator_weighted_eq (σ ξ : BoundedMultiplier ν)
     (hw : ∀ u : D, σ.map (u : Lp ℝ 2 ν) ∈ D)
     (hξ : ∀ u : D, ξ.map (u : Lp ℝ 2 ν) ∈ D)
-    (hinv : ∀ᵐ x ∂ν, σ.value x*ξ.value x=1) (u : D) :
+    (hinv : ∀ᵐ x ∂ν, σ.value x * ξ.value x = 1) (u : D) :
     conjugatedCommutator A σ ξ hw hξ (conformingWeight σ hw u) =
       A (conformingWeight σ hw u) - σ.map (A u) := by
   rw [conjugatedCommutator_eq A σ ξ hw hξ hinv]

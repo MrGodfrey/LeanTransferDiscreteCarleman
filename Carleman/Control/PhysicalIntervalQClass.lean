@@ -5,8 +5,10 @@ public import Carleman.Weights.IntervalQClass
 public import Mathlib.Analysis.Calculus.TangentCone.Real
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
-/-! The actual physical weight satisfies the original interval class, including both derivative traces. -/
-@[expose] public noncomputable section
+/-! The actual physical weight satisfies the original interval class,
+   including both derivative traces. -/
+public noncomputable section
+
 open Set
 namespace Carleman
 

@@ -6,12 +6,13 @@ public import Carleman.Spatial.RealL2Integral
 /-! Dimension-only comparison between the actual multilinear operator norm
 and the full finite coordinate array. These are actual fixed linear maps,
 not mesh-dependent finite-dimensional norm equivalences. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {d k : ℕ}
 
-def tensorCoordinateBound (d k : ℕ) : ℝ := ‖tensorReconstruction (d := d) (k := k)‖+1
+@[expose] def tensorCoordinateBound (d k : ℕ) : ℝ := ‖tensorReconstruction (d := d) (k := k)‖+1
 
 theorem tensorCoordinateBound_pos : 0 < tensorCoordinateBound d k := by
   unfold tensorCoordinateBound
@@ -33,10 +34,12 @@ theorem tensor_norm_sq_le_coordinate_sum (A : SpatialCoordinates d [×k]→L[ℝ
   have he : ‖A‖ ≤ tensorCoordinateBound d k*Real.sqrt S := by
     calc
       _ = ‖tensorReconstruction (tensorCoordinates A)‖ := by rw [tensorReconstruction_coordinates]
-      _ ≤ ‖tensorReconstruction (d := d) (k := k)‖*‖tensorCoordinates A‖ := tensorReconstruction.le_opNorm _
+      _ ≤ ‖tensorReconstruction (d := d) (k := k)‖*‖tensorCoordinates A‖ :=
+        tensorReconstruction.le_opNorm _
       _ ≤ ‖tensorReconstruction (d := d) (k := k)‖*Real.sqrt S := mul_le_mul_of_nonneg_left hc hR
       _ ≤ tensorCoordinateBound d k*Real.sqrt S :=
-        mul_le_mul_of_nonneg_right (by dsimp only [tensorCoordinateBound]; linarith) (Real.sqrt_nonneg S)
+        mul_le_mul_of_nonneg_right (by dsimp only [tensorCoordinateBound]; linarith)
+          (Real.sqrt_nonneg S)
   have hs := (sq_le_sq₀ (norm_nonneg A)
     (mul_nonneg tensorCoordinateBound_pos.le (Real.sqrt_nonneg S))).mpr he
   simpa only [mul_pow,Real.sq_sqrt hS] using hs

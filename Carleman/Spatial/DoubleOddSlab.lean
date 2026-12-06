@@ -5,11 +5,13 @@ public import Carleman.Spatial.ZeroExtensionLp
 public import Carleman.Geometry.CoordinateBoxConvexity
 
 /-! Both original faces retain local oddness after the two actual reflections. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def IsZeroOutsideSlab (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
     (r : Fin d) (a b : ℝ) : Prop :=
   ∀ᵐ x ∂(volume : Measure (SpatialCoordinates d)), x r ∉ Ioo a b → u x=0

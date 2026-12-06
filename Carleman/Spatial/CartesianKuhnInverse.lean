@@ -6,7 +6,8 @@ public import Carleman.Geometry.FiniteCartesianKuhnCover
 
 /-! Uniform genuine L² inverse estimates on every actual physical Kuhn
 cell; the affine inverse-map bound is proved from the original grid steps. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -30,6 +31,7 @@ theorem cartesianFiniteSimplex_uniform_inverse (d : ℕ) (κ : ℝ) (hκ : 0 < �
       ‖simplexNodalGradientLp (cartesianFiniteSimplex o δ hδ N i) c‖ ≤
         (C/h)*‖simplexNodalLp (cartesianFiniteSimplex o δ hδ N i) c‖ := by
   obtain ⟨C,hC,hbound⟩ := cartesianKuhn_uniform_inverse d κ hκ
-  exact ⟨C,hC,fun o δ hδ N i h hh hlower c => hbound o δ hδ (cartesianCellLatticeIndex N i).1 i.2 h hh hlower c⟩
+  exact ⟨C,hC,fun o δ hδ N i h hh hlower c => hbound o δ hδ
+      (cartesianCellLatticeIndex N i).1 i.2 h hh hlower c⟩
 
 end Carleman

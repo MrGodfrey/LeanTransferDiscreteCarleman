@@ -4,7 +4,8 @@ public import Carleman.Spatial.ConformingLipschitzRepresentative
 
 /-! Converse nodal representation for the original full H¹₀ piecewise affine
 space, with genuine shared point values and zero boundary nodes. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -14,7 +15,8 @@ theorem continuous_zeroExtend_zero_compl (hS : IsOpen S) (hc : Convex ℝ S)
     (he : zeroExtendLp hS.measurableSet u =ᵐ[volume] f) : ∀ x ∉ S, f x=0 := by
   have hreg : interior (closure S)=S := by
     by_cases hs : S.Nonempty
-    · rw [hc.interior_closure_eq_interior_of_nonempty_interior (hS.interior_eq.symm ▸ hs),hS.interior_eq]
+    · rw [hc.interior_closure_eq_interior_of_nonempty_interior (hS.interior_eq.symm ▸ hs),
+        hS.interior_eq]
     · rw [Set.not_nonempty_iff_eq_empty.mp hs,closure_empty,interior_empty]
   have hae : f =ᵐ[volume.restrict (closure S)ᶜ] (fun _ => (0:ℝ)) := by
     filter_upwards [he.filter_mono ae_restrict_le,
@@ -58,8 +60,10 @@ theorem conforming_dirichlet_nodal_representation (hS : IsOpen S) (hc : Convex �
   obtain ⟨C,f,hf,hfull⟩ := M.conforming_dirichlet_lipschitz_representative hS hc u hu hp
   have hae : WeakSobolevJet.value u =ᵐ[volume.restrict S] f :=
     (zeroExtendLp_ae_restrict hS.measurableSet _).symm.trans (hfull.filter_mono ae_restrict_le)
-  have hlocal := M.conforming_representative_affine_on_cells hS hc (dirichletSubspace S) u hp f hf.continuous hae
-  have hzero := continuous_zeroExtend_zero_compl hS hc (WeakSobolevJet.value u) f hf.continuous hfull
+  have hlocal := M.conforming_representative_affine_on_cells hS hc
+      (dirichletSubspace S) u hp f hf.continuous hae
+  have hzero := continuous_zeroExtend_zero_compl hS hc
+      (WeakSobolevJet.value u) f hf.continuous hfull
   refine ⟨f,?_,?_⟩
   · intro i k hk
     apply hzero
@@ -67,7 +71,8 @@ theorem conforming_dirichlet_nodal_representation (hS : IsOpen S) (hc : Convex �
     exact hk.2 (hS.interior_eq.symm ▸ hin)
   · rw [← he]
     apply Lp.ext
-    filter_upwards [hae,M.nodalLp_ae hS.measurableSet hM f,M.ae_partition hS.measurableSet] with x hx hy hz
+    filter_upwards [hae,M.nodalLp_ae hS.measurableSet hM f,M.ae_partition hS.measurableSet]
+        with x hx hy hz
     obtain ⟨i,hi,_⟩ := hz
     rw [hx,hy]
     exact (M.nodalFunction_unique hM f f hlocal (fun _ _ => rfl) i hi).symm

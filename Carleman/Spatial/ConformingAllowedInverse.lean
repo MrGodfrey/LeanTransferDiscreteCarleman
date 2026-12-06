@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplicialAllowedComparison
 
 /-! The paper's actual allowed weights in the full conforming P1 inverse
 estimate. Constants precede all meshes, times, powers, signs and states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -23,7 +24,8 @@ theorem conforming_allowed_weight_inverse {d : ℕ} {S : Set (SpatialCoordinates
       (u : WeakSobolevJet d 1 (volume.restrict S) S),
       WeakSobolevJet.value u ∈ M.conformingSpace V →
       ((ρ.scaled η).multiplier w τ t).seminorm (WeakSobolevJet.field 1 u) ≤
-        C*(M.inverseWeight ℓ ((ρ.scaled η).multiplier w τ t)).seminorm (WeakSobolevJet.value u) := by
+        C*(M.inverseWeight ℓ ((ρ.scaled η).multiplier w τ t)).seminorm (WeakSobolevJet.value u)
+          := by
   obtain ⟨L,hL,hLip⟩ := smooth_profile_lipschitz hS hc hcompact hρ
   obtain ⟨C,hC,hbound⟩ := conforming_weighted_inverse d (B*κ) (Real.exp L)
     (mul_pos hB hκ) (Real.exp_pos L)

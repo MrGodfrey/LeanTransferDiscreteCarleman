@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.HalfspaceHeatBoundary
 
 /-! Regularity of the actual heat identity terms before integration. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -30,7 +31,7 @@ theorem pointwiseHeatB_contDiff (e : ι → E) (t : E) {l k p : E → ℝ}
   exact ((smoothD_contDiff hk t).add (contDiff_const.mul hs)).add
     ((contDiff_const.mul hk).mul hp)
 
-def heatCarlemanBulk (e : ι → E) (t : E) (l k p z : E → ℝ) (x : E) : ℝ :=
+@[expose] def heatCarlemanBulk (e : ι → E) (t : E) (l k p z : E → ℝ) (x : E) : ℝ :=
   (directionalLap e z x+k x*z x)^2+2*pointwiseHeatMatrixEnergy e l p z x-
     2*directionalPair e p z x*z x+pointwiseHeatB e t l k p x*(z x)^2
 

@@ -6,12 +6,14 @@ public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 
 /-! The actual Euclidean divergence theorem on coordinate boxes.
 Face integrals use the standard coordinate parametrizations and Lebesgue measure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinateDivergence (F : Fin d → SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) : ℝ :=
   ∑ i, smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) (F i) x
 
@@ -19,8 +21,8 @@ theorem coordinateDivergence_contDiff {F : Fin d → SpatialCoordinates d → �
     (hF : ∀ i, ContDiff ℝ ∞ (F i)) : ContDiff ℝ ∞ (coordinateDivergence F) :=
   ContDiff.sum fun i _ => smoothD_contDiff (hF i) _
 
-theorem smooth_closed_box_divergence (a b : Fin (d+1) → ℝ) (hab : ∀ i, a i ≤ b i)
-    {F : Fin (d+1) → SpatialCoordinates (d+1) → ℝ} (hF : ∀ i, ContDiff ℝ ∞ (F i)) :
+theorem smooth_closed_box_divergence (a b : Fin (d + 1) → ℝ) (hab : ∀ i, a i ≤ b i)
+    {F : Fin (d + 1) → SpatialCoordinates (d + 1) → ℝ} (hF : ∀ i, ContDiff ℝ ∞ (F i)) :
     (∫ x in closedCoordinateBox a b, coordinateDivergence F x) =
       ∑ i : Fin (d+1),
         ((∫ y in Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
@@ -71,8 +73,8 @@ theorem openCoordinateBox_ae_closed (a b : Fin d → ℝ) :
   simpa only [mem_pi,mem_univ,true_implies,mem_Ioo,mem_Icc,Pi.le_def,
     openCoordinateBox,closedCoordinateBox,mem_ofPred_eq,forall_and] using hx
 
-theorem smooth_open_box_divergence (a b : Fin (d+1) → ℝ) (hab : ∀ i, a i ≤ b i)
-    {F : Fin (d+1) → SpatialCoordinates (d+1) → ℝ} (hF : ∀ i, ContDiff ℝ ∞ (F i)) :
+theorem smooth_open_box_divergence (a b : Fin (d + 1) → ℝ) (hab : ∀ i, a i ≤ b i)
+    {F : Fin (d + 1) → SpatialCoordinates (d + 1) → ℝ} (hF : ∀ i, ContDiff ℝ ∞ (F i)) :
     (∫ x in openCoordinateBox a b, coordinateDivergence F x) =
       ∑ i : Fin (d+1),
         ((∫ y in Icc (a ∘ i.succAbove) (b ∘ i.succAbove),

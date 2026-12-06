@@ -4,22 +4,26 @@ public import Carleman.Spatial.NonlinearGraphShear
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 /-! Nondegenerate original levels give actual coordinate-preserving inverse
 charts and locally analytic height functions invariant in the normal coordinate. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-def coordinateLevelMap (r : Fin d) (g : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) : SpatialCoordinates d :=
+@[expose] def coordinateLevelMap (r : Fin d) (g : SpatialCoordinates d →
+    ℝ) (x : SpatialCoordinates d) : SpatialCoordinates d :=
   x+(g x-x r) • EuclideanSpace.basisFun (Fin d) ℝ r
 
-theorem coordinateLevelMap_normal (r : Fin d) (g : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) :
+theorem coordinateLevelMap_normal (r : Fin d) (g : SpatialCoordinates d →
+    ℝ) (x : SpatialCoordinates d) :
     coordinateLevelMap r g x r=g x := by
-  simp only [coordinateLevelMap,PiLp.add_apply,PiLp.smul_apply,EuclideanSpace.basisFun_apply,PiLp.single_apply,ite_true,smul_eq_mul,mul_one]
+  simp only [coordinateLevelMap,PiLp.add_apply,PiLp.smul_apply,EuclideanSpace.basisFun_apply,
+      PiLp.single_apply,ite_true,smul_eq_mul,mul_one]
   ring
 
-theorem coordinateLevelMap_tangent (r : Fin d) (g : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d)
+theorem coordinateLevelMap_tangent (r : Fin d) (g : SpatialCoordinates d →
+    ℝ) (x : SpatialCoordinates d)
     (i : Fin d) (hi : i ≠ r) : coordinateLevelMap r g x i=x i := by
   simp [coordinateLevelMap,PiLp.add_apply,PiLp.smul_apply,EuclideanSpace.basisFun_apply,Ne.symm hi]
 
@@ -36,7 +40,8 @@ theorem coordinateLevelMap_hasFDerivAt (r : Fin d) (g : SpatialCoordinates d →
 
 theorem coordinateLevelMap_det (r : Fin d) (g : SpatialCoordinates d → ℝ)
     {x : SpatialCoordinates d} (hg : DifferentiableAt ℝ g x) :
-    (fderiv ℝ (coordinateLevelMap r g) x).det=fderiv ℝ g x (EuclideanSpace.basisFun (Fin d) ℝ r) := by
+    (fderiv ℝ (coordinateLevelMap r g) x).det=fderiv ℝ g x (EuclideanSpace.basisFun (Fin d) ℝ r)
+      := by
   classical
   rw [(coordinateLevelMap_hasFDerivAt r g hg).fderiv]
   let b := (EuclideanSpace.basisFun (Fin d) ℝ).toBasis
@@ -44,17 +49,22 @@ theorem coordinateLevelMap_det (r : Fin d) (g : SpatialCoordinates d → ℝ)
   let v : Fin d → ℝ := fun j => L (EuclideanSpace.basisFun (Fin d) ℝ j)
   let e : Fin d → ℝ := fun i => if i=r then 1 else 0
   have hm : LinearMap.toMatrix b b
-      ((ContinuousLinearMap.id ℝ (SpatialCoordinates d))+L.smulRight (EuclideanSpace.basisFun (Fin d) ℝ r)).toLinearMap =
+      ((ContinuousLinearMap.id ℝ (SpatialCoordinates d))+L.smulRight (EuclideanSpace.basisFun
+          (Fin d) ℝ r)).toLinearMap =
       1+Matrix.replicateCol Unit e * Matrix.replicateRow Unit v := by
     ext i j
     rw [LinearMap.toMatrix_apply]
-    simp [b,v,e,EuclideanSpace.basisFun_repr,EuclideanSpace.basisFun_apply,Matrix.mul_apply,Matrix.one_apply]
-  change LinearMap.det (((ContinuousLinearMap.id ℝ (SpatialCoordinates d))+L.smulRight (EuclideanSpace.basisFun (Fin d) ℝ r)).toLinearMap)=_
+    simp [b,v,e,EuclideanSpace.basisFun_repr,EuclideanSpace.basisFun_apply,Matrix.mul_apply,
+        Matrix.one_apply]
+  change LinearMap.det (((ContinuousLinearMap.id ℝ (SpatialCoordinates d))+L.smulRight
+      (EuclideanSpace.basisFun (Fin d) ℝ r)).toLinearMap)=_
   rw [← LinearMap.det_toMatrix b,hm,Matrix.det_one_add_replicateCol_mul_replicateRow]
   simp [dotProduct,e,v,L,EuclideanSpace.basisFun_apply]
 
-theorem exists_nonzero_coordinate_derivative (g : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d)
-    (hx : fderiv ℝ g x ≠ 0) : ∃ r : Fin d, fderiv ℝ g x (EuclideanSpace.basisFun (Fin d) ℝ r) ≠ 0 := by
+theorem exists_nonzero_coordinate_derivative (g : SpatialCoordinates d →
+    ℝ) (x : SpatialCoordinates d)
+    (hx : fderiv ℝ g x ≠ 0) : ∃ r : Fin d, fderiv ℝ g x (EuclideanSpace.basisFun (Fin d) ℝ r) ≠
+      0 := by
   by_contra hn
   push Not at hn
   apply hx
@@ -134,7 +144,8 @@ theorem exists_local_coordinate_level_height (r : Fin d) (g : SpatialCoordinates
   have hψ : ContDiffOn ℝ ω ψ V := by
     intro x hx
     have hh := hie.contDiffAt (e.open_target.mem_nhds hx)
-    exact ((EuclideanSpace.proj r).contDiff.contDiffAt.comp x (hh.comp x hQ.contDiffAt)).contDiffWithinAt
+    exact ((EuclideanSpace.proj r).contDiff.contDiffAt.comp x
+        (hh.comp x hQ.contDiffAt)).contDiffWithinAt
   have hgraph (x) (hx : x ∈ V) : coordinateLevelMap r ψ x=e.symm (Q x) := by
     ext i
     by_cases hi : i=r
@@ -191,4 +202,3 @@ theorem halfspaceSmoothInner_coordinate_level_height {ι : Type*} [Fintype ι]
   simpa only [he] using hh
 
 end Carleman
-

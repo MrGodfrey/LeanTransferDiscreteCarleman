@@ -5,7 +5,8 @@ public import Carleman.Spatial.HeatNormSquare
 
 /-! The original H¹ test residual norm for prescribed nodal interpolation.
 The weak residual is taken with the paper's sign I(σ²u) − σ²u. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -22,16 +23,20 @@ theorem WeakSobolevJet.weightedNorm_neg {m : ℕ} {ν : Measure (SpatialCoordina
 
 theorem heat_nodal_residual_norm_bound {ν : Measure (SpatialCoordinates d)}
     [IsFiniteMeasureOnCompacts ν] {S : Set (SpatialCoordinates d)}
-    (q D C : ℝ) (hq : 0 ≤ q) (hD : 0 ≤ D) (hC : 0 ≤ C) (hsmall : D*q ≤ 1)
+    (q D C : ℝ) (hq : 0 ≤ q) (hD : 0 ≤ D) (hC : 0 ≤ C) (hsmall : D * q ≤ 1)
     (σ ξ : BoundedMultiplier ν) (u e : WeakSobolevJet d 1 ν S)
-    (hzero : (ξ.seminorm (WeakSobolevJet.value e))^2 ≤ C*D^4*
-      (q^4*(σ.seminorm (WeakSobolevJet.value u))^2+q^2*(σ.seminorm (WeakSobolevJet.field 1 u))^2))
-    (hfirst : (ξ.seminorm (WeakSobolevJet.field 1 e))^2 ≤ C*D^2*
-      (q^4*(σ.seminorm (WeakSobolevJet.value u))^2+q^2*(σ.seminorm (WeakSobolevJet.field 1 u))^2)) :
-    WeakSobolevJet.weightedNorm q ξ e ≤ Real.sqrt (2*C)*(D*q*WeakSobolevJet.weightedNorm q σ u) := by
+    (hzero : (ξ.seminorm (WeakSobolevJet.value e)) ^ 2 ≤ C * D ^ 4 *
+      (q ^ 4 * (σ.seminorm (WeakSobolevJet.value u)) ^ 2 + q ^ 2 * (σ.seminorm
+          (WeakSobolevJet.field 1 u)) ^ 2))
+    (hfirst : (ξ.seminorm (WeakSobolevJet.field 1 e)) ^ 2 ≤ C * D ^ 2 *
+      (q ^ 4 * (σ.seminorm (WeakSobolevJet.value u)) ^ 2 + q ^ 2 * (σ.seminorm
+          (WeakSobolevJet.field 1 u)) ^ 2)) :
+    WeakSobolevJet.weightedNorm q ξ e ≤
+      Real.sqrt (2*C)*(D*q*WeakSobolevJet.weightedNorm q σ u) := by
   let U := WeakSobolevJet.weightedNorm q σ u
   have hU : 0 ≤ U := WeakSobolevJet.weightedNorm_nonneg _ _ _
-  have he : q^4*(σ.seminorm (WeakSobolevJet.value u))^2+q^2*(σ.seminorm (WeakSobolevJet.field 1 u))^2=q^2*U^2 := by
+  have he : q^4*(σ.seminorm (WeakSobolevJet.value u))^2+q^2*(σ.seminorm
+      (WeakSobolevJet.field 1 u))^2=q^2*U^2 := by
     dsimp only [U]
     rw [WeakSobolevJet.heat_weightedNorm_sq]
     ring
@@ -53,7 +58,6 @@ theorem heat_nodal_residual_norm_bound {ν : Measure (SpatialCoordinates d)}
     _ ≤ C*D^2*(q^2*U^2)+C*D^2*(q^2*U^2) := add_le_add hz hfirst
     _ = _ := by ring
 
-set_option maxHeartbeats 800000 in
 theorem allowed_prescribed_nodal_superapproximation
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))
@@ -91,7 +95,8 @@ theorem allowed_prescribed_nodal_superapproximation
       _ ≤ Real.sqrt (2*C)*(M.maxDiameter*w.q t*WeakSobolevJet.weightedNorm (w.q t) σ u) := hb
       _ ≤ Real.sqrt (2*C)*(M.maxDiameter*w.max*WeakSobolevJet.weightedNorm (w.q t) σ u) := by
         apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (w.upper t) M.maxDiameter_nonneg)
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+            (w.upper t) M.maxDiameter_nonneg)
           (WeakSobolevJet.weightedNorm_nonneg _ _ _)
       _ = _ := by ring
 

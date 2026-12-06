@@ -4,7 +4,8 @@ public import Carleman.Spatial.LocalWeightedNorm
 
 /-! Transfer a genuine unweighted L² energy bound to a locally comparable
 weight. The positive anchor cancels, leaving a uniform W⁴ factor. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.BoundedMultiplier
 variable {Ω E F : Type*} [MeasurableSpace Ω]
@@ -25,9 +26,9 @@ private theorem toLp_weighted_integral (f : Ω → E) (hf : MemLp f 2 ν) (a : �
 
 theorem integral_transfer (w : BoundedMultiplier ν) {W s A : ℝ}
     (hW : 0 ≤ W) (hs : 0 < s) (hA : 0 ≤ A)
-    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W*s ∧ s ≤ W*|w.value x|)
+    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W * s ∧ s ≤ W * |w.value x|)
     (u : Lp E 2 ν) (v : Lp F 2 ν)
-    (h : (∫ x, ‖u x‖^2 ∂ν) ≤ A*(∫ x, ‖v x‖^2 ∂ν)) :
+    (h : (∫ x, ‖u x‖ ^ 2 ∂ν) ≤ A * (∫ x, ‖v x‖ ^ 2 ∂ν)) :
     (∫ x, |w.value x|^2*‖u x‖^2 ∂ν) ≤
       W^4*A*(∫ x, |w.value x|^2*‖v x‖^2 ∂ν) := by
   have hu := w.seminorm_le_anchor W s (hw.mono fun _ hx => hx.1) u
@@ -44,9 +45,9 @@ theorem integral_transfer (w : BoundedMultiplier ν) {W s A : ℝ}
 
 theorem integral_transfer_memLp (w : BoundedMultiplier ν) {W s A : ℝ}
     (hW : 0 ≤ W) (hs : 0 < s) (hA : 0 ≤ A)
-    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W*s ∧ s ≤ W*|w.value x|)
+    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W * s ∧ s ≤ W * |w.value x|)
     {u : Ω → E} {v : Ω → F} (hu : MemLp u 2 ν) (hv : MemLp v 2 ν)
-    (h : (∫ x, ‖u x‖^2 ∂ν) ≤ A*(∫ x, ‖v x‖^2 ∂ν)) :
+    (h : (∫ x, ‖u x‖ ^ 2 ∂ν) ≤ A * (∫ x, ‖v x‖ ^ 2 ∂ν)) :
     (∫ x, |w.value x|^2*‖u x‖^2 ∂ν) ≤
       W^4*A*(∫ x, |w.value x|^2*‖v x‖^2 ∂ν) := by
   have hb := w.integral_transfer hW hs hA hw (hu.toLp u) (hv.toLp v) (by

@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeakH2BoundedTest
 /-! Recover a genuine H² jet from uniformly bounded candidate Hessian
 components whose test identities hold eventually. No H² zero extension or
 convergence of the candidate Hessians is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -16,7 +17,8 @@ theorem exists_weakH2_of_gradient_test_limits (hS : IsOpen S)
     (G : ℕ → Fin d → Lp ℝ 2 (volume.restrict S))
     (A : ℕ → Fin d → Fin d → Lp ℝ 2 (volume.restrict S)) {C : ℝ} (hC : 0 ≤ C)
     (hlim : ∀ (i j : Fin d) (φ : SpatialTest S), Tendsto
-      (fun n => inner ℝ (G n i) (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j)))
+      (fun n => inner ℝ (G n i)
+        (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j)))
       atTop (𝓝 (inner ℝ (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))
         (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j)))))
     (hid : ∀ (i j : Fin d) (φ : SpatialTest S), ∀ᶠ n in atTop,
@@ -42,7 +44,8 @@ theorem exists_weakH2_of_strong_H1_limit_bounded (hS : IsOpen S)
       WeakSobolevJet.truncate (by omega : 1 ≤ 2) V = u ∧
       ‖WeakSobolevJet.field 2 V‖^2 ≤ (Fintype.card (Sym (Fin d) 2) : ℝ)*C^2 := by
   let G := fun n i => derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 (U n))
-  let A := fun n i j => derivativeComponent (Sym.cons j (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 (U n))
+  let A := fun n i j => derivativeComponent (Sym.cons j (Sym.cons i Sym.nil))
+    (WeakSobolevJet.field 2 (U n))
   apply exists_weakH2_of_gradient_test_limits hS u G A hC
   · intro i j φ
     have ht := (((derivativeComponentCLM (Sym.cons i Sym.nil)).continuous.comp

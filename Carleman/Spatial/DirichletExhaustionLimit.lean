@@ -9,7 +9,8 @@ public import Carleman.Spatial.SpatialTestExhaustion
 Given genuine H² solutions on an increasing open exhaustion and a uniform
 Hessian bound, all global approximation identities and H¹ bounds are
 proved internally. Smooth inner-domain regularity is not assumed proved. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}

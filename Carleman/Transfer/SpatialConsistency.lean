@@ -6,7 +6,8 @@ public import Carleman.Periodic.OperatorEnergy
 conforming reconstruction; Q=RJ and G=JR retain their original meanings.
 The continuous variational equation is derived from the actual operator
 equation, not assumed as an error estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 namespace Orientation
@@ -31,7 +32,7 @@ variable {H X : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {V : Submodule ℝ H} (r : Reconstruction V X)
 
 /-- The original shifted form on V, independent of the norm used to present V. -/
-def spatialForm (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (μ : ℝ) (v w : V) : ℝ :=
+@[expose] def spatialForm (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (μ : ℝ) (v w : V) : ℝ :=
   a v w + μ * inner ℝ (v : H) (w : H)
 
 theorem spatialForm_sub_left (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (μ : ℝ) (u v w : V) :

@@ -5,7 +5,8 @@ public import Carleman.Weights.IntrinsicConjugation
 
 /-! Uniform relative coefficient bounds for the actual weak Laplacian
 product correction, before all weight parameters and states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -35,8 +36,8 @@ theorem smoothLaplacianCorrection_norm_le (hS : IsOpen S)
     (σ : BoundedMultiplier (volume.restrict S)) (hσ : BoundedSmoothOn σ.value S)
     {q C : ℝ} (hq : 0 ≤ q) (hC : 0 ≤ C)
     (hb : ∀ i : Fin d, ∀ x ∈ S,
-      |wordDerivative [i] σ.value x| ≤ C*q*|σ.value x| ∧
-      |wordDerivative [i,i] σ.value x| ≤ C*q^2*|σ.value x|)
+      |wordDerivative [i] σ.value x| ≤ C * q*|σ.value x| ∧
+      |wordDerivative [i,i] σ.value x| ≤ C * q ^ 2*|σ.value x|)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) :
     ‖smoothLaplacianCorrection hS σ hσ u‖ ≤
       (2*(d:ℝ)*C)*q*WeakSobolevJet.parameterNorm q σ u := by

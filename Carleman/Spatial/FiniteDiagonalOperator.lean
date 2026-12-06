@@ -6,11 +6,13 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 /-! Actual continuous diagonal operators on the full finite nodal space.
 The coefficient map is continuous linear, so coordinate derivatives give
 genuine derivatives in operator norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {ι : Type*} [Fintype ι]
 
+@[expose]
 def finiteDiagonalOperatorFamily : (ι → ℝ) →L[ℝ] ((ι → ℝ) →L[ℝ] (ι → ℝ)) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun b => ContinuousLinearMap.pi (fun i => b i • ContinuousLinearMap.proj i)
@@ -30,7 +32,7 @@ theorem finiteDiagonalOperatorFamily_hasDerivWithinAt (b : ℝ → ι → ℝ)
 theorem cartesianPhysicalInner_diagonal_bound {d : ℕ}
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
     (σ : SpatialCoordinates d → ℝ) (b f : CartesianInteriorIndex N → ℝ)
-    (K : ℝ) (hb : ∀ a, |b a| ≤ K*(σ (cartesianInteriorPoint o δ N a))^2) :
+    (K : ℝ) (hb : ∀ a, |b a| ≤ K * (σ (cartesianInteriorPoint o δ N a)) ^ 2) :
     |cartesianPhysicalInner δ N f (finiteDiagonalOperatorFamily b f)| ≤
       K*cartesianWeightedNodeEnergy o δ N σ f := by
   classical

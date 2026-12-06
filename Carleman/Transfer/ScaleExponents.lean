@@ -4,18 +4,22 @@ public import Carleman.Transfer.Weights
 
 /-! The exact budget exponents and minima from Corollary 2.2.
 A zero denominator is omitted, never interpreted as a zero ratio. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 namespace CarlemanExponents
 variable (a : CarlemanExponents)
 
-def nuEnergy : ℝ := max a.dStar (max (4*a.m+a.dStar-a.c₀) 0)
-def nuL2 : ℝ := max a.bStar (max (4*a.m+a.bStar-a.c₀) 0)
+@[expose] def nuEnergy : ℝ := max a.dStar (max (4*a.m+a.dStar-a.c₀) 0)
+@[expose] def nuL2 : ℝ := max a.bStar (max (4*a.m+a.bStar-a.c₀) 0)
 
+@[expose]
 def omittedRatio (cap p ν : ℝ) : ℝ := if ν = 0 then cap else p/ν
 
+@[expose]
 def alphaX : ℝ := min 1 (min (omittedRatio 1 (2*a.m) a.nuEnergy)
   (omittedRatio 1 (4*a.m) a.nuL2))
+@[expose]
 def alphaT : ℝ := min (1/2) (min (omittedRatio (1/2) 1 a.nuEnergy)
   (omittedRatio (1/2) 2 a.nuL2))
 
@@ -53,7 +57,7 @@ theorem scale_bounds :
   · exact mul_le_of_le_omittedRatio (by norm_num) h0 ((min_le_right _ _).trans (min_le_right _ _))
 
 /-- The heat exponents (m,c0,c1,o)=(1,3,1,3). -/
-def heat : CarlemanExponents where
+@[expose] def heat : CarlemanExponents where
   m := 1
   m_pos := by norm_num
   c₀ := 3

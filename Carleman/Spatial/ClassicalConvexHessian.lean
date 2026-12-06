@@ -2,8 +2,8 @@ module
 public import Carleman.Geometry.SmoothLevelCutoff
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-! Classical convex level-domain Hessian estimate, with an actual thin-layer limit. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
@@ -12,7 +12,7 @@ variable {d : ℕ}
 theorem exists_positive_level_layer (g F : SpatialCoordinates d → ℝ)
     (hg : Continuous g) (hF : Continuous F) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hb : ∀ c ∈ frontier {x | g x<a}, 0<F c) :
+    (hb : ∀ c ∈ frontier {x | g x<a}, 0 < F c) :
     ∃ r : ℝ, 0<r ∧ ∀ x ∈ closure {y | g y<a}, a-2*r≤g x → 0<F x := by
   let K := closure {x | g x<a} ∩ {x | F x≤0}
   have hcK : IsCompact K := hK.of_isClosed_subset
@@ -41,9 +41,9 @@ theorem exists_positive_level_layer (g F : SpatialCoordinates d → ℝ)
 theorem levelLayer_flux_lower_bound (g u : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hu : ContDiff ℝ ∞ u) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c≠0)
-    (hflux : ∀ c ∈ frontier {x | g x<a}, 0≤levelBoundaryFlux u g c)
-    {δ : ℝ} (hδ : 0<δ) :
+    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c ≠ 0)
+    (hflux : ∀ c ∈ frontier {x | g x<a}, 0 ≤ levelBoundaryFlux u g c)
+    {δ : ℝ} (hδ : 0 < δ) :
     ∃ r : ℝ, 0<r ∧ ∀ ε : ℝ, 0<ε → ε≤r → ∀ x,
       -δ*(levelLayerWeight g a ε x*‖graphSlopeVector g x‖^2)≤
         levelLayerWeight g a ε x*levelBoundaryFlux u g x := by
@@ -52,7 +52,8 @@ theorem levelLayer_flux_lower_bound (g u : SpatialCoordinates d → ℝ)
     (continuous_const.mul (((graphSlopeVector_contDiff g hg).continuous.norm).pow 2))
   have hb : ∀ c ∈ frontier {x | g x<a}, 0<F c := by
     intro c hc
-    have hp : 0<‖graphSlopeVector g c‖^2 := sq_pos_of_pos (norm_pos_iff.mpr (graphSlopeVector_ne_zero (hreg c hc)))
+    have hp : 0<‖graphSlopeVector g c‖^2 :=
+      sq_pos_of_pos (norm_pos_iff.mpr (graphSlopeVector_ne_zero (hreg c hc)))
     exact add_pos_of_nonneg_of_pos (hflux c hc) (mul_pos hδ hp)
   obtain ⟨r,hr,hnear⟩ := exists_positive_level_layer g F hg.continuous hF a hK hb
   refine ⟨r,hr,?_⟩
@@ -63,7 +64,8 @@ theorem levelLayer_flux_lower_bound (g u : SpatialCoordinates d → ℝ)
     obtain ⟨hl,hh⟩ := levelLayerWeight_tsupport g hg.continuous a hε hts
     have hxS : x∈{y | g y<a} := by change g x<a;linarith
     have hpos := hnear x (subset_closure hxS) (by linarith)
-    have hh' : -δ*‖graphSlopeVector g x‖^2≤levelBoundaryFlux u g x := by change 0<_+_ at hpos;linarith
+    have hh' : -δ*‖graphSlopeVector g x‖^2≤levelBoundaryFlux u g x := by
+      change 0<_+_ at hpos;linarith
     have hmul := mul_le_mul_of_nonneg_left hh' (levelLayerWeight_nonneg g a hε x)
     nlinarith
 
@@ -75,7 +77,7 @@ theorem continuous_integrableOn_bounded_sublevel (g F : SpatialCoordinates d →
 theorem levelCutoff_integral_tendsto (g F : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hF : Continuous F) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a})) (ε : ℕ → ℝ)
-    (hε : ∀ n, 0<ε n) (ht : Tendsto ε atTop (𝓝 0)) :
+    (hε : ∀ n, 0 < ε n) (ht : Tendsto ε atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x, levelCutoff g a (ε n) x*F x) atTop (𝓝 (∫ x in {x | g x<a}, F x)) := by
   let S := {x | g x<a}
   have hS : MeasurableSet S := (isOpen_lt hg.continuous continuous_const).measurableSet
@@ -105,13 +107,14 @@ theorem levelCutoff_integral_tendsto (g F : SpatialCoordinates d → ℝ)
 
 theorem levelCutoff_mass_bound (g : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (a : ℝ) (hK : IsCompact (closure {x | g x<a}))
-    {ε : ℝ} (hε : 0<ε) :
+    {ε : ℝ} (hε : 0 < ε) :
     (∫ x, levelLayerWeight g a ε x*‖graphSlopeVector g x‖^2)≤
       ∫ x in {x | g x<a}, |spatialLaplacian g x| := by
   let S := {x | g x<a}
   have hS : MeasurableSet S := (isOpen_lt hg.continuous continuous_const).measurableSet
   have hI : Integrable (S.indicator (fun x => |spatialLaplacian g x|)) volume :=
-    (continuous_integrableOn_bounded_sublevel g _ (spatialLaplacian_contDiff g hg).continuous.abs a hK).integrable_indicator hS
+    (continuous_integrableOn_bounded_sublevel g _ (spatialLaplacian_contDiff g hg).continuous.abs a
+        hK).integrable_indicator hS
   rw [levelCutoff_gradient_mass g hg a hK hε,← integral_indicator hS]
   apply integral_mono (compact_smooth_product_integrable _ _ (levelCutoff_contDiff g hg a ε)
     (levelCutoff_compact g hg.continuous a hK hε) (spatialLaplacian_contDiff g hg)) hI
@@ -129,9 +132,9 @@ theorem levelCutoff_mass_bound (g : SpatialCoordinates d → ℝ)
 theorem levelCutoff_defect_lower_bound (g u : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hu : ContDiff ℝ ∞ u) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c≠0)
-    (hflux : ∀ c ∈ frontier {x | g x<a}, 0≤levelBoundaryFlux u g c)
-    {δ : ℝ} (hδ : 0<δ) :
+    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c ≠ 0)
+    (hflux : ∀ c ∈ frontier {x | g x<a}, 0 ≤ levelBoundaryFlux u g c)
+    {δ : ℝ} (hδ : 0 < δ) :
     ∃ r : ℝ, 0<r ∧ ∀ ε : ℝ, 0<ε → ε≤r →
       -δ*(∫ x in {x | g x<a}, |spatialLaplacian g x|)≤
         ∫ x, levelCutoff g a ε x*((spatialLaplacian u x)^2-smoothHessianSq u x) := by
@@ -153,17 +156,19 @@ theorem levelCutoff_defect_lower_bound (g u : SpatialCoordinates d → ℝ)
 theorem classical_level_hessian_defect_nonneg (g u : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hu : ContDiff ℝ ∞ u) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c≠0)
-    (hflux : ∀ c ∈ frontier {x | g x<a}, 0≤levelBoundaryFlux u g c) :
+    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c ≠ 0)
+    (hflux : ∀ c ∈ frontier {x | g x<a}, 0 ≤ levelBoundaryFlux u g c) :
     0≤∫ x in {x | g x<a}, (spatialLaplacian u x)^2-smoothHessianSq u x := by
   let ε := fun n : ℕ => 1/((n:ℝ)+1)
   have hε (n : ℕ) : 0<ε n := by dsimp [ε];positivity
   have ht : Tendsto ε atTop (𝓝 (0:ℝ)) := tendsto_one_div_add_atTop_nhds_zero_nat
   let L := ∫ x in {x | g x<a}, (spatialLaplacian u x)^2-smoothHessianSq u x
   let M := ∫ x in {x | g x<a}, |spatialLaplacian g x|
-  have hlim : Tendsto (fun n => ∫ x, levelCutoff g a (ε n) x*((spatialLaplacian u x)^2-smoothHessianSq u x)) atTop (𝓝 L) :=
+  have hlim : Tendsto (fun n => ∫ x,
+    levelCutoff g a (ε n) x*((spatialLaplacian u x)^2-smoothHessianSq u x)) atTop (𝓝 L) :=
     levelCutoff_integral_tendsto g _ hg
-      (((spatialLaplacian_contDiff u hu).pow 2).sub (smoothHessianSq_contDiff u hu)).continuous a hK ε hε ht
+      (((spatialLaplacian_contDiff u hu).pow 2).sub (smoothHessianSq_contDiff u hu)).continuous a hK
+          ε hε ht
   have hb (δ : ℝ) (hδ : 0<δ) : -δ*M≤L := by
     obtain ⟨r,hr,hbound⟩ := levelCutoff_defect_lower_bound g u hg hu a hK hreg hflux hδ
     apply ge_of_tendsto hlim
@@ -176,23 +181,26 @@ theorem classical_level_hessian_defect_nonneg (g u : SpatialCoordinates d → �
 theorem classical_level_hessian_le_laplacian (g u : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hu : ContDiff ℝ ∞ u) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c≠0)
-    (hflux : ∀ c ∈ frontier {x | g x<a}, 0≤levelBoundaryFlux u g c) :
+    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c ≠ 0)
+    (hflux : ∀ c ∈ frontier {x | g x<a}, 0 ≤ levelBoundaryFlux u g c) :
     (∫ x in {x | g x<a}, smoothHessianSq u x)≤∫ x in {x | g x<a}, (spatialLaplacian u x)^2 := by
   have hi := classical_level_hessian_defect_nonneg g u hg hu a hK hreg hflux
-  rw [integral_sub (continuous_integrableOn_bounded_sublevel g _ ((spatialLaplacian_contDiff u hu).pow 2).continuous a hK)
-    (continuous_integrableOn_bounded_sublevel g _ (smoothHessianSq_contDiff u hu).continuous a hK)] at hi
+  rw [integral_sub (continuous_integrableOn_bounded_sublevel g _
+      ((spatialLaplacian_contDiff u hu).pow 2).continuous a hK)
+    (continuous_integrableOn_bounded_sublevel g _ (smoothHessianSq_contDiff u hu).continuous a hK)]
+        at hi
   exact sub_nonneg.mp hi
 
 theorem halfspaceSmoothInner_classical_hessian_bound {ι : Type*} [Fintype ι]
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) (n : ℕ)
-    {z : SpatialCoordinates d} (hz : z∈halfspaceSmoothInner ℓ b n)
+    {z : SpatialCoordinates d} (hz : z ∈ halfspaceSmoothInner ℓ b n)
     (u : SpatialCoordinates d → ℝ) (hu : ContDiff ℝ ∞ u)
-    (hzero : ∀ x∈frontier (halfspaceSmoothInner ℓ b n), u x=0) :
+    (hzero : ∀ x ∈ frontier (halfspaceSmoothInner ℓ b n), u x = 0) :
     (∫ x in halfspaceSmoothInner ℓ b n, smoothHessianSq u x)≤
       ∫ x in halfspaceSmoothInner ℓ b n, (spatialLaplacian u x)^2 :=
-  classical_level_hessian_le_laplacian (halfspaceExpSum ℓ b n) u (halfspaceExpSum_contDiff ℓ b n) hu (1/2)
+  classical_level_hessian_le_laplacian (halfspaceExpSum ℓ b n) u (halfspaceExpSum_contDiff ℓ b n) hu
+      (1/2)
     (halfspaceSmoothInner_compact ℓ b hbounded n)
     (fun _c hc => (halfspaceSmoothInner_boundary_regular ℓ b n hz hc).2)
     (fun c hc => halfspaceSmoothInner_boundaryFlux_nonneg ℓ b n hz u hu hzero (c := c) hc)

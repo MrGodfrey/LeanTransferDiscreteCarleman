@@ -5,12 +5,14 @@ public import Carleman.Spatial.UniformInnerC2Heat
 public import Carleman.Spatial.DirichletHeatIntegral
 
 /-! Exact Fubini identification of the original weighted Bochner squares and actual cylinders. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  (S : Set (SpatialCoordinates d)) (hbounded : Bornology.IsBounded S) (g : TimeGrid) (ρ : SpatialProfile (volume.restrict (S)))
+  (S : Set (SpatialCoordinates d)) (hbounded : Bornology.IsBounded S) (g : TimeGrid)
+    (ρ : SpatialProfile (volume.restrict (S)))
   (w : TimeWeight)
 
 include hbounded in
@@ -35,8 +37,8 @@ theorem timeSq_eq_domainTimeIntegral_of_norm_sq (s : ℝ)
     (u : Lp (Lp E 2 (volume.restrict (S))) 2 g.timeMeasure)
     {F : (ℝ × SpatialCoordinates d) → ℝ}
     (hF : ∀ᵐ t ∂g.timeMeasure,
-      (fun x => ‖u t x‖^2) =ᵐ[volume.restrict (S)] (fun x => F (t,x)))
-    (hi : Integrable (fun tx => (w.q tx.1)^s*(Real.exp (ρ.value tx.2*w.q tx.1))^2*F tx)
+      (fun x => ‖u t x‖ ^ 2) =ᵐ[volume.restrict (S)] (fun x => F (t,x)))
+    (hi : Integrable (fun tx => (w.q tx.1) ^ s * (Real.exp (ρ.value tx.2 * w.q tx.1)) ^ 2 * F tx)
       ((volume.restrict (Icc 0 g.period)).prod (volume.restrict (S)))) :
     timeSq g w.q s (fun t => (ρ.multiplier w 0 t).seminorm) u =
       domainTimeIntegral S g.period (fun tx =>
@@ -63,12 +65,13 @@ theorem timeSq_eq_domainTimeIntegral_of_continuous (n : ℕ)
     (u : Lp (Lp E 2 (volume.restrict (S))) 2 g.timeMeasure)
     {F : (ℝ × SpatialCoordinates d) → ℝ} (hc : Continuous F)
     (hF : ∀ᵐ t ∂g.timeMeasure,
-      (fun x => ‖u t x‖^2) =ᵐ[volume.restrict (S)] (fun x => F (t,x))) :
+      (fun x => ‖u t x‖ ^ 2) =ᵐ[volume.restrict (S)] (fun x => F (t,x))) :
     timeSq g w.q (n:ℝ) (fun t => (ρ.multiplier w 0 t).seminorm) u =
       domainTimeIntegral S g.period (fun tx =>
         (w.q tx.1)^n*(Real.exp (ρ.value tx.2*w.q tx.1))^2*F tx) := by
   simpa only [Real.rpow_natCast] using timeSq_eq_domainTimeIntegral_of_norm_sq S g ρ w (n:ℝ) u hF
-    (by simpa only [Real.rpow_natCast] using weighted_domain_density_integrable S hbounded g ρ w n hq hρ hc)
+    (by simpa only [Real.rpow_natCast] using weighted_domain_density_integrable S hbounded g ρ w n
+        hq hρ hc)
 
 include hbounded in
 theorem timeSq_eq_domainTimeIntegral_of_indicator (n : ℕ)
@@ -77,7 +80,7 @@ theorem timeSq_eq_domainTimeIntegral_of_indicator (n : ℕ)
     (u : Lp (Lp E 2 (volume.restrict (S))) 2 g.timeMeasure)
     {F : (ℝ × SpatialCoordinates d) → ℝ} (hc : Continuous F)
     (hF : ∀ᵐ t ∂g.timeMeasure,
-      (fun x => ‖u t x‖^2) =ᵐ[volume.restrict (S)]
+      (fun x => ‖u t x‖ ^ 2) =ᵐ[volume.restrict (S)]
         (fun x => W.indicator (fun y => F (t,y)) x)) :
     timeSq g w.q (n:ℝ) (fun t => (ρ.multiplier w 0 t).seminorm) u =
       domainTimeIntegral S g.period ((Prod.snd ⁻¹' W).indicator (fun tx =>
@@ -133,10 +136,12 @@ theorem dirichletHeatLeft_eq_domainIntegral :
     (dirichletPeriodicGradient_smooth_norm hS hd
       hb g p hF htrace)
   unfold dirichletHeatLeft
-  simpa only [Nat.cast_ofNat,Nat.cast_one,pow_one,Pi.pow_apply] using congrArg₂ (fun x y : ℝ => x+y) hzero hgrad
+  simpa only [Nat.cast_ofNat,Nat.cast_one,pow_one,Pi.pow_apply] using congrArg₂ (fun x y : ℝ
+      => x+y) hzero hgrad
 
 include hq hρ hF htrace in
-theorem dirichletHeatRight_eq_domainIntegral (ε : ℝ) (W : Set (SpatialCoordinates d)) (hW : MeasurableSet W)
+theorem dirichletHeatRight_eq_domainIntegral (ε : ℝ) (W : Set (SpatialCoordinates d))
+    (hW : MeasurableSet W)
     (hfields : ∀ᵐ t ∂g.timeMeasure,
       (p.val.2.1 t =ᵐ[volume.restrict (S)] (fun x => smoothD (1,0) F (t,x))) ∧
       (p.val.2.2 t =ᵐ[volume.restrict (S)]

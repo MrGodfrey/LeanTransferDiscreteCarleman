@@ -4,7 +4,8 @@ public import Carleman.Spatial.EvenSpatialMollifier
 public import Carleman.Spatial.StrongMollifierLimit
 
 /-! Actual convolution identities for coordinate symmetrization. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution Topology
 namespace Carleman
@@ -23,7 +24,8 @@ theorem reflected_kernel_convolution (κ : SpatialTest (univ : Set (SpatialCoord
     (fun s => κ.value (coordinateReflection r 0 s)*u (x-s))
   rw [← hchange]
   apply integral_congr_ae
-  have hcoe := (Measure.measurePreserving_sub_left volume (coordinateSignFlip r x)).quasiMeasurePreserving.ae
+  have hcoe := (Measure.measurePreserving_sub_left volume
+      (coordinateSignFlip r x)).quasiMeasurePreserving.ae
     (coordinateReflectionLp_ae r 0 u)
   filter_upwards [hcoe] with s hs
   change coordinateReflectionLp r 0 u (coordinateSignFlip r x-s)=

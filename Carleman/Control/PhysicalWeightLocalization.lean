@@ -6,7 +6,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-! Localization of the original sine weight near the endpoints and on
 the middle third of the physical time interval. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
 theorem sine_reflect (T t : ℝ) (hT : T ≠ 0) :
@@ -31,7 +32,7 @@ theorem sine_endpoint_bound (T t : ℝ) (hT : 0 < T) (ht : 0 ≤ t) (htT : t ≤
 
 theorem physicalWeight_near_endpoint (qb δ T t : ℝ)
     (hqb : 0 ≤ qb) (hδ : 0 < δ) (hT : 0 < T) (ht : 0 ≤ t) (htT : t ≤ T)
-    (hnear : endpointDistance T t ≤ 3*δ*T) :
+    (hnear : endpointDistance T t ≤ 3 * δ * T) :
     (qb/δ)/Real.sqrt (1+9*Real.pi^2) ≤ physicalWeight qb δ T t := by
   have hs : |Real.sin (Real.pi*t/T)| ≤ 3*Real.pi*δ := by
     have hh := (sine_endpoint_bound T t hT ht htT).trans
@@ -51,7 +52,7 @@ theorem physicalWeight_near_endpoint (qb δ T t : ℝ)
   simpa only [div_div] using hh
 
 theorem sine_middle_lower (T t : ℝ) (hT : 0 < T)
-    (ht : T/3 ≤ t) (htT : t ≤ 2*T/3) : 1/2 ≤ Real.sin (Real.pi*t/T) := by
+    (ht : T / 3 ≤ t) (htT : t ≤ 2 * T / 3) : 1/2 ≤ Real.sin (Real.pi*t/T) := by
   have hhalf (s : ℝ) (hs : T/3 ≤ s) (hsT : s ≤ T/2) : 1/2 ≤ Real.sin (Real.pi*s/T) := by
     have hangle : Real.pi*s/T ≤ Real.pi/2 := by
       apply (div_le_iff₀ hT).mpr
@@ -67,7 +68,7 @@ theorem sine_middle_lower (T t : ℝ) (hT : 0 < T)
     simpa only [sine_reflect T t (ne_of_gt hT)] using hs
 
 theorem physicalWeight_middle_upper (qb δ T t : ℝ) (hqb : 0 ≤ qb) (hδ : 0 < δ)
-    (hT : 0 < T) (ht : T/3 ≤ t) (htT : t ≤ 2*T/3) : physicalWeight qb δ T t ≤ 2*qb := by
+    (hT : 0 < T) (ht : T / 3 ≤ t) (htT : t ≤ 2 * T / 3) : physicalWeight qb δ T t ≤ 2*qb := by
   have hs := sine_middle_lower T t hT ht htT
   have hD := physicalWeightDenom_pos δ T t hδ
   have hden : (1:ℝ)/2 ≤ physicalWeightDenom δ T t := by

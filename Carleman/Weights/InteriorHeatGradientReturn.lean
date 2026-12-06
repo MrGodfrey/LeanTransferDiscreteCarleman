@@ -4,13 +4,15 @@ public import Carleman.Spatial.HeatGradientReturn
 public import Carleman.Weights.InteriorHeatCoefficients
 
 /-! A spatially uniform return estimate for the manuscript's actual Gaussian phase. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-theorem spatial_directionalEnergy_gradient (f : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) :
+theorem spatial_directionalEnergy_gradient (f : SpatialCoordinates d →
+    ℝ) (x : SpatialCoordinates d) :
     directionalEnergy (EuclideanSpace.basisFun (Fin d) ℝ) f x=‖gradient f x‖^2 := by
   rw [EuclideanSpace.real_norm_sq_eq]
   unfold directionalEnergy
@@ -31,7 +33,8 @@ theorem spaceTime_directionalEnergy_gradient {u : (ℝ × SpatialCoordinates d) 
 theorem interiorGaussianHeatPhase_uniform_energy {S : Set (SpatialCoordinates d)}
     (hS : Bornology.IsBounded S) (c : SpatialCoordinates d) (l : ℝ) :
     ∃ J : ℝ, 0 < J ∧ ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q → ∀ t : ℝ, ∀ x ∈ S,
-      directionalEnergy spaceTimeSpatialDirection (interiorGaussianHeatPhase c l q) (t,x) ≤ J*(q t)^2 := by
+      directionalEnergy spaceTimeSpatialDirection (interiorGaussianHeatPhase c l q) (t,x) ≤
+        J*(q t)^2 := by
   let G := directionalEnergy (EuclideanSpace.basisFun (Fin d) ℝ) (interiorCarlemanProfile c l)
   have hG : Continuous G :=
     (directionalEnergy_contDiff _ (interiorCarlemanProfile_contDiff c l)).continuous
@@ -44,7 +47,8 @@ theorem interiorGaussianHeatPhase_uniform_energy {S : Set (SpatialCoordinates d)
     rw [Real.norm_eq_abs] at hh
     dsimp only [J]
     linarith [le_abs_self (G x),le_abs_self D]
-  change directionalEnergy spaceTimeSpatialDirection (separableHeatPhase q (interiorCarlemanProfile c l)) (t,x) ≤ _
+  change directionalEnergy spaceTimeSpatialDirection (separableHeatPhase q
+      (interiorCarlemanProfile c l)) (t,x) ≤ _
   rw [separableHeatPhase_energy hq (interiorCarlemanProfile_contDiff c l)]
   have hh := mul_le_mul_of_nonneg_left hb (sq_nonneg (q t))
   dsimp only [G] at hh
@@ -67,7 +71,8 @@ theorem interiorGaussianHeat_return_bound {S : Set (SpatialCoordinates d)}
   let L := interiorGaussianHeatPhase c l q
   let z := fun tx => Real.exp (L tx)*u tx
   have hg := mul_le_mul_of_nonneg_left
-    (heat_gradient_return spaceTimeSpatialDirection (interiorGaussianHeatPhase_contDiff c l hq) hu (t,x)) ht
+    (heat_gradient_return spaceTimeSpatialDirection (interiorGaussianHeatPhase_contDiff c l hq) hu
+        (t,x)) ht
   have he := mul_le_mul_of_nonneg_right (hbound q hq t x hx)
     (show 0 ≤ 2*q t*(z (t,x))^2 by positivity)
   have hE := directionalEnergy_nonneg spaceTimeSpatialDirection z (t,x)

@@ -4,7 +4,8 @@ public import Carleman.Periodic.CellIntegral
 public import Mathlib.Algebra.Field.Periodic
 
 /-! Closed-cell anchors retain the endpoint T before reducing the node modulo N. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open Fin.NatCast Fin.IntCast
 namespace Carleman.TimeGrid
@@ -39,17 +40,20 @@ theorem next_node_value {E : Type*} (f : ℝ → E) (hend : f 0 = f g.period) (i
     simp only [Fin.intCast, Int.natCast_nonneg, ite_eq_left, Int.natAbs_natCast, Fin.ofNat_eq_cast]
     simp only [Nat.cast_add, Nat.cast_one, Fin.cast_val_eq_self, g.next_eq_add_one]
   rw [hi] at he
-  simpa only [cellTime, Nat.cast_add, Nat.cast_one, Int.cast_add, Int.cast_natCast, Int.cast_one] using he
+  simpa only [cellTime, Nat.cast_add, Nat.cast_one, Int.cast_add, Int.cast_natCast,
+    Int.cast_one] using he
 
 end Carleman.TimeGrid
 
 namespace Carleman.Orientation
 variable (s : Orientation) (g : TimeGrid)
 
+@[expose]
 def cellNumber (t : ℝ) : ℤ := match s with
   | .plus => ⌈t/g.dt⌉
   | .minus => ⌊t/g.dt⌋
 
+@[expose]
 def anchor (t : ℝ) : ℝ := (s.cellNumber g t : ℝ) * g.dt
 
 theorem extension_eq_cellNumber {E : Type*} (u : g.Sequence E) (t : ℝ) :

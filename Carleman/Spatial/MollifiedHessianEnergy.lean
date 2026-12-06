@@ -6,7 +6,8 @@ public import Carleman.Spatial.DirichletPoincare
 /-! Local Hessian energy of a genuine mollification, controlled by the
 original weak second derivatives. The tensor comparison constant depends
 only on the fixed dimension, and zero extension is used only as L² data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution ContDiff
 namespace Carleman
@@ -17,10 +18,11 @@ theorem mollified_hessian_energy_le (hK : MeasurableSet K)
     (v : Fin d → Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
     (z : Fin d → Fin d → Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
     (hv : ∀ i, IsWeakSpatialDerivative volume S (EuclideanSpace.basisFun (Fin d) ℝ i) u (v i))
-    (hz : ∀ i j, IsWeakSpatialDerivative volume S (EuclideanSpace.basisFun (Fin d) ℝ j) (v i) (z i j))
+    (hz : ∀ i j, IsWeakSpatialDerivative volume S (EuclideanSpace.basisFun (Fin d) ℝ j) (v i)
+      (z i j))
     (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hκ : ∀ x, 0 ≤ κ.value x) (hunit : ∫ x, κ.value x = 1)
-    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     let U := u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value
     IntegrableOn (fun x => ‖iteratedFDeriv ℝ 2 U x‖^2) K ∧
       (∫ x in K, ‖iteratedFDeriv ℝ 2 U x‖^2) ≤
@@ -68,16 +70,20 @@ theorem WeakSobolevJet.mollified_hessian_energy_le (hS : MeasurableSet S) (hK : 
     (u : WeakSobolevJet d 2 (volume.restrict S) S)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hκ : ∀ x, 0 ≤ κ.value x) (hunit : ∫ x, κ.value x = 1)
-    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x-y ∈ S) :
-    let U := zeroExtendLp hS (WeakSobolevJet.value u) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value
+    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x - y ∈ S) :
+    let U := zeroExtendLp hS (WeakSobolevJet.value u) ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+      volume] κ.value
     IntegrableOn (fun x => ‖iteratedFDeriv ℝ 2 U x‖^2) K ∧
       (∫ x in K, ‖iteratedFDeriv ℝ 2 U x‖^2) ≤
         (tensorCoordinateBound d 2)^2*(d:ℝ)^2*‖WeakSobolevJet.field 2 u‖^2 := by
-  let v := fun i => zeroExtendLp hS (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))
-  let z := fun i j => zeroExtendLp hS (derivativeComponent (Sym.cons j (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 u))
+  let v := fun i => zeroExtendLp hS (derivativeComponent (Sym.cons i Sym.nil)
+      (WeakSobolevJet.field 1 u))
+  let z := fun i j => zeroExtendLp hS (derivativeComponent (Sym.cons j (Sym.cons i Sym.nil))
+      (WeakSobolevJet.field 2 u))
   have hb := Carleman.mollified_hessian_energy_le hK (zeroExtendLp hS (WeakSobolevJet.value u)) v z
     (fun i => (WeakSobolevJet.field_weak_derivative u (0 : Fin 2) Sym.nil i).zeroExtend hS)
-    (fun i j => (WeakSobolevJet.field_weak_derivative u (1 : Fin 2) (Sym.cons i Sym.nil) j).zeroExtend hS)
+    (fun i j => (WeakSobolevJet.field_weak_derivative u (1 : Fin 2)
+        (Sym.cons i Sym.nil) j).zeroExtend hS)
     κ hκ hunit hinside
   refine ⟨hb.1,hb.2.trans ?_⟩
   have hn (i j : Fin d) : ‖z i j‖ ≤ ‖WeakSobolevJet.field 2 u‖ := by
@@ -87,7 +93,8 @@ theorem WeakSobolevJet.mollified_hessian_energy_le (hS : MeasurableSet S) (hK : 
   calc
     _ ≤ (tensorCoordinateBound d 2)^2 * ∑ _w : Fin 2 → Fin d, ‖WeakSobolevJet.field 2 u‖^2 := by
       apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
-      exact Finset.sum_le_sum fun w _ => (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (hn (w 0) (w 1))
+      exact Finset.sum_le_sum fun w _ => (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (hn (w 0)
+          (w 1))
     _ = _ := by simp; ring
 
 end Carleman

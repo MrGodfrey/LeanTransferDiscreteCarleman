@@ -4,7 +4,8 @@ public import Carleman.Spatial.CartesianPhysicalNorms
 
 /-! The original reconstruction, load and test norm estimates in the same
 physical norm and mass/load interfaces, with a uniform allowed-weight constant. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}

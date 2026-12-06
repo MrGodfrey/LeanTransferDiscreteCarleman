@@ -4,7 +4,8 @@ public import Carleman.Spatial.DirectionalYoung
 public import Carleman.Weights.InteriorHeatCoefficients
 
 /-! Uniform mixed-term control for the actual Gaussian auxiliary coefficient. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman

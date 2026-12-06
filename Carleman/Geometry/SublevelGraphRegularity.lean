@@ -4,24 +4,27 @@ public import Carleman.Spatial.BoundaryCutoffTransfer
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-! The actual sign of the original normal derivative identifies the sublevel
 side. Genuine cutoffs then yield local boundary H² for the original weak state. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open Set Filter Metric
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinateLine (r : Fin d) (x : SpatialCoordinates d) (t : ℝ) : SpatialCoordinates d :=
   x+(t-x r) • EuclideanSpace.basisFun (Fin d) ℝ r
 
-theorem coordinateLine_self (r : Fin d) (x : SpatialCoordinates d) : coordinateLine r x (x r)=x := by
+theorem coordinateLine_self (r : Fin d) (x : SpatialCoordinates d)
+    : coordinateLine r x (x r)=x := by
   simp [coordinateLine]
 
 theorem coordinateLine_hasDerivAt (r : Fin d) (x : SpatialCoordinates d) (t : ℝ) :
     HasDerivAt (coordinateLine r x) (EuclideanSpace.basisFun (Fin d) ℝ r) t := by
   unfold coordinateLine
   simpa only [id_eq,one_smul] using
-    (((hasDerivAt_id t).sub_const (x r)).smul_const (EuclideanSpace.basisFun (Fin d) ℝ r)).const_add x
+    (((hasDerivAt_id t).sub_const (x r)).smul_const (EuclideanSpace.basisFun
+        (Fin d) ℝ r)).const_add x
 
 theorem coordinateLine_convex_preimage (r : Fin d) (x : SpatialCoordinates d)
     {U : Set (SpatialCoordinates d)} (hU : Convex ℝ U) : Convex ℝ ((coordinateLine r x) ⁻¹' U) := by
@@ -48,7 +51,8 @@ theorem coordinateLine_lt_iff_of_positive (r : Fin d) (x : SpatialCoordinates d)
     {a b : ℝ} (ha : coordinateLine r x a ∈ U) (hb : coordinateLine r x b ∈ U) :
     g (coordinateLine r x a)<g (coordinateLine r x b) ↔ a<b := by
   let f := g ∘ coordinateLine r x
-  have hd (t : ℝ) : HasDerivAt f (fderiv ℝ g (coordinateLine r x t) (EuclideanSpace.basisFun (Fin d) ℝ r)) t :=
+  have hd (t : ℝ)
+    : HasDerivAt f (fderiv ℝ g (coordinateLine r x t) (EuclideanSpace.basisFun (Fin d) ℝ r)) t :=
     (hg _).hasFDerivAt.comp_hasDerivAt t (coordinateLine_hasDerivAt r x t)
   have hf : Differentiable ℝ f := fun t => (hd t).differentiableAt
   have hmono : StrictMonoOn f ((coordinateLine r x) ⁻¹' U) := by
@@ -66,17 +70,19 @@ theorem coordinateLine_lt_iff_of_negative (r : Fin d) (x : SpatialCoordinates d)
     (hneg : ∀ y ∈ U, fderiv ℝ g y (EuclideanSpace.basisFun (Fin d) ℝ r) < 0)
     {a b : ℝ} (ha : coordinateLine r x a ∈ U) (hb : coordinateLine r x b ∈ U) :
     g (coordinateLine r x a)<g (coordinateLine r x b) ↔ b<a := by
-  have hp (y) (hy : y ∈ U) : 0 < fderiv ℝ (fun z => -g z) y (EuclideanSpace.basisFun (Fin d) ℝ r) := by
+  have hp (y) (hy : y ∈ U) : 0 < fderiv ℝ (fun z => -g z) y (EuclideanSpace.basisFun (Fin d) ℝ r)
+    := by
     change 0 < fderiv ℝ (-g) y (EuclideanSpace.basisFun (Fin d) ℝ r)
     rw [(hg y).hasFDerivAt.neg.fderiv]
     simpa only [neg_apply,neg_pos] using hneg y hy
-  simpa only [neg_lt_neg_iff] using coordinateLine_lt_iff_of_positive r x (fun z => -g z) hg.neg hU hp hb ha
+  simpa only [neg_lt_neg_iff] using coordinateLine_lt_iff_of_positive r x (fun z
+      => -g z) hg.neg hU hp hb ha
 
 theorem exists_sublevel_hypograph_near_of_positive (r : Fin d) (g Ψ : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hΨ : Continuous Ψ) (c : SpatialCoordinates d)
-    (hcΨ : Ψ c=c r) (hpos : 0 < fderiv ℝ g c (EuclideanSpace.basisFun (Fin d) ℝ r))
+    (hcΨ : Ψ c = c r) (hpos : 0 < fderiv ℝ g c (EuclideanSpace.basisFun (Fin d) ℝ r))
     {N : Set (SpatialCoordinates d)} (hN : IsOpen N) (hcN : c ∈ N)
-    (hgraph : ∀ x ∈ N, g (coordinateLevelMap r Ψ x)=g c) :
+    (hgraph : ∀ x ∈ N, g (coordinateLevelMap r Ψ x) = g c) :
     ∃ V : Set (SpatialCoordinates d), IsOpen V ∧ c ∈ V ∧ V ⊆ N ∧
       ∀ x ∈ V, g x<g c ↔ x r<Ψ x := by
   have hD : Continuous (fun x => fderiv ℝ g x (EuclideanSpace.basisFun (Fin d) ℝ r)) :=
@@ -84,10 +90,12 @@ theorem exists_sublevel_hypograph_near_of_positive (r : Fin d) (g Ψ : SpatialCo
   obtain ⟨ε,hε,hball⟩ := Metric.mem_nhds_iff.mp
     ((isOpen_lt continuous_const hD).mem_nhds hpos)
   let G := coordinateLevelMap r Ψ
-  have hG : Continuous G := continuous_id.add ((hΨ.sub (EuclideanSpace.proj r).continuous).smul continuous_const)
+  have hG : Continuous G :=
+    continuous_id.add ((hΨ.sub (EuclideanSpace.proj r).continuous).smul continuous_const)
   have hGc : G c=c := by simp [G,coordinateLevelMap,hcΨ]
   let V := N ∩ ball c ε ∩ G ⁻¹' ball c ε
-  have hcV : c ∈ V := ⟨⟨hcN,mem_ball_self hε⟩,by simpa only [mem_preimage,hGc] using mem_ball_self hε⟩
+  have hcV : c ∈ V :=
+    ⟨⟨hcN,mem_ball_self hε⟩,by simpa only [mem_preimage,hGc] using mem_ball_self hε⟩
   refine ⟨V,(hN.inter isOpen_ball).inter (isOpen_ball.preimage hG),hcV,fun _ hx => hx.1.1,?_⟩
   intro x hx
   have hh := coordinateLine_lt_iff_of_positive r x g (hg.differentiable (by simp))
@@ -99,9 +107,9 @@ theorem exists_sublevel_hypograph_near_of_positive (r : Fin d) (g Ψ : SpatialCo
 
 theorem exists_sublevel_epigraph_near_of_negative (r : Fin d) (g Ψ : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hΨ : Continuous Ψ) (c : SpatialCoordinates d)
-    (hcΨ : Ψ c=c r) (hneg : fderiv ℝ g c (EuclideanSpace.basisFun (Fin d) ℝ r)<0)
+    (hcΨ : Ψ c = c r) (hneg : fderiv ℝ g c (EuclideanSpace.basisFun (Fin d) ℝ r) < 0)
     {N : Set (SpatialCoordinates d)} (hN : IsOpen N) (hcN : c ∈ N)
-    (hgraph : ∀ x ∈ N, g (coordinateLevelMap r Ψ x)=g c) :
+    (hgraph : ∀ x ∈ N, g (coordinateLevelMap r Ψ x) = g c) :
     ∃ V : Set (SpatialCoordinates d), IsOpen V ∧ c ∈ V ∧ V ⊆ N ∧
       ∀ x ∈ V, g x<g c ↔ Ψ x<x r := by
   have hD : Continuous (fun x => fderiv ℝ g x (EuclideanSpace.basisFun (Fin d) ℝ r)) :=
@@ -109,10 +117,12 @@ theorem exists_sublevel_epigraph_near_of_negative (r : Fin d) (g Ψ : SpatialCoo
   obtain ⟨ε,hε,hball⟩ := Metric.mem_nhds_iff.mp
     ((isOpen_lt hD continuous_const).mem_nhds hneg)
   let G := coordinateLevelMap r Ψ
-  have hG : Continuous G := continuous_id.add ((hΨ.sub (EuclideanSpace.proj r).continuous).smul continuous_const)
+  have hG : Continuous G :=
+    continuous_id.add ((hΨ.sub (EuclideanSpace.proj r).continuous).smul continuous_const)
   have hGc : G c=c := by simp [G,coordinateLevelMap,hcΨ]
   let V := N ∩ ball c ε ∩ G ⁻¹' ball c ε
-  have hcV : c ∈ V := ⟨⟨hcN,mem_ball_self hε⟩,by simpa only [mem_preimage,hGc] using mem_ball_self hε⟩
+  have hcV : c ∈ V :=
+    ⟨⟨hcN,mem_ball_self hε⟩,by simpa only [mem_preimage,hGc] using mem_ball_self hε⟩
   refine ⟨V,(hN.inter isOpen_ball).inter (isOpen_ball.preimage hG),hcV,fun _ hx => hx.1.1,?_⟩
   intro x hx
   have hh := coordinateLine_lt_iff_of_negative r x g (hg.differentiable (by simp))
@@ -124,11 +134,12 @@ theorem exists_sublevel_epigraph_near_of_negative (r : Fin d) (g Ψ : SpatialCoo
 
 theorem exists_sublevel_graph_near_regular (g : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ω g) (a : ℝ) (c : SpatialCoordinates d)
-    (hc : g c=a) (hreg : fderiv ℝ g c ≠ 0) :
+    (hc : g c = a) (hreg : fderiv ℝ g c ≠ 0) :
     ∃ (r : Fin d) (Ψ : SpatialCoordinates d → ℝ) (C : NNReal) (B : Fin d → NNReal)
       (V : Set (SpatialCoordinates d)),
       IsOpen V ∧ c ∈ V ∧ ContDiff ℝ ∞ Ψ ∧ LipschitzWith C Ψ ∧
-      (∀ i : Fin d, LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
+      (∀ i : Fin d,
+        LipschitzWith (B i) (fun x => fderiv ℝ Ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))) ∧
       (∀ (x : SpatialCoordinates d) (t : ℝ), Ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=Ψ x) ∧
       ((∀ x ∈ V, g x<a ↔ Ψ x<x r) ∨ (∀ x ∈ V, g x<a ↔ x r<Ψ x)) := by
   obtain ⟨r,Ψ,C,B,N,hN,hcN,hΨ,hC,hB,hinv,hcΨ,hr,hgraph,_⟩ :=
@@ -162,7 +173,7 @@ open MeasureTheory
 
 theorem exists_local_dirichlet_H2_of_regular_level (g : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ω g) (a : ℝ) (c : SpatialCoordinates d)
-    (hc : g c=a) (hreg : fderiv ℝ g c ≠ 0)
+    (hc : g c = a) (hreg : fderiv ℝ g c ≠ 0)
     (u : WeakSobolevJet d 1 (volume.restrict {x | g x<a}) {x | g x<a})
     (hu : u ∈ dirichletJetSpace {x | g x<a})
     (f : Lp ℝ 2 (volume.restrict {x | g x<a})) (hf : IsWeakNegativeLaplacian u f) :
@@ -170,7 +181,8 @@ theorem exists_local_dirichlet_H2_of_regular_level (g : SpatialCoordinates d →
       (volume.restrict ({x | g x<a} ∩ ball c δ)) ({x | g x<a} ∩ ball c δ),
       WeakSobolevJet.truncate (by omega : 1 ≤ 2) U=
         WeakSobolevJet.restrictSubdomain inter_subset_left u := by
-  obtain ⟨r,Ψ,C,B,V,hV,hcV,hΨ,hC,hB,hinv,hside⟩ := exists_sublevel_graph_near_regular g hg a c hc hreg
+  obtain ⟨r,Ψ,C,B,V,hV,hcV,hΨ,hC,hB,hinv,hside⟩ :=
+    exists_sublevel_graph_near_regular g hg a c hc hreg
   obtain ⟨δ,η,hδ,hball,hsupp,hη⟩ := exists_spatial_cutoff_one_near hV hcV
   have hS : IsOpen {x | g x<a} := isOpen_lt hg.continuous continuous_const
   have hR : IsOpen ({x | g x<a} ∩ ball c δ) := hS.inter isOpen_ball
@@ -191,11 +203,13 @@ theorem halfspaceSmoothInner_local_boundary_H2 {ι : Type*} [Fintype ι]
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ)
     {z : SpatialCoordinates d} (hz : z ∈ halfspaceSmoothInner ℓ b n)
     {c : SpatialCoordinates d} (hc : c ∈ frontier (halfspaceSmoothInner ℓ b n))
-    (u : WeakSobolevJet d 1 (volume.restrict (halfspaceSmoothInner ℓ b n)) (halfspaceSmoothInner ℓ b n))
+    (u : WeakSobolevJet d 1 (volume.restrict (halfspaceSmoothInner ℓ b n))
+      (halfspaceSmoothInner ℓ b n))
     (hu : u ∈ dirichletJetSpace (halfspaceSmoothInner ℓ b n))
     (f : Lp ℝ 2 (volume.restrict (halfspaceSmoothInner ℓ b n))) (hf : IsWeakNegativeLaplacian u f) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ U : WeakSobolevJet d 2
-      (volume.restrict (halfspaceSmoothInner ℓ b n ∩ ball c δ)) (halfspaceSmoothInner ℓ b n ∩ ball c δ),
+      (volume.restrict (halfspaceSmoothInner ℓ b n ∩ ball c δ))
+        (halfspaceSmoothInner ℓ b n ∩ ball c δ),
       WeakSobolevJet.truncate (by omega : 1 ≤ 2) U=
         WeakSobolevJet.restrictSubdomain inter_subset_left u := by
   obtain ⟨he,hr⟩ := halfspaceSmoothInner_boundary_regular ℓ b n hz hc

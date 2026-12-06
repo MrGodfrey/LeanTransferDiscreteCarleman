@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 
 /-! Strong L² convergence from actual a.e. convergence and an integrable
 bound for squared differences; this will be applied to mollified fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology ENNReal
 namespace Carleman
@@ -27,7 +28,7 @@ theorem lp_two_norm_sub_sq_integral (u v : Lp E 2 μ) :
 
 theorem lp_two_tendsto_of_dominated_norm_sq (u : ℕ → Lp E 2 μ) (v : Lp E 2 μ)
     (b : α → ℝ) (hb : Integrable b μ)
-    (hbound : ∀ n, ∀ᵐ x ∂μ, ‖u n x-v x‖^2 ≤ b x)
+    (hbound : ∀ n, ∀ᵐ x ∂μ, ‖u n x - v x‖ ^ 2 ≤ b x)
     (hlim : ∀ᵐ x ∂μ, Tendsto (fun n => u n x) atTop (𝓝 (v x))) :
     Tendsto u atTop (𝓝 v) := by
   have hi : Tendsto (fun n => ∫ x, ‖u n x-v x‖^2 ∂μ) atTop (𝓝 (∫ _x, (0 : ℝ) ∂μ)) := by

@@ -6,8 +6,8 @@ public import Carleman.Spatial.HeatNormSquare
 
 /-! Original eq:observationinterface for the actual nodal restriction and
 the actual reconstructed state, uniformly for the full allowed weight family. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 800000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -22,7 +22,8 @@ theorem cartesianKuhnReconstructionLp_observed_eq
       (BoundedMultiplier.cutoff ω₀ hω₀).map
         (cartesianKuhnReconstructionLp o δ hδ N (cartesianObservedState o δ N ω f)) := by
   apply Lp.ext
-  filter_upwards [(BoundedMultiplier.cutoff ω₀ hω₀).map_ae (cartesianKuhnReconstructionLp o δ hδ N f),
+  filter_upwards [(BoundedMultiplier.cutoff ω₀ hω₀).map_ae
+      (cartesianKuhnReconstructionLp o δ hδ N f),
     (BoundedMultiplier.cutoff ω₀ hω₀).map_ae
       (cartesianKuhnReconstructionLp o δ hδ N (cartesianObservedState o δ N ω f)),
     cartesianKuhnReconstructionLp_ae o δ hδ N f,
@@ -45,7 +46,8 @@ theorem allowed_weight_cartesian_observation
     ∀ f : CartesianInteriorIndex N → ℝ,
       let σ := (((ρ.scaled η).multiplier w τ t).onSubdomain hTS)
       σ.observation ω₀ hω₀ (cartesianKuhnReconstructionLp o δ hδ N f) ≤
-        C*Real.sqrt (cartesianControlWeightedSq o δ N ω σ.value (cartesianControlRestriction o δ N ω f)) := by
+        C*Real.sqrt (cartesianControlWeightedSq o δ N ω σ.value
+            (cartesianControlRestriction o δ N ω f)) := by
   obtain ⟨h₀,hh₀,hlocal⟩ := cartesianKuhnReconstruction_observed_eq ω₀ ω hcompact₀ hω hinc
   obtain ⟨C,hC,hbound⟩ := allowed_weight_cartesianKuhn_stability hS hc hcompact ρ hρ
   refine ⟨h₀,hh₀,Real.sqrt C,Real.sqrt_pos.mpr hC,?_⟩
@@ -61,7 +63,8 @@ theorem allowed_weight_cartesian_observation
   have hb := (hbound o δ hδ N hTS h hh hstep w τ t η hη hsmall g).2.1
   change (σ.seminorm (cartesianKuhnReconstructionLp o δ hδ N g))^2 ≤
     C*cartesianWeightedNodeEnergy o δ N σ.value g at hb
-  have hE : 0 ≤ cartesianControlWeightedSq o δ N ω σ.value (cartesianControlRestriction o δ N ω f) := by
+  have hE : 0 ≤ cartesianControlWeightedSq o δ N ω σ.value (cartesianControlRestriction o δ N ω f)
+    := by
     rw [← cartesianObservedState_weighted_energy]
     exact cartesianWeightedNodeEnergy_nonneg o δ hδ N σ.value g
   rw [cartesianObservedState_weighted_energy] at hb

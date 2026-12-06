@@ -4,8 +4,8 @@ public import Carleman.Control.ConformingTransferData
 
 /-! Original Corollary 2.3 supplies the physical periodic load estimate,
 with thresholds independent of the time horizon and all discrete data. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2000000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -13,12 +13,12 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)}
   (hΩ : IsBoundedLipschitzDomain S E)
   (a : OriginalForm (m := CarlemanExponents.heat.m) (ν := volume.restrict S)
     hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
-  (hD : a.model.domain ≤ sobolevSubspace d (2*CarlemanExponents.heat.m) (volume.restrict S) S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * CarlemanExponents.heat.m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
   {Z : Fin CarlemanExponents.heat.m → Type*}
   [∀ j, NormedAddCommGroup (Z j)] [∀ j, InnerProductSpace ℝ (Z j)]
   (P : ∀ j : Fin CarlemanExponents.heat.m, DifferentialExpression (volume.restrict S)
-    (fun k : Fin (CarlemanExponents.heat.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+    (fun k : Fin (CarlemanExponents.heat.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
 
 include hρ in
@@ -27,7 +27,8 @@ theorem conforming_heat_load_uniform (Cap Creg c C Ccomm β τStar Ctime Csuper 
     (hCt : 0 ≤ Ctime) (hCs : 0 ≤ Csuper) (hδ : 0 < δnum) (hCn : 0 ≤ Cnum) (hCce : 0 ≤ Cce)
     (hcover : max (CarlemanExponents.heat.dStar/2) (CarlemanExponents.heat.bStar/2) ≤ τStar)
     (hell : ∀ v : a.model.domain,
-      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖a.model.operator v‖) :
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖a.model.operator v‖) :
     ∃ κ h0 Δ0 CCE : ℝ,
       0 < κ ∧ 0 < h0 ∧ h0 ≤ 1 ∧ 0 < Δ0 ∧ Δ0 ≤ 1 ∧ 0 < CCE ∧
       ∀ (X : Submodule ℝ (Lp ℝ 2 (volume.restrict S))) [CompleteSpace X]

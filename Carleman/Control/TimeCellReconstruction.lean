@@ -5,8 +5,8 @@ public import Carleman.Control.PhysicalEnergy
 public import Mathlib.MeasureTheory.Function.L2Space
 
 /-! The actual piecewise-constant Bochner L² reconstruction on all physical time steps. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -30,7 +30,8 @@ theorem physicalTimeCell_disjoint (g : TimeGrid) :
 
 theorem physicalTimeCell_restrict_volume (g : TimeGrid) (i : Fin g.steps) :
     (volume.restrict (Ioc 0 g.period)).real (g.physicalTimeCell i) = g.dt := by
-  rw [Measure.real,Measure.restrict_apply (show MeasurableSet (g.physicalTimeCell i) from measurableSet_Ioc),
+  rw [Measure.real,Measure.restrict_apply (show MeasurableSet
+      (g.physicalTimeCell i) from measurableSet_Ioc),
     Set.inter_eq_left.mpr (g.physicalTimeCell_subset i)]
   exact g.physicalTimeCell_volume i
 
@@ -39,6 +40,7 @@ end TimeGrid
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   (g : TimeGrid)
 
+@[expose]
 def timeCellReconstruction (u : Fin g.steps → H) : Lp H 2 (volume.restrict (Ioc 0 g.period)) :=
   ∑ i, indicatorConstLp 2 (show MeasurableSet (g.physicalTimeCell i) from measurableSet_Ioc)
     (measure_ne_top _ _) (u i)
@@ -84,7 +86,8 @@ omit [InnerProductSpace ℝ H] [CompleteSpace H] in
 theorem timeCellReconstruction_on_cell (u : Fin g.steps → H) (i : Fin g.steps) :
     ∀ᵐ t ∂volume.restrict (g.physicalTimeCell i), timeCellReconstruction g u t = u i := by
   have he := ae_mono (g.physicalTimeCell_restrict_le i) (timeCellReconstruction_ae g u)
-  filter_upwards [he,ae_restrict_mem (show MeasurableSet (g.physicalTimeCell i) from measurableSet_Ioc)]
+  filter_upwards [he,ae_restrict_mem (show MeasurableSet
+      (g.physicalTimeCell i) from measurableSet_Ioc)]
     with t ht hti
   rw [ht]
   rw [Finset.sum_eq_single i]

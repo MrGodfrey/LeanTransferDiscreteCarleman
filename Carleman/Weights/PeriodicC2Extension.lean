@@ -4,16 +4,17 @@ public import Carleman.Weights.PeriodicPrimitive
 public import Mathlib.Analysis.Calculus.TangentCone.Real
 
 /-! A genuine C² periodic extension from closed-interval data with matching derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
 
 theorem exists_periodic_C2_extension {T : ℝ} (hT : 0 < T) {q : ℝ → ℝ}
     (hq : ContDiffOn ℝ 2 q (Icc 0 T))
-    (he0 : q 0=q T)
-    (he1 : derivWithin q (Icc 0 T) 0=derivWithin q (Icc 0 T) T)
-    (he2 : derivWithin (derivWithin q (Icc 0 T)) (Icc 0 T) 0=
+    (he0 : q 0 = q T)
+    (he1 : derivWithin q (Icc 0 T) 0 = derivWithin q (Icc 0 T) T)
+    (he2 : derivWithin (derivWithin q (Icc 0 T)) (Icc 0 T) 0 =
       derivWithin (derivWithin q (Icc 0 T)) (Icc 0 T) T) :
     ∃ Q : ℝ → ℝ, ContDiff ℝ 2 Q ∧ Function.Periodic Q T ∧
       ∀ t ∈ Icc 0 T, Q t=q t ∧ deriv Q t=derivWithin q (Icc 0 T) t ∧
@@ -21,7 +22,8 @@ theorem exists_periodic_C2_extension {T : ℝ} (hT : 0 < T) {q : ℝ → ℝ}
   let dq := derivWithin q (Icc 0 T)
   let ddq := derivWithin dq (Icc 0 T)
   have hdq : ContDiffOn ℝ 1 dq (Icc 0 T) := hq.derivWithin (uniqueDiffOn_Icc hT) (by norm_num)
-  have hddq : ContinuousOn ddq (Icc 0 T) := hdq.continuousOn_derivWithin (uniqueDiffOn_Icc hT) le_rfl
+  have hddq : ContinuousOn ddq (Icc 0 T) :=
+    hdq.continuousOn_derivWithin (uniqueDiffOn_Icc hT) le_rfl
   obtain ⟨R,hR,hRp,hRe⟩ := exists_continuous_periodic_extension hT hddq he2
   have hderiv1 : ∀ t ∈ Icc 0 T, HasDerivWithinAt dq (R t) (Icc 0 T) t := by
     intro t ht

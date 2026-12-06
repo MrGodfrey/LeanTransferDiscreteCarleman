@@ -10,7 +10,8 @@ of all weighted spatial gradient squares. The B4 estimates only become
 available after the auxiliary discrete equation is supplied; it is derived
 from the original state equation using the already proved B2 theorem.
 -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 open MeasureTheory
 namespace Carleman
@@ -119,8 +120,10 @@ theorem total_bound (hK : 1 ≤ K)
     (hz : s.difference g z + g.map Ah z = fun i => l.Γ (f i)) :
     p.derivativeError g (p.error g hDV u r s z) + p.lowerErrors g s μ (p.error g hDV u r s z) ≤
       ((a.m : ℝ) + 3) * K ^ 2 *
-        (errors.energy g ^ 2 * g.powerSq (p.weight.nodes g) a.dStar (p.node g p.space) (l.transferLoad g μ f z) +
-         errors.l2 g ^ 2 * g.powerSq (p.weight.nodes g) a.bStar (p.node g p.space) (l.transferLoad g μ f z)) := by
+        (errors.energy g ^ 2 * g.powerSq (p.weight.nodes g) a.dStar (p.node g p.space)
+          (l.transferLoad g μ f z) +
+         errors.l2 g ^ 2 * g.powerSq (p.weight.nodes g) a.bStar (p.node g p.space)
+           (l.transferLoad g μ f z)) := by
   have hKn := zero_le_one.trans hK
   have hd := b.derivative_bound hKn hcover hz
   have hl := b.lower_bound hKn hcover hz

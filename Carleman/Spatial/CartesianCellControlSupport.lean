@@ -5,8 +5,8 @@ public import Carleman.Geometry.KuhnAllowedWeightComparison
 public import Mathlib.Topology.MetricSpace.Thickening
 
 /-! Compactly contained active nodes give actual control support inside the original region. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Metric
 namespace Carleman
 variable {d : ℕ}

@@ -5,7 +5,8 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-! Local zero data on an actual plane force the true tangential derivative
 to vanish. Normal derivative representations are derived, not assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Filter
 open scoped ContDiff Topology
 namespace Carleman
@@ -13,8 +14,8 @@ variable {d : ℕ}
 
 theorem smooth_plane_tangent_derivative {f : SpatialCoordinates d → ℝ}
     (hf : ContDiff ℝ ∞ f) (x n v : SpatialCoordinates d) {r : ℝ} (hr : 0 < r)
-    (hzero : ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n=0 → f y=0)
-    (hv : inner ℝ v n=0) : fderiv ℝ f x v=0 := by
+    (hzero : ∀ y, ‖y - x‖ < r → inner ℝ (y - x) n = 0 → f y = 0)
+    (hv : inner ℝ v n = 0) : fderiv ℝ f x v=0 := by
   have hp : Continuous (fun s : ℝ => x+s • v) :=
     continuous_const.add (continuous_id.smul continuous_const)
   have hs : ∀ᶠ s : ℝ in 𝓝 0, ‖(x+s • v)-x‖ < r := by
@@ -35,9 +36,9 @@ theorem smooth_plane_tangent_derivative {f : SpatialCoordinates d → ℝ}
   exact h.deriv.symm.trans hd
 
 theorem smooth_plane_normal_derivative {f : SpatialCoordinates d → ℝ}
-    (hf : ContDiff ℝ ∞ f) (x n v : SpatialCoordinates d) (hn : ‖n‖=1)
+    (hf : ContDiff ℝ ∞ f) (x n v : SpatialCoordinates d) (hn : ‖n‖ = 1)
     {r : ℝ} (hr : 0 < r)
-    (hzero : ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n=0 → f y=0) :
+    (hzero : ∀ y, ‖y - x‖ < r → inner ℝ (y - x) n = 0 → f y = 0) :
     fderiv ℝ f x v = fderiv ℝ f x n*inner ℝ v n := by
   have hnn : inner ℝ n n=1 := by rw [real_inner_self_eq_norm_sq,hn,one_pow]
   have ht : inner ℝ (v-(inner ℝ v n) • n) n=0 := by
@@ -47,9 +48,9 @@ theorem smooth_plane_normal_derivative {f : SpatialCoordinates d → ℝ}
   nlinarith
 
 theorem spacetime_plane_zero_derivatives {z : (ℝ × SpatialCoordinates d) → ℝ}
-    (hz : ContDiff ℝ ∞ z) (t : ℝ) (x n : SpatialCoordinates d) (hn : ‖n‖=1)
+    (hz : ContDiff ℝ ∞ z) (t : ℝ) (x n : SpatialCoordinates d) (hn : ‖n‖ = 1)
     {r : ℝ} (hr : 0 < r)
-    (hzero : ∀ s : ℝ, ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n=0 → z (s,y)=0) :
+    (hzero : ∀ s : ℝ, ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n = 0 → z (s,y) = 0) :
     z (t,x)=0 ∧ smoothD (1,0) z (t,x)=0 ∧
       ∀ i : Fin d, smoothD (spaceTimeSpatialDirection i) z (t,x)=
         (fderiv ℝ (fun y => z (t,y)) x n)*(n i) := by

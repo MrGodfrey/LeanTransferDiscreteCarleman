@@ -5,7 +5,8 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-! Absolute continuity and the energy identity for all original H¹ weak
 trajectories, not only Fourier coefficients or classical approximants. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter Function
 open scoped Topology
 namespace Carleman

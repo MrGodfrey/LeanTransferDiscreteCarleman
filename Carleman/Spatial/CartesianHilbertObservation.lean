@@ -5,7 +5,8 @@ public import Carleman.Spatial.AllowedCartesianObservation
 
 /-! The original observation inequality in the actual physical Hilbert
 spaces, using the Hilbert adjoint of zero extension and its weighted norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}

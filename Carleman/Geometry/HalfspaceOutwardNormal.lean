@@ -4,11 +4,12 @@ public import Carleman.Geometry.FiniteHalfspaceFaces
 public import Mathlib.Analysis.InnerProductSpace.Dual
 
 /-! The unit outward normal is constructed from the real defining functional. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 variable {d : ℕ}
 
-def halfspaceOutwardNormal (L : SpatialCoordinates d →L[ℝ] ℝ) : SpatialCoordinates d :=
+@[expose] def halfspaceOutwardNormal (L : SpatialCoordinates d →L[ℝ] ℝ) : SpatialCoordinates d :=
   (-‖L‖⁻¹) • (InnerProductSpace.toDual ℝ (SpatialCoordinates d)).symm L
 
 theorem halfspaceOutwardNormal_norm {L : SpatialCoordinates d →L[ℝ] ℝ} (hL : L ≠ 0) :
@@ -41,7 +42,7 @@ theorem halfspaceOutwardNormal_plane {L : SpatialCoordinates d →L[ℝ] ℝ}
     exact (mul_eq_zero.mp h).resolve_left (neg_ne_zero.mpr (norm_ne_zero_iff.mpr hL))
 
 theorem halfspaceOutwardNormal_support {L : SpatialCoordinates d →L[ℝ] ℝ}
-    (hL : L ≠ 0) {b : ℝ} (x : SpatialCoordinates d) (hx : L x=b)
+    (hL : L ≠ 0) {b : ℝ} (x : SpatialCoordinates d) (hx : L x = b)
     (y : SpatialCoordinates d) (hy : b < L y) :
     inner ℝ (y-x) (halfspaceOutwardNormal L) ≤ 0 := by
   have hp : 0 < ‖L‖ := norm_pos_iff.mpr hL

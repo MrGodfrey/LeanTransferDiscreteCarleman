@@ -7,7 +7,8 @@ public import Carleman.Geometry.CoordinateBoxConvexity
 
 /-! Genuine globally continuous nodal hats on the concrete finite Kuhn grid.
 Interior-node hats have zero extension in the original H¹₀ graph closure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -27,7 +28,7 @@ theorem cartesianKuhnPartition_boundaryFitted (o δ : Fin d → ℝ) (hδ : ∀ 
   have hnr : 0 < (N j:ℝ) := by exact_mod_cast hn
   linarith [mul_pos hnr (hδ j)]
 
-def cartesianKuhnHat (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
+@[expose] def cartesianKuhnHat (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ) : SpatialCoordinates d → ℝ :=
   (cartesianKuhnPartition o δ hδ N).nodalFunction
     (fun x => if x=cartesianGridPoint o δ a then 1 else 0)
@@ -45,15 +46,17 @@ theorem cartesianKuhnHat_on_cell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
   rfl
 
 theorem cartesianKuhnHat_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (a : Fin d → ℤ) (i : CartesianCellIndex N) (k : Fin (d+1)) :
+    (N : Fin d → ℕ) (a : Fin d → ℤ) (i : CartesianCellIndex N) (k : Fin (d + 1)) :
     cartesianKuhnHat o δ hδ N a ((cartesianFiniteSimplex o δ hδ N i).points k)=
       if (cartesianFiniteSimplex o δ hδ N i).points k=cartesianGridPoint o δ a then 1 else 0 :=
   (cartesianKuhnPartition o δ hδ N).nodalFunction_vertex
     (cartesianKuhnPartition_faceMatching o δ hδ N) _ i k
 
 theorem cartesianKuhnHat_data_boundary (o δ : Fin d → ℝ) (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
-    {x : SpatialCoordinates d} (hx : x ∈ frontier (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) :
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
+    {x : SpatialCoordinates d}
+      (hx : x ∈ frontier (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))
+      :
     (if x=cartesianGridPoint o δ a then (1:ℝ) else 0)=0 := by
   apply ite_eq_right
   intro he
@@ -62,7 +65,7 @@ theorem cartesianKuhnHat_data_boundary (o δ : Fin d → ℝ) (N : Fin d → ℕ
 
 theorem cartesianKuhnHat_continuous (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
     Continuous (cartesianKuhnHat o δ hδ N a) :=
   (cartesianKuhnPartition o δ hδ N).nodalFunction_continuous_of_boundary
     (openCoordinateBox_isOpen _ _) (cartesianKuhnPartition_faceMatching o δ hδ N)
@@ -71,8 +74,8 @@ theorem cartesianKuhnHat_continuous (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ 
 
 theorem cartesianKuhnHat_zero_compl (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
-    {x : SpatialCoordinates d} (hx : x ∉ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
+    {x : SpatialCoordinates d} (hx : x ∉ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
     cartesianKuhnHat o δ hδ N a x=0 :=
   (cartesianKuhnPartition o δ hδ N).nodalFunction_zero_on_compl
     (openCoordinateBox_isOpen _ _) (cartesianKuhnPartition_faceMatching o δ hδ N)
@@ -111,6 +114,7 @@ theorem cartesianKuhnHat_le_one (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     rw [he]
     norm_num
 
+@[expose]
 def cartesianKuhnHatLp (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ) :
     Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) :=
@@ -120,18 +124,21 @@ def cartesianKuhnHatLp (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
 
 theorem cartesianKuhnHatLp_ae (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ) :
-    cartesianKuhnHatLp o δ hδ N a =ᵐ[volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))]
+    cartesianKuhnHatLp o δ hδ N a =ᵐ[volume.restrict (openCoordinateBox o (fun j
+        => o j+(N j:ℝ)*δ j))]
       cartesianKuhnHat o δ hδ N a :=
   (cartesianKuhnPartition o δ hδ N).nodalLp_ae (openCoordinateBox_isOpen _ _).measurableSet
     (cartesianKuhnPartition_faceMatching o δ hδ N) _
 
 theorem cartesianKuhnHatLp_mem_dirichlet (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
-    cartesianKuhnHatLp o δ hδ N a ∈ dirichletSubspace (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :=
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
+    cartesianKuhnHatLp o δ hδ N a ∈ dirichletSubspace (openCoordinateBox o (fun j
+        => o j+(N j:ℝ)*δ j)) :=
   (cartesianKuhnPartition o δ hδ N).nodalLp_mem_dirichletSubspace
     (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _)
-    (cartesianKuhnPartition_faceMatching o δ hδ N) (cartesianKuhnPartition_boundaryFitted o δ hδ N) _
+    (cartesianKuhnPartition_faceMatching o δ hδ N)
+      (cartesianKuhnPartition_boundaryFitted o δ hδ N) _
     (fun _ _ hx => cartesianKuhnHat_data_boundary o δ N a ha hx)
 
 end Carleman

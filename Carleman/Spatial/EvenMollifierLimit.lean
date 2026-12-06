@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.EvenKernelConvolution
 
 /-! Almost-everywhere and strong L² convergence of the actual fully even mollifiers. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution Topology
 namespace Carleman
@@ -17,7 +18,8 @@ theorem SpatialTest.evenCoordinates_converges
     (rs : List (Fin d)) :
     ∀ u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)),
       ∀ᵐ x ∂(volume : Measure (SpatialCoordinates d)),
-      Tendsto (fun n => ((κ n |>.evenCoordinates rs).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] u) x)
+      Tendsto (fun n => ((κ n |>.evenCoordinates rs).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+          volume] u) x)
         atTop (𝓝 (u x)) := by
   induction rs with
   | nil => exact hlim
@@ -43,15 +45,18 @@ theorem SpatialTest.evenCoordinates_converges
 
 theorem evenSpatialMollifier_converges (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
     ∀ᵐ x ∂(volume : Measure (SpatialCoordinates d)),
-      Tendsto (fun n => ((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] u) x)
+      Tendsto (fun n => ((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+          volume] u) x)
         atTop (𝓝 (u x)) := by
   apply SpatialTest.evenCoordinates_converges (fun n => spatialMollifier d n) _ _ u
   intro v
-  simpa only [real_convolution_comm (v : SpatialCoordinates d → ℝ)] using spatialMollifier_converges v
+  simpa only [real_convolution_comm (v : SpatialCoordinates d →
+    ℝ)] using spatialMollifier_converges v
 
 theorem evenSpatialMollifier_square_error_tendsto
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
-    Tendsto (fun n => ∫ x, (((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] u) x-u x)^2)
+    Tendsto (fun n => ∫ x,
+      (((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] u) x-u x)^2)
       atTop (𝓝 0) := by
   have hm (n : ℕ) := (evenSpatialMollifier d n).convolution_memLp_norm_le
     (evenSpatialMollifier_nonneg n) (evenSpatialMollifier_integral n) u
@@ -69,7 +74,8 @@ theorem evenSpatialMollifier_L2_error_tendsto
       atTop (𝓝 0) := by
   have hm (n : ℕ) := ((evenSpatialMollifier d n).convolution_memLp_norm_le
     (evenSpatialMollifier_nonneg n) (evenSpatialMollifier_integral n) u).1.sub (Lp.memLp u)
-  have he (n : ℕ) : (∫ x, (((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] u) x-u x)^2)=
+  have he (n : ℕ) : (∫ x,
+    (((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] u) x-u x)^2)=
       (bochnerL2Norm volume (fun x =>
         ((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] u) x-u x))^2 :=
     integral_sq_eq_bochnerL2Norm_sq (hm n)

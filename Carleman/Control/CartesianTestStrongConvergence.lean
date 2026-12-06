@@ -4,15 +4,15 @@ public import Carleman.Control.CartesianTestInterpolation
 public import Carleman.Control.P1TestStrongConvergence
 
 /-! Strong convergence of original finite-difference test reconstructions in H¹₀ and L². -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology NNReal BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 theorem cartesian_test_H1_strong_convergence (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
+    (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
     (h : ℕ → ℝ) (hh : ∀ n, 0 < h n) {κ : ℝ} (hκ : 0 < κ)
     (hlower : ∀ n j, h n/κ ≤ δ n j) (hupper : ∀ n j, δ n j ≤ h n)
     (hlim : Tendsto h atTop (𝓝 0)) (φ : SpatialTest (openCoordinateBox lo hi)) :
@@ -35,7 +35,7 @@ theorem cartesian_test_H1_strong_convergence (lo hi : Fin d → ℝ)
 
 theorem cartesian_test_cell_L2_strong_convergence (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
+    (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
     (h : ℕ → ℝ) (hh : ∀ n, 0 < h n) {κ : ℝ} (hκ : 0 < κ)
     (hlower : ∀ n j, h n/κ ≤ δ n j) (hupper : ∀ n j, δ n j ≤ h n)
     (hlim : Tendsto h atTop (𝓝 0)) (φ : SpatialTest (openCoordinateBox lo hi)) :
@@ -55,7 +55,8 @@ theorem cartesian_test_cell_L2_strong_convergence (lo hi : Fin d → ℝ)
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     apply squeeze_zero (fun _ => norm_nonneg _)
       (fun n => hbound lo hi (δ n) (hδ n) (N n) (hbox n) (h n) (hh n).le (hupper n) _)
-    simpa only [Function.comp_apply,v,S,cartesianBoxDirichletState_gradient,mul_zero,zero_mul] using (tendsto_const_nhds.mul hlim).mul hg
+    simpa only [Function.comp_apply,v,S,cartesianBoxDirichletState_gradient,mul_zero,zero_mul] using
+        (tendsto_const_nhds.mul hlim).mul hg
   have hval := ((dirichletStateValue S).continuous.tendsto _).comp hv
   have ht := he.add hval
   simpa only [Function.comp_apply,sub_add_cancel,zero_add,SpatialTest.dirichletState_value] using ht

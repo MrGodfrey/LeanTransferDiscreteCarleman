@@ -3,7 +3,8 @@ public import Carleman.Spatial.SublevelHeatIdentity
 public import Carleman.Spatial.HeatTimeReflection
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-! Actual inner-domain estimates with constants chosen on the fixed outer domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology
 namespace Carleman
@@ -17,7 +18,7 @@ theorem domainTimeIntegral_const_mul (S : Set (SpatialCoordinates d)) (T C : ℝ
 theorem domainTimeIntegral_mono_on (S : Set (SpatialCoordinates d)) (hS : MeasurableSet S)
     (hb : Bornology.IsBounded S) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ} (hf : Continuous f) (hg : Continuous g)
-    (hfg : ∀ t ∈ Icc 0 T, ∀ x ∈ S, f (t,x) ≤ g (t,x)) :
+    (hfg : ∀ t ∈ Icc 0 T, ∀ x ∈ S, f (t, x) ≤ g (t, x)) :
     domainTimeIntegral S T f ≤ domainTimeIntegral S T g := by
   have hfi := continuous_domain_time_integrable S hb T hf
   have hgi := continuous_domain_time_integrable S hb T hg
@@ -49,11 +50,12 @@ theorem domainTimeIntegral_observation (S : Set (SpatialCoordinates d)) (T : ℝ
   simp only [mem_inter_iff,mem_preimage,mem_prod]
   tauto
 
-theorem domainTimeIntegral_mono_on_integrable (S : Set (SpatialCoordinates d)) (hS : MeasurableSet S) (T : ℝ)
+theorem domainTimeIntegral_mono_on_integrable (S : Set (SpatialCoordinates d))
+    (hS : MeasurableSet S) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ}
     (hf : Integrable f ((volume.restrict (Icc 0 T)).prod (volume.restrict (S))))
     (hg : Integrable g ((volume.restrict (Icc 0 T)).prod (volume.restrict (S))))
-    (hfg : ∀ t ∈ Icc 0 T, ∀ x ∈ S, f (t,x) ≤ g (t,x)) :
+    (hfg : ∀ t ∈ Icc 0 T, ∀ x ∈ S, f (t, x) ≤ g (t, x)) :
     domainTimeIntegral S T f ≤ domainTimeIntegral S T g := by
   unfold domainTimeIntegral
   rw [Measure.prod_restrict] at hf hg ⊢
@@ -65,12 +67,13 @@ theorem domainTimeIntegral_add_integrable (S : Set (SpatialCoordinates d)) (T : 
     {f g : (ℝ × SpatialCoordinates d) → ℝ}
     (hf : Integrable f ((volume.restrict (Icc 0 T)).prod (volume.restrict (S))))
     (hg : Integrable g ((volume.restrict (Icc 0 T)).prod (volume.restrict (S)))) :
-    domainTimeIntegral S T (fun tx => f tx+g tx)=domainTimeIntegral S T f+domainTimeIntegral S T g :=
+    domainTimeIntegral S T (fun tx => f tx+g tx)=domainTimeIntegral S T f+domainTimeIntegral S T g
+        :=
   integral_add hf hg
 
 theorem domainTimeIntegral_nonneg_on (S : Set (SpatialCoordinates d)) (hS : MeasurableSet S) (T : ℝ)
     {f : (ℝ × SpatialCoordinates d) → ℝ}
-    (hf : ∀ t ∈ Icc 0 T, ∀ x ∈ S, 0 ≤ f (t,x)) :
+    (hf : ∀ t ∈ Icc 0 T, ∀ x ∈ S, 0 ≤ f (t, x)) :
     0 ≤ domainTimeIntegral S T f := by
   unfold domainTimeIntegral
   rw [Measure.prod_restrict]
@@ -90,7 +93,8 @@ theorem domainTimeIntegral_reflection (S : Set (SpatialCoordinates d)) (T : ℝ)
     (heatTimeReflection_involutive T) (heatTimeReflection_contDiff T).continuous.measurable
   exact (domainHeatTimeReflection_measurePreserving S T).integral_comp e.measurableEmbedding f
 
-theorem domainTimeIntegral_tendsto_parameter (S : Set (SpatialCoordinates d)) (hS : MeasurableSet S) (hbounded : Bornology.IsBounded S) (T : ℝ)
+theorem domainTimeIntegral_tendsto_parameter (S : Set (SpatialCoordinates d)) (hS : MeasurableSet S)
+    (hbounded : Bornology.IsBounded S) (T : ℝ)
     {qs : ℕ → ℝ → ℝ} {q : ℝ → ℝ} {B : ℝ}
     (hqs : ∀ n, Continuous (qs n)) (hb : ∀ n t, qs n t ∈ Icc 0 B)
     (ht : ∀ t, Tendsto (fun n => qs n t) atTop (𝓝 (q t)))
@@ -112,13 +116,15 @@ theorem domainTimeIntegral_tendsto_parameter (S : Set (SpatialCoordinates d)) (h
   · filter_upwards with tx
     exact hF.continuousAt.tendsto.comp ((ht tx.1).prodMk_nhds tendsto_const_nhds)
 
-theorem domainTimeIntegral_observation_tendsto_parameter (S : Set (SpatialCoordinates d)) (hS : MeasurableSet S) (hbounded : Bornology.IsBounded S) (T : ℝ)
+theorem domainTimeIntegral_observation_tendsto_parameter (S : Set (SpatialCoordinates d))
+    (hS : MeasurableSet S) (hbounded : Bornology.IsBounded S) (T : ℝ)
     {W : Set (SpatialCoordinates d)} (hW : MeasurableSet W)
     {qs : ℕ → ℝ → ℝ} {q : ℝ → ℝ} {B : ℝ}
     (hqs : ∀ n, Continuous (qs n)) (hb : ∀ n t, qs n t ∈ Icc 0 B)
     (ht : ∀ t, Tendsto (fun n => qs n t) atTop (𝓝 (q t)))
     {F : ℝ × (ℝ × SpatialCoordinates d) → ℝ} (hF : Continuous F) :
-    Tendsto (fun n => domainTimeIntegral S T ((Prod.snd ⁻¹' W).indicator (fun tx => F (qs n tx.1,tx)))) atTop
+    Tendsto (fun n => domainTimeIntegral S T ((Prod.snd ⁻¹' W).indicator (fun tx => F (qs n tx.1,
+        tx)))) atTop
       (𝓝 (domainTimeIntegral S T ((Prod.snd ⁻¹' W).indicator (fun tx => F (q tx.1,tx))))) := by
   have hk : IsCompact ((Icc (0:ℝ) B) ×ˢ ((Icc (0:ℝ) T) ×ˢ closure (S))) :=
     isCompact_Icc.prod (isCompact_Icc.prod hbounded.isCompact_closure)
@@ -126,7 +132,8 @@ theorem domainTimeIntegral_observation_tendsto_parameter (S : Set (SpatialCoordi
   unfold domainTimeIntegral
   apply tendsto_integral_of_dominated_convergence (fun _ => |D|)
   · intro n
-    exact ((hF.comp ((hqs n).comp continuous_fst |>.prodMk continuous_id)).aestronglyMeasurable).indicator
+    exact ((hF.comp ((hqs n).comp continuous_fst |>.prodMk
+        continuous_id)).aestronglyMeasurable).indicator
       (hW.preimage measurable_snd)
   · exact continuous_domain_time_integrable S hbounded T continuous_const
   · intro n
@@ -146,7 +153,7 @@ theorem domainTimeIntegral_observation_tendsto_parameter (S : Set (SpatialCoordi
 
 theorem domainTimeIntegral_congr_on (S : Set (SpatialCoordinates d)) (hS : MeasurableSet S) (T : ℝ)
     {f g : (ℝ × SpatialCoordinates d) → ℝ}
-    (he : ∀ t ∈ Icc 0 T, ∀ x ∈ S, f (t,x)=g (t,x)) :
+    (he : ∀ t ∈ Icc 0 T, ∀ x ∈ S, f (t, x) = g (t, x)) :
     domainTimeIntegral S T f=domainTimeIntegral S T g := by
   unfold domainTimeIntegral
   rw [Measure.prod_restrict]

@@ -7,7 +7,8 @@ public import Carleman.Spatial.SobolevRestriction
 /-! A genuine weak H¹ scalar state cannot cross a positive gap in its
 essential range on a bounded open convex set. No pointwise regularity of the
 original L² representative is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff NNReal
 namespace Carleman
@@ -17,7 +18,7 @@ theorem weak_scalar_gap_on_convex (hS : IsOpen S) (hc : Convex ℝ S) (hb : Born
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
     (v : Fin d → Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
     (hw : ∀ i, IsWeakSpatialDerivative volume univ (EuclideanSpace.basisFun (Fin d) ℝ i) u (v i))
-    {δ : ℝ} (hδ : 0 < δ) (hgap : ∀ᵐ x ∂volume.restrict S, u x=0 ∨ δ ≤ |u x|) :
+    {δ : ℝ} (hδ : 0 < δ) (hgap : ∀ᵐ x ∂volume.restrict S, u x = 0 ∨ δ ≤ |u x|) :
     (u =ᵐ[volume.restrict S] (fun _ => 0)) ∨ (∀ᵐ x ∂volume.restrict S, δ ≤ |u x|) := by
   obtain ⟨η,M,hη,hL,h0,hd0,hout⟩ := exists_smooth_gap_cutoff hδ
   have hU : MemLp (fun x => η (u x)) 2 volume := hL.comp_memLp h0 (Lp.memLp u)
@@ -31,7 +32,8 @@ theorem weak_scalar_gap_on_convex (hS : IsOpen S) (hc : Convex ℝ S) (hb : Born
   have he (i : Fin d) : Physical.restrictRegionLp S (V i)=0 := by
     apply Lp.ext
     filter_upwards [Physical.restrictRegionLp_ae S (V i),
-      (hV i).coeFn_toLp.filter_mono ae_restrict_le,hgap,Lp.coeFn_zero ℝ 2 (volume.restrict S)] with x hx hy hz hzero
+      (hV i).coeFn_toLp.filter_mono ae_restrict_le,hgap,Lp.coeFn_zero ℝ 2 (volume.restrict S)]
+          with x hx hy hz hzero
     rw [hx,hzero]
     change V i x=0
     rw [hy]
@@ -45,7 +47,8 @@ theorem weak_scalar_gap_on_convex (hS : IsOpen S) (hc : Convex ℝ S) (hb : Born
     rwa [he i] at hh
   obtain ⟨c,hcU⟩ := weak_zero_gradient_ae_constant hS hc hb (Physical.restrictRegionLp S U) hlocal
   have hcη : (fun x => η (u x)) =ᵐ[volume.restrict S] (fun _ => c) := by
-    filter_upwards [hcU,Physical.restrictRegionLp_ae S U,hU.coeFn_toLp.filter_mono ae_restrict_le] with x hx hy hz
+    filter_upwards [hcU,Physical.restrictRegionLp_ae S U,hU.coeFn_toLp.filter_mono ae_restrict_le]
+        with x hx hy hz
     exact hz.symm.trans (hy.symm.trans hx)
   by_cases hcz : c=0
   · left

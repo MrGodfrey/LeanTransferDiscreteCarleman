@@ -13,7 +13,8 @@ operator adjoint. Neither `V` nor `H` is required to be finite-dimensional,
 and no norm on `V` other than its inclusion into `H` enters the construction.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman.Reconstruction
 
@@ -23,7 +24,7 @@ variable [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ
 variable {V : Submodule ℝ H}
 
 /-- A linear reconstruction determines its mass adjoint in the actual paper spaces. -/
-noncomputable def ofLinearMap (R : X →ₗ[ℝ] V) : Reconstruction V X where
+@[expose] noncomputable def ofLinearMap (R : X →ₗ[ℝ] V) : Reconstruction V X where
   R := R
   J := (ContinuousLinearMap.adjoint (V.subtype.comp R).toContinuousLinearMap).toLinearMap
   mass_adjoint v z :=

@@ -3,10 +3,10 @@ module
 public import Carleman.Geometry.HalfspaceSmoothExhaustion
 public import Mathlib.Analysis.Calculus.ImplicitContDiff
 public import Mathlib.LinearAlgebra.Dual.Lemmas
-set_option backward.isDefEq.respectTransparency false
 open Set Filter
 open scoped ContDiff Topology
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
@@ -32,8 +32,9 @@ theorem exists_analytic_level_chart {g : E → ℝ} (hg : ContDiff ℝ ω g)
       rightFun := fun x => P (x-c)
       rightDeriv := P
       pt := c
-      hasStrictFDerivAt_leftFun := hg.contDiffAt.hasStrictFDerivAt (by simp)
-      hasStrictFDerivAt_rightFun := P.hasStrictFDerivAt.comp c ((hasStrictFDerivAt_id c).sub_const c)
+      hasStrictFDerivAt_leftFun := hg.contDiffAt.hasStrictFDerivAt_fderiv (by simp)
+      hasStrictFDerivAt_rightFun :=
+        P.hasStrictFDerivAt.comp c ((hasStrictFDerivAt_id c).sub_const c)
       range_leftDeriv := hL
       range_rightDeriv := LinearMap.range_eq_of_proj (Classical.choose_spec hk)
       isCompl_ker := LinearMap.isCompl_of_proj (Classical.choose_spec hk) }
@@ -98,7 +99,7 @@ theorem analytic_chart_derivative_inverse
 omit [CompleteSpace E] in
 theorem level_chart_image_sublevel {g : E → ℝ} {c : E}
     (e : OpenPartialHomeomorph E (ℝ × (fderiv ℝ g c).ker))
-    (he : ∀ x, (e x).1=g x) (a : ℝ) :
+    (he : ∀ x, (e x).1 = g x) (a : ℝ) :
     e '' (e.source ∩ {x | g x<a})=e.target ∩ {y | y.1<a} := by
   ext y
   constructor
@@ -112,7 +113,7 @@ theorem level_chart_image_sublevel {g : E → ℝ} {c : E}
 omit [CompleteSpace E] in
 theorem level_chart_frontier_iff {g : E → ℝ} {c : E}
     (e : OpenPartialHomeomorph E (ℝ × (fderiv ℝ g c).ker))
-    (he : ∀ x, (e x).1=g x) (a : ℝ) {x : E} (hx : x ∈ e.source) :
+    (he : ∀ x, (e x).1 = g x) (a : ℝ) {x : E} (hx : x ∈ e.source) :
     x ∈ frontier {z | g z<a} ↔ g x=a := by
   have hi : e.IsImage {z | g z<a} (Iio a ×ˢ univ) := by
     intro z _
@@ -139,8 +140,10 @@ theorem halfspaceSmoothInner_analytic_chart {ι : Type*} [Fintype ι]
       (∀ y ∈ e.source, y ∈ frontier (halfspaceSmoothInner ℓ b n) ↔ (e y).1=1/2) ∧
       e '' (e.source ∩ halfspaceSmoothInner ℓ b n)=e.target ∩ {y | y.1<1/2} := by
   obtain ⟨he,hreg⟩ := halfspaceSmoothInner_boundary_regular ℓ b n hc hx
-  obtain ⟨e,hex,heval,hf,hi,hfst,_⟩ := exists_analytic_level_chart (halfspaceExpSum_analytic ℓ b n) x hreg
-  refine ⟨e,hex,by simpa only [he] using heval,hf,hi,hfst,?_,level_chart_image_sublevel e hfst (1/2)⟩
+  obtain ⟨e,hex,heval,hf,hi,hfst,_⟩ :=
+    exists_analytic_level_chart (halfspaceExpSum_analytic ℓ b n) x hreg
+  refine ⟨e,hex,by simpa only [he] using heval,hf,hi,hfst,?_,level_chart_image_sublevel e hfst
+      (1/2)⟩
   intro y hy
   rw [hfst]
   exact level_chart_frontier_iff e hfst (1/2) hy

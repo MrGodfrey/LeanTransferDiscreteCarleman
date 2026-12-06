@@ -5,14 +5,14 @@ public import Carleman.Control.BochnerProductL2
 public import Carleman.Control.FixedTimeCellStrongConvergence
 
 /-! Uniform errors for finite original time samples and actual Bochner product representatives. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology NNReal BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-theorem timeCell_ae_covered (T : ℝ) (g : TimeGrid) (hT : g.period=T) :
+theorem timeCell_ae_covered (T : ℝ) (g : TimeGrid) (hT : g.period = T) :
     ∀ᵐ t ∂volume.restrict (Ioc 0 T), ∃ i : Fin g.steps, t ∈ g.physicalTimeCell i := by
   have hz := (measureReal_eq_zero_iff (μ := volume.restrict (Ioc 0 T))).mp
     (fixedTimeCell_uncovered_volume T (hT ▸ g.period_pos.le) g hT)
@@ -24,7 +24,7 @@ theorem timeCell_ae_covered (T : ℝ) (g : TimeGrid) (hT : g.period=T) :
 
 theorem finite_time_tensor_uniform_error {Ω L : Type*} [MeasurableSpace Ω]
     {ν : Measure Ω} [SFinite ν] [Fintype L]
-    (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+    (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (η : L → ℝ → ℝ) (ψ v : L → Ω → ℝ) (A B ε : L → ℝ) (C : L → ℝ≥0)
     (hA : ∀ l, 0 ≤ A l) (ha : ∀ l t, t ∈ Icc 0 T → |η l t| ≤ A l)
     (hη : ∀ l, LipschitzOnWith (C l) (η l) (Icc 0 T))
@@ -86,15 +86,17 @@ theorem finite_tensor_test_bounds {S : Set (SpatialCoordinates d)} {L : Type*} [
 
 theorem bochner_finite_time_tensor_ae {Ω L : Type*} [MeasurableSpace Ω]
     {ν : Measure Ω} [SFinite ν] [Fintype L]
-    (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+    (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (η : L → ℝ → ℝ) (v : L → Lp ℝ 2 ν) :
     bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT
       (fun i => ∑ l, η l (g.nodeTime i) • v l)) =ᵐ[(volume.restrict (Ioc 0 T)).prod ν]
-      fun z => finiteCellFunction g.physicalTimeCell (fun i => ∑ l, η l (g.nodeTime i)*v l z.2) z.1 := by
+      fun z => finiteCellFunction g.physicalTimeCell (fun i => ∑ l,
+        η l (g.nodeTime i)*v l z.2) z.1 := by
   have he i : (∑ l, η l (g.nodeTime i) • v l) =ᵐ[ν]
       fun x => ∑ l, η l (g.nodeTime i)*v l x := by
     apply (Lp.coeFn_finsetSum Finset.univ _).trans
-    have hh := eventuallyEq_sum (s := Finset.univ) (fun l _ => Lp.coeFn_smul (η l (g.nodeTime i)) (v l))
+    have hh := eventuallyEq_sum (s :=
+      Finset.univ) (fun l _ => Lp.coeFn_smul (η l (g.nodeTime i)) (v l))
     filter_upwards [hh] with x hx
     simpa only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul] using hx
   filter_upwards [bochnerL2ProductIsometry_fixed_time_ae T g hT _,
@@ -116,20 +118,22 @@ theorem finite_tensor_test_aestronglyMeasurable {S : Set (SpatialCoordinates d)}
       ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)) := by
   apply Finset.aestronglyMeasurable_fun_sum
   intro l _
-  exact (((hη l).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc |>.comp_quasiMeasurePreserving
+  exact (((hη l).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+      |>.comp_quasiMeasurePreserving
     quasiMeasurePreserving_fst).mul
-      ((ψ l).smooth.continuous.aestronglyMeasurable.comp_quasiMeasurePreserving quasiMeasurePreserving_snd)
+      ((ψ l).smooth.continuous.aestronglyMeasurable.comp_quasiMeasurePreserving
+          quasiMeasurePreserving_snd)
 
 theorem bochner_finite_time_tensor_uniform_error {Ω L : Type*} [MeasurableSpace Ω]
     {ν : Measure Ω} [SFinite ν] [Fintype L]
-    (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+    (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (η : L → ℝ → ℝ) (ψ : L → Ω → ℝ) (v : L → Lp ℝ 2 ν)
     (A B ε : L → ℝ) (C : L → ℝ≥0)
     (hA : ∀ l, 0 ≤ A l) (ha : ∀ l t, t ∈ Icc 0 T → |η l t| ≤ A l)
     (hη : ∀ l, LipschitzOnWith (C l) (η l) (Icc 0 T))
     (hb : ∀ l, ∀ᵐ x ∂ν, |ψ l x| ≤ B l)
     (hv : ∀ l, ∀ᵐ x ∂ν, |v l x-ψ l x| ≤ ε l)
-    (hψ : AEStronglyMeasurable (fun z : ℝ × Ω => ∑ l, η l z.1*ψ l z.2)
+    (hψ : AEStronglyMeasurable (fun z : ℝ × Ω => ∑ l, η l z.1 * ψ l z.2)
       ((volume.restrict (Ioc 0 T)).prod ν)) :
     eLpNorm (fun z => bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT
       (fun i => ∑ l, η l (g.nodeTime i) • v l)) z-∑ l, η l z.1*ψ l z.2) ⊤

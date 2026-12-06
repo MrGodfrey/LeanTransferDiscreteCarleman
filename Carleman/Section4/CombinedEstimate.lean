@@ -5,8 +5,8 @@ public import Carleman.Spatial.SpacetimeCellEnergy
 
 /-! Theorem 4.2 on the actual frozen continuous and full discrete solutions.
 The intermediary Euler solution is constructed, not supplied as a hypothesis. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section4
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -17,6 +17,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   (r : Reconstruction a.V X) (g : TimeGrid) (s : Orientation)
 
 /-- An actual V-valued representative of the full reconstruction error. -/
+@[expose]
 def reconstructedError (p : a.model.PeriodicGraph g) (z : g.Sequence X) (t : ℝ) : a.V :=
   Submodule.inclusion a.domain_le (p.toTrajectory.domainValue t)-r.R (s.extension g z t)
 
@@ -33,19 +34,23 @@ theorem reconstructedError_decomposition (p : a.model.PeriodicGraph g)
       Submodule.inclusion a.domain_le (p.toTrajectory.domainError s u t)+
         s.extension g (fun i => Submodule.inclusion a.domain_le (u i)-r.R (z i)) t := by
   simp only [reconstructedError,PeriodicWeakTrajectory.domainError,map_sub]
-  cases s <;> dsimp only [Orientation.extension,TimeGrid.extensionPlus,TimeGrid.extensionMinus] <;> abel
+  cases s <;> dsimp only [Orientation.extension,TimeGrid.extensionPlus,
+      TimeGrid.extensionMinus] <;> abel
 
 variable (A : X →ₗ[ℝ] X) (ρ : SpatialProfile ν) (w : TimeWeight) (L τ aE a0 ηA K : ℝ)
 
 /-- Full original space-time errors with actual weak derivatives and MemLp. -/
+@[expose]
 def CombinedEstimate : Prop :=
   ∀ (f : g.Sequence (Lp ℝ 2 ν)) (z : g.Sequence X) (p : a.model.PeriodicGraph g),
     (∀ i, s.difference g z i+A (z i)+(L*w.nodes g i)^(2*m) • r.G (z i) = r.J (f i)) →
-    a.model.evolution g s (s.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))) p = s.extensionLp g f →
+    a.model.evolution g s (s.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))) p =
+      s.extensionLp g f →
     bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map
       (p.toTrajectory.value t-r.RH (s.extension g z t))) ≤
         K*(g.dt+a0+aE^2+ηA)*g.l2Norm (ρ.nodeMap g w τ f) ∧
-    MemLp (fun t => domainSobolevJet hS hν a.sobolev (reconstructedError a r g s p z t)) 2 g.timeMeasure ∧
+    MemLp (fun t => domainSobolevJet hS hν a.sobolev (reconstructedError a r g s p z t)) 2
+        g.timeMeasure ∧
     WeakSobolevJet.spacetimeWeightedNorm g w.q (ρ.multiplier w τ)
       (fun t => domainSobolevJet hS hν a.sobolev (reconstructedError a r g s p z t)) ≤
         K*(Real.sqrt g.dt+aE+ηA)*g.l2Norm (ρ.nodeMap g w τ f)
@@ -58,10 +63,10 @@ theorem combine_nonnegative_rates {c d x y F : ℝ}
   exact (by convert mul_le_mul_of_nonneg_right hh hF using 1; ring)
 
 theorem combined_estimate_of_spatial_temporal [SFinite ν]
-    (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+    (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
     {β τStar Kt Ks Kg aE a0 ηA : ℝ}
     (hw : TimeWeightRegularity w g β) (hτStar : 0 ≤ τStar) (hτ : |τ| ≤ τStar)
-    (hmesh : g.dt*w.max^2 ≤ cellThreshold β (τStar+m) ρ.bound)
+    (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β (τStar + m) ρ.bound)
     (hKt : 0 ≤ Kt) (hKs : 0 ≤ Ks) (haE : 0 ≤ aE) (ha0 : 0 ≤ a0) (hη : 0 ≤ ηA)
     (hg : Section3.EulerEstimate hS hν a.model hD g s w ρ L τ Kg)
     (ht : Section3.TemporalEstimate hS hν a.model a.sobolev a.domain_le g s w ρ L τ Kt)
@@ -83,17 +88,21 @@ theorem combined_estimate_of_spatial_temporal [SFinite ν]
     rw [reconstructedError_decomposition a r g s p u z t,map_add]
     cases s <;> rfl
   have hJs : MemLp (s.extension g Js) 2 g.timeMeasure := s.memLp_extension g Js
-  have hfT (k : Fin (m+1)) : MemLp (WeakSobolevJet.parameterTimeField w.q (ρ.multiplier w τ) Jt k) 2 g.timeMeasure := by
-    simpa only [one_mul] using WeakSobolevJet.memLp_parameterTimeField g w ρ τ 1 hw.aestronglyMeasurable hJ k
+  have hfT (k : Fin (m+1))
+    : MemLp (WeakSobolevJet.parameterTimeField w.q (ρ.multiplier w τ) Jt k) 2 g.timeMeasure := by
+    simpa only [one_mul] using WeakSobolevJet.memLp_parameterTimeField g w ρ τ 1
+        hw.aestronglyMeasurable hJ k
   have hfS (k : Fin (m+1)) : MemLp (WeakSobolevJet.parameterTimeField w.q (ρ.multiplier w τ)
       (s.extension g Js) k) 2 g.timeMeasure := by
-    simpa only [one_mul] using WeakSobolevJet.memLp_parameterTimeField g w ρ τ 1 hw.aestronglyMeasurable hJs k
+    simpa only [one_mul] using WeakSobolevJet.memLp_parameterTimeField g w ρ τ 1
+        hw.aestronglyMeasurable hJs k
   have hcellE : WeakSobolevJet.spacetimeWeightedNorm g w.q (ρ.multiplier w τ) (s.extension g Js) ≤
       3*energyNorm hS hν a.sobolev g ρ w τ es :=
     WeakSobolevJet.spacetimeWeightedNorm_extension_le g s w ρ hw hτStar hτ hmesh Js
   have hsEc := hcellE.trans (mul_le_mul_of_nonneg_left hsE (by norm_num))
   let esH : g.Sequence (Lp ℝ 2 ν) := fun i => (u i : Lp ℝ 2 ν)-r.RH (z i)
-  have hcell0 : bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map (s.extension g esH t)) ≤
+  have hcell0 : bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map
+      (s.extension g esH t)) ≤
       3*g.l2Norm (ρ.nodeMap g w τ esH) := by
     rw [ρ.timeMap_extension_bochnerNorm g w τ hw.aestronglyMeasurable]
     have hh := (ρ.timeMap_extension_norm_comparison hw s τ (τStar+m) (by positivity)
@@ -101,14 +110,16 @@ theorem combined_estimate_of_spatial_temporal [SFinite ν]
     rw [← ρ.nodeMap_l2Norm g w τ] at hh
     exact hh
   have hs0c := hcell0.trans (mul_le_mul_of_nonneg_left hs0 (by norm_num))
-  have hl2eq : (fun t => (ρ.multiplier w τ t).map (p.toTrajectory.value t-r.RH (s.extension g z t))) =
+  have hl2eq : (fun t => (ρ.multiplier w τ t).map (p.toTrajectory.value t-r.RH (s.extension g z t)))
+      =
       (fun t => (ρ.multiplier w τ t).map
         (p.toTrajectory.value t-s.extension g (fun i => (u i : Lp ℝ 2 ν)) t)+
         (ρ.multiplier w τ t).map (s.extension g esH t)) := by
     funext t
     rw [← BoundedMultiplier.map_add]
     congr 1
-    cases s <;> dsimp only [Orientation.extension,TimeGrid.extensionPlus,TimeGrid.extensionMinus,esH] <;> abel
+    cases s <;> dsimp only [Orientation.extension,TimeGrid.extensionPlus,TimeGrid.extensionMinus,
+        esH] <;> abel
   have htLp := ρ.memLp_map w τ hw.aestronglyMeasurable
     (p.toTrajectory.value_L2.sub (s.memLp_extension g (fun i => (u i : Lp ℝ 2 ν))))
   have hsLp := ρ.memLp_map w τ hw.aestronglyMeasurable (s.memLp_extension g esH)

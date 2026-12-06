@@ -3,7 +3,8 @@ module
 public import Carleman.Transfer.Geometry
 
 /-! B1/B3 and (A4) imply Section 5's comparison on the actual normed objects. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 open MeasureTheory
 namespace Carleman
@@ -79,7 +80,9 @@ theorem comparison (hK : 1 ≤ K) :
   have hnode : p.nodeEnergy g r z ≤ K * p.continuousEnergy g Rz := by
     have hd := Finset.sum_le_sum (s := Finset.univ) fun j _ => b.node_derivative j
     rw [← Finset.mul_sum] at hd
-    exact (add_le_add b.node_state hd).trans_eq (by dsimp [TransferGeometry.continuousEnergy, Rz, TransferGeometry.reconstruction]; ring)
+    apply (add_le_add b.node_state hd).trans_eq
+    dsimp [TransferGeometry.continuousEnergy, Rz, TransferGeometry.reconstruction]
+    ring
   have hsplit := p.continuousEnergy_sub_le g v e b.finite_value₀ b.finite_error₀
     b.finite_valueD b.finite_errorD
   have hve : v - e = Rz := by dsimp [v, e, Rz, TransferGeometry.error]; abel
@@ -122,7 +125,8 @@ theorem comparison (hK : 1 ≤ K) :
   have hES := timeSq_nonneg g p.weight.q p.weight.nonneg 0 p.space
     (fun t => s.extension g μ t • (e t : H))
   have hED : 0 ≤ p.derivativeError g e :=
-    Finset.sum_nonneg fun j _ => timeSq_nonneg g p.weight.q p.weight.nonneg (a.c j) (p.derivative j) e
+    Finset.sum_nonneg fun j _ => timeSq_nonneg g p.weight.q p.weight.nonneg (a.c j)
+      (p.derivative j) e
   have hfinal : p.nodeEnergy g r z ≤
       4 * K ^ 3 * (p.loadSq g f + p.observationSq g Bstar z) +
       2 * K * (timeSq g p.weight.q a.c₀ p.space (fun t => (e t : H)) + p.derivativeError g e) +
@@ -137,7 +141,8 @@ theorem comparison (hK : 1 ≤ K) :
     (p.loadSq g f + p.observationSq g Bstar z + p.derivativeError g e + p.lowerErrors g s μ e)
   unfold TransferGeometry.lowerErrors
   have hFO : 0 ≤ p.loadSq g f + p.observationSq g Bstar z := add_nonneg hF hO
-  have hEE : 0 ≤ timeSq g p.weight.q a.c₀ p.space (fun t => (e t : H)) + p.derivativeError g e := add_nonneg hE₀ hED
+  have hEE : 0 ≤ timeSq g p.weight.q a.c₀ p.space (fun t => (e t : H)) + p.derivativeError g e :=
+    add_nonneg hE₀ hED
   have hOO : 0 ≤ timeSq g p.weight.q a.o p.observation (fun t => (e t : H)) +
       timeSq g p.weight.q 0 p.space (fun t => s.extension g μ t • (e t : H)) := add_nonneg hEO hES
   nlinarith [mul_nonneg (by positivity : 0 ≤ 2*K + 4*K^2) hFO,

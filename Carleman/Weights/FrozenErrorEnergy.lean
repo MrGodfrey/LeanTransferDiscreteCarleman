@@ -8,17 +8,18 @@ public import Carleman.Spatial.SobolevTruncation
 /-! Weighted energy of the actual continuous-minus-Euler error. The right-hand
 side retains the weighted time-derivative and error norms still needed for the
 paper's weighted error rate; no estimate for them is assumed or claimed here. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V D : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S) (hDV : D ≤ V)
-  (hD : D ≤ sobolevSubspace d (2*m) ν S)
+  (hD : D ≤ sobolevSubspace d (2 * m) ν S)
   (a : V → V → ℝ) (A : D →ₗ[ℝ] Lp ℝ 2 ν)
   (htest : ∀ u : D, ∀ v : V, a (D.inclusion hDV u) v = inner ℝ (A u) (v : Lp ℝ 2 ν))
-  (Creg : ℝ) (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖A v‖)
+  (Creg : ℝ) (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖A v‖)
 
 include hell in
 theorem PeriodicWeakTrajectory.domainError_conforming_L2 {g : TimeGrid}
@@ -55,7 +56,8 @@ theorem frozen_error_energy_uniform (hm : 0 < m) (C β : ℝ) (hβ : 0 < β) :
           (D.inclusion hDV (p.trajectory.domainError s p.nodes t))))^2 ≤
         (bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map
           (s.extension g (s.difference g (fun i => (p.nodes i : Lp ℝ 2 ν))) t)) +
-         bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map (p.trajectory.derivative t)))*
+         bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map
+             (p.trajectory.derivative t)))*
         bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map
           (p.trajectory.value t - s.extension g (fun i => (p.nodes i : Lp ℝ 2 ν)) t)) := by
   obtain ⟨L₀, δ, hL₀, hδ, henergy⟩ :=
@@ -72,7 +74,8 @@ theorem frozen_error_energy_uniform (hm : 0 < m) (C β : ℝ) (hβ : 0 < β) :
   have hresw : (fun t => (σ t).map (A (e t) + s.extension g
         (fun i => (L*w.nodes g i)^(2*m)) t • (e t : Lp ℝ 2 ν))) =ᵐ[g.timeMeasure]
       (fun t => (σ t).map (s.extension g (s.difference g
-        (fun i => (p.nodes i : Lp ℝ 2 ν))) t) - s.sign • (σ t).map (p.trajectory.derivative t)) := by
+        (fun i => (p.nodes i : Lp ℝ 2 ν))) t) -
+          s.sign • (σ t).map (p.trajectory.derivative t)) := by
     filter_upwards [hres] with t ht
     rw [ht]
     change (σ t).linearMap (_ - _ • _) = _

@@ -4,18 +4,20 @@ public import Carleman.Spatial.DifferentialExpression
 public import Carleman.Spatial.AllowedWeight
 
 /-! Integration of the genuine bounded-coefficient expression estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman.DifferentialExpression
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
-  {m : ℕ} {E : Fin (m+1) → Type*}
+  {m : ℕ} {E : Fin (m + 1) → Type*}
   [∀ k, NormedAddCommGroup (E k)] [∀ k, NormedSpace ℝ (E k)]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {V : Type*} [AddCommGroup V] [Module ℝ V]
   {j : ℕ} (D : DifferentialExpression ν E F j)
 
 /-- Realization on the actual spatial fields of the state. -/
+@[expose]
 def onFields (J : ∀ k, V →ₗ[ℝ] Lp (E k) 2 ν) : V →ₗ[ℝ] Lp F 2 ν :=
   D.linearMap.comp (LinearMap.pi J)
 
@@ -27,8 +29,8 @@ trajectory, including the a.e. domain representative of its error. -/
 theorem timeSq_le_graph (g : TimeGrid) (q : ℝ → ℝ) (hq : ∀ t, 1 ≤ q t)
     (w : ℝ → BoundedMultiplier ν) (J : ∀ k, V →ₗ[ℝ] Lp (E k) 2 ν)
     (u : ℝ → V) (c b : ℝ)
-    (hexp : ∀ k : Fin (m+1), k.val ≤ j → c ≤ 2 * (m-k.val : ℕ) + b)
-    (hf : ∀ k, TimeSquareIntegrable g q (2*(m-k.val : ℕ)+b)
+    (hexp : ∀ k : Fin (m + 1), k.val ≤ j → c ≤ 2 * (m-k.val : ℕ) + b)
+    (hf : ∀ k, TimeSquareIntegrable g q (2 * (m-k.val : ℕ) + b)
       (fun t => (w t).seminorm.comp (J k)) u) :
     timeSq g q c (fun t => (w t).seminorm.comp (D.onFields J)) u ≤
       D.boundSq * ∑ k : Fin (m+1),

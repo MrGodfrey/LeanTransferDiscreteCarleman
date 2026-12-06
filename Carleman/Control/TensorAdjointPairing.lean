@@ -5,9 +5,8 @@ public import Carleman.Continuous.L2Pairing
 public import Carleman.Continuous.ClassicalWeakTime
 
 /-! Actual Bochner tensor pairings, adjoints and transport of weak derivatives. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology BigOperators NNReal ContDiff
 namespace Carleman
@@ -47,7 +46,8 @@ theorem HasWeakTimeDerivative.map_integral
     (hs : tsupport φ ⊆ Ioo 0 g.period) :
     (∫ t, deriv φ t • L (u t) ∂g.timeMeasure)=-(∫ t, φ t • L (du t) ∂g.timeMeasure) := by
   have hiu : Integrable (fun t => deriv φ t • u t) g.timeMeasure :=
-    memLp_one_iff_integrable.mp ((g.memLp_of_continuousOn (hφ.continuous_deriv (by simp)).continuousOn).smul hu)
+    memLp_one_iff_integrable.mp ((g.memLp_of_continuousOn (hφ.continuous_deriv
+        (by simp)).continuousOn).smul hu)
   have hid : Integrable (fun t => φ t • du t) g.timeMeasure :=
     memLp_one_iff_integrable.mp ((g.memLp_of_continuousOn hφ.continuous.continuousOn).smul hdu)
   simp_rw [← map_smul]

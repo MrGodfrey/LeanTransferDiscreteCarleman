@@ -4,7 +4,8 @@ public import Carleman.Periodic.WeightedNorm
 
 /-! Algebra and Cauchy–Schwarz for the actual dt-weighted seminorm sums.
 The spatial energy and inverse-weight test norms may differ. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.TimeGrid
 variable (g : TimeGrid) {E F : Type*}
@@ -61,7 +62,7 @@ theorem weightedNorm_sub_le (p : g.Index → Seminorm ℝ E) (u v : g.Sequence E
 
 theorem weightedNorm_le_of_bound (p : g.Index → Seminorm ℝ E)
     (q : g.Index → Seminorm ℝ F) (u : g.Sequence E) (v : g.Sequence F)
-    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ i, p i (u i) ≤ C*q i (v i)) :
+    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ i, p i (u i) ≤ C * q i (v i)) :
     g.weightedNorm p u ≤ C*g.weightedNorm q v := by
   apply (sq_le_sq₀ (g.weightedNorm_nonneg p u)
     (mul_nonneg hC (g.weightedNorm_nonneg q v))).mp
@@ -76,7 +77,7 @@ the periodic weighted L² norms, with exactly the same constant. -/
 theorem weighted_bilinear_sum_bound (p : g.Index → Seminorm ℝ E)
     (q : g.Index → Seminorm ℝ F) (B : g.Index → E → F → ℝ)
     {C : ℝ} (hC : 0 ≤ C)
-    (hB : ∀ i u v, |B i u v| ≤ C*p i u*q i v)
+    (hB : ∀ i u v, |B i u v| ≤ C * p i u * q i v)
     (u : g.Sequence E) (v : g.Sequence F) :
     |g.dt * ∑ i, B i (u i) (v i)| ≤ C*g.weightedNorm p u*g.weightedNorm q v := by
   rw [abs_mul, abs_of_pos g.dt_pos]

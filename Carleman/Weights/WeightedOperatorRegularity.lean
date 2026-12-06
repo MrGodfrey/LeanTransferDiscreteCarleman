@@ -5,7 +5,8 @@ public import Carleman.Weights.WeakTemporalProduct
 
 /-! A2 and the actual weighted Sobolev regularity give the operator L² field
 of the weighted path. This is not assumed as part of a product-rule premise. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -30,7 +31,7 @@ include hA in
 theorem weightedOperator_L2 (g : TimeGrid) (hq : AEStronglyMeasurable w.q g.timeMeasure)
     {C : ℝ} (hC : 0 ≤ C)
     (hA2 : ∀ t (v : D), ‖allowedCommutatorPath A ρ w τ hw hξ (fun _ => v) t‖ ≤
-      C*∑ k : Fin n, w.q t^(n-k.val)*
+      C * ∑ k : Fin n, w.q t ^ (n - k.val) *
         ‖WeakSobolevJet.field k.castSucc (domainSobolevJet hS hν hD v)‖)
     (u : ℝ → D) (huA : MemLp (fun t => A (u t)) 2 g.timeMeasure)
     (hv : MemLp (fun t => domainSobolevJet hS hν hD

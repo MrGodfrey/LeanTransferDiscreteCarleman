@@ -3,10 +3,10 @@ module
 public import Carleman.Control.BochnerProductL2
 public import Carleman.Control.AveragedPotentialWeakPairing
 
-/-! The original time-cell average potential commutes with the actual Bochner-product reconstruction. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 600000
+/-! The original time-cell average potential commutes
+   with the actual Bochner-product reconstruction. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BigOperators Topology
 namespace Carleman
@@ -15,8 +15,10 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [SFinite ν]
 theorem time_average_product_potential (g : TimeGrid)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod ν))
     (u : Fin g.steps → Lp ℝ 2 ν) :
-    bochnerL2ProductIsometry (timeCellReconstruction g (fun i => (timeCellPotential g b i).map (u i)))=
-      (timeReconstructedPotential g b).map (bochnerL2ProductIsometry (timeCellReconstruction g u)) := by
+    bochnerL2ProductIsometry (timeCellReconstruction g (fun i => (timeCellPotential g b i).map
+        (u i)))=
+      (timeReconstructedPotential g b).map (bochnerL2ProductIsometry (timeCellReconstruction g u))
+        := by
   classical
   apply Lp.ext
   have hm : ∀ᵐ x ∂ν, ∀ i, (timeCellPotential g b i).map (u i) x=
@@ -27,7 +29,8 @@ theorem time_average_product_potential (g : TimeGrid)
     exact hx
   filter_upwards [bochnerL2ProductIsometry_time_ae g (fun i => (timeCellPotential g b i).map (u i)),
     (timeReconstructedPotential g b).map_ae (bochnerL2ProductIsometry (timeCellReconstruction g u)),
-    bochnerL2ProductIsometry_time_ae g u,Measure.quasiMeasurePreserving_snd.ae hm] with z hz hp hu hmz
+    bochnerL2ProductIsometry_time_ae g u,Measure.quasiMeasurePreserving_snd.ae hm]
+        with z hz hp hu hmz
   rw [hz,hp,hu,smul_eq_mul,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
@@ -38,35 +41,38 @@ theorem time_average_product_potential (g : TimeGrid)
     exact hmz i
   · simp only [mem_preimage,hi,not_false_eq_true,indicator_of_notMem,mul_zero]
 
-def fixedTimeCellPotential (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+@[expose]
+def fixedTimeCellPotential (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod ν))
     (i : Fin g.steps) : BoundedMultiplier ν := by
   subst T
   exact timeCellPotential g b i
 
-theorem fixedTimeCellPotential_bound (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+theorem fixedTimeCellPotential_bound (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod ν)) (i : Fin g.steps) :
     (fixedTimeCellPotential T g hT b i).bound=b.bound := by
   subst T
   exact timeCellPotential_bound g b i
 
-theorem fixed_time_average_product_potential (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+theorem fixed_time_average_product_potential (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod ν))
     (u : Fin g.steps → Lp ℝ 2 ν) :
     bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT
       (fun i => (fixedTimeCellPotential T g hT b i).map (u i)))=
-      (fixedTimePotential T g hT b).map (bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT u)) := by
+      (fixedTimePotential T g hT b).map (bochnerL2ProductIsometry
+          (fixedTimeCellReconstruction T g hT u)) := by
   subst T
   exact time_average_product_potential g b u
 
-theorem fixedTimeCellPotential_value (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+theorem fixedTimeCellPotential_value (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod ν)) (i : Fin g.steps) (x : Ω) :
-    (fixedTimeCellPotential T g hT b i).value x=g.dt⁻¹*∫ t in g.physicalTimeCell i, b.value (t,x) := by
+    (fixedTimeCellPotential T g hT b i).value x=g.dt⁻¹*∫ t in g.physicalTimeCell i,
+      b.value (t,x) := by
   subst T
   exact timeCellPotential_value g b i x
 
 theorem time_average_reconstructed_weak_pairing [IsFiniteMeasure ν]
-    (T : ℝ) (hTpos : 0 ≤ T) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (T : ℝ) (hTpos : 0 ≤ T) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (b φ : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod ν))
     (u v : ∀ n, Fin (g n).steps → Lp ℝ 2 ν)

@@ -8,19 +8,20 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 /-! The homogeneous L² interpolation inequality for a full-space weak
 derivative chain. The mollifier, its contraction and weak exchange, and the
 Fatou passage are all proved; no domain extension is asserted. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution ContDiff Topology ENNReal
 namespace Carleman
 variable {d : ℕ}
 
-def shrinkingBump (d n : ℕ) : ContDiffBump (0 : SpatialCoordinates d) where
+@[expose] def shrinkingBump (d n : ℕ) : ContDiffBump (0 : SpatialCoordinates d) where
   rIn := 1/((n : ℝ)+1)
   rOut := 2/((n : ℝ)+1)
   rIn_pos := by positivity
   rIn_lt_rOut := by apply div_lt_div_of_pos_right (by norm_num); positivity
 
-def spatialMollifier (d n : ℕ) : SpatialTest (univ : Set (SpatialCoordinates d)) where
+@[expose] def spatialMollifier (d n : ℕ) : SpatialTest (univ : Set (SpatialCoordinates d)) where
   value := (shrinkingBump d n).normed volume
   smooth := (shrinkingBump d n).contDiff_normed
   compact := (shrinkingBump d n).hasCompactSupport_normed

@@ -5,32 +5,36 @@ public import Carleman.Spatial.UnitCubeH2Affine
 /-! Boundary-preserving affine approximation for all weak H² functions on
 the reference cube. All selected face traces are the actual bounded weak
 traces; no smoothness or prior affine approximation is an input. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 800000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-theorem unitCube_selected_affine_trace_bound (J : Finset (Fin (d+1) × Bool))
-    (w : WeakSobolevJet (d+1) 1
+private theorem face_norm_of_zero {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (T : X →ₗ[ℝ] Y) {w a : X} {y : Y}
+    (hw : T w = 0) (ha : T a = y) : ‖y‖ = ‖T (w - a)‖ := by
+  rw [map_sub, hw, ha, zero_sub, norm_neg]
+
+theorem unitCube_selected_affine_trace_bound (J : Finset (Fin (d + 1) × Bool))
+    (w : WeakSobolevJet (d + 1) 1
       (volume.restrict (openCoordinateBox (fun _ => 0) (fun _ => 1)))
       (openCoordinateBox (fun _ => 0) (fun _ => 1)))
-    (hw : ∀ f ∈ J, weakJetBoxFaceLinearMap f.1 (fun _ => 0) (fun _ => 1) zero_lt_one f.2 w=0)
-    (p : AffineCoefficients (d+1)) :
+    (hw : ∀ f ∈ J, weakJetBoxFaceLinearMap f.1 (fun _ => 0) (fun _ => 1) zero_lt_one f.2 w = 0)
+    (p : AffineCoefficients (d + 1)) :
     ‖affineBoxSelectedFaceMap (fun _ => 0) (fun _ => 1) (fun _ => zero_lt_one) J p‖ ≤
       2*(‖WeakSobolevJet.value (w-affineBoxJet (fun _ => 0) (fun _ => 1) p)‖+
         ‖WeakSobolevJet.field 1 (w-affineBoxJet (fun _ => 0) (fun _ => 1) p)‖) := by
-  classical
-  rw [pi_norm_le_iff_of_nonneg (by positivity)]
-  intro f
-  rw [affineBoxSelectedFaceMap_apply]
-  by_cases hf : f ∈ J
-  · rw [ite_eq_left hf]
-    have h := unitCubeFace_norm_le f.1 f.2 (w-affineBoxJet (fun _ => 0) (fun _ => 1) p)
-    rw [map_sub,hw f hf,weakJetBoxFaceLinearMap_affine,zero_sub,norm_neg] at h
-    exact h
-  · rw [ite_eq_right hf,norm_zero]
-    positivity
+  apply affineBoxSelectedFaceMap_norm_le_of_mem _ _ _ J _ (by positivity)
+  intro f hf
+  have h := unitCubeFace_norm_le f.1 f.2 (w - affineBoxJet (fun _ => 0) (fun _ => 1) p)
+  have he := face_norm_of_zero _ (hw f hf)
+    (weakJetBoxFaceLinearMap_affine f.1 (fun _ => 0) (fun _ => 1) zero_lt_one f.2 p)
+  exact he.le.trans h
+
+
+private theorem h1_correction_bound {a b z c : ℝ} (h : z ≤ a + b) (hb : b ≤ c * (2 * a)) :
+    z ≤ (1 + 2*c)*a := by linarith only [h, hb]
 
 theorem unitCube_h1_boundary_correction (d : ℕ) :
     ∃ A > 0, ∀ J : Finset (Fin (d+1) × Bool),
@@ -45,24 +49,26 @@ theorem unitCube_h1_boundary_correction (d : ℕ) :
           ‖WeakSobolevJet.field 1 (w-affineBoxJet (fun _ => 0) (fun _ => 1) q)‖ ≤
           A*(‖WeakSobolevJet.value (w-affineBoxJet (fun _ => 0) (fun _ => 1) p)‖+
             ‖WeakSobolevJet.field 1 (w-affineBoxJet (fun _ => 0) (fun _ => 1) p)‖) := by
-  obtain ⟨C,hC,hcorr⟩ := affineBox_uniform_h1_correction
+  have hcorrection := affineBox_uniform_h1_correction
     (fun _ : Fin (d+1) => 0) (fun _ => 1) (fun _ => zero_lt_one)
+  let C := hcorrection.choose
+  have hC := hcorrection.choose_spec.1
+  have hcorr := hcorrection.choose_spec.2
   refine ⟨1+2*C,by positivity,?_⟩
   intro J w hw p
-  obtain ⟨q,hq,he⟩ := hcorr J p
+  have hCorrectionWitness := hcorr J p
+  let q := hCorrectionWitness.choose
+  have hCorrectionWitnessSpec := hCorrectionWitness.choose_spec
+  have hq := hCorrectionWitnessSpec.1
+  have he := hCorrectionWitnessSpec.2
   refine ⟨q,hq,?_⟩
   have ht := unitCube_selected_affine_trace_bound J w hw p
   have hc := he.trans (mul_le_mul_of_nonneg_left ht hC.le)
-  have hj : w-affineBoxJet (fun _ => 0) (fun _ => 1) q =
-      (w-affineBoxJet (fun _ => 0) (fun _ => 1) p)+affineBoxJet (fun _ => 0) (fun _ => 1) (p-q) := by
-    change w-affineBoxJetLinearMap (fun _ => 0) (fun _ => 1) q =
-      (w-affineBoxJetLinearMap (fun _ => 0) (fun _ => 1) p)+affineBoxJetLinearMap (fun _ => 0) (fun _ => 1) (p-q)
-    rw [map_sub]
-    abel
+  have hj := subtract_affineJet_reconstruction (fun _ => 0) (fun _ => 1) w p q
   rw [hj]
   have ha := h1_value_gradient_add_bound (w-affineBoxJet (fun _ => 0) (fun _ => 1) p)
     (affineBoxJet (fun _ => 0) (fun _ => 1) (p-q))
-  nlinarith
+  exact h1_correction_bound ha hc
 
 theorem unitCube_h2_boundary_affine (d : ℕ) :
     ∃ C > 0, ∀ J : Finset (Fin (d+1) × Bool),
@@ -78,12 +84,25 @@ theorem unitCube_h2_boundary_affine (d : ℕ) :
           affineBoxJet (fun _ => 0) (fun _ => 1) q)‖+
           ‖WeakSobolevJet.field 1 (WeakSobolevJet.truncate (by decide : 1 ≤ 2) u-
             affineBoxJet (fun _ => 0) (fun _ => 1) q)‖ ≤ C*‖WeakSobolevJet.field 2 u‖ := by
-  obtain ⟨A,hA,hcorr⟩ := unitCube_h1_boundary_correction d
-  obtain ⟨B,hB,happrox⟩ := unitCube_h2_affine_approximation d
+  have hcorrection := unitCube_h1_boundary_correction d
+  let A := hcorrection.choose
+  have hA := hcorrection.choose_spec.1
+  have hcorr := hcorrection.choose_spec.2
+  have happroximation := unitCube_h2_affine_approximation d
+  let B := happroximation.choose
+  have hB := happroximation.choose_spec.1
+  have happrox := happroximation.choose_spec.2
   refine ⟨A*B,mul_pos hA hB,?_⟩
   intro J u hu
-  obtain ⟨p,hp⟩ := happrox u
-  obtain ⟨q,hq,he⟩ := hcorr J (WeakSobolevJet.truncate (by decide : 1 ≤ 2) u) hu p
+  have hApproximationWitness := happrox u
+  let p := hApproximationWitness.choose
+  have hApproximationWitnessSpec := hApproximationWitness.choose_spec
+  have hp := hApproximationWitnessSpec
+  have hCorrectionWitness := hcorr J (WeakSobolevJet.truncate (by decide : 1 ≤ 2) u) hu p
+  let q := hCorrectionWitness.choose
+  have hCorrectionWitnessSpec := hCorrectionWitness.choose_spec
+  have hq := hCorrectionWitnessSpec.1
+  have he := hCorrectionWitnessSpec.2
   refine ⟨q,hq,he.trans ?_⟩
   calc
     _ ≤ A*(B*‖WeakSobolevJet.field 2 u‖) := mul_le_mul_of_nonneg_left hp hA.le
@@ -104,14 +123,22 @@ theorem unitCube_h2_boundary_affine_actual (d : ℕ) :
         (WeakSobolevJet.value r =ᵐ[volume.restrict (openCoordinateBox (fun _ => 0) (fun _ => 1))]
           (fun x => WeakSobolevJet.value u x-p x)) ∧
         ‖WeakSobolevJet.value r‖+‖WeakSobolevJet.field 1 r‖ ≤ C*‖WeakSobolevJet.field 2 u‖ := by
-  obtain ⟨C,hC,h⟩ := unitCube_h2_boundary_affine d
+  have hestimate := unitCube_h2_boundary_affine d
+  let C := hestimate.choose
+  have hC := hestimate.choose_spec.1
+  have h := hestimate.choose_spec.2
   refine ⟨C,hC,?_⟩
   intro J u hu
-  obtain ⟨q,hq,he⟩ := h J u hu
+  have hCorrectionWitness := h J u hu
+  let q := hCorrectionWitness.choose
+  have hCorrectionWitnessSpec := hCorrectionWitness.choose_spec
+  have hq := hCorrectionWitnessSpec.1
+  have he := hCorrectionWitnessSpec.2
   refine ⟨affineCoefficientPolynomial q,
     WeakSobolevJet.truncate (by decide : 1 ≤ 2) u-affineBoxJet (fun _ => 0) (fun _ => 1) q,hq,?_,he⟩
   rw [map_sub,WeakSobolevJet.truncate_value,affineBoxJet_value]
-  filter_upwards [Lp.coeFn_sub (WeakSobolevJet.value u) (affineBoxValueMap (fun _ => 0) (fun _ => 1) q),
+  filter_upwards [Lp.coeFn_sub (WeakSobolevJet.value u) (affineBoxValueMap (fun _ => 0) (fun _
+      => 1) q),
     affineBoxValueMap_ae (fun _ => 0) (fun _ => 1) q] with x hx hqae
   rw [hx,Pi.sub_apply,hqae]
 

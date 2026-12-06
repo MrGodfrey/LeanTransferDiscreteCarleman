@@ -4,7 +4,8 @@ public import Carleman.Weights.SquaredNodalCell
 
 /-! True global weighted residual integrals obtained by exact integration over
 the mesh, with a constant selected before the mesh and all allowed weight data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -42,9 +43,12 @@ theorem allowedSquaredWeight_nodal_global_integrals
     positivity
   have hEi (i : ι) : 0 ≤ cellEnergy i := by
     apply add_nonneg
-    · exact mul_nonneg (by positivity) (integral_nonneg (fun x => mul_nonneg (hwpos x).le (sq_nonneg _)))
-    · exact mul_nonneg (sq_nonneg q) (integral_nonneg (fun x => mul_nonneg (hwpos x).le (sq_nonneg _)))
-  obtain ⟨he₀,he₁,hu₀,hu₁⟩ := M.squaredNodal_integrability hS hc hM hρ (zero_lt_one.trans_le hq) τ η f
+    · exact mul_nonneg (by positivity)
+        (integral_nonneg (fun x => mul_nonneg (hwpos x).le (sq_nonneg _)))
+    · exact mul_nonneg (sq_nonneg q)
+        (integral_nonneg (fun x => mul_nonneg (hwpos x).le (sq_nonneg _)))
+  obtain ⟨he₀,he₁,hu₀,hu₁⟩ :=
+    M.squaredNodal_integrability hS hc hM hρ (zero_lt_one.trans_le hq) τ η f
   have hsum : ∑ i, cellEnergy i = energy := by
     dsimp only [cellEnergy,energy]
     rw [Finset.sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum,
@@ -60,7 +64,8 @@ theorem allowedSquaredWeight_nodal_global_integrals
         apply Finset.sum_le_sum
         intro i _
         apply mul_le_mul_of_nonneg_right _ (hEi i)
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (M.cellDiameter_nonneg i) (M.cellDiameter_le_max i) 4) hC.le
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (M.cellDiameter_nonneg i)
+            (M.cellDiameter_le_max i) 4) hC.le
       _ = _ := by rw [← Finset.mul_sum,hsum]
   · rw [M.integral_eq_sum_cells hS hc _ he₁]
     calc
@@ -69,7 +74,8 @@ theorem allowedSquaredWeight_nodal_global_integrals
         apply Finset.sum_le_sum
         intro i _
         apply mul_le_mul_of_nonneg_right _ (hEi i)
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (M.cellDiameter_nonneg i) (M.cellDiameter_le_max i) 2) hC.le
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (M.cellDiameter_nonneg i)
+            (M.cellDiameter_le_max i) 2) hC.le
       _ = _ := by rw [← Finset.mul_sum,hsum]
 
 end Carleman

@@ -4,13 +4,15 @@ public import Carleman.Control.GalerkinNumericalData
 
 /-! Actual orthogonal projection errors from interpolation errors and weighted
 projection/inverse estimates. These estimates are not asserted for a mesh. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] {ν : Measure Ω}
   (V X : Submodule ℝ (Lp E 2 ν)) [CompleteSpace X] (hX : X ≤ V)
 
+@[expose]
 def conformingProjector : V →ₗ[ℝ] V :=
   (X.inclusion hX).comp (X.orthogonalProjectionOnto.toLinearMap.comp V.subtype)
 
@@ -30,7 +32,7 @@ theorem conformingProjector_error_decomposition (v : V) (x : X) :
 
 theorem conformingProjector_l2_error (σ : BoundedMultiplier ν) (Cp : ℝ)
     (hproj : ∀ u : Lp E 2 ν,
-      σ.seminorm (X.orthogonalProjectionOnto u : Lp E 2 ν) ≤ Cp*σ.seminorm u)
+      σ.seminorm (X.orthogonalProjectionOnto u : Lp E 2 ν) ≤ Cp * σ.seminorm u)
     (v : V) (x : X) :
     σ.seminorm ((v-conformingProjector V X hX v : V) : Lp E 2 ν) ≤
       (1+Cp)*σ.seminorm ((v-X.inclusion hX x : V) : Lp E 2 ν) := by
@@ -46,8 +48,8 @@ theorem conformingProjector_l2_error (σ : BoundedMultiplier ν) (Cp : ℝ)
 theorem conformingProjector_energy_error (p : Seminorm ℝ V) (ζ : BoundedMultiplier ν)
     (CI Cp : ℝ) (hCI : 0 ≤ CI)
     (hproj : ∀ u : Lp E 2 ν,
-      ζ.seminorm (X.orthogonalProjectionOnto u : Lp E 2 ν) ≤ Cp*ζ.seminorm u)
-    (hinv : ∀ x : X, p (X.inclusion hX x) ≤ CI*ζ.seminorm (x : Lp E 2 ν))
+      ζ.seminorm (X.orthogonalProjectionOnto u : Lp E 2 ν) ≤ Cp * ζ.seminorm u)
+    (hinv : ∀ x : X, p (X.inclusion hX x) ≤ CI * ζ.seminorm (x : Lp E 2 ν))
     (v : V) (x : X) :
     p (v-conformingProjector V X hX v) ≤
       p (v-X.inclusion hX x)+CI*Cp*ζ.seminorm ((v-X.inclusion hX x : V) : Lp E 2 ν) := by

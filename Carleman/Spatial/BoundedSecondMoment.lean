@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.SimplexBarycentricDistribution
 
 /-! Real layer-cake identity for bounded second moments. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 

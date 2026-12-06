@@ -5,11 +5,13 @@ public import Carleman.Spatial.AffineBoundaryCorrection
 
 /-! Actual pullback of all affine polynomials under a translated diagonal
 chart. The coefficient map is invertible and respects the actual polynomials. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def affineCoefficientChange (A : SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d)
     (b : SpatialCoordinates d) : AffineCoefficients d ≃ₗ[ℝ] AffineCoefficients d where
   toFun p := (p.1+p.2 b,p.2.comp A.toContinuousLinearMap)
@@ -45,6 +47,7 @@ theorem affineCoefficientChange_apply (A : SpatialCoordinates d ≃L[ℝ] Spatia
   change (p.1+p.2 b)+p.2 (A x)=p.1+(p.2 (A x)+p.2 b)
   ring
 
+@[expose]
 def affineBoxPullback (a ℓ : Fin d → ℝ) (hℓ : ∀ i, 0 < ℓ i) :
     AffineCoefficients d ≃ₗ[ℝ] AffineCoefficients d :=
   affineCoefficientChange (coordinateDilation ℓ hℓ) (WithLp.toLp 2 a)
@@ -63,8 +66,8 @@ theorem affineBoxPullback_derivative (a ℓ : Fin d → ℝ) (hℓ : ∀ i, 0 < 
   rw [coordinateDilation_basis,map_smul]
   rfl
 
-theorem affineBoxPullback_zero_face_iff (i : Fin (d+1)) (a ℓ : Fin (d+1) → ℝ)
-    (hℓ : ∀ j, 0 < ℓ j) (upper : Bool) (p : AffineCoefficients (d+1)) :
+theorem affineBoxPullback_zero_face_iff (i : Fin (d + 1)) (a ℓ : Fin (d + 1) → ℝ)
+    (hℓ : ∀ j, 0 < ℓ j) (upper : Bool) (p : AffineCoefficients (d + 1)) :
     (∀ x ∈ coordinateClosedFace i (fun _ => 0) (fun _ => 1) upper,
       affineCoefficientPolynomial (affineBoxPullback a ℓ hℓ p) x=0) ↔
     (∀ y ∈ coordinateClosedFace i a (fun j => a j+ℓ j) upper,

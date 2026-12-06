@@ -5,7 +5,8 @@ public import Carleman.Spatial.NodalResidualSobolev
 
 /-! The full conforming-state nodal residual is an actual weak H¹ jet;
 both sides of the global weighted estimates use genuine weak-state fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -37,7 +38,8 @@ theorem allowedSquaredWeight_full_weak_residual
   obtain ⟨C,hC,hbound⟩ := allowedSquaredWeight_full_nodal_residual hS hc hcompact hρ hκ
   refine ⟨C,hC,?_⟩
   intro ι _ M hM hB q hq τ η hη hsmall a r hr hball hshape u hu
-  obtain ⟨f,hf,hval,hI,hvalue,hgradient⟩ := hbound M hM hB q hq τ η hη hsmall a r hr hball hshape u hu
+  obtain ⟨f,hf,hval,hI,hvalue,hgradient⟩ :=
+    hbound M hM hB q hq τ η hη hsmall a r hr hball hshape u hu
   obtain ⟨e,he,hd⟩ := M.squared_nodal_residual_weak_jet hS hc hcompact hM hB hρ q τ η f hf
   refine ⟨f,e,hf,hval,he,hI,?_,?_⟩
   · calc
@@ -48,7 +50,9 @@ theorem allowedSquaredWeight_full_weak_residual
         rw [hx]
       _ ≤ _ := hvalue
   · calc
-      _ = ∫ x in S, ‖derivativeOneFiber (fderiv ℝ (M.nodalProductResidual (allowedSquaredWeight ρ q τ η) f) x)‖^2/
+      _ = ∫ x in S,
+        ‖derivativeOneFiber (fderiv ℝ (M.nodalProductResidual
+            (allowedSquaredWeight ρ q τ η) f) x)‖^2/
           allowedSquaredWeight ρ q τ η x := by
         apply integral_congr_ae
         filter_upwards [hd] with x hx

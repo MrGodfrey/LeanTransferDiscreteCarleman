@@ -8,7 +8,8 @@ public import Carleman.Continuous.BochnerNormAlgebra
 /-! Strong L² convergence of the actual shrinking spatial mollifiers on
 every full-space L² class. No continuity, compact support, or Sobolev
 regularity of a representative is required. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology Convolution
 namespace Carleman
@@ -30,7 +31,8 @@ theorem spatialMollifier_square_error_tendsto
 theorem spatialMollifier_L2_error_tendsto
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
     Tendsto (fun n => bochnerL2Norm volume (fun x =>
-      (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (spatialMollifier d n).value) x-u x)) atTop (𝓝 0) := by
+      (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+        volume] (spatialMollifier d n).value) x-u x)) atTop (𝓝 0) := by
   have hm (n : ℕ) := ((spatialMollifier d n).convolution_right_memLp_norm_le
     (spatialMollifier_nonneg n) (spatialMollifier_integral n) u).1.sub (Lp.memLp u)
   have he (n : ℕ) : (∫ x, ((u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
@@ -41,6 +43,7 @@ theorem spatialMollifier_L2_error_tendsto
   have ht := (spatialMollifier_square_error_tendsto u).sqrt
   simpa only [he,Real.sqrt_sq (bochnerL2Norm_nonneg _),Real.sqrt_zero] using ht
 
+@[expose]
 def spatialMollificationLp (n : ℕ) (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
     Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
   ((spatialMollifier d n).convolution_right_memLp_norm_le
@@ -59,7 +62,8 @@ theorem spatialMollificationLp_tendsto (u : Lp ℝ 2 (volume : Measure (SpatialC
         (spatialMollifier d n).value) x-u x) := by
     rw [← bochnerL2Norm_coe]
     apply bochnerL2Norm_congr_ae
-    filter_upwards [Lp.coeFn_sub (spatialMollificationLp n u) u,spatialMollificationLp_ae n u] with x hx hy
+    filter_upwards [Lp.coeFn_sub (spatialMollificationLp n u) u,spatialMollificationLp_ae n u]
+        with x hx hy
     rw [hx,Pi.sub_apply,hy]
   simpa only [he] using spatialMollifier_L2_error_tendsto u
 

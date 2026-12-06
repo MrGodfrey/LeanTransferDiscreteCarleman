@@ -6,14 +6,15 @@ public import Carleman.Section4.ApproximationData
 /-! The original N3 bounds follow from actual interpolation errors, weighted
 L² projection stability, and a weighted inverse estimate. The local estimates
 are explicit inputs; no concrete mesh is asserted here. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V D : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hD : D ≤ sobolevSubspace d (2*m) ν S) (hDV : D ≤ V)
+  (hD : D ≤ sobolevSubspace d (2 * m) ν S) (hDV : D ≤ V)
   (X : Submodule ℝ (Lp ℝ 2 ν)) [CompleteSpace X] (hX : X ≤ V)
   (g : TimeGrid) (ρ : SpatialProfile ν) (w : TimeWeight) (τ : ℝ)
 

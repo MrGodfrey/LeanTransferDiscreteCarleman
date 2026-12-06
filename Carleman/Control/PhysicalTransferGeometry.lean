@@ -6,7 +6,8 @@ public import Carleman.Transfer.Geometry
 
 /-! The physical q³ load estimate is a consequence of the full heat transfer
 estimate on the same periodic states, loads and observation operator. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.Physical
 variable {Ω E X Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -53,8 +54,8 @@ theorem physical_load_carleman_of_transfer (r : Reconstruction V X)
     (hload : ∀ t f, p.load t f = (ρ.multiplier w 0 t).seminorm f)
     (hcontrol : ∀ t x, p.control t (Bstar x) = (ρ.multiplier w 0 t).seminorm (O x))
     (hce : ∀ (s : Orientation) (f : g.Sequence (Lp E 2 ν)) (z : g.Sequence X),
-      s.difference g z+g.map A.toLinearMap z = (fun i => Γ (f i)) →
-      p.nodeEnergy g r z ≤ CCE*(p.loadSq g f+p.observationSq g Bstar z)) :
+      s.difference g z + g.map A.toLinearMap z = (fun i => Γ (f i)) →
+      p.nodeEnergy g r z ≤ CCE * (p.loadSq g f + p.observationSq g Bstar z)) :
     PhysicalLoadCarleman ρ w g A R O Γ CCE := by
   intro z f hz
   have he : Orientation.minus.difference g z+g.map A.toLinearMap z = (fun i => Γ (f i)) := by

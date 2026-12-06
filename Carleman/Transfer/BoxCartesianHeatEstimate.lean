@@ -6,44 +6,49 @@ public import Carleman.Transfer.HeatScaleUniform
 public import Carleman.Spatial.BoxAnalyticData
 public import Carleman.Geometry.BoxLipschitzDomain
 
-/-! The full Cartesian heat estimate on a fixed box, with all analytic and numerical assumptions proved. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3200000
+/-! The full Cartesian heat estimate on a fixed box,
+   with all analytic and numerical assumptions proved. -/
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_cartesian_heat_estimate (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {W ω : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_cartesian_heat_estimate (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {W ω : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox lo hi) (hω : IsOpen ω) (hinc : closure W ⊆ ω)
     (ratio : ℝ) (hratio : 1 ≤ ratio) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc κ h0 Δ0 C : ℝ), c ∈ W ∧ ∃ hl : 1 ≤ l,
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < κ ∧ 0 < h0 ∧ h0 ≤ 1 ∧ 0 < Δ0 ∧ Δ0 ≤ 1 ∧ 0 < C ∧
       (∀ x, -2 < interiorCarlemanProfile c l x ∧ interiorCarlemanProfile c l x ≤ -1) ∧
-      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox lo hi)) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox lo hi)) c
+          (zero_le_one.trans hl)
       ∀ (o δ : Fin (d+1) → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin (d+1) → ℕ)
         (hdom : openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)=openCoordinateBox lo hi)
         (h : ℝ), 0 < h → h ≤ h0 →
         (∀ j, h/ratio ≤ δ j) → (∀ j, δ j ≤ h) →
       ∀ (g : TimeGrid) (w : TimeWeight), IntervalQClass w.q g.period β qc → g.dt ≤ Δ0 →
         w.max ≤ κ*min (h^(-(4/5:ℝ))) (g.dt^(-(2/5:ℝ))) →
-      let p := cartesianHeatGeometry (openCoordinateBox_isOpen lo hi) o δ hδ N ρ w W ω hW.measurableSet
-      let r : Reconstruction (dirichletSubspace (openCoordinateBox lo hi)) (CartesianPhysicalState δ hδ N) :=
+      let p := cartesianHeatGeometry (openCoordinateBox_isOpen lo hi) o δ hδ N ρ w W ω
+          hW.measurableSet
+      let r : Reconstruction (dirichletSubspace (openCoordinateBox lo hi))
+        (CartesianPhysicalState δ hδ N) :=
         hdom ▸ cartesianReconstruction o δ hδ N
       ∀ (s : Orientation) (z : g.Sequence (CartesianPhysicalState δ hδ N)),
         p.nodeEnergy g r z ≤ C *
           (g.weightedSq (p.node g p.state)
             (s.difference g z+g.map (cartesianPhysicalLaplacian o δ hδ N).toLinearMap z)+
-            p.observationSq g (cartesianPhysicalControlExtension o δ hδ N ω).adjoint.toLinearMap z) := by
+            p.observationSq g (cartesianPhysicalControlExtension o δ hδ N ω).adjoint.toLinearMap z)
+              := by
   obtain ⟨c,l,β,qc,Cce,hc,hl,hβ,hβ1,hqc,hCce,hphase,hce⟩ :=
     box_heat_continuous_data.{0,0,0} lo hi hpos hW hne hWS
   let hS := openCoordinateBox_isOpen lo hi
   let hb := openCoordinateBox_isBounded lo hi
   let B := boundedDirichletOriginalForm hS (Nat.zero_lt_succ d) hb
   let hD := box_dirichlet_domain_le_h2 (Nat.zero_lt_succ d) lo hi hpos
-  let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox lo hi)) c (zero_le_one.trans hl)
+  let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox lo hi)) c
+      (zero_le_one.trans hl)
   have hρ : SmoothOnClosure ρ.value (openCoordinateBox lo hi) :=
     interiorCarlemanProfile_smoothOnClosure c l _
   have hρ2 : ContDiffOn ℝ 2 ρ.value (closure (openCoordinateBox lo hi)) :=
@@ -67,7 +72,8 @@ theorem box_cartesian_heat_estimate (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, l
   refine ⟨c,l,β,qc,κ,h0,Δ0,Cfinal,hc,hl,hβ,hβ1,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCf,hphase,?_⟩
   dsimp only
   intro o δ hδ N hdom h hh hh0' hlower hupper g w hq hdt hscale
-  let r : Reconstruction (dirichletSubspace (openCoordinateBox lo hi)) (CartesianPhysicalState δ hδ N) :=
+  let r : Reconstruction (dirichletSubspace (openCoordinateBox lo hi))
+    (CartesianPhysicalState δ hδ N) :=
     hdom ▸ cartesianReconstruction o δ hδ N
   let L := cartesianLoadInterfaceOn o δ hδ N hdom
   have hL (f : CartesianPhysicalState δ hδ N) : L.Γ f = f :=
@@ -95,7 +101,8 @@ theorem box_cartesian_heat_estimate (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, l
     (cartesianPhysicalControlExtension o δ hδ N ω).adjoint.toLinearMap state state control
     hdstate hdstate hdcontrol g w hq.toRegularity hall h (cartesianErrorScales Capp h hCap.le hh.le)
     hh hh0' hdt hscale0 (by simp only [cartesianErrorScales,CarlemanExponents.heat,pow_one,le_refl])
-    (by simp only [cartesianErrorScales,CarlemanExponents.heat,mul_one,add_zero,le_refl]) ND hcontinuous
+    (by simp only [cartesianErrorScales,CarlemanExponents.heat,mul_one,add_zero,
+        le_refl]) ND hcontinuous
   intro s z
   exact ht.1 s (s.difference g z+g.map (cartesianPhysicalLaplacian o δ hδ N).toLinearMap z) z
     (by funext i; exact (hL _).symm)

@@ -5,16 +5,19 @@ public import Carleman.Spatial.ComponentNorms
 
 /-! Actual first and second directional derivatives of a component of a
 symmetric weak Sobolev jet, with explicit finite coefficient bounds. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def coordinateCombination (z : SpatialCoordinates d) (v : Fin d → Lp ℝ 2 ν) : Lp ℝ 2 ν :=
   ∑ i, (z i) • v i
 
+@[expose]
 def coordinateSize (z : SpatialCoordinates d) : ℝ := ∑ i, |z i|
 
 theorem coordinateSize_nonneg (z : SpatialCoordinates d) : 0 ≤ coordinateSize z :=
@@ -35,7 +38,8 @@ theorem coordinateCombination_norm_le (z : SpatialCoordinates d) (v : Fin d → 
     _ ≤ ∑ i, |z i| *B := by
       apply Finset.sum_le_sum
       intro i _
-      simpa only [norm_smul,Real.norm_eq_abs] using mul_le_mul_of_nonneg_left (hb i) (abs_nonneg (z i))
+      simpa only [norm_smul,Real.norm_eq_abs] using mul_le_mul_of_nonneg_left (hb i)
+        (abs_nonneg (z i))
     _ = _ := by rw [coordinateSize,Finset.sum_mul]
 
 variable [IsFiniteMeasureOnCompacts ν]

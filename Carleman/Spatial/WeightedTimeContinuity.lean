@@ -3,13 +3,15 @@ module
 public import Carleman.Weights.TimeL2Multiplier
 
 /-! Genuine bounded linear weighted Bochner maps, and continuity of the manuscript time squares. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {ν : Measure Ω} (ρ : SpatialProfile ν) (g : TimeGrid) (w : TimeWeight) (τ : ℝ)
   (hq : AEStronglyMeasurable w.q g.timeMeasure)
 
+@[expose]
 def weightedTimeCLM : Lp (Lp E 2 ν) 2 g.timeMeasure →L[ℝ] Lp (Lp E 2 ν) 2 g.timeMeasure :=
   (ρ.timeMap g w τ hq).mkContinuous
     (max 1 (w.max^τ)*Real.exp (ρ.bound*w.max)) (ρ.timeMap_norm_le g w τ hq)

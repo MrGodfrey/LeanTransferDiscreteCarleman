@@ -5,13 +5,14 @@ public import Carleman.Spatial.ReflectionContinuity
 
 /-! Odd reflection preserves the actual H1_0 closure on a containing domain.
 Both pieces are approximated by the original smooth compact test sequence. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
 
+@[expose]
 def SpatialTest.oddReflectionInto (φ : SpatialTest S) (r : Fin d) (c : ℝ)
     (hST : S ⊆ T) (hRT : (coordinateReflection r c) ⁻¹' S ⊆ T) : SpatialTest T :=
   (φ.monoDomain hST).addTest ((φ.pullbackAffine (coordinateSignFlip r).toContinuousLinearEquiv

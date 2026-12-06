@@ -5,14 +5,15 @@ public import Carleman.Spatial.SimplexLoadNorm
 
 /-! Actual weighted local reconstruction and load bounds from a common
 positive anchor, with constants independent of the simplex volume. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 
 theorem weighted_coefficient_sq_anchor {ι : Type*} [Fintype ι] (c ω : ι → ℝ)
     (W s : ℝ) (hW : 0 < W) (hs : 0 < s) (hω : ∀ i, 0 ≤ ω i)
-    (hb : ∀ i, ω i ≤ W*s ∧ s ≤ W*ω i) :
+    (hb : ∀ i, ω i ≤ W * s ∧ s ≤ W * ω i) :
     (∑ i, (ω i*c i)^2) ≤ W^2*s^2*(∑ i, (c i)^2) ∧
     s^2*(∑ i, (c i)^2) ≤ W^2*(∑ i, (ω i*c i)^2) := by
   constructor
@@ -31,7 +32,7 @@ theorem weighted_coefficient_sq_anchor {ι : Type*} [Fintype ι] (c ω : ι → 
 
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
 
-theorem simplexNodal_sq_lumped_bounds (c : Fin (d+1) → ℝ) :
+theorem simplexNodal_sq_lumped_bounds (c : Fin (d + 1) → ℝ) :
     (volume.real (simplicialCell T.points)/(d+1:ℝ))*(∑ k, (c k)^2) ≤
       (d+2:ℝ)*(∫ x in simplicialCell T.points, (simplexNodalInterpolant T c x)^2) ∧
     (∫ x in simplicialCell T.points, (simplexNodalInterpolant T c x)^2) ≤
@@ -41,7 +42,8 @@ theorem simplexNodal_sq_lumped_bounds (c : Fin (d+1) → ℝ) :
   have hd2 : (d+2:ℝ) ≠ 0 := by positivity
   constructor
   · calc
-      _ = (d+2:ℝ)*(volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*(∑ k, (c k)^2)) := by field_simp
+      _ = (d+2:ℝ)*(volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*(∑ k, (c k)^2)) := by
+        field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_left h.1 (by positivity)
   · calc
       _ ≤ _ := h.2
@@ -49,11 +51,13 @@ theorem simplexNodal_sq_lumped_bounds (c : Fin (d+1) → ℝ) :
 
 theorem simplex_weighted_reconstruction_bounds
     (w : BoundedMultiplier (volume.restrict (simplicialCell T.points)))
-    (c ω : Fin (d+1) → ℝ) (W s : ℝ) (hW : 0 < W) (hs : 0 < s) (hω : ∀ k, 0 ≤ ω k)
-    (hb : ∀ k, ω k ≤ W*s ∧ s ≤ W*ω k)
-    (hw : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ W*s ∧ s ≤ W*|w.value x|) :
+    (c ω : Fin (d + 1) → ℝ) (W s : ℝ) (hW : 0 < W) (hs : 0 < s) (hω : ∀ k, 0 ≤ ω k)
+    (hb : ∀ k, ω k ≤ W * s ∧ s ≤ W * ω k)
+    (hw : ∀ᵐ x ∂volume.restrict (simplicialCell T.points),
+      |w.value x| ≤ W * s ∧ s ≤ W * |w.value x|) :
     (volume.real (simplicialCell T.points)/(d+1:ℝ))*(∑ k, (ω k*c k)^2) ≤
-      W^4*(d+2:ℝ)*(∫ x in simplicialCell T.points, |w.value x|^2*(simplexNodalInterpolant T c x)^2) ∧
+      W^4*(d+2:ℝ)*(∫ x in simplicialCell T.points,
+        |w.value x|^2*(simplexNodalInterpolant T c x)^2) ∧
     (∫ x in simplicialCell T.points, |w.value x|^2*(simplexNodalInterpolant T c x)^2) ≤
       W^4*(volume.real (simplicialCell T.points)/(d+1:ℝ))*(∑ k, (ω k*c k)^2) := by
   let m := volume.real (simplicialCell T.points)/(d+1:ℝ)
@@ -62,7 +66,8 @@ theorem simplex_weighted_reconstruction_bounds
   have hm : 0 ≤ m := by dsimp [m]; positivity
   have hc := weighted_coefficient_sq_anchor c ω W s hW hs hω hb
   have hi := simplexNodal_sq_lumped_bounds T c
-  have hw' := simplex_weighted_sq_anchor T w _ (simplexNodalInterpolant T c).continuous_of_finiteDimensional W s hW hs hw
+  have hw' := simplex_weighted_sq_anchor T w _ (simplexNodalInterpolant T
+      c).continuous_of_finiteDimensional W s hW hs hw
   constructor
   · calc
       _ ≤ m*(W^2*s^2*(∑ k, (c k)^2)) := mul_le_mul_of_nonneg_left hc.1 hm
@@ -80,15 +85,17 @@ theorem simplex_weighted_reconstruction_bounds
 
 theorem simplex_weighted_load_bound
     (w : BoundedMultiplier (volume.restrict (simplicialCell T.points)))
-    (c ω : Fin (d+1) → ℝ) (W s : ℝ) (hW : 0 < W) (hs : 0 < s) (hω : ∀ k, 0 ≤ ω k)
-    (hb : ∀ k, ω k ≤ W*s ∧ s ≤ W*ω k)
-    (hw : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ W*s ∧ s ≤ W*|w.value x|) :
+    (c ω : Fin (d + 1) → ℝ) (W s : ℝ) (hW : 0 < W) (hs : 0 < s) (hω : ∀ k, 0 ≤ ω k)
+    (hb : ∀ k, ω k ≤ W * s ∧ s ≤ W * ω k)
+    (hw : ∀ᵐ x ∂volume.restrict (simplicialCell T.points),
+      |w.value x| ≤ W * s ∧ s ≤ W * |w.value x|) :
     (∫ x in simplicialCell T.points, |w.value x|^2*(simplexLoadPolynomial T c x)^2) ≤
       W^4*(d+2:ℝ)*(volume.real (simplicialCell T.points)/(d+1:ℝ))*(∑ k, (ω k*c k)^2) := by
   let m := volume.real (simplicialCell T.points)/(d+1:ℝ)
   have hm : 0 ≤ m := by dsimp [m]; positivity
   have hc := (weighted_coefficient_sq_anchor c ω W s hW hs hω hb).2
-  have hw' := (simplex_weighted_sq_anchor T w _ (simplexLoadPolynomial_continuous T c) W s hW hs hw).1
+  have hw' := (simplex_weighted_sq_anchor T w _ (simplexLoadPolynomial_continuous T c) W s hW hs
+      hw).1
   calc
     _ ≤ W^2*s^2*(∫ x in simplicialCell T.points, (simplexLoadPolynomial T c x)^2) := hw'
     _ ≤ W^2*s^2*((d+2:ℝ)*m*(∑ k, (c k)^2)) :=

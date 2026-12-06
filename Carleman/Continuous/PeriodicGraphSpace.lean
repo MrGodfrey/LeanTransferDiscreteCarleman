@@ -5,7 +5,8 @@ public import Carleman.Continuous.WeakTimeSpace
 
 /-! A complete space of genuine periodic H¹ trajectories with Au in L².
 Only the H representative has continuous traces; D(A) membership is a.e. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -14,15 +15,17 @@ namespace TimeGrid
 variable (g : TimeGrid)
 abbrev PeriodicFields := g.TracePath (H := H) × (Lp H 2 g.timeMeasure × Lp H 2 g.timeMeasure)
 
-def fieldsValue : g.PeriodicFields (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
+@[expose] def fieldsValue : g.PeriodicFields (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
   g.pathL2.comp (ContinuousLinearMap.fst ℝ _ _)
 
+@[expose]
 def fieldsDerivative : g.PeriodicFields (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
   (ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)
 
-def fieldsOperator : g.PeriodicFields (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
+@[expose] def fieldsOperator : g.PeriodicFields (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
   (ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)
 
+@[expose]
 def fieldsTraceDefect : g.PeriodicFields (H := H) →L[ℝ] H :=
   ((ContinuousMap.evalCLM ℝ (M := H) (⟨0, by simp [g.period_pos.le]⟩ : Icc 0 g.period)) -
     ContinuousMap.evalCLM ℝ (M := H)
@@ -34,6 +37,7 @@ namespace CoerciveForm
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V) (g : TimeGrid)
 
+@[expose]
 def periodicGraphSubmodule : Submodule ℝ (g.PeriodicFields (H := H)) :=
   (weakTimeSubmodule g).comap (g.fieldsValue.prod g.fieldsDerivative).toLinearMap ⊓
     ((b.timeOperatorGraph g.timeMeasure).comap
@@ -67,6 +71,7 @@ instance periodicGraph_completeSpace [CompleteSpace H] : CompleteSpace (b.Period
 namespace PeriodicGraph
 variable [CompleteSpace H] {b : CoerciveForm H V} {g : TimeGrid}
 
+@[expose]
 def toTrajectory (p : b.PeriodicGraph g) : PeriodicWeakTrajectory g b.domain b.operator where
   value := g.clampPath p.val.1
   derivative := p.val.2.1

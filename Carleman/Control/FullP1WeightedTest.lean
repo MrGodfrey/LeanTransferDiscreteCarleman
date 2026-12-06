@@ -4,12 +4,12 @@ public import Carleman.Control.FullP1Superapproximation
 
 /-! The full original P1 space supplies the complete actual WeightedTest,
 with a single set of constants before all graded meshes and time weights. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-set_option maxHeartbeats 1600000 in
 theorem full_p1_weightedTest_interface
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))
@@ -34,7 +34,8 @@ theorem full_p1_weightedTest_interface
       (Physical.conformingReconstruction (dirichletSubspace S) X
         (M.conformingSpace_le (dirichletSubspace S))) g (ρ.scaled η) w τ Ctime Csuper M.maxDiameter,
       T.op=(fun t => (Physical.galerkinWeightedTest X (ρ.scaled η) w τ t).toLinearMap) ∧
-      T.derivative=(fun t => (Physical.galerkinWeightedTestDerivative X (ρ.scaled η) w H τ t).toLinearMap) := by
+      T.derivative=(fun t => (Physical.galerkinWeightedTestDerivative X
+          (ρ.scaled η) w H τ t).toLinearMap) := by
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using (hcompact.isBounded.subset subset_closure).measure_lt_top (μ := volume)⟩
   obtain ⟨ε,hε,he1,Csuper,hCs,hsuper⟩ := full_p1_galerkin_superapproximation

@@ -4,8 +4,8 @@ public import Carleman.Spatial.GraphShearWeakTransport
 The second weak chain rule is obtained from the first weak transport and
 actual bounded coefficient derivatives. The inverse shear supplies the
 converse for precisely the same original H¹ state, with explicit bounds. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
@@ -14,14 +14,16 @@ variable {d : ℕ} {T : Set (SpatialCoordinates d)}
 theorem exists_graphShearPullback_H2 (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
     (U : WeakSobolevJet d 2 (volume.restrict T) T) :
     let F := spatialGraphShear r ψ hψ.continuous htrans
     let u := WeakSobolevJet.truncate (by omega : 1 ≤ 2) U
     let L := (1+(C : ℝ))^2*‖WeakSobolevJet.field 2 U‖+(∑ i, (B i : ℝ))*‖WeakSobolevJet.field 1 U‖
     ∃ V : WeakSobolevJet d 2 (volume.restrict (F ⁻¹' T)) (F ⁻¹' T),
-      WeakSobolevJet.truncate (by omega : 1 ≤ 2) V=WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u ∧
+      WeakSobolevJet.truncate (by omega : 1 ≤
+        2) V=WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u ∧
       ‖WeakSobolevJet.field 2 V‖^2 ≤ (Fintype.card (Sym (Fin d) 2) : ℝ)*L^2 := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   let S := F ⁻¹' T
@@ -30,7 +32,8 @@ theorem exists_graphShearPullback_H2 (hT : IsOpen T)
   let v := WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u
   let G i := derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 U)
   let H i j := derivativeComponent (Sym.cons j (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 U)
-  let w i := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν := volume.restrict S) Measure.restrict_le_self
+  let w i := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν :=
+    volume.restrict S) Measure.restrict_le_self
   have hS : IsOpen S := hT.preimage F.continuous
   let dw i j := (graphSlopeMultiplier ψ hψ hC i).spatialDerivativeOn hS
     (graphSlopeMultiplier_contDiff ψ hψ hC i).contDiffOn (hB i) j
@@ -75,8 +78,10 @@ theorem exists_graphShearPullback_H2 (hT : IsOpen T)
       _ ≤ ‖Q i j‖+(‖(w i).map (Q r j)‖+‖(dw i j).map (P (G r))‖) :=
         (norm_add_le _ _).trans (add_le_add le_rfl (norm_add_le _ _))
       _ ≤ (1+(C : ℝ))*‖WeakSobolevJet.field 2 U‖+
-          ((C : ℝ)*((1+(C : ℝ))*‖WeakSobolevJet.field 2 U‖)+(∑ k, (B k : ℝ))*‖WeakSobolevJet.field 1 U‖) :=
-        add_le_add (hQn i j) (add_le_add (hw.trans (mul_le_mul_of_nonneg_left (hQn r j) C.coe_nonneg))
+          ((C : ℝ)*((1+(C : ℝ))*‖WeakSobolevJet.field 2 U‖)+(∑ k,
+            (B k : ℝ))*‖WeakSobolevJet.field 1 U‖) :=
+        add_le_add (hQn i j)
+          (add_le_add (hw.trans (mul_le_mul_of_nonneg_left (hQn r j) C.coe_nonneg))
           (hd.trans ((mul_le_mul_of_nonneg_left (hG r) (B i).coe_nonneg).trans
             (mul_le_mul_of_nonneg_right hBi (norm_nonneg _)))))
       _ = _ := by ring
@@ -88,7 +93,8 @@ theorem exists_graphShearPullback_H2 (hT : IsOpen T)
 theorem exists_graphShearPullback_H2_ae (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
     (U : WeakSobolevJet d 2 (volume.restrict T) T) :
     let F := spatialGraphShear r ψ hψ.continuous htrans
@@ -106,7 +112,8 @@ theorem exists_graphShearPullback_H2_ae (hT : IsOpen T)
 
 theorem spatialGraphShear_neg_eq_symm (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : Continuous ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     spatialGraphShear r (fun x => -ψ x) hψ.neg (fun x t => congrArg Neg.neg (htrans x t))=
       (spatialGraphShear r ψ hψ htrans).symm := by
   apply Homeomorph.ext
@@ -126,12 +133,14 @@ theorem graphSlopeMultiplier_neg (ψ : SpatialCoordinates d → ℝ) (hψ : Cont
 theorem exists_H2_of_graphShearPullback_H2 (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
     (u : WeakSobolevJet d 1 (volume.restrict T) T)
     (V : WeakSobolevJet d 2 (volume.restrict (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T))
       (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T))
-    (hV : WeakSobolevJet.truncate (by omega : 1 ≤ 2) V=WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u) :
+    (hV : WeakSobolevJet.truncate (by omega : 1 ≤
+      2) V = WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u) :
     let L := (1+(C : ℝ))^2*‖WeakSobolevJet.field 2 V‖+(∑ i, (B i : ℝ))*‖WeakSobolevJet.field 1 V‖
     ∃ U : WeakSobolevJet d 2 (volume.restrict T) T,
       WeakSobolevJet.truncate (by omega : 1 ≤ 2) U=u ∧
@@ -139,20 +148,23 @@ theorem exists_H2_of_graphShearPullback_H2 (hT : IsOpen T)
   let F := spatialGraphShear r ψ hψ.continuous htrans
   let S := F ⁻¹' T
   have hS : IsOpen S := hT.preimage F.continuous
-  have hntrans (x : SpatialCoordinates d) (t : ℝ) : -(ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r))= -ψ x :=
+  have hntrans (x : SpatialCoordinates d) (t : ℝ)
+    : -(ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r))= -ψ x :=
     congrArg Neg.neg (htrans x t)
-  have hBn (i : Fin d) : LipschitzWith (B i) (graphSlopeMultiplier (fun x => -ψ x) hψ.neg hC.neg i).value := by
+  have hBn (i : Fin d) : LipschitzWith (B i)
+    (graphSlopeMultiplier (fun x => -ψ x) hψ.neg hC.neg i).value := by
     rw [graphSlopeMultiplier_neg]
     exact (hB i).neg
   have hh := exists_graphShearPullback_H2_ae hS r (fun x => -ψ x) hψ.neg hC.neg hntrans hBn V
   dsimp only at hh
-  rw [spatialGraphShear_neg_eq_symm] at hh
+  rw [spatialGraphShear_neg_eq_symm r ψ hψ.continuous htrans] at hh
   have hdom : F.symm ⁻¹' S=T := by
     ext x
     change F (F.symm x) ∈ T ↔ x ∈ T
     rw [F.apply_symm_apply]
   change ∃ U : WeakSobolevJet d 2 (volume.restrict (F.symm ⁻¹' S)) (F.symm ⁻¹' S),
-    WeakSobolevJet.value U =ᵐ[volume.restrict (F.symm ⁻¹' S)] WeakSobolevJet.value V ∘ F.symm ∧ _ at hh
+    WeakSobolevJet.value U =ᵐ[volume.restrict (F.symm ⁻¹' S)] WeakSobolevJet.value V ∘ F.symm ∧
+      _ at hh
   rw [hdom] at hh
   obtain ⟨U,hU,hn⟩ := hh
   refine ⟨U,?_,hn⟩
@@ -175,13 +187,16 @@ theorem exists_H2_of_graphShearPullback_H2 (hT : IsOpen T)
 theorem graphShearPullback_H2_iff (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
     (u : WeakSobolevJet d 1 (volume.restrict T) T) :
-    (∃ U : WeakSobolevJet d 2 (volume.restrict T) T, WeakSobolevJet.truncate (by omega : 1 ≤ 2) U=u) ↔
+    (∃ U : WeakSobolevJet d 2 (volume.restrict T) T, WeakSobolevJet.truncate (by omega : 1 ≤
+      2) U=u) ↔
     ∃ V : WeakSobolevJet d 2 (volume.restrict (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T))
         (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T),
-      WeakSobolevJet.truncate (by omega : 1 ≤ 2) V=WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u := by
+      WeakSobolevJet.truncate (by omega : 1 ≤
+        2) V=WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u := by
   constructor
   · rintro ⟨U,hU⟩
     obtain ⟨V,hV,_⟩ := exists_graphShearPullback_H2 hT r ψ hψ hC htrans hB U

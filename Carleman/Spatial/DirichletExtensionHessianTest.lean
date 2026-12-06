@@ -6,7 +6,8 @@ public import Carleman.Spatial.SpatialTestDerivative
 /-! The Hessian of an inner-domain solution is extended componentwise.
 Its integration-by-parts identity holds for tests supported inside that
 domain, without asserting that the global zero extension is H². -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}

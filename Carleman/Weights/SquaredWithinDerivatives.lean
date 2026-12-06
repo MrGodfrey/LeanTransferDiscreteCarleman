@@ -5,13 +5,15 @@ public import Carleman.Spatial.AffineProductDerivative
 
 /-! Uniform actual first and second derivatives within the closed domain for
 the square of the very same allowed exponential weight. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ} {K : Set (SpatialCoordinates d)}
 
-def allowedSquaredWeight (ρ : SpatialCoordinates d → ℝ) (q τ η : ℝ) (x : SpatialCoordinates d) : ℝ :=
+@[expose] def allowedSquaredWeight (ρ : SpatialCoordinates d →
+    ℝ) (q τ η : ℝ) (x : SpatialCoordinates d) : ℝ :=
   (q^τ*Real.exp (q*(η*ρ x)))^2
 
 theorem allowedSquaredWeight_eq (ρ : SpatialCoordinates d → ℝ) {q : ℝ} (hq : 0 < q)
@@ -40,7 +42,8 @@ theorem allowedSquaredWeight_secondWithin {ρ : SpatialCoordinates d → ℝ}
     {x : SpatialCoordinates d} (hx : x ∈ K) :
     HasFDerivWithinAt (fderivWithin ℝ (allowedSquaredWeight ρ q τ η) K)
       (fderivWithin ℝ (fderivWithin ℝ (allowedSquaredWeight ρ q τ η) K) K x) K x :=
-  (((allowedSquaredWeight_contDiffOn hρ q τ η).fderivWithin hK (m := 1) (by norm_num)).differentiableOn
+  (((allowedSquaredWeight_contDiffOn hρ q τ η).fderivWithin hK (m :=
+    1) (by norm_num)).differentiableOn
     (by norm_num) x hx).hasFDerivWithinAt
 
 theorem allowedSquaredWeight_within_derivatives_uniform {ρ : SpatialCoordinates d → ℝ}
@@ -49,7 +52,8 @@ theorem allowedSquaredWeight_within_derivatives_uniform {ρ : SpatialCoordinates
       ‖fderivWithin ℝ (allowedSquaredWeight ρ q τ η) K x‖ ≤ C*q*allowedSquaredWeight ρ q τ η x ∧
       ‖fderivWithin ℝ (fderivWithin ℝ (allowedSquaredWeight ρ q τ η) K) K x‖ ≤
         C*q^2*allowedSquaredWeight ρ q τ η x := by
-  obtain ⟨C,hC,hbound⟩ := allowedWeight_spatial_derivatives_uniform (hρ.const_smul (2:ℝ)) hK hcompact
+  obtain ⟨C,hC,hbound⟩ :=
+    allowedWeight_spatial_derivatives_uniform (hρ.const_smul (2:ℝ)) hK hcompact
   refine ⟨C,hC,?_⟩
   intro q hq τ η hη x hx
   have he := allowedSquaredWeight_eq ρ (zero_lt_one.trans_le hq) τ η

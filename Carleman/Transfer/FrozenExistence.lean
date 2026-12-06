@@ -5,7 +5,8 @@ public import Carleman.Transfer.SobolevBridges
 
 /-! Discharge the frozen auxiliary-solution existence quantifier for the
 actual Section 5 load, every discrete state, and both orientations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.LoadInterface
 variable {H E X F : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]

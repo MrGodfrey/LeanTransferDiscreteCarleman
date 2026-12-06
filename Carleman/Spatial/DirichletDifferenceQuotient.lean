@@ -5,8 +5,8 @@ public import Carleman.Spatial.FullSpaceTestPairing
 public import Carleman.Spatial.DirichletExtensionContinuity
 public import Carleman.Spatial.WeakProductComponents
 public import Carleman.Spatial.WeakLaplacianLimit
-set_option backward.isDefEq.respectTransparency false
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators
 namespace Carleman
@@ -14,6 +14,7 @@ variable {d : ℕ}
 
 namespace WeakSobolevJet
 
+@[expose]
 def translateFirst (z : SpatialCoordinates d) (u : WeakSobolevJet d 1 volume univ) :
     WeakSobolevJet d 1 volume univ :=
   firstComponentJet (spatialTranslationLp z (value u))
@@ -23,7 +24,8 @@ def translateFirst (z : SpatialCoordinates d) (u : WeakSobolevJet d 1 volume uni
 theorem translateFirst_value (z : SpatialCoordinates d) (u : WeakSobolevJet d 1 volume univ) :
     value (translateFirst z u)=spatialTranslationLp z (value u) := firstComponentJet_value _ _ _
 
-theorem translateFirst_gradient (z : SpatialCoordinates d) (u : WeakSobolevJet d 1 volume univ) (i : Fin d) :
+theorem translateFirst_gradient (z : SpatialCoordinates d) (u : WeakSobolevJet d 1 volume univ)
+    (i : Fin d) :
     derivativeComponent (Sym.cons i Sym.nil) (field 1 (translateFirst z u))=
       spatialTranslationLp z (derivativeComponent (Sym.cons i Sym.nil) (field 1 u)) :=
   firstComponentJet_gradient _ _ _ i
@@ -38,9 +40,11 @@ theorem translateFirst_tendsto (z : SpatialCoordinates d)
   fin_cases k
   · change Tendsto (fun n => (OperatorMultiplier.const scalarZeroFiber).continuousLinearMap
       (spatialTranslationLp z (value (U n)))) atTop
-      (𝓝 ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap (spatialTranslationLp z (value u))))
+      (𝓝 ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap (spatialTranslationLp z
+          (value u))))
     exact ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap.continuous.tendsto _).comp
-      (((spatialTranslationLp z).continuous.tendsto _).comp (valueCLM.continuous.tendsto u |>.comp ht))
+      (((spatialTranslationLp z).continuous.tendsto _).comp
+          (valueCLM.continuous.tendsto u |>.comp ht))
   · change Tendsto (fun n => firstGradientAssembly (fun i => spatialTranslationLp z
       (derivativeComponent (Sym.cons i Sym.nil) (field 1 (U n))))) atTop
       (𝓝 (firstGradientAssembly (fun i => spatialTranslationLp z
@@ -52,10 +56,12 @@ theorem translateFirst_tendsto (z : SpatialCoordinates d)
       (((derivativeComponentCLM (Sym.cons i Sym.nil)).continuous.tendsto _).comp
         ((fieldCLM 1).continuous.tendsto u |>.comp ht))
 
+@[expose]
 def differenceFirst (z : SpatialCoordinates d) (h : ℝ) (u : WeakSobolevJet d 1 volume univ) :
     WeakSobolevJet d 1 volume univ := h⁻¹ • (translateFirst (h • z) u-u)
 
-theorem differenceFirst_value (z : SpatialCoordinates d) (h : ℝ) (u : WeakSobolevJet d 1 volume univ) :
+theorem differenceFirst_value (z : SpatialCoordinates d) (h : ℝ)
+    (u : WeakSobolevJet d 1 volume univ) :
     value (differenceFirst z h u)=spatialDifferenceQuotient z h (value u) := by
   simp only [differenceFirst,map_smul,map_sub,translateFirst_value,spatialDifferenceQuotient_apply]
 
@@ -63,11 +69,13 @@ theorem differenceFirst_gradient (z : SpatialCoordinates d) (h : ℝ)
     (u : WeakSobolevJet d 1 volume univ) (i : Fin d) :
     derivativeComponent (Sym.cons i Sym.nil) (field 1 (differenceFirst z h u))=
       spatialDifferenceQuotient z h (derivativeComponent (Sym.cons i Sym.nil) (field 1 u)) := by
-  simp only [differenceFirst,map_smul,map_sub,translateFirst_gradient,spatialDifferenceQuotient_apply]
+  simp only [differenceFirst,map_smul,map_sub,translateFirst_gradient,
+      spatialDifferenceQuotient_apply]
 
 theorem differenceFirst_gradient_pairing (z : SpatialCoordinates d) (h : ℝ)
     (u v : WeakSobolevJet d 1 volume univ) :
-    weakGradientPairing (differenceFirst z h u) v = -weakGradientPairing u (differenceFirst z (-h) v) := by
+    weakGradientPairing (differenceFirst z h u) v =
+      -weakGradientPairing u (differenceFirst z (-h) v) := by
   rw [weakGradientPairing_coordinates,weakGradientPairing_coordinates,← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro i _
@@ -85,13 +93,15 @@ theorem differenceFirst_energy (z : SpatialCoordinates d) (h : ℝ)
 end WeakSobolevJet
 
 
+@[expose]
 def SpatialTest.translateInto {S T : Set (SpatialCoordinates d)}
-    (φ : SpatialTest S) (z : SpatialCoordinates d) (hST : (fun x => x+z) ⁻¹' S ⊆ T) : SpatialTest T :=
+    (φ : SpatialTest S) (z : SpatialCoordinates d) (hST : (fun x => x + z) ⁻¹' S ⊆ T)
+      : SpatialTest T :=
   φ.pullbackAffine (ContinuousLinearEquiv.refl ℝ (SpatialCoordinates d)) z hST
 
 theorem SpatialTest.translateFirst_test {S T : Set (SpatialCoordinates d)}
     (hS : IsOpen S) (hT : IsOpen T) (φ : SpatialTest S)
-    (z : SpatialCoordinates d) (hST : (fun x => x+z) ⁻¹' S ⊆ T) :
+    (z : SpatialCoordinates d) (hST : (fun x => x + z) ⁻¹' S ⊆ T) :
     WeakSobolevJet.restrictDomain T (WeakSobolevJet.translateFirst z
       (WeakSobolevJet.zeroExtendDirichlet hS φ.sobolevJet (test_mem_dirichletJetSpace S φ)))=
         (φ.translateInto z hST).sobolevJet := by
@@ -104,7 +114,7 @@ theorem SpatialTest.translateFirst_test {S T : Set (SpatialCoordinates d)}
 theorem WeakSobolevJet.translateFirst_dirichlet_mem {S T : Set (SpatialCoordinates d)}
     (hS : IsOpen S) (hT : IsOpen T)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
-    (z : SpatialCoordinates d) (hST : (fun x => x+z) ⁻¹' S ⊆ T) :
+    (z : SpatialCoordinates d) (hST : (fun x => x + z) ⁻¹' S ⊆ T) :
     restrictDomain T (translateFirst z (zeroExtendDirichlet hS u hu)) ∈ dirichletJetSpace T := by
   obtain ⟨U,hU,ht⟩ := mem_closure_iff_seq_limit.mp hu
   choose φ hφ using fun n => exists_test_of_mem_test_span hS (hU n)
@@ -114,13 +124,14 @@ theorem WeakSobolevJet.translateFirst_dirichlet_mem {S T : Set (SpatialCoordinat
   apply (Submodule.isClosed_topologicalClosure _).mem_of_tendsto he
   apply Eventually.of_forall
   intro n
-  change restrictDomain T (translateFirst z (zeroExtendDirichlet hS (U n) (hu' n))) ∈ dirichletJetSpace T
+  change restrictDomain T (translateFirst z (zeroExtendDirichlet hS (U n)
+      (hu' n))) ∈ dirichletJetSpace T
   simp only [← hφ n,SpatialTest.translateFirst_test hS hT _ z hST]
   exact test_mem_dirichletJetSpace T _
 
 theorem WeakSobolevJet.differenceFirst_dirichlet_mem {S : Set (SpatialCoordinates d)}
     (hS : IsOpen S) (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
-    (z : SpatialCoordinates d) (h : ℝ) (hSS : (fun x => x+h • z) ⁻¹' S ⊆ S) :
+    (z : SpatialCoordinates d) (h : ℝ) (hSS : (fun x => x + h • z) ⁻¹' S ⊆ S) :
     restrictDomain S (differenceFirst z h (zeroExtendDirichlet hS u hu)) ∈ dirichletJetSpace S := by
   have ht := translateFirst_dirichlet_mem hS hS u hu (h • z) hSS
   have he : restrictDomain S (differenceFirst z h (zeroExtendDirichlet hS u hu))=
@@ -140,7 +151,7 @@ theorem WeakSobolevJet.differenceFirst_dirichlet_mem {S : Set (SpatialCoordinate
 theorem WeakSobolevJet.zeroExtend_restrict_of_ae_zero {S : Set (SpatialCoordinates d)}
     (hS : IsOpen S) (w : WeakSobolevJet d 1 volume univ)
     (hw : restrictDomain S w ∈ dirichletJetSpace S)
-    (hz : ∀ᵐ x ∂volume, x ∉ S → value w x=0) :
+    (hz : ∀ᵐ x ∂volume, x ∉ S → value w x = 0) :
     zeroExtendDirichlet hS (restrictDomain S w) hw=w := by
   apply value_injective isOpen_univ (Eventually.of_forall fun _ => mem_univ _)
   rw [zeroExtendDirichlet_value,restrictDomain_value]
@@ -155,9 +166,10 @@ theorem WeakSobolevJet.zeroExtend_restrict_of_ae_zero {S : Set (SpatialCoordinat
 
 theorem WeakSobolevJet.differenceFirst_dirichlet_extension {S : Set (SpatialCoordinates d)}
     (hS : IsOpen S) (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
-    (z : SpatialCoordinates d) (h : ℝ) (hSS : (fun x => x+h • z) ⁻¹' S ⊆ S) :
+    (z : SpatialCoordinates d) (h : ℝ) (hSS : (fun x => x + h • z) ⁻¹' S ⊆ S) :
     zeroExtendDirichlet hS (restrictDomain S (differenceFirst z h (zeroExtendDirichlet hS u hu)))
-      (differenceFirst_dirichlet_mem hS u hu z h hSS)=differenceFirst z h (zeroExtendDirichlet hS u hu) := by
+      (differenceFirst_dirichlet_mem hS u hu z h hSS)=differenceFirst z h
+          (zeroExtendDirichlet hS u hu) := by
   apply zeroExtend_restrict_of_ae_zero hS
   rw [differenceFirst_value,zeroExtendDirichlet_value]
   filter_upwards [spatialDifferenceQuotient_ae z h (zeroExtendLp_ae hS.measurableSet (value u))]
@@ -171,10 +183,11 @@ theorem dirichlet_tangential_difference_gradient_bound {S : Set (SpatialCoordina
     (hS : IsOpen S) (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) (hf : IsWeakNegativeLaplacian u f)
     (i : Fin d) (h : ℝ)
-    (hp : (fun x => x+h • EuclideanSpace.basisFun (Fin d) ℝ i) ⁻¹' S ⊆ S)
-    (hm : (fun x => x+(-h) • EuclideanSpace.basisFun (Fin d) ℝ i) ⁻¹' S ⊆ S) :
+    (hp : (fun x => x + h • EuclideanSpace.basisFun (Fin d) ℝ i) ⁻¹' S ⊆ S)
+    (hm : (fun x => x + (-h) • EuclideanSpace.basisFun (Fin d) ℝ i) ⁻¹' S ⊆ S) :
     ‖WeakSobolevJet.field 1 (WeakSobolevJet.differenceFirst
-      (EuclideanSpace.basisFun (Fin d) ℝ i) h (WeakSobolevJet.zeroExtendDirichlet hS u hu))‖ ≤ ‖f‖ := by
+      (EuclideanSpace.basisFun (Fin d) ℝ i) h (WeakSobolevJet.zeroExtendDirichlet hS u hu))‖ ≤
+        ‖f‖ := by
   let e := EuclideanSpace.basisFun (Fin d) ℝ i
   let U := WeakSobolevJet.zeroExtendDirichlet hS u hu
   let W := WeakSobolevJet.differenceFirst e h U
@@ -228,7 +241,7 @@ theorem weakGradient_test_mixed_commute {S : Set (SpatialCoordinates d)}
 theorem dirichlet_tangential_test_bound {S : Set (SpatialCoordinates d)}
     (hS : IsOpen S) (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) (hf : IsWeakNegativeLaplacian u f)
-    (j : Fin d) (hSS : ∀ t : ℝ, (fun x => x+t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' S ⊆ S)
+    (j : Fin d) (hSS : ∀ t : ℝ, (fun x => x + t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' S ⊆ S)
     (i : Fin d) (φ : SpatialTest S) :
     |inner ℝ (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))
       (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j))| ≤
@@ -249,14 +262,15 @@ theorem dirichlet_tangential_test_bound {S : Set (SpatialCoordinates d)}
       (dirichlet_tangential_difference_gradient_bound hS u hu f hf j t (hSS t) (hSS (-t)))
   rw [← hG]
   exact differenceQuotient_test_bound hS G _ (h := fun n : ℕ => 1/((n : ℝ)+1))
-    (fun n => by positivity) tendsto_one_div_add_atTop_nhds_zero_nat (Eventually.of_forall fun n => hb _) φ
+    (fun n => by positivity) tendsto_one_div_add_atTop_nhds_zero_nat (Eventually.of_forall fun n
+        => hb _) φ
 
 theorem exists_dirichlet_H2_of_tangential_invariance {S : Set (SpatialCoordinates d)}
     (hS : IsOpen S) (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
     (f : Lp ℝ 2 (volume.restrict S)) (hf : IsWeakNegativeLaplacian u f)
     (r : Fin d)
     (hSS : ∀ j : Fin d, j ≠ r → ∀ t : ℝ,
-      (fun x => x+t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' S ⊆ S) :
+      (fun x => x + t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' S ⊆ S) :
     ∃ U : WeakSobolevJet d 2 (volume.restrict S) S,
       WeakSobolevJet.truncate (by omega : 1 ≤ 2) U=u ∧
       ‖WeakSobolevJet.field 2 U‖^2 ≤
@@ -272,7 +286,8 @@ theorem exists_dirichlet_H2_of_tangential_invariance {S : Set (SpatialCoordinate
   · subst j
     by_cases hi : i=r
     · subst i
-      let a (j : Fin d) := inner ℝ (derivativeComponent (Sym.cons j Sym.nil) (WeakSobolevJet.field 1 u))
+      let a (j : Fin d) :=
+        inner ℝ (derivativeComponent (Sym.cons j Sym.nil) (WeakSobolevJet.field 1 u))
         (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j))
       have he := hf φ
       rw [weakGradientPairing_coordinates] at he
@@ -287,7 +302,8 @@ theorem exists_dirichlet_H2_of_tangential_invariance {S : Set (SpatialCoordinate
           _ ≤ ∑ _j ∈ Finset.univ.erase r, ‖f‖*‖φ.toLp (volume.restrict S)‖ :=
             Finset.sum_le_sum hab
           _ ≤ ∑ _j : Fin d, ‖f‖*‖φ.toLp (volume.restrict S)‖ :=
-            Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) (fun _ _ _ => by positivity)
+            Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
+              (fun _ _ _ => by positivity)
           _ = _ := by simp
       have har : a r=inner ℝ f (φ.toLp (volume.restrict S))-∑ j ∈ Finset.univ.erase r, a j := by
         have hh := Finset.sum_erase_add Finset.univ a (Finset.mem_univ r)
@@ -316,7 +332,8 @@ theorem exists_halfspace_dirichlet_H2 (r : Fin d) (a : ℝ)
   have hopen : IsOpen {x : SpatialCoordinates d | a < x r} :=
     isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ : Fin d => ℝ) r)
   have hSS : ∀ j : Fin d, j ≠ r → ∀ t : ℝ,
-      (fun x => x+t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' {x : SpatialCoordinates d | a < x r} ⊆
+      (fun x => x+t • EuclideanSpace.basisFun (Fin d) ℝ j) ⁻¹' {x : SpatialCoordinates d | a < x r}
+          ⊆
         {x | a < x r} := by
     intro j hj t x hx
     have hcoord : (x+t • EuclideanSpace.basisFun (Fin d) ℝ j) r=x r := by

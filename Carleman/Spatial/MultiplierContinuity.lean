@@ -6,14 +6,15 @@ public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Lemmas
 /-! Operator-norm continuity of the actual exponential spatial multiplier.
 This supplies Bochner measurability for time-dependent L² states, without
 choosing a pointwise jointly measurable representative of those states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace BoundedMultiplier
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
   {ν : Measure Ω}
 
-def continuousLinearMap (w : BoundedMultiplier ν) : Lp E 2 ν →L[ℝ] Lp E 2 ν :=
+@[expose] def continuousLinearMap (w : BoundedMultiplier ν) : Lp E 2 ν →L[ℝ] Lp E 2 ν :=
   w.linearMap.mkContinuous w.bound w.seminorm_le
 
 theorem continuousLinearMap_apply (w : BoundedMultiplier ν) (u : Lp E 2 ν) :
@@ -24,7 +25,7 @@ namespace SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
   {ν : Measure Ω} (ρ : SpatialProfile ν)
 
-def expMultiplier (r : ℝ) : BoundedMultiplier ν where
+@[expose] def expMultiplier (r : ℝ) : BoundedMultiplier ν where
   value x := Real.exp (ρ.value x * r)
   measurable := Real.continuous_exp.comp_aestronglyMeasurable (ρ.measurable.mul_const r)
   bound := Real.exp (ρ.bound * |r|)
@@ -36,6 +37,7 @@ def expMultiplier (r : ℝ) : BoundedMultiplier ν where
     apply (le_abs_self _).trans
     simpa only [abs_mul] using mul_le_mul_of_nonneg_right hx (abs_nonneg r)
 
+@[expose]
 def expCLM (r : ℝ) : Lp E 2 ν →L[ℝ] Lp E 2 ν :=
   (ρ.expMultiplier r).continuousLinearMap
 

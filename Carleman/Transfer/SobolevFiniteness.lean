@@ -5,7 +5,8 @@ public import Carleman.Transfer.SobolevGeometry
 
 /-! Finiteness in the actual Section 5 geometry, from the original elliptic
 regularity bound and a genuine periodic weak trajectory. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -19,14 +20,15 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   [∀ j, InnerProductSpace ℝ (Z j)]
   (w : TimeWeight) (ρ : SpatialProfile ν)
   (P : ∀ j : Fin a.m, DifferentialExpression ν
-      (fun k : Fin (a.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (a.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (state : ℝ → Seminorm ℝ X) (load : ℝ → Seminorm ℝ F) (control : ℝ → Seminorm ℝ Y)
   (hstate : ∀ t v, state t v = 0 → v = 0)
   (hload : ∀ t v, load t v = 0 → v = 0)
   (hcontrol : ∀ t v, control t v = 0 → v = 0)
 
-local notation "p" => sobolevGeometry hS hν hV w ρ P obs hobs state load control hstate hload hcontrol
+local notation "p" => sobolevGeometry hS hν hV w ρ P obs hobs state load control hstate hload
+    hcontrol
 
 variable {g : TimeGrid} (hq : AEStronglyMeasurable w.q g.timeMeasure)
 
@@ -54,7 +56,7 @@ theorem sobolevGeometry_derivative_finite (b : ℝ) {v : ℝ → V}
 include hq in
 theorem sobolevGeometry_gradient_finite (b : ℝ) {v : ℝ → V}
     (hv : MemLp (fun t => domainSobolevJet hS hν hV (v t)) 2 g.timeMeasure)
-    (k : Fin (a.m+1)) : TimeSquareIntegrable g w.q b ((p).gradient k) v :=
+    (k : Fin (a.m + 1)) : TimeSquareIntegrable g w.q b ((p).gradient k) v :=
   WeakSobolevJet.timeSquareIntegrable_field g w ρ 0 b hq hv k
 
 omit w ρ P obs hobs state load control hstate hload hcontrol hq in
@@ -66,7 +68,7 @@ theorem conforming_value_L2 {v : ℝ → V}
 
 variable {D : Submodule ℝ (Lp ℝ 2 ν)} {A : D →ₗ[ℝ] Lp ℝ 2 ν}
   (hDV : D ≤ V) (u : PeriodicWeakTrajectory g D A)
-  (C : ℝ) (hell : ∀ v : D, ‖domainSobolevJet hS hν (hDV.trans hV) v‖ ≤ C*‖A v‖)
+  (C : ℝ) (hell : ∀ v : D, ‖domainSobolevJet hS hν (hDV.trans hV) v‖ ≤ C * ‖A v‖)
   (r : Reconstruction V X) (s : Orientation) (z : g.Sequence X)
 
 include C hell in

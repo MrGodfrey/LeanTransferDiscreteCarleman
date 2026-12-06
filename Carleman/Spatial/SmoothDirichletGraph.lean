@@ -5,7 +5,8 @@ public import Carleman.Spatial.SmoothBoundaryDirichlet
 public import Carleman.Spatial.WeakPoissonRestriction
 
 /-! Smooth zero-boundary functions belong to the actual form operator graph. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialTest
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -20,7 +21,7 @@ theorem laplacianOnLp_eq_subdomain (φ : SpatialTest (univ : Set (SpatialCoordin
 theorem exists_dirichlet_domain_of_boundary (hS : IsOpen S) (hd : 0 < d)
     (hb : Bornology.IsBounded S) (hconv : Convex ℝ S) (hne : S.Nonempty)
     (φ : SpatialTest (univ : Set (SpatialCoordinates d)))
-    (hz : ∀ x ∈ frontier S, φ.value x=0) :
+    (hz : ∀ x ∈ frontier S, φ.value x = 0) :
     ∃ z : (boundedDirichletOriginalForm hS hd hb).model.domain,
       (z : Lp ℝ 2 (volume.restrict S))=φ.toLp (volume.restrict S) ∧
       (boundedDirichletOriginalForm hS hd hb).model.operator z= -φ.laplacianOnLp S := by

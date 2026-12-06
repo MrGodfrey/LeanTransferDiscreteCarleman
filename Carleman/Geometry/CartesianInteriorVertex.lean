@@ -4,14 +4,15 @@ public import Carleman.Geometry.CartesianInteriorNodes
 
 /-! Every actual lattice point in the open grid domain is represented by
 exactly the original finite interior-node index type. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesianGridPoint_interior_index (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (z : Fin d → ℤ)
-    (hz : cartesianGridPoint o δ z ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
+    (hz : cartesianGridPoint o δ z ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
     ∃ a : CartesianInteriorIndex N, cartesianInteriorLatticeIndex N a=z := by
   have hb (j : Fin d) : 0 < z j ∧ z j < (N j:ℤ) := by
     have hj := hz j
@@ -27,9 +28,9 @@ theorem cartesianGridPoint_interior_index (o δ : Fin d → ℝ) (hδ : ∀ j, 0
   omega
 
 theorem cartesianFiniteSimplex_interior_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (i : CartesianCellIndex N) (k : Fin (d+1))
+    (N : Fin d → ℕ) (i : CartesianCellIndex N) (k : Fin (d + 1))
     (hk : (cartesianFiniteSimplex o δ hδ N i).points k ∈
-      openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
+      openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
     ∃ a : CartesianInteriorIndex N,
       cartesianInteriorPoint o δ N a=(cartesianFiniteSimplex o δ hδ N i).points k := by
   have he := cartesianKuhnSimplex_points_eq_gridPoint o δ hδ (cartesianCellLatticeIndex N i).1 i.2 k

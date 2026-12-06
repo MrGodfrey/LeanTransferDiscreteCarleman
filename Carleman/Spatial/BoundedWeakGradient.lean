@@ -6,7 +6,8 @@ public import Mathlib.Topology.MetricSpace.Lipschitz
 
 /-! Actual bounded weak coordinate derivatives supply a Lipschitz representative,
 via genuine smooth convolution, its a.e. limit, and real Lipschitz extension. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution Topology NNReal
 namespace Carleman
@@ -56,7 +57,7 @@ theorem convolution_lipschitz_of_bounded_weak_derivatives
     (hv : ∀ i, IsWeakSpatialDerivative volume univ (EuclideanSpace.basisFun (Fin d) ℝ i) u (v i))
     (B : ℝ≥0) (hb : ∀ i, ∀ᵐ x ∂volume, ‖v i x‖ ≤ B) :
     LipschitzWith (d*B) (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) := by
-  apply lipschitzWith_of_nnnorm_fderiv_le ((κ.smooth_convolution u).differentiable (by simp))
+  apply lipschitzWith_of_nnNorm_fderiv_le ((κ.smooth_convolution u).differentiable (by simp))
   intro x
   change ‖fderiv ℝ (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x‖ ≤ (d:ℝ)*B
   apply spatialLinearMap_norm_of_basis_bound _ B.property

@@ -5,19 +5,22 @@ public import Carleman.Weights.DirichletAllowedWeight
 
 /-! A bounded smooth coefficient preserves the genuine form-operator
 Dirichlet domain, using its exact distributional graph characterization. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def smoothLaplacianCorrection (hS : IsOpen S)
     (w : BoundedMultiplier (volume.restrict S)) (hw : BoundedSmoothOn w.value S)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) : Lp ℝ 2 (volume.restrict S) :=
   ∑ i : Fin d,
     ((2:ℝ) • (intrinsicWordMultiplier hS (ae_restrict_mem hS.measurableSet) hw [i]).map
       (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))+
-      (intrinsicWordMultiplier hS (ae_restrict_mem hS.measurableSet) hw [i,i]).map (WeakSobolevJet.value u))
+      (intrinsicWordMultiplier hS (ae_restrict_mem hS.measurableSet) hw [i,i]).map
+          (WeakSobolevJet.value u))
 
 theorem boundedSmooth_weakLaplacian_product (hS : IsOpen S)
     (w : BoundedMultiplier (volume.restrict S)) (hw : BoundedSmoothOn w.value S)
@@ -57,7 +60,8 @@ theorem boundedSmooth_map_mem_dirichlet_domain (hS : IsOpen S) (hd : 0 < d)
     (hb : Bornology.IsBounded S) (w : BoundedMultiplier (volume.restrict S))
     (hw : BoundedSmoothOn w.value S)
     (z : (boundedDirichletOriginalForm hS hd hb).model.domain) :
-    w.map (z : Lp ℝ 2 (volume.restrict S)) ∈ (boundedDirichletOriginalForm hS hd hb).model.domain := by
+    w.map (z : Lp ℝ 2 (volume.restrict S)) ∈ (boundedDirichletOriginalForm hS hd hb).model.domain :=
+        by
   obtain ⟨u,huz,hu,hf⟩ := (dirichlet_operator_graph_iff hS hd hb (z : Lp ℝ 2 (volume.restrict S))
     ((boundedDirichletOriginalForm hS hd hb).model.operator z)).mp ⟨z,rfl,rfl⟩
   obtain ⟨p,hp,hpdir,hpg⟩ := boundedSmooth_weakLaplacian_product hS w hw u hu _ hf
@@ -68,7 +72,7 @@ theorem boundedSmooth_map_mem_dirichlet_domain (hS : IsOpen S) (hd : 0 < d)
 
 theorem allowed_weight_mem_dirichlet_domain (hS : IsOpen S) (hd : 0 < d)
     (hb : Bornology.IsBounded S) (ρ : SpatialProfile (volume.restrict S))
-    (hρ : SmoothOnClosure ρ.value S) (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1)
+    (hρ : SmoothOnClosure ρ.value S) (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1)
     (z : (boundedDirichletOriginalForm hS hd hb).model.domain) :
     ((ρ.scaled η).multiplier w τ t).map (z : Lp ℝ 2 (volume.restrict S)) ∈
       (boundedDirichletOriginalForm hS hd hb).model.domain :=

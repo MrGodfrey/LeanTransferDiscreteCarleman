@@ -4,7 +4,8 @@ public import Carleman.Spatial.CartesianReconstructionLinear
 
 /-! The actual normalized hat moments are exactly the Hilbert mass adjoint
 of the original reconstruction in the physical state inner product. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -12,7 +13,7 @@ variable {d : ℕ}
 
 theorem cartesianKuhnMoment_eq_inner (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))))
+    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))))
     (a : CartesianInteriorIndex N) :
     cartesianKuhnMoment o δ hδ N u a=(∏ j, δ j)⁻¹*
       inner ℝ u (cartesianKuhnHatLp o δ hδ N (cartesianInteriorLatticeIndex N a)) := by
@@ -26,7 +27,7 @@ theorem cartesianKuhnMoment_eq_inner (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ
 
 theorem cartesianKuhnMoment_pairing (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))))
+    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))))
     (f : CartesianInteriorIndex N → ℝ) :
     cartesianPhysicalInner δ N (cartesianKuhnMoment o δ hδ N u) f=
       inner ℝ u (cartesianKuhnReconstructionLp o δ hδ N f) := by
@@ -37,13 +38,14 @@ theorem cartesianKuhnMoment_pairing (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ 
   intro a _
   field_simp
 
+@[expose]
 def cartesianPhysicalMoment (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) :
     Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) →L[ℝ]
       CartesianPhysicalState δ hδ N := (cartesianPhysicalReconstructionLp o δ hδ N).adjoint
 
 theorem cartesianPhysicalMoment_values (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))) :
+    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))) :
     ⇑(cartesianPhysicalMoment o δ hδ N u)=cartesianKuhnMoment o δ hδ N u := by
   have he : cartesianPhysicalMoment o δ hδ N u=
       PhysicalFiniteSpace.valuesEquiv.symm (cartesianKuhnMoment o δ hδ N u) := by
@@ -57,7 +59,8 @@ theorem cartesianPhysicalMoment_load_right_inverse (o δ : Fin d → ℝ) (hδ :
     (N : Fin d → ℕ) (f : CartesianPhysicalState δ hδ N) :
     cartesianPhysicalMoment o δ hδ N (cartesianKuhnLoadLiftLp o δ hδ N f)=f := by
   apply PhysicalFiniteSpace.valuesEquiv.injective
-  exact (cartesianPhysicalMoment_values o δ hδ N (cartesianKuhnLoadLiftLp o δ hδ N (fun a => f a))).trans
+  exact (cartesianPhysicalMoment_values o δ hδ N (cartesianKuhnLoadLiftLp o δ hδ N (fun a
+      => f a))).trans
     (cartesianKuhnLoadLiftLp_right_inverse o δ hδ N (fun a => f a))
 
 end Carleman

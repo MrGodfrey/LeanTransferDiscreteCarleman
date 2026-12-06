@@ -4,16 +4,18 @@ public import Carleman.Spatial.CartesianKuhnNodal
 
 /-! The actual nodal hats agree with barycentric coordinates on incident
 cells and have topological support in their finite closed vertex stars. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesianKuhnHat_on_incidentCell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (a : Fin d → ℤ) (i : CartesianCellIndex N) (k : Fin (d+1))
-    (ha : cartesianGridPoint o δ a=(cartesianFiniteSimplex o δ hδ N i).points k)
-    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points) :
+    (N : Fin d → ℕ) (a : Fin d → ℤ) (i : CartesianCellIndex N) (k : Fin (d + 1))
+    (ha : cartesianGridPoint o δ a = (cartesianFiniteSimplex o δ hδ N i).points k)
+    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)
+      :
     cartesianKuhnHat o δ hδ N a x=simplexBarycentric (cartesianFiniteSimplex o δ hδ N i) k x := by
   rw [cartesianKuhnHat_on_cell o δ hδ N a i hx,ha]
   simp only [(cartesianFiniteSimplex o δ hδ N i).independent.injective.eq_iff,
@@ -22,13 +24,15 @@ theorem cartesianKuhnHat_on_incidentCell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 
 theorem cartesianKuhnHat_zero_on_nonincidentCell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ) (i : CartesianCellIndex N)
     (ha : cartesianGridPoint o δ a ∉ Set.range (cartesianFiniteSimplex o δ hδ N i).points)
-    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points) :
+    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)
+      :
     cartesianKuhnHat o δ hδ N a x=0 := by
   rw [cartesianKuhnHat_on_cell o δ hδ N a i hx]
   apply Finset.sum_eq_zero
   intro k _
   exact ite_eq_right (fun he => ha ⟨k,he⟩)
 
+@[expose]
 def cartesianFiniteNodeStar (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ) : Set (SpatialCoordinates d) :=
   ⋃ i : CartesianCellIndex N,

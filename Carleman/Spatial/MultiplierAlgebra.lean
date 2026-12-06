@@ -3,19 +3,20 @@ module
 public import Carleman.Spatial.WeightedL2
 
 /-! Algebra of actual bounded multiplication operators on L² equivalence classes. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.BoundedMultiplier
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 
-def one : BoundedMultiplier ν where
+@[expose] def one : BoundedMultiplier ν where
   value := fun _ => 1
   measurable := aestronglyMeasurable_const
   bound := 1
   bound_nonneg := zero_le_one
   bounded := Filter.Eventually.of_forall fun _ => by simp
 
-def mul (w a : BoundedMultiplier ν) : BoundedMultiplier ν where
+@[expose] def mul (w a : BoundedMultiplier ν) : BoundedMultiplier ν where
   value := fun x => w.value x * a.value x
   measurable := w.measurable.mul a.measurable
   bound := w.bound*a.bound
@@ -44,7 +45,7 @@ theorem mul_map (w a : BoundedMultiplier ν) (u : Lp E 2 ν) :
   exact mul_smul _ _ _
 
 theorem map_inverse (w a : BoundedMultiplier ν)
-    (h : ∀ᵐ x ∂ν, w.value x*a.value x=1) (u : Lp E 2 ν) :
+    (h : ∀ᵐ x ∂ν, w.value x * a.value x = 1) (u : Lp E 2 ν) :
     w.map (a.map u) = u := by
   apply Lp.ext
   filter_upwards [w.map_ae (a.map u), a.map_ae u, h] with x h1 h2 hx

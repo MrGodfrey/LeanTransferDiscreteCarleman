@@ -8,14 +8,15 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-! Change variables in the full weak derivative identity using an actual
 volume-preserving affine chart. All tests and L² representatives are transported. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-def affineSpatialChart (A : E ≃L[ℝ] F) (b : F) : E ≃ₜ F :=
+@[expose] def affineSpatialChart (A : E ≃L[ℝ] F) (b : F) : E ≃ₜ F :=
   A.toHomeomorph.trans (Homeomorph.addRight b)
 
 theorem affineSpatialChart_apply (A : E ≃L[ℝ] F) (b : F) (x : E) :
@@ -28,6 +29,7 @@ theorem affineSpatialChart_hasFDerivAt (A : E ≃L[ℝ] F) (b : F) (x : E) :
 namespace SpatialTest
 variable {S : Set E} {T : Set F}
 
+@[expose]
 def pullbackAffine (φ : SpatialTest T) (A : E ≃L[ℝ] F) (b : F)
     (hST : (affineSpatialChart A b) ⁻¹' T ⊆ S) : SpatialTest S where
   value := φ.value ∘ affineSpatialChart A b
@@ -50,7 +52,7 @@ end SpatialTest
 variable [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F]
   {ν : Measure E} {μ : Measure F}
 
-def affineTransportLp (A : E ≃L[ℝ] F) (b : F)
+@[expose] def affineTransportLp (A : E ≃L[ℝ] F) (b : F)
     (hm : MeasurePreserving (affineSpatialChart A b) ν μ) : Lp ℝ 2 ν →+ Lp ℝ 2 μ :=
   Lp.compMeasurePreserving (affineSpatialChart A b).symm
     (MeasurePreserving.symm (affineSpatialChart A b).toMeasurableEquiv hm)

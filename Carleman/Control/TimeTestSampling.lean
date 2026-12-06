@@ -3,14 +3,15 @@ module
 public import Carleman.Control.TimeTestDifference
 public import Mathlib.Analysis.Calculus.MeanValue
 
-/-! Left endpoint samples on the original cells: a quantitative error bound and strong consistency for C¹ interval tests. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Left endpoint samples on the original cells: a quantitative error bound and strong consistency
+   for C¹ interval tests. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology BigOperators NNReal
 namespace Carleman
 
-theorem time_test_left_sample_error (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+theorem time_test_left_sample_error (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (φ : ℝ → ℝ) (hφLp : MemLp φ 2 (volume.restrict (Ioc 0 T)))
     {C : ℝ≥0} (hφ : LipschitzOnWith C φ (Icc 0 T)) :
     ‖hφLp.toLp φ-fixedTimeCellReconstruction T g hT (fun i => φ (g.nodeTime i))‖
@@ -62,7 +63,7 @@ theorem time_test_left_sample_error (T : ℝ) (g : TimeGrid) (hT : g.period=T)
   simpa only [mul_pow,Real.sq_sqrt hTpos] using he
 
 theorem time_test_left_sample_strong_convergence (T : ℝ)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (φ : ℝ → ℝ) (hφLp : MemLp φ 2 (volume.restrict (Ioc 0 T)))
     {C : ℝ≥0} (hφ : LipschitzOnWith C φ (Icc 0 T)) :
@@ -85,13 +86,13 @@ theorem time_test_lipschitz (T : ℝ) (φ f : ℝ → ℝ)
     ∃ C : ℝ≥0, LipschitzOnWith C φ (Icc 0 T) := by
   obtain ⟨B,hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hf
   refine ⟨⟨max 0 B,le_max_left _ _⟩, ?_⟩
-  apply (convex_Icc 0 T).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+  apply (convex_Icc 0 T).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
     (fun t ht => hd t ht)
   intro t ht
   exact_mod_cast (hB t ht).trans (le_max_right 0 B)
 
 theorem smooth_time_test_consistency (T : ℝ) (hTpos : 0 ≤ T)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (φ f : ℝ → ℝ) (hφ : ContinuousOn φ (Icc 0 T)) (hf : ContinuousOn f (Icc 0 T))
     (hd : ∀ t ∈ Icc 0 T, HasDerivWithinAt φ (f t) (Icc 0 T) t) :
@@ -102,6 +103,7 @@ theorem smooth_time_test_consistency (T : ℝ) (hTpos : 0 ≤ T)
       atTop (𝓝 ((continuous_time_memLp T f hf).toLp f)) := by
   obtain ⟨C,hC⟩ := time_test_lipschitz T φ f hd hf
   exact ⟨time_test_left_sample_strong_convergence T g hT htlim φ (continuous_time_memLp T φ hφ) hC,
-    time_test_difference_strong_convergence T hTpos g hT htlim φ f (continuous_time_memLp T f hf) hd⟩
+    time_test_difference_strong_convergence T hTpos g hT htlim φ f
+        (continuous_time_memLp T f hf) hd⟩
 
 end Carleman

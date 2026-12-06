@@ -5,13 +5,16 @@ public import Carleman.Spatial.WeakDirections
 
 /-! Genuine L2 reflection and transport of the complete weak derivative
 identity, with the sign change in precisely the normal coordinate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinateReflectionLp (r : Fin d) (c : ℝ) :
-    Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) →+ Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
+    Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) →+ Lp ℝ 2 (volume : Measure
+        (SpatialCoordinates d)) :=
   affineTransportLp (coordinateSignFlip r).toContinuousLinearEquiv
     ((2*c) • EuclideanSpace.basisFun (Fin d) ℝ r) (coordinateReflection_measurePreserving r c)
 
@@ -65,11 +68,13 @@ theorem IsWeakSpatialDerivative.coordinate_reflection (r : Fin d) (c : ℝ) (i :
     {u g : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (h : IsWeakSpatialDerivative volume univ (EuclideanSpace.basisFun (Fin d) ℝ i) u g) :
     IsWeakSpatialDerivative volume univ (EuclideanSpace.basisFun (Fin d) ℝ i)
-      (coordinateReflectionLp r c u) (coordinateReflectionSign r i • coordinateReflectionLp r c g) := by
+      (coordinateReflectionLp r c u) (coordinateReflectionSign r i • coordinateReflectionLp r c g)
+        := by
   have ht := h.affine_transport (coordinateSignFlip r).toContinuousLinearEquiv
     ((2*c) • EuclideanSpace.basisFun (Fin d) ℝ r) (coordinateReflection_measurePreserving r c)
     (S := univ) (T := univ) (subset_univ _)
-  change IsWeakSpatialDerivative volume univ (coordinateSignFlip r (EuclideanSpace.basisFun (Fin d) ℝ i))
+  change IsWeakSpatialDerivative volume univ (coordinateSignFlip r (EuclideanSpace.basisFun
+      (Fin d) ℝ i))
     (coordinateReflectionLp r c u) (coordinateReflectionLp r c g) at ht
   rw [coordinateSignFlip_basis] at ht
   have hs := ht.direction_smul (coordinateReflectionSign r i)

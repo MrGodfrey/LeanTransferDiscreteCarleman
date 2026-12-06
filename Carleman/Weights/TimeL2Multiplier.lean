@@ -6,7 +6,8 @@ public import Carleman.Continuous.BochnerNormAlgebra
 
 /-! The actual allowed spatial multiplier acting on Bochner time L² classes.
 Inverse weights and pairings are proved on a.e. representatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -15,6 +16,7 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   (hq : AEStronglyMeasurable w.q g.timeMeasure)
 
 /-- Multiplication by q^tau exp(q rho), at the actual time variable. -/
+@[expose]
 def timeMap : Lp (Lp E 2 ν) 2 g.timeMeasure →ₗ[ℝ] Lp (Lp E 2 ν) 2 g.timeMeasure where
   toFun u := (ρ.memLp_map w τ hq (Lp.memLp u)).toLp (fun t => (ρ.multiplier w τ t).map (u t))
   map_add' u v := by
@@ -22,7 +24,8 @@ def timeMap : Lp (Lp E 2 ν) 2 g.timeMeasure →ₗ[ℝ] Lp (Lp E 2 ν) 2 g.time
     filter_upwards [(ρ.memLp_map w τ hq (Lp.memLp (u+v))).coeFn_toLp,
       (ρ.memLp_map w τ hq (Lp.memLp u)).coeFn_toLp,
       (ρ.memLp_map w τ hq (Lp.memLp v)).coeFn_toLp, Lp.coeFn_add u v,
-      Lp.coeFn_add ((ρ.memLp_map w τ hq (Lp.memLp u)).toLp _) ((ρ.memLp_map w τ hq (Lp.memLp v)).toLp _)]
+      Lp.coeFn_add ((ρ.memLp_map w τ hq (Lp.memLp u)).toLp _)
+        ((ρ.memLp_map w τ hq (Lp.memLp v)).toLp _)]
       with t huv hu hv ha hb
     simp only [Pi.add_apply] at ha hb
     rw [huv, hb, hu, hv, ha, BoundedMultiplier.map_add]

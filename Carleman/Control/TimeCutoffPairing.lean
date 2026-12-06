@@ -3,9 +3,8 @@ module
 public import Carleman.Control.ObservedRegionLp
 public import Carleman.Spatial.MultiplierContinuity
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology
 namespace Carleman
@@ -54,7 +53,8 @@ theorem cutoff_inner_cutoff (s : Set α) (hs : MeasurableSet s) (u v : Lp V 2 μ
 theorem cutoff_multiplier_pairing (s : Set α) (hs : MeasurableSet s)
     (b : BoundedMultiplier μ) (u : Lp ℝ 2 μ) :
     inner ℝ (b.map u) ((BoundedMultiplier.cutoff s hs).map u)=
-      inner ℝ (b.map ((BoundedMultiplier.cutoff s hs).map u)) ((BoundedMultiplier.cutoff s hs).map u) := by
+      inner ℝ (b.map ((BoundedMultiplier.cutoff s hs).map u))
+        ((BoundedMultiplier.cutoff s hs).map u) := by
   rw [cutoff_inner_cutoff]
   congr 1
   apply Lp.ext

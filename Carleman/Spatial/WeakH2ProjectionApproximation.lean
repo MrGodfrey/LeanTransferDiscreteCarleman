@@ -7,11 +7,11 @@ public import Carleman.Spatial.WeakProjectionResidual
 /-! Weighted h² value and h energy approximation for the original L²
 projection on the full conforming Dirichlet P1 space. The actual error jet
 is chosen once before all allowed weights, times and powers. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
-set_option maxHeartbeats 1600000 in
 theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) [IsFiniteMeasure (volume.restrict S)]
@@ -30,16 +30,32 @@ theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
       WeakSobolevJet.value u ∈ dirichletSubspace S →
     ∃ E : WeakSobolevJet d 1 (volume.restrict S) S, E ∈ dirichletJetSpace S ∧
       WeakSobolevJet.value E=
-        ((M.conformingSpace (dirichletSubspace S)).orthogonalProjectionOnto (WeakSobolevJet.value u) :
+        ((M.conformingSpace (dirichletSubspace S)).orthogonalProjectionOnto (WeakSobolevJet.value u)
+          :
           Lp ℝ 2 (volume.restrict S))-WeakSobolevJet.value u ∧
     ∀ (w : TimeWeight), M.maxDiameter*w.max ≤ δ →
     ∀ (τ t η : ℝ), |η|=1 →
       let σ := (ρ.scaled η).multiplier w τ t
-      σ.seminorm (WeakSobolevJet.value E) ≤ C*M.maxDiameter^2*σ.seminorm (WeakSobolevJet.field 2 u) ∧
-      WeakSobolevJet.weightedNorm (w.q t) σ E ≤ C*M.maxDiameter*σ.seminorm (WeakSobolevJet.field 2 u) := by
-  obtain ⟨δ,hδ,hδ1,Cp,hCp,hproj⟩ := allowed_weight_full_projection hS hc hcompact ρ hρ γ hγ hΓ
-  obtain ⟨CI,hCI,hinv⟩ := conforming_allowed_weight_inverse hS hc hcompact ρ hρ κ B hκ hBpos
-  obtain ⟨CE,hCE,hnodal⟩ := weak_h2_allowed_nodal_approximation hdim hS hc hcompact ρ hρ κ c⁻¹ (inv_pos.mpr hcpos)
+      σ.seminorm (WeakSobolevJet.value E) ≤
+        C*M.maxDiameter^2*σ.seminorm (WeakSobolevJet.field 2 u) ∧
+      WeakSobolevJet.weightedNorm (w.q t) σ E ≤
+        C*M.maxDiameter*σ.seminorm (WeakSobolevJet.field 2 u) := by
+  have hproject := allowed_weight_full_projection hS hc hcompact ρ hρ γ hγ hΓ
+  let δ := hproject.choose
+  have hδ := hproject.choose_spec.1
+  have hδ1 := hproject.choose_spec.2.1
+  let Cp := hproject.choose_spec.2.2.choose
+  have hCp := hproject.choose_spec.2.2.choose_spec.1
+  have hproj := hproject.choose_spec.2.2.choose_spec.2
+  have hinverse := conforming_allowed_weight_inverse hS hc hcompact ρ hρ κ B hκ hBpos
+  let CI := hinverse.choose
+  have hCI := hinverse.choose_spec.1
+  have hinv := hinverse.choose_spec.2
+  have happrox :=
+    weak_h2_allowed_nodal_approximation hdim hS hc hcompact ρ hρ κ c⁻¹ (inv_pos.mpr hcpos)
+  let CE := happrox.choose
+  have hCE := happrox.choose_spec.1
+  have hnodal := happrox.choose_spec.2
   let C₀ := (1+Cp)*CE*B^2
   let C₁ := (1+CI*Cp)*CE*B+(1+Cp)*CE*B^2
   let C := 1+C₀+C₁
@@ -51,10 +67,22 @@ theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
   have hscale (i : ι) : M.cellDiameter i ≤ c⁻¹*ℓ i := by
     rw [← div_eq_inv_mul]
     exact (le_div_iff₀ hcpos).mpr (by simpa only [mul_comm] using hlow i)
-  obtain ⟨f,e,_,_,_,hI,he,hev,hn⟩ := hnodal ι M hM hBnd a r ℓ hr hℓ hball hshape hscale u hu
+  have hNodalWitness := hnodal ι M hM hBnd a r ℓ hr hℓ hball hshape hscale u hu
+  let f := hNodalWitness.choose
+  have hNodalWitnessSpec := hNodalWitness.choose_spec
+  let e := hNodalWitnessSpec.choose
+  have hNodalWitnessSpecSpec := hNodalWitnessSpec.choose_spec
+  have hI := hNodalWitnessSpecSpec.2.2.2.1
+  have he := hNodalWitnessSpecSpec.2.2.2.2.1
+  have hev := hNodalWitnessSpecSpec.2.2.2.2.2.1
+  have hn := hNodalWitnessSpecSpec.2.2.2.2.2.2
   let X := M.conformingSpace (dirichletSubspace S)
   let pe := X.orthogonalProjectionOnto (WeakSobolevJet.value e)
-  obtain ⟨p,hpdir,hp⟩ := (M.conformingSpace_le (dirichletSubspace S)) pe.property
+  have hApproximationWitness := (M.conformingSpace_le (dirichletSubspace S)) pe.property
+  let p := hApproximationWitness.choose
+  have hApproximationWitnessSpec := hApproximationWitness.choose_spec
+  have hpdir := hApproximationWitnessSpec.1
+  have hp := hApproximationWitnessSpec.2
   have hpX : WeakSobolevJet.value p ∈ X := by rw [hp]; exact pe.property
   refine ⟨p-e,(dirichletJetSpace S).sub_mem hpdir he,?_,?_⟩
   · rw [map_sub,hp]
@@ -69,13 +97,15 @@ theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
     have hzero : σ.seminorm (WeakSobolevJet.value e) ≤ CE*B^2*M.maxDiameter^2*H := by
       apply hv.trans
       have hb := mul_le_mul_of_nonneg_left
-        (M.cellWeight_mesh_power_le hS hc ℓ (fun i => (hℓ i).le) hBpos.le hupp σ (WeakSobolevJet.field 2 u) 2) hCE.le
+        (M.cellWeight_mesh_power_le hS hc ℓ (fun i => (hℓ i).le) hBpos.le hupp σ
+            (WeakSobolevJet.field 2 u) 2) hCE.le
       convert hb using 1; ring
     have hgrad : σ.seminorm (WeakSobolevJet.field 1 e)+
         (M.inverseWeight ℓ σ).seminorm (WeakSobolevJet.value e) ≤ CE*B*M.maxDiameter*H := by
       apply hgerr.trans
       have hb := mul_le_mul_of_nonneg_left
-        (M.cellWeight_mesh_power_le hS hc ℓ (fun i => (hℓ i).le) hBpos.le hupp σ (WeakSobolevJet.field 2 u) 1) hCE.le
+        (M.cellWeight_mesh_power_le hS hc ℓ (fun i => (hℓ i).le) hBpos.le hupp σ
+            (WeakSobolevJet.field 2 u) 1) hCE.le
       simpa only [pow_one,mul_assoc] using hb
     have hpzero : σ.seminorm (WeakSobolevJet.value p) ≤ Cp*σ.seminorm (WeakSobolevJet.value e) := by
       rw [hp]
@@ -84,13 +114,15 @@ theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
         Cp*(M.inverseWeight ℓ σ).seminorm (WeakSobolevJet.value e) := by
       rw [hp]
       exact hproj ι M hM hBnd ℓ hℓ hg w hm τ t η hη true (WeakSobolevJet.value e)
-    have hpinv := hinv ι M a r ℓ hr hℓ hball hshape hupp w τ t η hη hsmall (dirichletSubspace S) p hpX
+    have hpinv := hinv ι M a r ℓ hr hℓ hball hshape hupp w τ t η hη hsmall
+        (dirichletSubspace S) p hpX
     have hC0C : C₀ ≤ C := by dsimp only [C]; linarith
     have hC1C : C₁ ≤ C := by dsimp only [C]; linarith
     constructor
     · rw [map_sub]
       calc
-        _ ≤ σ.seminorm (WeakSobolevJet.value p)+σ.seminorm (WeakSobolevJet.value e) := map_sub_le_add _ _ _
+        _ ≤ σ.seminorm (WeakSobolevJet.value p)+σ.seminorm (WeakSobolevJet.value e) :=
+          map_sub_le_add _ _ _
         _ ≤ (1+Cp)*σ.seminorm (WeakSobolevJet.value e) := by linarith
         _ ≤ (1+Cp)*(CE*B^2*M.maxDiameter^2*H) :=
           mul_le_mul_of_nonneg_left hzero (by positivity)
@@ -98,7 +130,8 @@ theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
         _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC0C (sq_nonneg _)) hH
     · have hbound := weak_projected_residual_estimate (w.nonneg t) hCI.le σ (M.inverseWeight ℓ σ)
         p e hpzero hpmesh hpinv
-      have hfirst : σ.seminorm (WeakSobolevJet.field 1 e)+CI*Cp*(M.inverseWeight ℓ σ).seminorm (WeakSobolevJet.value e) ≤
+      have hfirst : σ.seminorm (WeakSobolevJet.field 1 e)+CI*Cp*(M.inverseWeight ℓ σ).seminorm
+          (WeakSobolevJet.value e) ≤
           (1+CI*Cp)*(CE*B*M.maxDiameter*H) := by
         have hh := mul_le_mul_of_nonneg_left hgrad (show 0 ≤ 1+CI*Cp by positivity)
         have hgp : 0 ≤ σ.seminorm (WeakSobolevJet.field 1 e) := apply_nonneg _ _
@@ -108,13 +141,15 @@ theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
         calc
           _ ≤ w.q t*(CE*B^2*M.maxDiameter^2*H) := mul_le_mul_of_nonneg_left hzero (w.nonneg t)
           _ = (M.maxDiameter*w.q t)*(CE*B^2*M.maxDiameter*H) := by ring
-          _ ≤ 1*(CE*B^2*M.maxDiameter*H) := mul_le_mul_of_nonneg_right hsmall (by positivity [M.maxDiameter_nonneg])
+          _ ≤ 1*(CE*B^2*M.maxDiameter*H) :=
+            mul_le_mul_of_nonneg_right hsmall (by positivity [M.maxDiameter_nonneg])
           _ = _ := one_mul _
       apply hbound.trans
       calc
         _ ≤ (1+CI*Cp)*(CE*B*M.maxDiameter*H)+(1+Cp)*(CE*B^2*M.maxDiameter*H) :=
           add_le_add hfirst (mul_le_mul_of_nonneg_left hqzero (by positivity))
         _ = C₁*M.maxDiameter*H := by dsimp only [C₁]; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC1C M.maxDiameter_nonneg) hH
+        _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC1C M.maxDiameter_nonneg)
+            hH
 
 end Carleman

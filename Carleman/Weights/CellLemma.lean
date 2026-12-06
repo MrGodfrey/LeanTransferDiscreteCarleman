@@ -5,7 +5,8 @@ public import Carleman.Weights.CellBounds
 /-! A single uniform interface collecting every component of paper Lemma 3.2.
 The local statements are stronger: they hold for any two times at distance at most dt.
 For sigma choose r=rho(x) or r=-rho(x), with |r| <= R. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 open TimeWeightRegularity
@@ -45,11 +46,13 @@ theorem cell_estimates_uniform (m : ℕ) (hm : 0 < m) (β τStar R : ℝ)
   have h3 : 3 ≤ C := le_max_left _ _
   have h2 : 2 ≤ C := by linarith
   have hq : 2*β ≤ C := (le_max_left _ _).trans (le_max_right _ _)
-  have hw : 8*β*(τStar+R) ≤ C := (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  have hw : 8*β*(τStar+R) ≤ C :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
   have hH : 32*β*(τStar+R) ≤ C :=
     (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))
   have hS : S ≤ C :=
-    (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))
+    (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans
+        (le_max_right _ _)))
   refine ⟨cellThreshold β τStar R, cellThreshold_pos hβ hτ hR, C, by linarith, ?_⟩
   intro w g h hmesh
   obtain ⟨hb, hbw⟩ := h.mesh_bounds τStar R hτ hR hmesh

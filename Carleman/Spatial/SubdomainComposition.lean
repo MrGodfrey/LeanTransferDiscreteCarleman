@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.SubdomainContinuity
 
 /-! Nested restrictions preserve the same original L2 classes and weak jets. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T U : Set (SpatialCoordinates d)}
@@ -19,7 +20,8 @@ theorem subdomainLp_trans (hST : S ⊆ T) (hTU : T ⊆ U)
 theorem subdomainLp_self (u : Lp E 2 (volume.restrict S)) : subdomainLp (Subset.rfl : S ⊆ S) u=u :=
   Lp.ext (subdomainLp_ae Subset.rfl u)
 
-theorem subdomainLp_restrictRegion (hST : S ⊆ T) (u : Lp E 2 (volume : Measure (SpatialCoordinates d))) :
+theorem subdomainLp_restrictRegion (hST : S ⊆ T)
+    (u : Lp E 2 (volume : Measure (SpatialCoordinates d))) :
     subdomainLp hST (Physical.restrictRegionLp T u)=Physical.restrictRegionLp S u := by
   apply Lp.ext
   exact ((subdomainLp_ae hST _).trans ((Physical.restrictRegionLp_ae T u).filter_mono

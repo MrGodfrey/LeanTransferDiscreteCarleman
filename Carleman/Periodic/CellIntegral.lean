@@ -5,7 +5,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Function.Floor
 
 /-! Exact integration of the existing two half-open periodic extensions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 open Fin.NatCast Fin.IntCast
@@ -13,7 +14,7 @@ namespace Carleman.TimeGrid
 variable (g : Carleman.TimeGrid)
 
 /-- Cell endpoints before reduction modulo N; the endpoint N is T. -/
-def cellTime (n : ℕ) : ℝ := (n : ℝ) * g.dt
+@[expose] def cellTime (n : ℕ) : ℝ := (n : ℝ) * g.dt
 
 theorem cellTime_succ_sub (n : ℕ) : g.cellTime (n+1) - g.cellTime n = g.dt := by
   simp only [cellTime, Nat.cast_add, Nat.cast_one]
@@ -24,17 +25,18 @@ theorem cellTime_lt_succ (n : ℕ) : g.cellTime n < g.cellTime (n+1) := by
   linarith [g.dt_pos]
 
 theorem extensionPlus_on_open_cell {E : Type*} (u : g.Sequence E) (n : ℕ)
-    {t : ℝ} (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n+1))) :
+    {t : ℝ} (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n + 1))) :
     g.extensionPlus u t = u (↑(n+1) : g.Index) := by
   have h := g.extensionPlus_on_cell u (n+1 : ℕ) t (by
     constructor
     · simpa [cellTime, Nat.cast_add, Nat.cast_one] using ht.1
     · simpa [cellTime] using ht.2.le)
   change g.extensionPlus u t = u (Fin.intCast (↑(n+1 : ℕ))) at h
-  simpa only [Fin.intCast, Int.natCast_nonneg, ite_eq_left, Int.natAbs_natCast, Fin.ofNat_eq_cast] using h
+  simpa only [Fin.intCast, Int.natCast_nonneg, ite_eq_left, Int.natAbs_natCast,
+    Fin.ofNat_eq_cast] using h
 
 theorem extensionMinus_on_open_cell {E : Type*} (u : g.Sequence E) (n : ℕ)
-    {t : ℝ} (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n+1))) :
+    {t : ℝ} (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n + 1))) :
     g.extensionMinus u t = u (↑n : g.Index) := by
   have h := g.extensionMinus_on_cell u (n : ℤ) t (by
     constructor
@@ -44,14 +46,14 @@ theorem extensionMinus_on_open_cell {E : Type*} (u : g.Sequence E) (n : ℕ)
 
 theorem intervalIntegrable_extensionPlus_cell (u : g.Sequence ℝ) (n : ℕ) :
     IntervalIntegrable (g.extensionPlus u) volume (g.cellTime n) (g.cellTime (n+1)) := by
-  apply intervalIntegrable_const.congr_uIoo
+  apply (intervalIntegrable_const (c := u (↑(n+1) : g.Index))).congr_uIoo
   rw [uIoo_of_le (g.cellTime_lt_succ n).le]
   intro t ht
   exact (g.extensionPlus_on_open_cell u n ht).symm
 
 theorem intervalIntegrable_extensionMinus_cell (u : g.Sequence ℝ) (n : ℕ) :
     IntervalIntegrable (g.extensionMinus u) volume (g.cellTime n) (g.cellTime (n+1)) := by
-  apply intervalIntegrable_const.congr_uIoo
+  apply (intervalIntegrable_const (c := u (↑n : g.Index))).congr_uIoo
   rw [uIoo_of_le (g.cellTime_lt_succ n).le]
   intro t ht
   exact (g.extensionMinus_on_open_cell u n ht).symm

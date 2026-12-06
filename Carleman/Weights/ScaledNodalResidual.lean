@@ -4,7 +4,8 @@ public import Carleman.Spatial.ScaledResidualIntegral
 
 /-! The inverse mesh-size weighted residual estimate, from the original
 positive lower comparison of scale and actual cell diameter. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}

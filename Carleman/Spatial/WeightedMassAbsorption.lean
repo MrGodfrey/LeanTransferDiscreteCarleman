@@ -3,12 +3,13 @@ module
 public import Carleman.Spatial.NodalWeightedNorm
 
 /-! Weighted Cauchy--Schwarz and scalar cancellation for the actual mass estimates. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 
 theorem BoundedMultiplier.inner_le_weighted_pair {X : Type*} [MeasurableSpace X] {ν : Measure X}
-    (w ξ : BoundedMultiplier ν) (h : ∀ᵐ x ∂ν, w.value x*ξ.value x=1)
+    (w ξ : BoundedMultiplier ν) (h : ∀ᵐ x ∂ν, w.value x * ξ.value x = 1)
     (u v : Lp ℝ 2 ν) : inner ℝ u v ≤ w.seminorm u*ξ.seminorm v := by
   have he : inner ℝ u v = inner ℝ (w.map u) (ξ.map v) := by
     rw [L2.inner_def,L2.inner_def]
@@ -24,7 +25,7 @@ theorem BoundedMultiplier.inner_le_weighted_pair {X : Type*} [MeasurableSpace X]
 theorem weighted_mass_norm_absorption {Z U T E μ θ D : ℝ}
     (hZ : 0 ≤ Z) (hU : 0 ≤ U) (hT : 0 ≤ T) (hE : 0 ≤ E)
     (hμ : 0 < μ) (hθ : 0 < θ) (hD : 0 < D)
-    (hpair : μ*E ≤ U*T) (hstate : Z^2 ≤ θ^4*D*E) (htest : T^2 ≤ θ^2*D*E) :
+    (hpair : μ * E ≤ U * T) (hstate : Z ^ 2 ≤ θ ^ 4 * D * E) (htest : T ^ 2 ≤ θ ^ 2 * D * E) :
     Z ≤ (θ^3*D/μ)*U := by
   by_cases he : E=0
   · rw [he,mul_zero] at hstate

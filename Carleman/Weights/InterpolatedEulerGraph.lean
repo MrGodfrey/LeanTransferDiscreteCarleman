@@ -6,21 +6,22 @@ public import Carleman.Continuous.NormDomination
 
 /-! General m actual weighted Euler graph, conditional only on the explicitly
 named original-domain interpolation input beyond the original A1/A2 data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
-  (b : CoerciveForm (Lp ℝ 2 ν) W) (hD : b.domain ≤ sobolevSubspace d (2*m) ν S)
+  (b : CoerciveForm (Lp ℝ 2 ν) W) (hD : b.domain ≤ sobolevSubspace d (2 * m) ν S)
   (ρ : SpatialProfile ν)
 
 theorem interpolated_weighted_euler_graph_uniform (hm : 0 < m)
     (Cinterp Creg Ccomm β τStar : ℝ) (hCi : 1 ≤ Cinterp)
     (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
     (hI : DomainParameterInterpolation hS hν hD Cinterp)
-    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖b.operator v‖) :
+    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖b.operator v‖) :
     ∃ L₀ δ : ℝ, 1 ≤ L₀ ∧ 0 < δ ∧
       ∀ (g : TimeGrid) (s : Orientation) (w : TimeWeight) (_h : TimeWeightRegularity w g β)
         (L τ : ℝ), L₀ ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →

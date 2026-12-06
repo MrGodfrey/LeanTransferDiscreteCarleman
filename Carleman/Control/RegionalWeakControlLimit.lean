@@ -2,9 +2,10 @@ module
 
 public import Carleman.Control.SupportedTimeControl
 
-/-! Every actual supported weak control limit retains a regional representative and the original norm bound. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Every actual supported weak control limit retains a regional representative and the original
+   norm bound. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators
 namespace Carleman

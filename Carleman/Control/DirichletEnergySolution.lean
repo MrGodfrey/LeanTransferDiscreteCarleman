@@ -4,14 +4,14 @@ public import Carleman.Control.DirichletDualMassEquivalence
 public import Carleman.Control.DirichletEnergyUniqueness
 public import Carleman.Control.DirichletNullControlState
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
 
 /-- The original V'-valued energy equation and initial trace, with no terminal constraint. -/
+@[expose]
 def DirichletEnergySolution {d : ℕ} (T : ℝ) (S : Set (SpatialCoordinates d))
     (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
@@ -43,7 +43,7 @@ theorem DirichletEnergySolution.mass_weak_time_derivative
     {y0 : Lp ℝ 2 (volume.restrict S)}
     {Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T))}
     {U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))}
-    (hy : DirichletEnergySolution T S hS b y0 Y U) (g : TimeGrid) (hT : g.period=T) :
+    (hy : DirichletEnergySolution T S hS b y0 Y U) (g : TimeGrid) (hT : g.period = T) :
     HasWeakTimeDerivative g ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y)
       (dirichletTimeLoad T hS b Y U) := by
   obtain ⟨q,_,_,_,hw⟩ := hy
@@ -76,7 +76,8 @@ theorem FiniteDirichletControlIdentity.unique_energy_solution
     {U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))}
     (hid : FiniteDirichletControlIdentity T S b y0 Y U) :
     DirichletEnergySolution T S hS b y0 Y U ∧
-      ∀ Z, DirichletEnergySolution T S hS b y0 Z U → Y=Z ∧ DirichletNullControlState T S hS b y0 Z U := by
+      ∀ Z, DirichletEnergySolution T S hS b y0 Z U →
+        Y=Z ∧ DirichletNullControlState T S hS b y0 Z U := by
   have hn := hid.null_control_state hTpos hS
   have hy := hn.energy_solution
   refine ⟨hy,fun Z hz => ?_⟩

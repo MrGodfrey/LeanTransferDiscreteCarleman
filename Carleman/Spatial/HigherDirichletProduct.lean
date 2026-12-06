@@ -4,9 +4,8 @@ public import Carleman.Spatial.HigherWeakProduct
 public import Carleman.Spatial.HigherDirichletSpace
 public import Carleman.Spatial.DirichletWeakProduct
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -18,17 +17,21 @@ variable {d n : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S)
     (fun x => fderiv ℝ (a l).value x (EuclideanSpace.basisFun (Fin d) ℝ i)))
 
 theorem smoothProductCLM_test (φ : SpatialTest S) :
-    WeakSobolevJet.smoothProductCLM (n := n) hS (ae_restrict_mem hS.measurableSet) a ha hd (φ.allOrderJet n)=
+    WeakSobolevJet.smoothProductCLM (n :=
+      n) hS (ae_restrict_mem hS.measurableSet) a ha hd (φ.allOrderJet n)=
       (φ.mulOn hS (ha [])).allOrderJet n := by
   apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
-  change WeakSobolevJet.value (WeakSobolevJet.smoothProductJet hS (ae_restrict_mem hS.measurableSet) a ha hd _)=_
+  change WeakSobolevJet.value (WeakSobolevJet.smoothProductJet hS
+      (ae_restrict_mem hS.measurableSet) a ha hd _)=_
   rw [WeakSobolevJet.smoothProductJet_value,SpatialTest.allOrderJet_value,
     SpatialTest.allOrderJet_value,SpatialTest.mulOn_toLp]
 
 theorem smoothProductCLM_mem_higherDirichlet
     (u : WeakSobolevJet d n (volume.restrict S) S) (hu : u ∈ higherDirichletJetSpace S n) :
-    WeakSobolevJet.smoothProductCLM hS (ae_restrict_mem hS.measurableSet) a ha hd u ∈ higherDirichletJetSpace S n := by
-  apply clm_mem_closed_span (WeakSobolevJet.smoothProductCLM hS (ae_restrict_mem hS.measurableSet) a ha hd)
+    WeakSobolevJet.smoothProductCLM hS (ae_restrict_mem hS.measurableSet) a ha hd u ∈
+        higherDirichletJetSpace S n := by
+  apply clm_mem_closed_span (WeakSobolevJet.smoothProductCLM hS
+      (ae_restrict_mem hS.measurableSet) a ha hd)
     (Set.range (fun φ : SpatialTest S => φ.allOrderJet n)) _ u hu
   rintro _ ⟨φ,rfl⟩
   rw [smoothProductCLM_test]
@@ -59,7 +62,8 @@ theorem boundedSmooth_map_mem_higherDirichlet
     (intrinsicWordMultiplier_derivative hS hν hw) v,
     smoothProductCLM_mem_higherDirichlet hS a (intrinsicWordMultiplier_smooth hS hν hw)
       (intrinsicWordMultiplier_derivative hS hν hw) v hv,?_⟩
-  change WeakSobolevJet.value (WeakSobolevJet.smoothProductJet hS hν a (intrinsicWordMultiplier_smooth hS hν hw)
+  change WeakSobolevJet.value (WeakSobolevJet.smoothProductJet hS hν a
+      (intrinsicWordMultiplier_smooth hS hν hw)
     (intrinsicWordMultiplier_derivative hS hν hw) v)=_
   rw [WeakSobolevJet.smoothProductJet_value]
   exact intrinsicWordMultiplier_nil hS hν hw w rfl _

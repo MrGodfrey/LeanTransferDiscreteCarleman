@@ -2,8 +2,8 @@ module
 public import Carleman.Spatial.CompactHalfspaceDensity
 /-! Actual inverse graph transport and strong zero-boundary H² approximation
 for compactly supported original states on both global graph sides. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -11,7 +11,8 @@ namespace WeakSobolevJet
 variable {d : ℕ} {T : Set (SpatialCoordinates d)}
 variable (hT : IsOpen T) (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
   {C : NNReal} (hC : LipschitzWith C ψ)
-  (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+  (htrans : ∀ (x : SpatialCoordinates d)
+    (t : ℝ), ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
   {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
 
 include hT hC hB in
@@ -21,15 +22,18 @@ theorem graphShearInverseH2_value_exists
     let F := spatialGraphShear r ψ hψ.continuous htrans
     ∃ U : WeakSobolevJet d 2 (volume.restrict T) T,
       value U=homeomorphPullbackLp F.symm
-        ((spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T).symm F.toMeasurableEquiv) (value V) ∧
+        ((spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T).symm F.toMeasurableEquiv)
+          (value V) ∧
       (truncate (by decide : 1≤2) V∈dirichletJetSpace (F ⁻¹' T) →
         truncate (by decide : 1≤2) U∈dirichletJetSpace T) := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   let S := F ⁻¹' T
   have hS : IsOpen S := hT.preimage F.continuous
-  have hntrans (x : SpatialCoordinates d) (t : ℝ) : -(ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r))= -ψ x :=
+  have hntrans (x : SpatialCoordinates d) (t : ℝ)
+    : -(ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r))= -ψ x :=
     congrArg Neg.neg (htrans x t)
-  have hBn (i : Fin d) : LipschitzWith (B i) (graphSlopeMultiplier (fun x => -ψ x) hψ.neg hC.neg i).value := by
+  have hBn (i : Fin d) : LipschitzWith (B i)
+    (graphSlopeMultiplier (fun x => -ψ x) hψ.neg hC.neg i).value := by
     rw [graphSlopeMultiplier_neg]
     exact (hB i).neg
   let G := spatialGraphShear r (fun x => -ψ x) hψ.neg.continuous hntrans
@@ -57,9 +61,11 @@ theorem graphShearInverseH2_value_exists
   apply Lp.ext
   exact hU.trans (homeomorphPullbackLp_ae _ _ _).symm
 
+@[expose]
 def graphShearInverseH2 :
     WeakSobolevJet d 2 (volume.restrict (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T))
-      (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T) →L[ℝ] WeakSobolevJet d 2 (volume.restrict T) T :=
+      (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T) →L[ℝ] WeakSobolevJet d 2
+          (volume.restrict T) T :=
   valueLiftCLM hT
     (homeomorphPullbackLp (spatialGraphShear r ψ hψ.continuous htrans).symm
       ((spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T).symm
@@ -78,8 +84,10 @@ theorem graphShearInverseH2_value
 theorem graphShearInverseH2_dirichlet
     (V : WeakSobolevJet d 2 (volume.restrict (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T))
       (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T))
-    (hV : truncate (by decide : 1≤2) V∈dirichletJetSpace (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T)) :
-    truncate (by decide : 1≤2) (graphShearInverseH2 hT r ψ hψ hC htrans hB V)∈dirichletJetSpace T := by
+    (hV : truncate (by decide : 1 ≤ 2) V ∈ dirichletJetSpace
+        (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T)) :
+    truncate (by decide : 1≤2)
+      (graphShearInverseH2 hT r ψ hψ hC htrans hB V)∈dirichletJetSpace T := by
   obtain ⟨U,hU,hD⟩ := graphShearInverseH2_value_exists hT r ψ hψ hC htrans hB V
   have he : graphShearInverseH2 hT r ψ hψ hC htrans hB V=U := by
     apply value_injective hT (ae_restrict_mem hT.measurableSet)
@@ -88,20 +96,23 @@ theorem graphShearInverseH2_dirichlet
   exact hD hV
 
 theorem graphShearInverseH2_left_inverse (U : WeakSobolevJet d 2 (volume.restrict T) T) :
-    graphShearInverseH2 hT r ψ hψ hC htrans hB (graphShearH2Pullback hT r ψ hψ hC htrans hB U)=U := by
+    graphShearInverseH2 hT r ψ hψ hC htrans hB (graphShearH2Pullback hT r ψ hψ hC htrans hB U)=U :=
+        by
   apply value_injective hT (ae_restrict_mem hT.measurableSet)
   rw [graphShearInverseH2_value,graphShearH2Pullback_value,homeomorphPullbackLp_inverse]
 
 theorem graphShearInverseH2_right_inverse
     (V : WeakSobolevJet d 2 (volume.restrict (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T))
       (spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T)) :
-    graphShearH2Pullback hT r ψ hψ hC htrans hB (graphShearInverseH2 hT r ψ hψ hC htrans hB V)=V := by
+    graphShearH2Pullback hT r ψ hψ hC htrans hB (graphShearInverseH2 hT r ψ hψ hC htrans hB V)=V :=
+        by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   have hS := hT.preimage F.continuous
   apply value_injective hS (ae_restrict_mem hS.measurableSet)
   rw [graphShearH2Pullback_value]
   apply (homeomorphPullbackLp F.symm
-    ((spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T).symm F.toMeasurableEquiv)).injective
+    ((spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T).symm
+        F.toMeasurableEquiv)).injective
   rw [homeomorphPullbackLp_inverse,graphShearInverseH2_value]
 
 theorem graphShearInverseH2_tendsto
@@ -121,7 +132,8 @@ theorem graphShearH2Pullback_globalTest (φ : SpatialTest (univ : Set (SpatialCo
   have hS := hT.preimage (spatialGraphShear r ψ hψ.continuous htrans).continuous
   apply value_injective hS (ae_restrict_mem hS.measurableSet)
   rw [graphShearH2Pullback_value,SpatialTest.allOrderJetOn_value,SpatialTest.allOrderJetOn_value,
-    SpatialTest.pullbackSmoothHomeomorph_toLp _ _ _ _ (spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T)]
+    SpatialTest.pullbackSmoothHomeomorph_toLp _ _ _ _
+        (spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T)]
 
 theorem graphShearInverseH2_globalTest (φ : SpatialTest (univ : Set (SpatialCoordinates d))) :
     graphShearInverseH2 hT r ψ hψ hC htrans hB
@@ -139,14 +151,17 @@ variable {d : ℕ} {T K : Set (SpatialCoordinates d)}
 theorem exists_compact_graphShear_strong_h2_approximation
     (hT : IsOpen T) (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
-    (upper : Bool) (hhalf : spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T=signedCoordinateHalfspace r upper)
+    (upper : Bool)
+      (hhalf : spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T = signedCoordinateHalfspace r upper)
     (hK : IsCompact K) (u : dirichletH2JetSpace T)
-    (hu : ∀ᵐ x ∂volume.restrict T, x∉K → WeakSobolevJet.value u.val x=0) :
+    (hu : ∀ᵐ x ∂volume.restrict T, x ∉ K → WeakSobolevJet.value u.val x = 0) :
     ∃ U : ℕ → SpatialTest (univ : Set (SpatialCoordinates d)),
       (∀ n, ∀ x∈frontier T, (U n).value x=0) ∧
-      (∀ n, WeakSobolevJet.truncate (by decide : 1≤2) ((U n).allOrderJetOn T 2)∈dirichletJetSpace T) ∧
+      (∀ n, WeakSobolevJet.truncate (by decide : 1≤2)
+        ((U n).allOrderJetOn T 2)∈dirichletJetSpace T) ∧
       Tendsto (fun n => (U n).allOrderJetOn T 2) atTop (𝓝 u.val) := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   let S := F ⁻¹' T
@@ -181,13 +196,16 @@ theorem exists_compact_graphShear_strong_h2_approximation
     exact WeakSobolevJet.graphShearInverseH2_dirichlet hT r ψ hψ hC htrans hB _ (hAD n)
   · have hc := WeakSobolevJet.graphShearInverseH2_tendsto hT r ψ hψ hC htrans hB hlim
     change Tendsto (fun n => WeakSobolevJet.graphShearInverseH2 hT r ψ hψ hC htrans hB
-      ((A n).allOrderJetOn S 2)) atTop (𝓝 (WeakSobolevJet.graphShearInverseH2 hT r ψ hψ hC htrans hB V)) at hc
+      ((A n).allOrderJetOn S 2)) atTop (𝓝 (WeakSobolevJet.graphShearInverseH2 hT r ψ hψ hC htrans hB
+          V)) at hc
     have hfun : (fun n => WeakSobolevJet.graphShearInverseH2 hT r ψ hψ hC htrans hB
       ((A n).allOrderJetOn S 2))=(fun n => (U n).allOrderJetOn T 2) := funext he
     rw [hfun] at hc
     simpa only [V,WeakSobolevJet.graphShearInverseH2_left_inverse] using hc
 
-def graphCoordinateSide (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (upper : Bool) : Set (SpatialCoordinates d) :=
+@[expose]
+def graphCoordinateSide (r : Fin d) (ψ : SpatialCoordinates d →
+    ℝ) (upper : Bool) : Set (SpatialCoordinates d) :=
   if upper then {x | ψ x<x r} else {x | x r<ψ x}
 
 theorem graphCoordinateSide_isOpen (r : Fin d) {ψ : SpatialCoordinates d → ℝ}
@@ -198,9 +216,11 @@ theorem graphCoordinateSide_isOpen (r : Fin d) {ψ : SpatialCoordinates d → �
 
 theorem graphCoordinateSide_preimage (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : Continuous ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (upper : Bool) :
-    spatialGraphShear r ψ hψ htrans ⁻¹' graphCoordinateSide r ψ upper=signedCoordinateHalfspace r upper := by
+    spatialGraphShear r ψ hψ htrans ⁻¹' graphCoordinateSide r ψ upper=signedCoordinateHalfspace r
+        upper := by
   cases upper
   · exact spatialGraphShear_hypograph r ψ hψ htrans
   · exact spatialGraphShear_halfspace r ψ hψ htrans
@@ -208,16 +228,20 @@ theorem graphCoordinateSide_preimage (r : Fin d) (ψ : SpatialCoordinates d → 
 theorem exists_compact_graphSide_strong_h2_approximation
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     {B : Fin d → NNReal} (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value)
     (upper : Bool) (hK : IsCompact K) (u : dirichletH2JetSpace (graphCoordinateSide r ψ upper))
-    (hu : ∀ᵐ x ∂volume.restrict (graphCoordinateSide r ψ upper), x∉K → WeakSobolevJet.value u.val x=0) :
+    (hu : ∀ᵐ x ∂volume.restrict (graphCoordinateSide r ψ upper), x ∉ K →
+      WeakSobolevJet.value u.val x = 0) :
     ∃ U : ℕ → SpatialTest (univ : Set (SpatialCoordinates d)),
       (∀ n, ∀ x∈frontier (graphCoordinateSide r ψ upper), (U n).value x=0) ∧
       (∀ n, WeakSobolevJet.truncate (by decide : 1≤2)
-        ((U n).allOrderJetOn (graphCoordinateSide r ψ upper) 2)∈dirichletJetSpace (graphCoordinateSide r ψ upper)) ∧
+        ((U n).allOrderJetOn (graphCoordinateSide r ψ upper) 2)∈dirichletJetSpace
+            (graphCoordinateSide r ψ upper)) ∧
       Tendsto (fun n => (U n).allOrderJetOn (graphCoordinateSide r ψ upper) 2) atTop (𝓝 u.val) :=
-  exists_compact_graphShear_strong_h2_approximation (graphCoordinateSide_isOpen r hψ.continuous upper)
+  exists_compact_graphShear_strong_h2_approximation (graphCoordinateSide_isOpen r hψ.continuous
+      upper)
     r ψ hψ hC htrans hB upper (graphCoordinateSide_preimage r ψ hψ.continuous htrans upper) hK u hu
 
 end Carleman

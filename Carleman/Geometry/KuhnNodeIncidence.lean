@@ -4,15 +4,16 @@ public import Carleman.Geometry.KuhnReflection
 
 /-! For an actual interior grid node, each coordinate permutation and
 vertex position determines exactly one incident finite grid cell. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesianKuhn_origin_eq_of_vertex_eq (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z z' : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d+1))
-    (he : (cartesianKuhnSimplex o δ hδ z π).points k=
+    (z z' : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d + 1))
+    (he : (cartesianKuhnSimplex o δ hδ z π).points k =
       (cartesianKuhnSimplex o δ hδ z' π).points k) : z=z' := by
   funext j
   have h := congrArg (fun x : SpatialCoordinates d => x j) he
@@ -22,8 +23,9 @@ theorem cartesianKuhn_origin_eq_of_vertex_eq (o δ : Fin d → ℝ) (hδ : ∀ j
   exact_mod_cast hr
 
 theorem cartesianFiniteSimplex_fixed_vertex_injective (o δ : Fin d → ℝ)
-    (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) (π : Equiv.Perm (Fin d)) (k : Fin (d+1)) :
-    Function.Injective (fun b : ∀ j, Fin (N j) => (cartesianFiniteSimplex o δ hδ N (b,π)).points k) := by
+    (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) (π : Equiv.Perm (Fin d)) (k : Fin (d + 1)) :
+    Function.Injective (fun b : ∀ j,
+      Fin (N j) => (cartesianFiniteSimplex o δ hδ N (b,π)).points k) := by
   intro b b' he
   have hz := cartesianKuhn_origin_eq_of_vertex_eq o δ hδ _ _ π k he
   funext j
@@ -34,8 +36,8 @@ theorem cartesianFiniteSimplex_fixed_vertex_injective (o δ : Fin d → ℝ)
 
 theorem cartesianKuhn_node_incidence_unique (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
-    (π : Equiv.Perm (Fin d)) (k : Fin (d+1)) :
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
+    (π : Equiv.Perm (Fin d)) (k : Fin (d + 1)) :
     ∃! b : ∀ j, Fin (N j), (cartesianFiniteSimplex o δ hδ N (b,π)).points k=
       cartesianGridPoint o δ a := by
   let z : Fin d → ℤ := fun j => a j-if (π.symm j).val < k.val then 1 else 0
@@ -59,7 +61,7 @@ theorem cartesianKuhn_node_incidence_unique (o δ : Fin d → ℝ) (hδ : ∀ j,
 
 theorem cartesianKuhn_node_incidence_sum (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (m : Equiv.Perm (Fin d) → ℝ) :
     (∑ i : CartesianCellIndex N, ∑ k : Fin (d+1),
       if (cartesianFiniteSimplex o δ hδ N i).points k=cartesianGridPoint o δ a then m i.2 else 0)=

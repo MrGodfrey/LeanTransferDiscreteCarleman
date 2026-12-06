@@ -7,7 +7,8 @@ public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Lemmas
 /-! Bounded measurable coefficients acting on genuine vector-valued L² fields.
 Scalar weights commute with the pointwise linear coefficient. This supports
 finite collections of spatial derivatives with their Euclidean fiber norms. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {Ω E F : Type*} [MeasurableSpace Ω]
@@ -33,6 +34,7 @@ theorem memLp_apply (u : Lp E 2 ν) : MemLp (fun x => a.value x (u x)) 2 ν := b
   filter_upwards [a.bounded] with x hx
   exact (a.value x).le_of_opNorm_le hx (u x)
 
+@[expose]
 def map (u : Lp E 2 ν) : Lp F 2 ν := (a.memLp_apply u).toLp (fun x => a.value x (u x))
 
 theorem map_ae (u : Lp E 2 ν) : a.map u =ᵐ[ν] (fun x => a.value x (u x)) :=
@@ -52,7 +54,7 @@ theorem map_smul (c : ℝ) (u : Lp E 2 ν) : a.map (c • u) = c • a.map u := 
   simp only [Pi.smul_apply] at h3 h4
   rw [h1, h4, h2, h3, _root_.map_smul]
 
-def linearMap : Lp E 2 ν →ₗ[ℝ] Lp F 2 ν where
+@[expose] def linearMap : Lp E 2 ν →ₗ[ℝ] Lp F 2 ν where
   toFun := a.map
   map_add' := a.map_add
   map_smul' := a.map_smul
@@ -63,7 +65,7 @@ theorem norm_map_le (u : Lp E 2 ν) : ‖a.map u‖ ≤ a.bound * ‖u‖ := by
   rw [hx]
   exact (a.value x).le_of_opNorm_le ha (u x)
 
-def continuousLinearMap : Lp E 2 ν →L[ℝ] Lp F 2 ν :=
+@[expose] def continuousLinearMap : Lp E 2 ν →L[ℝ] Lp F 2 ν :=
   a.linearMap.mkContinuous a.bound a.norm_map_le
 
 /-- Pointwise spatial coefficients commute with every scalar weight. -/
@@ -82,7 +84,7 @@ theorem weighted_seminorm_le (w : BoundedMultiplier ν) (u : Lp E 2 ν) :
 end OperatorMultiplier
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman.OperatorMultiplier
@@ -90,6 +92,7 @@ variable {Ω I : Type*} [MeasurableSpace Ω] [Fintype I] {ν : Measure Ω}
 
 /-- A finite list of ordinary scalar bounded coefficients becomes the genuine
 pointwise linear expression sum_i a_i(x) v_i on the Euclidean derivative fiber. -/
+@[expose]
 def ofCoefficients (a : I → BoundedMultiplier ν) :
     OperatorMultiplier ν (EuclideanSpace ℝ I) ℝ where
   value x := ∑ i, (a i).value x • EuclideanSpace.proj i
@@ -124,13 +127,14 @@ theorem ofCoefficients_map_ae (a : I → BoundedMultiplier ν)
   simpa only [ofCoefficients_apply] using (ofCoefficients a).map_ae u
 end Carleman.OperatorMultiplier
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman.OperatorMultiplier
 open MeasureTheory
 variable {Ω E F : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+@[expose]
 def const (A : E →L[ℝ] F) : OperatorMultiplier ν E F where
   value := fun _ => A
   measurable := aestronglyMeasurable_const
@@ -142,7 +146,7 @@ theorem const_map_ae (A : E →L[ℝ] F) (u : Lp E 2 ν) :
     (const (ν := ν) A).map u =ᵐ[ν] (fun x => A (u x)) := (const A).map_ae u
 end Carleman.OperatorMultiplier
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman
@@ -163,11 +167,13 @@ variable {ν : Measure Ω} {I : Type*} [Fintype I]
 
 /-- Finite ordinary vector coefficients produce the pointwise differential
 expression sum_i v_i • a_i(x); no scalar-output restriction. -/
+@[expose]
 def ofVectorCoefficients (a : I → VectorCoefficient ν F) :
     OperatorMultiplier ν (EuclideanSpace ℝ I) F where
   value x := ∑ i, (EuclideanSpace.proj i).smulRight ((a i).value x)
   measurable := Finset.univ.aestronglyMeasurable_fun_sum fun i _ =>
-    (ContinuousLinearMap.smulRightL ℝ (EuclideanSpace ℝ I) F (EuclideanSpace.proj i)).continuous.comp_aestronglyMeasurable
+    (ContinuousLinearMap.smulRightL ℝ (EuclideanSpace ℝ I) F
+        (EuclideanSpace.proj i)).continuous.comp_aestronglyMeasurable
       (a i).measurable
   bound := ∑ i, (a i).bound
   bound_nonneg := Finset.sum_nonneg fun i _ => (a i).bound_nonneg
@@ -189,7 +195,8 @@ def ofVectorCoefficients (a : I → VectorCoefficient ν F) :
 theorem ofVectorCoefficients_apply (a : I → VectorCoefficient ν F) (x : Ω)
     (v : EuclideanSpace ℝ I) :
     (ofVectorCoefficients a).value x v = ∑ i, v i • (a i).value x := by
-  simp only [ofVectorCoefficients, sum_apply, ContinuousLinearMap.smulRight_apply, EuclideanSpace.coe_proj]
+  simp only [ofVectorCoefficients, sum_apply, ContinuousLinearMap.smulRight_apply,
+    EuclideanSpace.coe_proj]
 
 theorem ofVectorCoefficients_map_ae (a : I → VectorCoefficient ν F)
     (u : Lp (EuclideanSpace ℝ I) 2 ν) :
@@ -197,3 +204,7 @@ theorem ofVectorCoefficients_map_ae (a : I → VectorCoefficient ν F)
   simpa only [ofVectorCoefficients_apply] using (ofVectorCoefficients a).map_ae u
 end OperatorMultiplier
 end Carleman
+
+end
+end
+end

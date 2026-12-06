@@ -10,7 +10,8 @@ The derivative is mathlib's iterated Fréchet derivative within the spatial
 set. The input bounds are on the fixed profile rho, never on sigma itself.
 All constants are independent of time, qmax, tau and the time grid.
 -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped BigOperators ContDiff
 namespace Carleman
@@ -116,7 +117,7 @@ theorem allowedWeight_spatial_derivatives_uniform {ρ : E → ℝ} {S : Set E} {
   exact hh.trans (by gcongr)
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set
 namespace Carleman.SpatialProfile
 variable {E : Type*} [NormedAddCommGroup E]
@@ -125,7 +126,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- Realize a fixed continuous profile on a compact domain in the actual
 weighted-L² multiplier interface. Restriction of volume to the domain supplies
 hν; no global measurability or boundedness outside the domain is required. -/
-def ofContinuousOn (ρ : E → ℝ) (hc : ContinuousOn ρ S) (hS : IsCompact S)
+@[expose] def ofContinuousOn (ρ : E → ℝ) (hc : ContinuousOn ρ S) (hS : IsCompact S)
     (hν : ∀ᵐ x ∂ν, x ∈ S) : SpatialProfile ν where
   value := ρ
   measurable := by
@@ -150,3 +151,5 @@ theorem ofContinuousOn_multiplier (ρ : E → ℝ) (hc : ContinuousOn ρ S) (hS 
       w.q t ^ τ * Real.exp (w.q t * ρ x) := by
   simp only [multiplier, ofContinuousOn, mul_comm (ρ x) (w.q t)]
 end Carleman.SpatialProfile
+
+end

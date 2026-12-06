@@ -4,8 +4,8 @@ public import Carleman.Spatial.MollifiedProductTests
 
 /-! Distributional multiplication by a bounded weakly differentiable
 coefficient. No smooth representative of the coefficient is assumed. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Convolution Topology
 namespace Carleman
@@ -38,8 +38,10 @@ theorem mul_bounded_of_weakLp (hS : IsOpen S)
     (hw : IsWeakSpatialDerivative (volume.restrict S) S e W DW) :
     IsWeakSpatialDerivative (volume.restrict S) S e (w.map u) (w.map v+dw.map u) := by
   intro φ
-  have hl := (tendsto_const_nhds (x := W)).inner (𝕜 := ℝ) (φ.mollifiedProduct_derivativeLp_tendsto hS huv)
-  have hr := ((tendsto_const_nhds (x := DW)).inner (𝕜 := ℝ) (φ.mollifiedProduct_toLp_tendsto hS u)).neg
+  have hl := (tendsto_const_nhds (x := W)).inner (𝕜 :=
+    ℝ) (φ.mollifiedProduct_derivativeLp_tendsto hS huv)
+  have hr := ((tendsto_const_nhds (x := DW)).inner (𝕜 :=
+    ℝ) (φ.mollifiedProduct_toLp_tendsto hS u)).neg
   have he : inner ℝ W ((φ.valueMultiplier (volume.restrict S)).map v+
         ((φ.derivativeTest e).valueMultiplier (volume.restrict S)).map u)=
       -inner ℝ DW ((φ.valueMultiplier (volume.restrict S)).map u) := by
@@ -55,13 +57,16 @@ end IsWeakSpatialDerivative
 namespace BoundedMultiplier
 variable {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasure ν]
 
+@[expose]
 def toLp (w : BoundedMultiplier ν) : Lp ℝ 2 ν :=
-  (MemLp.of_bound w.measurable w.bound (by simpa only [Real.norm_eq_abs] using w.bounded)).toLp w.value
+  (MemLp.of_bound w.measurable w.bound (by
+    simpa only [Real.norm_eq_abs] using w.bounded)).toLp w.value
 
 theorem toLp_ae (w : BoundedMultiplier ν) : w.toLp =ᵐ[ν] w.value := MemLp.coeFn_toLp _
 end BoundedMultiplier
 
 /-- The actual distributional derivative of bounded measurable coefficients. -/
+@[expose]
 def IsWeakMultiplierDerivative (S : Set (SpatialCoordinates d)) (e : SpatialCoordinates d)
     (w dw : BoundedMultiplier (volume.restrict S)) : Prop :=
   ∀ φ : SpatialTest S,

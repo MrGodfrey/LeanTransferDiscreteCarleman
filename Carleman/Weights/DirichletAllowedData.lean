@@ -7,12 +7,12 @@ public import Carleman.Section3.AllowedFamily
 
 /-! Concrete A2/A3 data in the original transfer interfaces. Only the
 H²-domain embedding from A1 is retained as an explicit independent premise. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
-set_option maxHeartbeats 1600000 in
 theorem dirichlet_allowed_data_uniform (hS : IsOpen S) (hd : 0 < d)
     (hb : Bornology.IsBounded S) (ρ : SpatialProfile (volume.restrict S))
     (hρ : SmoothOnClosure ρ.value S) :
@@ -37,13 +37,15 @@ theorem dirichlet_allowed_data_uniform (hS : IsOpen S) (hd : 0 < d)
       ((ρ.scaled η).neg.multiplier w (-τ) t).map (z : Lp ℝ 2 (volume.restrict S)) ∈
         (boundedDirichletOriginalForm hS hd hb).model.domain := by
     rw [← hneg]
-    exact fun t => allowed_weight_mem_dirichlet_domain hS hd hb ρ hρ w (-τ) t (-η) (by simpa using hη)
+    exact fun t => allowed_weight_mem_dirichlet_domain hS hd hb ρ hρ w (-τ) t (-η)
+      (by simpa using hη)
   refine ⟨hp,hDσ,hDξ,?_,?_⟩
   · intro t v
     have hl := hlo w τ t η hη v
     have hm : (1/2:ℝ)*(conformingWeightedNorm hS (ae_restrict_mem hS.measurableSet)
         (dirichletSubspace_sobolev S) (w.q t) ((ρ.scaled η).multiplier w τ t) v)^2-
-        max 1 C0*(w.q t*((ρ.scaled η).multiplier w τ t).seminorm (v : Lp ℝ 2 (volume.restrict S)))^2 ≤
+        max 1 C0*(w.q t*((ρ.scaled η).multiplier w τ t).seminorm (v : Lp ℝ 2
+            (volume.restrict S)))^2 ≤
       (1/2:ℝ)*(conformingWeightedNorm hS (ae_restrict_mem hS.measurableSet)
         (dirichletSubspace_sobolev S) (w.q t) ((ρ.scaled η).multiplier w τ t) v)^2-
         C0*(w.q t*((ρ.scaled η).multiplier w τ t).seminorm (v : Lp ℝ 2 (volume.restrict S)))^2 :=
@@ -56,7 +58,6 @@ theorem dirichlet_allowed_data_uniform (hS : IsOpen S) (hd : 0 < d)
       ((ρ.scaled η).multiplier w τ t) ((ρ.scaled η).neg.multiplier w (-τ) t) (hDσ t) (hDξ t) z‖ ≤ _
     simpa only [Nat.mul_one,ho,hneg] using hh
 
-set_option maxHeartbeats 1600000 in
 theorem dirichlet_allowed_family_uniform (hS : IsOpen S) (hd : 0 < d)
     (hb : Bornology.IsBounded S) (ρ : SpatialProfile (volume.restrict S))
     (hρ : SmoothOnClosure ρ.value S) :
@@ -74,7 +75,8 @@ theorem dirichlet_allowed_family_uniform (hS : IsOpen S) (hd : 0 < d)
       SpatialProfile.scaled_one,SpatialProfile.scaled_neg_one]
   have hn (e : Bool) : (ρ.signed e).neg=ρ.scaled (-(if e then -1 else 1)) := by
     cases e <;> simp only [SpatialProfile.signed,Bool.false_eq_true,ite_false,ite_true,
-      neg_neg,SpatialProfile.neg_neg_profile,SpatialProfile.scaled_one,SpatialProfile.scaled_neg_one]
+      neg_neg,SpatialProfile.neg_neg_profile,SpatialProfile.scaled_one,
+          SpatialProfile.scaled_neg_one]
   constructor
   · intro e τ _
     rw [hs]
@@ -84,10 +86,12 @@ theorem dirichlet_allowed_family_uniform (hS : IsOpen S) (hd : 0 < d)
     have hu := dirichlet_allowed_form_upper hS hd hb ρ w τ t (if e then -1 else 1) u v
     exact hu.trans (by
       have hN : 0 ≤ conformingWeightedNorm hS (ae_restrict_mem hS.measurableSet)
-          (dirichletSubspace_sobolev S) (w.q t) ((ρ.scaled (if e then -1 else 1)).multiplier w τ t) u :=
+          (dirichletSubspace_sobolev S) (w.q t)
+            ((ρ.scaled (if e then -1 else 1)).multiplier w τ t) u :=
         WeakSobolevJet.weightedNorm_nonneg _ _ _
       have hI : 0 ≤ conformingWeightedNorm hS (ae_restrict_mem hS.measurableSet)
-          (dirichletSubspace_sobolev S) (w.q t) ((ρ.scaled (-(if e then -1 else 1))).multiplier w (-τ) t) v :=
+          (dirichletSubspace_sobolev S) (w.q t)
+            ((ρ.scaled (-(if e then -1 else 1))).multiplier w (-τ) t) v :=
         WeakSobolevJet.weightedNorm_nonneg _ _ _
       nlinarith only [mul_le_mul_of_nonneg_right hC (mul_nonneg hN hI)])
 

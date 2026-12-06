@@ -5,7 +5,8 @@ public import Carleman.Weights.CellBounds
 
 /-! Genuine node / continuous-extension comparisons for the allowed spatial L² norms.
 All finite grid states and both half-open orientations are included. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SpatialProfile
@@ -27,8 +28,8 @@ theorem aestronglyMeasurable_extended_sq (s : Orientation) (τ : ℝ) (u : g.Seq
 omit [SFinite ν] in
 /-- The pointwise square comparisons use the endpoint trace when the plus cell wraps. -/
 theorem extended_sq_comparable (s : Orientation) (τ τStar : ℝ) (hτ : |τ| ≤ τStar)
-    (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (u : g.Sequence (Lp H 2 ν)) {t : ℝ} (ht : t ∈ Icc 0 g.period) :
     let d := ((ρ.multiplier w τ t).seminorm (s.extension g u t))^2
     let e := s.extension g (fun i => ((ρ.multiplier w τ (g.nodeTime i)).seminorm (u i))^2) t
@@ -52,8 +53,8 @@ theorem extended_sq_comparable (s : Orientation) (τ τStar : ℝ) (hτ : |τ| �
 
 /-- Both directions of the real space-time norm comparison, with finiteness derived. -/
 theorem extended_sq_integral_comparison (s : Orientation) (τ τStar : ℝ) (hτ : |τ| ≤ τStar)
-    (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (u : g.Sequence (Lp H 2 ν)) :
     let d := fun t => ((ρ.multiplier w τ t).seminorm (s.extension g u t))^2
     let n := g.weightedSq (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) u
@@ -61,7 +62,8 @@ theorem extended_sq_integral_comparison (s : Orientation) (τ τStar : ℝ) (hτ
       n ≤ 9*(∫ t, d t ∂g.timeMeasure) := by
   let d := fun t => ((ρ.multiplier w τ t).seminorm (s.extension g u t))^2
   let e := s.extension g (fun i => ((ρ.multiplier w τ (g.nodeTime i)).seminorm (u i))^2)
-  have hi := s.integrable_extension g (fun i => ((ρ.multiplier w τ (g.nodeTime i)).seminorm (u i))^2)
+  have hi := s.integrable_extension g (fun i => ((ρ.multiplier w τ (g.nodeTime i)).seminorm
+      (u i))^2)
   have hc : ∀ᵐ t ∂g.timeMeasure, d t ≤ 9*e t ∧ e t ≤ 9*d t := by
     filter_upwards [self_mem_ae_restrict measurableSet_Ioo] with t ht
     exact ρ.extended_sq_comparable h s τ τStar hτ hm hmw u ⟨ht.1.le, ht.2.le⟩
@@ -81,13 +83,15 @@ theorem extended_sq_integral_comparison (s : Orientation) (τ τStar : ℝ) (hτ
 /-- B3's temporal bridge for the manuscript's state, derivative, load and observation
 powers. The admissible exponent is tau+a/2, exactly as in the squared norms. -/
 theorem powerSq_timeSq_comparison (s : Orientation) (τ a τStar : ℝ)
-    (hτ : |τ+a/2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
+    (hτ : |τ + a / 2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (u : g.Sequence (Lp H 2 ν)) :
     let p := fun t => (ρ.multiplier w τ t).seminorm
     TimeSquareIntegrable g w.q a p (s.extension g u) ∧
-      timeSq g w.q a p (s.extension g u) ≤ 9 * g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
-      g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤ 9 * timeSq g w.q a p (s.extension g u) := by
+      timeSq g w.q a p (s.extension g u) ≤
+        9 * g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
+      g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤
+        9 * timeSq g w.q a p (s.extension g u) := by
   have hc := ρ.extended_sq_integral_comparison h s (τ+a/2) τStar hτ hm hmw u
   have hd : timeDensity w.q a (fun t => (ρ.multiplier w τ t).seminorm) (s.extension g u) =
       fun t => ((ρ.multiplier w (τ+a/2) t).seminorm (s.extension g u t))^2 := by
@@ -108,13 +112,15 @@ theorem powerSq_timeSq_comparison (s : Orientation) (τ a τStar : ℝ)
 reconstructions, lifted loads and restriction/observation maps on their full domains. -/
 theorem powerSq_timeSq_comparison_comp {V : Type*} [AddCommGroup V] [Module ℝ V]
     (J : V →ₗ[ℝ] Lp H 2 ν) (s : Orientation) (τ a τStar : ℝ)
-    (hτ : |τ+a/2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
+    (hτ : |τ + a / 2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (u : g.Sequence V) :
     let p := fun t => (ρ.multiplier w τ t).seminorm.comp J
     TimeSquareIntegrable g w.q a p (s.extension g u) ∧
-      timeSq g w.q a p (s.extension g u) ≤ 9 * g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
-      g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤ 9 * timeSq g w.q a p (s.extension g u) := by
+      timeSq g w.q a p (s.extension g u) ≤
+        9 * g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
+      g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤
+        9 * timeSq g w.q a p (s.extension g u) := by
   have hc := ρ.powerSq_timeSq_comparison h s τ a τStar hτ hm hmw (fun i => J (u i))
   cases s <;> exact hc
 
@@ -122,10 +128,11 @@ theorem powerSq_timeSq_comparison_comp {V : Type*} [AddCommGroup V] [Module ℝ 
 /-- Original load maps may be ordinary functions: only the nodewise load bound is used. -/
 theorem lifted_timeSq_le {F : Type*} [AddCommGroup F] [Module ℝ F]
     (lift : F → Lp H 2 ν) (s : Orientation) (τ a τStar : ℝ)
-    (hτ : |τ+a/2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
+    (hτ : |τ + a / 2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (p : g.Index → Seminorm ℝ F) (f : g.Sequence F) (K : ℝ)
-    (hnode : ∀ i, ((ρ.multiplier w τ (g.nodeTime i)).seminorm (lift (f i)))^2 ≤ K*(p i (f i))^2) :
+    (hnode : ∀ i, ((ρ.multiplier w τ (g.nodeTime i)).seminorm (lift (f i))) ^ 2 ≤ K * (p i
+        (f i)) ^ 2) :
     timeSq g w.q a (fun t => (ρ.multiplier w τ t).seminorm) (s.extension g (fun i => lift (f i))) ≤
       (9*K)*g.powerSq (w.nodes g) a p f := by
   have hc := (ρ.powerSq_timeSq_comparison h s τ a τStar hτ hm hmw (fun i => lift (f i))).2.1
@@ -136,12 +143,14 @@ theorem lifted_timeSq_le {F : Type*} [AddCommGroup F] [Module ℝ F]
 /-- A numerical spatial reconstruction lower bound followed by the proved temporal comparison. -/
 theorem node_powerSq_le_reconstruction {X : Type*} [AddCommGroup X] [Module ℝ X]
     (R : X → Lp H 2 ν) (s : Orientation) (τ a τStar : ℝ)
-    (hτ : |τ+a/2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
+    (hτ : |τ + a / 2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (p : g.Index → Seminorm ℝ X) (z : g.Sequence X) (K : ℝ) (hK : 0 ≤ K)
-    (hnode : ∀ i, (p i (z i))^2 ≤ K*((ρ.multiplier w τ (g.nodeTime i)).seminorm (R (z i)))^2) :
+    (hnode : ∀ i, (p i (z i)) ^ 2 ≤ K * ((ρ.multiplier w τ (g.nodeTime i)).seminorm (R
+        (z i))) ^ 2) :
     g.powerSq (w.nodes g) a p z ≤ (9*K)*
-      timeSq g w.q a (fun t => (ρ.multiplier w τ t).seminorm) (s.extension g (fun i => R (z i))) := by
+      timeSq g w.q a (fun t => (ρ.multiplier w τ t).seminorm) (s.extension g (fun i => R (z i)))
+        := by
   have hc := (ρ.powerSq_timeSq_comparison h s τ a τStar hτ hm hmw (fun i => R (z i))).2.2
   have hn := g.powerSq_le (w.nodes g) (fun i => w.nonneg (g.nodeTime i)) a p
     (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) z (fun i => R (z i)) hnode
@@ -155,8 +164,10 @@ theorem powerSq_timeSq_uniform (β τStar : ℝ) (hβ : 0 < β) (hτStar : 0 ≤
       ∀ u : g.Sequence (Lp H 2 ν),
       let p := fun t => (ρ.multiplier w τ t).seminorm
       TimeSquareIntegrable g w.q a p (s.extension g u) ∧
-        timeSq g w.q a p (s.extension g u) ≤ 9*g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
-        g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤ 9*timeSq g w.q a p (s.extension g u) := by
+        timeSq g w.q a p (s.extension g u) ≤
+          9*g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
+        g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤
+          9*timeSq g w.q a p (s.extension g u) := by
   refine ⟨cellThreshold β τStar ρ.bound, cellThreshold_pos hβ hτStar ρ.bound_nonneg, ?_⟩
   intro w g hw hm s τ a hτ u
   have hb := hw.mesh_bounds τStar ρ.bound hτStar ρ.bound_nonneg hm
@@ -174,8 +185,10 @@ theorem powerSq_timeSq_uniform_bounded_exponents (β τStar A : ℝ)
       ∀ u : g.Sequence (Lp H 2 ν),
       let p := fun t => (ρ.multiplier w τ t).seminorm
       TimeSquareIntegrable g w.q a p (s.extension g u) ∧
-        timeSq g w.q a p (s.extension g u) ≤ 9*g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
-        g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤ 9*timeSq g w.q a p (s.extension g u) := by
+        timeSq g w.q a p (s.extension g u) ≤
+          9*g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ∧
+        g.powerSq (w.nodes g) a (fun i => p (g.nodeTime i)) u ≤
+          9*timeSq g w.q a p (s.extension g u) := by
   obtain ⟨δ, hδ, hc⟩ := ρ.powerSq_timeSq_uniform (H := H) β (τStar+A/2) hβ (by positivity)
   refine ⟨δ, hδ, ?_⟩
   intro w g hw hm s τ a hτ ha u

@@ -12,18 +12,19 @@ collection). The expression is a finite sum of those pointwise actions. Its
 order bound is proved, not supplied as a norm inequality. Identification of
 input fields with Sobolev derivatives is a separate spatial realization.
 -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
-  {m : ℕ} {E : Fin (m+1) → Type*}
+  {m : ℕ} {E : Fin (m + 1) → Type*}
   [∀ k, NormedAddCommGroup (E k)] [∀ k, NormedSpace ℝ (E k)]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Coefficients of an expression of order at most j. Higher-order fields are
 excluded by construction, not by a hypothesis about the resulting norm. -/
-structure DifferentialExpression (ν : Measure Ω) (E : Fin (m+1) → Type*)
+structure DifferentialExpression (ν : Measure Ω) (E : Fin (m + 1) → Type*)
     [∀ k, NormedAddCommGroup (E k)] [∀ k, NormedSpace ℝ (E k)]
     (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] (j : ℕ) where
   coefficient : ∀ k, OperatorMultiplier ν (E k) F
@@ -32,13 +33,15 @@ namespace DifferentialExpression
 variable {j : ℕ} (D : DifferentialExpression ν E F j)
 
 /-- The square-sum of fixed spatial coefficient bounds, independent of weights. -/
+@[expose]
 def boundSq : ℝ := ∑ k : Fin (m+1), (D.coefficient k).bound ^ 2
 
 theorem boundSq_nonneg : 0 ≤ D.boundSq := Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-def orders (_D : DifferentialExpression ν E F j) : Finset (Fin (m+1)) := Finset.univ.filter (fun k => k.val ≤ j)
+@[expose] def orders (_D : DifferentialExpression ν E F j) : Finset (Fin (m+1)) :=
+    Finset.univ.filter (fun k => k.val ≤ j)
 
-def apply (u : ∀ k, Lp (E k) 2 ν) : Lp F 2 ν :=
+@[expose] def apply (u : ∀ k, Lp (E k) 2 ν) : Lp F 2 ν :=
   ∑ k ∈ D.orders, (D.coefficient k).map (u k)
 
 /-- Representative identity for the finite spatial differential expression. -/
@@ -50,10 +53,13 @@ theorem apply_ae (u : ∀ k, Lp (E k) 2 ν) :
   rw [hx, Finset.sum_apply]
   exact Finset.sum_congr rfl (fun k _ => ha k)
 
+@[expose]
 def linearMap : (∀ k, Lp (E k) 2 ν) →ₗ[ℝ] Lp F 2 ν where
   toFun := D.apply
-  map_add' u v := by simp only [apply, Pi.add_apply, OperatorMultiplier.map_add, Finset.sum_add_distrib]
-  map_smul' c u := by simp only [apply, Pi.smul_apply, OperatorMultiplier.map_smul, Finset.smul_sum, RingHom.id_apply]
+  map_add' u v := by
+    simp only [apply, Pi.add_apply, OperatorMultiplier.map_add, Finset.sum_add_distrib]
+  map_smul' c u := by
+    simp only [apply, Pi.smul_apply, OperatorMultiplier.map_smul, Finset.smul_sum, RingHom.id_apply]
 
 /-- Real spatial weighted L² estimate before inserting temporal q powers. -/
 theorem weighted_sq_le (w : BoundedMultiplier ν) (u : ∀ k, Lp (E k) 2 ν) :
@@ -79,7 +85,7 @@ theorem weighted_sq_le (w : BoundedMultiplier ν) (u : ∀ k, Lp (E k) 2 ν) :
 /-- The exact exponent arithmetic of Section 5, including lower-order terms. -/
 theorem weighted_density_le (w : BoundedMultiplier ν) (u : ∀ k, Lp (E k) 2 ν)
     {q c b : ℝ} (hq : 1 ≤ q)
-    (hexp : ∀ k : Fin (m+1), k.val ≤ j → c ≤ 2 * (m-k.val : ℕ) + b) :
+    (hexp : ∀ k : Fin (m + 1), k.val ≤ j → c ≤ 2 * (m-k.val : ℕ) + b) :
     q^c * (w.seminorm (D.apply u))^2 ≤
       D.boundSq * ∑ k : Fin (m+1), q^(2*(m-k.val : ℕ)+b) * (w.seminorm (u k))^2 := by
   have hq0 : 0 ≤ q := zero_le_one.trans hq
@@ -102,7 +108,7 @@ end DifferentialExpression
 
 /-- c_j is bounded by every graph exponent with derivative order k <= j. -/
 theorem CarlemanExponents.order_exponent_le (a : CarlemanExponents) (j : Fin a.m)
-    (k : Fin (a.m+1)) (hk : k.val ≤ j.val+1) :
+    (k : Fin (a.m + 1)) (hk : k.val ≤ j.val + 1) :
     a.c j ≤ 2 * (a.m-k.val : ℕ) + a.energyPower j := by
   have hd : (a.m-(j.val+1) : ℕ) ≤ a.m-k.val := Nat.sub_le_sub_left hk a.m
   have hdr : ((a.m-(j.val+1) : ℕ) : ℝ) ≤ (a.m-k.val : ℕ) := by exact_mod_cast hd

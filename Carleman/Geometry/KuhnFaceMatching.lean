@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplicialNodalGluing
 
 /-! The actual Cartesian Kuhn cells meet in the convex hull of their common
 vertices. This supplies face matching to the existing continuous P1 gluing. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -37,7 +38,7 @@ theorem cartesianKuhn_positive_vertex_mem_other (o δ : Fin d → ℝ) (hδ : �
     (z z' : Fin d → ℤ) (π π' : Equiv.Perm (Fin d)) {x : SpatialCoordinates d}
     (hx : x ∈ simplicialCell (cartesianKuhnSimplex o δ hδ z π).points)
     (hx' : x ∈ simplicialCell (cartesianKuhnSimplex o δ hδ z' π').points)
-    (k : Fin (d+1)) (hk : 0 < simplexBarycentric (cartesianKuhnSimplex o δ hδ z π) k x) :
+    (k : Fin (d + 1)) (hk : 0 < simplexBarycentric (cartesianKuhnSimplex o δ hδ z π) k x) :
     (cartesianKuhnSimplex o δ hδ z π).points k ∈
       simplicialCell (cartesianKuhnSimplex o δ hδ z' π').points := by
   have hother := (cartesianKuhnSimplex_mem_iff o δ hδ z' π' x).mp hx'
@@ -82,7 +83,7 @@ theorem cartesianKuhn_cells_common_face (o δ : Fin d → ℝ) (hδ : ∀ j, 0 <
   rw [cartesianKuhnSimplex_points_eq_gridPoint] at hm ⊢
   exact cartesianKuhn_gridPoint_is_vertex o δ hδ z' π' _ hm
 
-def cartesianKuhnPartition (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) :
+@[expose] def cartesianKuhnPartition (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) :
     SimplicialPartition (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
       (CartesianCellIndex N) where
   simplex := cartesianFiniteSimplex o δ hδ N

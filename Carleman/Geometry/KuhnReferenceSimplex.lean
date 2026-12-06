@@ -6,11 +6,13 @@ public import Mathlib.LinearAlgebra.Matrix.Block
 
 /-! The genuine reference Kuhn simplex, with vertices 0, e₀, e₀+e₁, ... .
 An actual unit upper triangular map constructs its affine independence. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinateStandardSimplex (d : ℕ) : Affine.Simplex ℝ (SpatialCoordinates d) d where
   points := Fin.cons 0 (EuclideanSpace.basisFun (Fin d) ℝ)
   independent := by
@@ -26,6 +28,7 @@ def coordinateStandardSimplex (d : ℕ) : Affine.Simplex ℝ (SpatialCoordinates
     rw [vsub_eq_sub,Fin.cons_zero,sub_zero,← Fin.succ_pred i.val i.property,Fin.cons_succ]
     rfl
 
+@[expose]
 def kuhnPrefixMatrix (d : ℕ) : Matrix (Fin d) (Fin d) ℝ :=
   fun i j => if i ≤ j then 1 else 0
 
@@ -37,6 +40,7 @@ theorem kuhnPrefixMatrix_det (d : ℕ) : (kuhnPrefixMatrix d).det=1 := by
   rw [Matrix.det_of_isUpperTriangular ht]
   simp [kuhnPrefixMatrix]
 
+@[expose]
 def kuhnPrefixEquiv (d : ℕ) : SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d :=
   (Matrix.toLinearEquiv (EuclideanSpace.basisFun (Fin d) ℝ).toBasis (kuhnPrefixMatrix d)
     (by rw [kuhnPrefixMatrix_det]; exact isUnit_one)).toContinuousLinearEquiv
@@ -53,10 +57,11 @@ theorem kuhnPrefixEquiv_basis (i j : Fin d) :
   change (∑ k, kuhnPrefixMatrix d k i * (EuclideanSpace.basisFun (Fin d) ℝ k j)) = _
   simp [kuhnPrefixMatrix,EuclideanSpace.basisFun_apply]
 
+@[expose]
 def kuhnReferenceSimplex (d : ℕ) : Affine.Simplex ℝ (SpatialCoordinates d) d :=
   affineSimplex (coordinateStandardSimplex d) (kuhnPrefixEquiv d) 0
 
-theorem kuhnReferenceSimplex_points (k : Fin (d+1)) (j : Fin d) :
+theorem kuhnReferenceSimplex_points (k : Fin (d + 1)) (j : Fin d) :
     (kuhnReferenceSimplex d).points k j = if j.val < k.val then 1 else 0 := by
   induction k using Fin.cases with
   | zero =>

@@ -4,7 +4,8 @@ public import Carleman.Spatial.StrongInwardPullback
 
 /-! Strong L² convergence survives simultaneous inward pullback and scalar
 factors tending to one. This applies to each actual derivative component. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman
@@ -13,7 +14,7 @@ variable {d : ℕ}
 theorem inwardPullback_L2_error_tendsto_diagonal (a : SpatialCoordinates d)
     {f : SpatialCoordinates d → ℝ} {F : ℕ → SpatialCoordinates d → ℝ}
     (hf : MemLp f 2 volume) (hF : ∀ n, MemLp (F n) 2 volume)
-    (ht : Tendsto (fun n => bochnerL2Norm volume (fun x => F n x-f x)) atTop (𝓝 0)) :
+    (ht : Tendsto (fun n => bochnerL2Norm volume (fun x => F n x - f x)) atTop (𝓝 0)) :
     Tendsto (fun n => bochnerL2Norm volume (fun x => inwardPullback a n (F n) x-f x))
       atTop (𝓝 0) := by
   have hb (n : ℕ) : bochnerL2Norm volume (fun x => inwardPullback a n (F n) x-f x) ≤
@@ -35,7 +36,7 @@ theorem inwardPullback_L2_error_tendsto_diagonal (a : SpatialCoordinates d)
 theorem l2_scaled_error_tendsto {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
     {f : Ω → ℝ} {F : ℕ → Ω → ℝ} {c : ℕ → ℝ}
     (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
-    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x-f x)) atTop (𝓝 0))
+    (ht : Tendsto (fun n => bochnerL2Norm ν (fun x => F n x - f x)) atTop (𝓝 0))
     (hc : Tendsto c atTop (𝓝 1)) :
     Tendsto (fun n => bochnerL2Norm ν (fun x => c n*F n x-f x)) atTop (𝓝 0) := by
   have hb (n : ℕ) : bochnerL2Norm ν (fun x => c n*F n x-f x) ≤
@@ -55,7 +56,7 @@ theorem l2_scaled_error_tendsto {Ω : Type*} [MeasurableSpace Ω] {ν : Measure 
 theorem inwardPullback_scaled_L2_error_tendsto (a : SpatialCoordinates d) (k : ℕ)
     {f : SpatialCoordinates d → ℝ} {F : ℕ → SpatialCoordinates d → ℝ}
     (hf : MemLp f 2 volume) (hF : ∀ n, MemLp (F n) 2 volume)
-    (ht : Tendsto (fun n => bochnerL2Norm volume (fun x => F n x-f x)) atTop (𝓝 0)) :
+    (ht : Tendsto (fun n => bochnerL2Norm volume (fun x => F n x - f x)) atTop (𝓝 0)) :
     Tendsto (fun n => bochnerL2Norm volume (fun x =>
       (inwardRatio n)^k*inwardPullback a n (F n) x-f x)) atTop (𝓝 0) :=
   l2_scaled_error_tendsto hf (fun n => inwardPullback_memLp a n (hF n))

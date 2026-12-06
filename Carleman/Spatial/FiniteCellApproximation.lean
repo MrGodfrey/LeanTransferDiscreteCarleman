@@ -5,8 +5,8 @@ public import Carleman.Spatial.IsometricReconstructionProjection
 public import Mathlib.MeasureTheory.Measure.Real
 
 /-! A genuine L² cell approximation estimate retaining the uncovered boundary region. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -22,7 +22,7 @@ theorem finiteCells_union_volume (hdis : Pairwise fun i j => Disjoint (K i) (K j
 
 theorem finiteCellLinear_error_bound (hdis : Pairwise fun i j => Disjoint (K i) (K j))
     (f : PhysicalFiniteSpace ι mass hm) (u : Lp ℝ 2 ν) {ε B : ℝ} (hε : 0 ≤ ε) (hB : 0 ≤ B)
-    (hloc : ∀ i, ∀ᵐ x ∂ν, x ∈ K i → |u x-f i| ≤ ε)
+    (hloc : ∀ i, ∀ᵐ x ∂ν, x ∈ K i → |u x - f i| ≤ ε)
     (hbound : ∀ᵐ x ∂ν, |u x| ≤ B) :
     ‖u-finiteCellLinear K hK hm f‖^2 ≤ ε^2*ν.real univ+B^2*ν.real (⋃ i, K i)ᶜ := by
   let A := ⋃ i, K i
@@ -49,7 +49,8 @@ theorem finiteCellLinear_error_bound (hdis : Pairwise fun i j => Disjoint (K i) 
         · simp
       rw [hs]
       have hb := (sq_le_sq₀ (abs_nonneg _) hε).mpr (hlocal i hi)
-      simpa only [q,Pi.add_apply,indicator_of_mem hx,indicator_of_notMem (show x ∉ Aᶜ from fun h => h hx),
+      simpa only [q,Pi.add_apply,indicator_of_mem hx,indicator_of_notMem (show x ∉ Aᶜ from fun h
+          => h hx),
         add_zero,Real.norm_eq_abs] using hb
     · have hs : (∑ j, (K j).indicator (fun _ => f j) x) = 0 := by
         apply Finset.sum_eq_zero
@@ -64,7 +65,8 @@ theorem finiteCellLinear_error_bound (hdis : Pairwise fun i j => Disjoint (K i) 
     simp only [real_inner_self_eq_norm_sq]
   have hqi : (∫ x, q x ∂ν) = ε^2*ν.real A+B^2*ν.real Aᶜ := by
     dsimp only [q, Pi.add_apply]
-    rw [integral_add ((integrable_const (ε^2)).indicator hA) ((integrable_const (B^2)).indicator hA.compl),
+    rw [integral_add ((integrable_const (ε^2)).indicator hA)
+      ((integrable_const (B^2)).indicator hA.compl),
       integral_indicator hA,integral_indicator hA.compl]
     simp only [setIntegral_const,smul_eq_mul]
     ring
@@ -73,12 +75,13 @@ theorem finiteCellLinear_error_bound (hdis : Pairwise fun i j => Disjoint (K i) 
     _ ≤ ∫ x, q x ∂ν := integral_mono_ae hw hq hpoint
     _ = ε^2*ν.real A+B^2*ν.real Aᶜ := hqi
     _ ≤ ε^2*ν.real univ+B^2*ν.real Aᶜ :=
-      add_le_add (mul_le_mul_of_nonneg_left (measureReal_mono (μ := ν) (subset_univ A)) (sq_nonneg ε)) le_rfl
+      add_le_add (mul_le_mul_of_nonneg_left (measureReal_mono (μ :=
+        ν) (subset_univ A)) (sq_nonneg ε)) le_rfl
 
 theorem finiteCell_average_error_bound (hdis : Pairwise fun i j => Disjoint (K i) (K j))
     (hvol : ∀ i, ν.real (K i) = mass) (f : PhysicalFiniteSpace ι mass hm) (u : Lp ℝ 2 ν)
     {ε B : ℝ} (hε : 0 ≤ ε) (hB : 0 ≤ B)
-    (hloc : ∀ i, ∀ᵐ x ∂ν, x ∈ K i → |u x-f i| ≤ ε)
+    (hloc : ∀ i, ∀ᵐ x ∂ν, x ∈ K i → |u x - f i| ≤ ε)
     (hbound : ∀ᵐ x ∂ν, |u x| ≤ B) :
     ‖u-finiteCellIsometry K hK hm hdis hvol
       ((finiteCellIsometry K hK hm hdis hvol).toContinuousLinearMap.adjoint u)‖^2 ≤

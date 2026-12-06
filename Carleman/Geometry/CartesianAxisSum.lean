@@ -4,12 +4,13 @@ public import Carleman.Geometry.CartesianInteriorNodes
 public import Mathlib.Logic.Equiv.Prod
 
 /-! Exact Fubini decomposition of a finite Cartesian grid into coordinate lines. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def cartesianAxisFill (N : Fin d → ℕ) (r : Fin d)
+@[expose] def cartesianAxisFill (N : Fin d → ℕ) (r : Fin d)
     (w : ∀ j : {j // j ≠ r}, Fin (N j)) (k : ℕ) : Fin d → ℕ :=
   fun j => if h : j=r then k else (w ⟨j,h⟩).val
 

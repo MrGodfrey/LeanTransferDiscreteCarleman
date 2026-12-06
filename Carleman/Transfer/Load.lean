@@ -13,7 +13,8 @@ paper's normed load space and its weighted bounds enter at the analytic layer.
 The scalar shift is an arbitrary node sequence, not a constant.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman
 
@@ -34,7 +35,7 @@ variable {r : Reconstruction V X} {F : Type*}
 variable (l : LoadInterface r F) (g : TimeGrid)
 
 /-- Exactly `gⁿ = L_h fⁿ + μₙ R_h zⁿ`, valued in `H`. -/
-noncomputable def transferLoad (μ : g.Sequence ℝ) (f : g.Sequence F)
+@[expose] noncomputable def transferLoad (μ : g.Sequence ℝ) (f : g.Sequence F)
     (z : g.Sequence X) : g.Sequence H :=
   fun i => l.lift (f i) + μ i • r.RH (z i)
 

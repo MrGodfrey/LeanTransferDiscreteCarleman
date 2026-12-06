@@ -5,7 +5,8 @@ public import Carleman.Spatial.DirichletDistribution
 /-! Actual weak Dirichlet solutions and quantitative first-order bounds.
 Existence is constructed from the coercive form, and the estimates follow
 from the original variational equation and the proved slab Poincare bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -18,7 +19,8 @@ theorem exists_dirichlet_weak_solution (hS : IsOpen S) (hd : 0 < d)
   let z := a.model.resolvent 0 le_rfl f
   have hz : a.model.operator z = f := by
     simpa only [zero_smul,add_zero] using a.model.resolvent_equation 0 le_rfl f
-  obtain ⟨u,_,hu,huf⟩ := (dirichlet_operator_graph_iff hS hd hb (z : Lp ℝ 2 (volume.restrict S)) f).mp
+  obtain ⟨u,_,hu,huf⟩ :=
+    (dirichlet_operator_graph_iff hS hd hb (z : Lp ℝ 2 (volume.restrict S)) f).mp
     ⟨z,rfl,hz⟩
   exact ⟨u,hu,huf⟩
 

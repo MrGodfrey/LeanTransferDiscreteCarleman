@@ -5,16 +5,16 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-! The pointwise identity specialized to the actual space-time heat operator,
 with the weighted unknown equal to exp(l) times the original smooth state. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def spaceTimeSpatialDirection (i : Fin d) : ℝ × SpatialCoordinates d :=
+@[expose] def spaceTimeSpatialDirection (i : Fin d) : ℝ × SpatialCoordinates d :=
   (0,EuclideanSpace.basisFun (Fin d) ℝ i)
 
-def spaceTimeHeat (u : (ℝ × SpatialCoordinates d) → ℝ)
+@[expose] def spaceTimeHeat (u : (ℝ × SpatialCoordinates d) → ℝ)
     (tx : ℝ × SpatialCoordinates d) : ℝ :=
   deriv (fun s => u (s,tx.2)) tx.1-spatialLaplacian (fun y => u (tx.1,y)) tx.2
 

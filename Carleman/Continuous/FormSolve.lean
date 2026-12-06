@@ -4,12 +4,13 @@ public import Carleman.Continuous.CoerciveForm
 
 /-! Actual solutions of bounded coercive variational equations, including
 all positive shifts of the A1 associated operator. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open InnerProductSpace Set
 namespace Carleman
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 
-def variationalSolve (B : V →L[ℝ] V →L[ℝ] ℝ) (hB : IsCoercive B) :
+@[expose] def variationalSolve (B : V →L[ℝ] V →L[ℝ] ℝ) (hB : IsCoercive B) :
     (V →L[ℝ] ℝ) →L[ℝ] V :=
   hB.continuousLinearEquivOfBilin.symm.toContinuousLinearMap.comp
     (toDual ℝ V).symm.toContinuousLinearEquiv.toContinuousLinearMap
@@ -34,7 +35,7 @@ namespace CoerciveForm
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   (b : CoerciveForm H V)
 
-def shiftedForm (r : ℝ) : V →L[ℝ] V →L[ℝ] ℝ :=
+@[expose] def shiftedForm (r : ℝ) : V →L[ℝ] V →L[ℝ] ℝ :=
   b.form + r • ((innerSL ℝ).bilinearComp b.embed b.embed : V →L[ℝ] V →L[ℝ] ℝ)
 
 omit [CompleteSpace V] in
@@ -48,13 +49,14 @@ theorem shiftedForm_coercive {r : ℝ} (hr : 0 ≤ r) : IsCoercive (b.shiftedFor
   change b.form v v ≤ b.form v v + r * inner ℝ (b.embed v) (b.embed v)
   exact le_add_of_nonneg_right (mul_nonneg hr real_inner_self_nonneg)
 
-def loadFunctional : H →L[ℝ] V →L[ℝ] ℝ :=
+@[expose] def loadFunctional : H →L[ℝ] V →L[ℝ] ℝ :=
   (ContinuousLinearMap.precompR V (innerSL ℝ)).flip b.embed
 
 omit [CompleteSpace V] in
 theorem loadFunctional_apply (f : H) (w : V) :
     b.loadFunctional f w = inner ℝ f (b.embed w) := rfl
 
+@[expose]
 def resolventEnergy (r : ℝ) (hr : 0 ≤ r) : H →L[ℝ] V :=
   (variationalSolve (b.shiftedForm r) (b.shiftedForm_coercive hr)).comp b.loadFunctional
 
@@ -69,14 +71,14 @@ theorem resolventEnergy_test (r : ℝ) (hr : 0 ≤ r) (f : H) (w : V) :
   linarith
 
 /-- Constructed resolvent with values in the genuine associated domain. -/
-def resolvent (r : ℝ) (hr : 0 ≤ r) (f : H) : b.domain :=
+@[expose] def resolvent (r : ℝ) (hr : 0 ≤ r) (f : H) : b.domain :=
   b.domainElement (b.resolventEnergy r hr f)
     (f-r • b.embed (b.resolventEnergy r hr f)) (b.resolventEnergy_test r hr f)
 
 theorem resolvent_equation (r : ℝ) (hr : 0 ≤ r) (f : H) :
     b.operator (b.resolvent r hr f) + r • (b.resolvent r hr f : H) = f := by
   rw [resolvent, b.operator_domainElement]
-  exact sub_add_cancel _ _
+  exact sub_add_cancel f (r • b.embed (b.resolventEnergy r hr f))
 
 theorem resolvent_unique (r : ℝ) (hr : 0 ≤ r) (f : H) {v : b.domain}
     (hv : b.operator v + r • (v : H) = f) : v = b.resolvent r hr f := by

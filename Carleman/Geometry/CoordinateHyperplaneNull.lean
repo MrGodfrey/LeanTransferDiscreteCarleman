@@ -4,7 +4,8 @@ public import Carleman.Geometry.KuhnNearestVertex
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-! Actual coordinate midplanes are null; nearest-vertex geometry holds almost everywhere. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -38,7 +39,8 @@ theorem cartesianKuhnSimplex_nearest_vertex_ae (o δ : Fin d → ℝ) (hδ : ∀
       ∀ j, x j ≠ o j+((z j:ℝ)+(1:ℝ)/2)*δ j :=
     ae_all_iff.mpr (fun j => coordinate_ne_ae j _)
   filter_upwards [ae_restrict_of_ae hn,
-    ae_restrict_mem (simplicialCell_measurable (cartesianKuhnSimplex o δ hδ z π).points)] with x hx hm
+    ae_restrict_mem (simplicialCell_measurable (cartesianKuhnSimplex o δ hδ z π).points)]
+        with x hx hm
   exact cartesianKuhnSimplex_nearest_vertex o δ hδ z π hm hx
 
 end Carleman

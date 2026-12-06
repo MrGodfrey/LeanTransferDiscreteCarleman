@@ -4,8 +4,8 @@ public import Carleman.Continuous.FormSelfAdjoint
 public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-! The actual inverse of the original coercive form operator and its energy identities. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2000000
+public noncomputable section
+
 open Set Filter
 open scoped Topology
 namespace Carleman.CoerciveForm
@@ -14,7 +14,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   (b : CoerciveForm H V)
 
 /-- The ambient-space inverse obtained by solving the variational problem at shift zero. -/
-def inverseH : H →L[ℝ] H := b.embed.comp (b.resolventEnergy 0 le_rfl)
+@[expose] def inverseH : H →L[ℝ] H := b.embed.comp (b.resolventEnergy 0 le_rfl)
 
 omit [CompleteSpace H] in
 theorem inverseH_eq (f : H) : b.inverseH f=(b.resolvent 0 le_rfl f : H) := rfl
@@ -28,7 +28,8 @@ omit [CompleteSpace H] in
 theorem inverseH_pair (f g : H) :
     inner ℝ (b.inverseH f) g=inner ℝ f (b.inverseH g) := by
   rw [real_inner_comm]
-  change inner ℝ g (b.embed (b.resolventEnergy 0 le_rfl f))=inner ℝ f (b.embed (b.resolventEnergy 0 le_rfl g))
+  change inner ℝ g (b.embed (b.resolventEnergy 0 le_rfl f))=inner ℝ f (b.embed
+      (b.resolventEnergy 0 le_rfl g))
   rw [←b.inverseH_form,←b.inverseH_form,b.symmetric]
 
 omit [CompleteSpace H] in
@@ -80,7 +81,8 @@ theorem inverseEnergy_dense : DenseRange (b.resolventEnergy 0 le_rfl) := by
   have hw : b.coercive.continuousLinearEquivOfBilin w=y :=
     b.coercive.continuousLinearEquivOfBilin.apply_symm_apply y
   have ht (f : H) : inner ℝ f (b.embed w)=0 := by
-    rw [←b.inverseH_form,b.symmetric,←b.coercive.continuousLinearEquivOfBilin_apply,hw,real_inner_comm]
+    rw [←b.inverseH_form,b.symmetric,←b.coercive.continuousLinearEquivOfBilin_apply,hw,
+        real_inner_comm]
     exact ((b.resolventEnergy 0 le_rfl).toLinearMap.range.mem_orthogonal y).mp hy _ ⟨f,rfl⟩
   have he : b.embed w=0 := by
     have hn := ht (b.embed w)
@@ -91,27 +93,28 @@ theorem inverseEnergy_dense : DenseRange (b.resolventEnergy 0 le_rfl) := by
   exact hw.symm
 
 omit [CompleteSpace H] in
-theorem inverseSqrt_injective (B : H →L[ℝ] H) (hBB : B*B=b.inverseH) : Function.Injective B := by
+theorem inverseSqrt_injective (B : H →L[ℝ] H) (hBB : B * B = b.inverseH) :
+    Function.Injective B := by
   intro f g h
   apply b.inverseH_injective
   rw [←hBB]
   exact congrArg B h
 
-theorem inverseSqrt_dense (B : H →L[ℝ] H) (hBB : B*B=b.inverseH) : DenseRange B := by
+theorem inverseSqrt_dense (B : H →L[ℝ] H) (hBB : B * B = b.inverseH) : DenseRange B := by
   apply b.inverseH_dense.mono
   rintro _ ⟨f,rfl⟩
   refine ⟨B f,?_⟩
   exact congrArg (fun T : H →L[ℝ] H => T f) hBB
 
 omit [CompleteSpace H] in
-theorem inverseSqrt_energy_pair (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH)
+theorem inverseSqrt_energy_pair (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
     (f g : H) :
     b.form (b.resolventEnergy 0 le_rfl f) (b.resolventEnergy 0 le_rfl g)=inner ℝ (B f) (B g) := by
   rw [b.inverseH_form,hB.inner_left_eq_inner_right]
   exact congrArg (fun z => inner ℝ f z) (congrArg (fun T : H →L[ℝ] H => T g) hBB.symm)
 
 omit [CompleteSpace H] in
-theorem inverseSqrt_energy_bound (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) :
+theorem inverseSqrt_energy_bound (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH) :
     ∃ C > (0:ℝ), ∀ f : H, ‖b.resolventEnergy 0 le_rfl f‖ ≤ C*‖B f‖ := by
   obtain ⟨c,hc,hcoer⟩ := b.coercive
   have hs : 0 < Real.sqrt c := Real.sqrt_pos.mpr hc

@@ -6,7 +6,8 @@ public import Carleman.Spatial.SimplicialProductResidual
 
 /-! Identify the actual weak gradient of a full conforming state with its
 continuous nodal representative, without assuming a nodal ansatz for the state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
@@ -14,12 +15,13 @@ variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
 
 theorem nodal_representation_weak_gradient (hS : IsOpen S) (hc : Convex ℝ S)
     (hM : M.FaceMatching) (u : WeakSobolevJet d 1 (volume.restrict S) S)
-    (f : SpatialCoordinates d → ℝ) (hf : WeakSobolevJet.value u=M.nodalLp hS.measurableSet hM f) :
+    (f : SpatialCoordinates d → ℝ) (hf : WeakSobolevJet.value u = M.nodalLp hS.measurableSet hM f) :
     WeakSobolevJet.field 1 u =ᵐ[volume.restrict S]
       (fun x => derivativeOneFiber (fderiv ℝ (M.nodalFunction f) x)) := by
   apply M.ae_of_cells hS hc
   intro i
-  have hp : ∀ᵐ x ∂volume.restrict S, x ∈ M.cell i → WeakSobolevJet.value u x=M.localNodal f i x := by
+  have hp : ∀ᵐ x ∂volume.restrict S, x ∈ M.cell i →
+    WeakSobolevJet.value u x=M.localNodal f i x := by
     rw [hf]
     filter_upwards [M.nodalLp_ae hS.measurableSet hM f] with x hx
     intro hi
@@ -36,12 +38,13 @@ theorem conforming_dirichlet_nodal_with_gradient (hS : IsOpen S) (hc : Convex �
       WeakSobolevJet.value u=M.nodalLp hS.measurableSet hM f ∧
       WeakSobolevJet.field 1 u =ᵐ[volume.restrict S]
         (fun x => derivativeOneFiber (fderiv ℝ (M.nodalFunction f) x)) := by
-  obtain ⟨f,hf,he⟩ := M.conforming_dirichlet_nodal_representation hS hc hM (WeakSobolevJet.value u) hu
+  obtain ⟨f,hf,he⟩ :=
+    M.conforming_dirichlet_nodal_representation hS hc hM (WeakSobolevJet.value u) hu
   exact ⟨f,hf,he,M.nodal_representation_weak_gradient hS hc hM u f he⟩
 
 theorem weighted_nodal_mem_dirichletConformingSpace (hS : IsOpen S) (hc : Convex ℝ S)
     (hM : M.FaceMatching) (hB : M.BoundaryFitted) (w f : SpatialCoordinates d → ℝ)
-    (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k)=0) :
+    (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k) = 0) :
     M.nodalLp hS.measurableSet hM (fun x => w x*f x) ∈ M.conformingSpace (dirichletSubspace S) := by
   apply M.nodalLp_mem_dirichletConformingSpace hS hc hM hB
   intro i k hk

@@ -5,7 +5,8 @@ public import Carleman.Spatial.AllowedCartesianDiagonalTest
 
 /-! The original test-time estimate, with one constant fixed before all
 grids, periods, allowed time weights, bounded powers, signs, times and states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -46,7 +47,8 @@ theorem allowed_weight_cartesian_test_time
     exact hr.trans (by dsimp only [R]; linarith [le_max_right (0:ℝ) R₀])
   have htime := cartesianAllowedTestDerivative_pairing_bound o δ hδ N ρ.value R hnode H τ η hη ht f
   have hmass := (hbound o δ hδ N hTS h hh hstep w τ t η hη hsmall f).1
-  change cartesianWeightedNodeEnergy o δ N σ.value f ≤ C₀*(σ.seminorm (cartesianKuhnReconstructionLp o δ hδ N f))^2 at hmass
+  change cartesianWeightedNodeEnergy o δ N σ.value f ≤
+    C₀*(σ.seminorm (cartesianKuhnReconstructionLp o δ hδ N f))^2 at hmass
   change |cartesianPhysicalInner δ N f (cartesianAllowedTestDerivative o δ N ρ.value H τ η t f)| ≤
     (2*β*(|τ|+R)*(w.q t)^2)*cartesianWeightedNodeEnergy o δ N σ.value f at htime
   change _ ≤ (A*C₀)*(w.q t)^2*(σ.seminorm (cartesianKuhnReconstructionLp o δ hδ N f))^2
@@ -54,7 +56,8 @@ theorem allowed_weight_cartesian_test_time
     _ ≤ (2*β*(|τ|+R)*(w.q t)^2)*cartesianWeightedNodeEnergy o δ N σ.value f := htime
     _ ≤ (A*(w.q t)^2)*cartesianWeightedNodeEnergy o δ N σ.value f := by
       apply mul_le_mul_of_nonneg_right _ (cartesianWeightedNodeEnergy_nonneg o δ hδ N σ.value f)
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (add_le_add hτ le_rfl) (by positivity)) (sq_nonneg _)
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (add_le_add hτ le_rfl)
+          (by positivity)) (sq_nonneg _)
     _ ≤ (A*(w.q t)^2)*(C₀*(σ.seminorm (cartesianKuhnReconstructionLp o δ hδ N f))^2) :=
       mul_le_mul_of_nonneg_left hmass (mul_nonneg hA.le (sq_nonneg _))
     _ = _ := by ring

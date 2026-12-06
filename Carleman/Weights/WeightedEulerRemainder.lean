@@ -5,12 +5,14 @@ public import Carleman.Weights.SpacetimeCommutator
 
 /-! Weighted Euler graph estimate with its actual spatial commutator remainder.
 The time commutator is absorbed for all domain states and both orientations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] {ν : Measure Ω} (ρ : SpatialProfile ν)
 
+@[expose]
 def weightedNodes (g : TimeGrid) (w : TimeWeight) (τ : ℝ) (D : Submodule ℝ (Lp E 2 ν))
     (hw : ∀ i, ∀ u : D, (ρ.multiplier w τ (g.nodeTime i)).map (u : Lp E 2 ν) ∈ D)
     (u : g.Sequence D) : g.Sequence D :=

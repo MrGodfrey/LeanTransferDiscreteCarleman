@@ -4,20 +4,24 @@ public import Carleman.Spatial.CartesianPhysicalControlIsometry
 public import Carleman.Spatial.PhysicalFiniteWeights
 
 /-! Exact counting-L² images of the original Cartesian state and control weights. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 attribute [local instance] Classical.propDecidable
 
+@[expose]
 def cartesianCountLpEquiv (δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) :
-    CartesianPhysicalState δ hδ N ≃ₗᵢ[ℝ] Lp ℝ 2 (Measure.count : Measure (CartesianInteriorIndex N)) :=
+    CartesianPhysicalState δ hδ N ≃ₗᵢ[ℝ] Lp ℝ 2 (Measure.count : Measure (CartesianInteriorIndex N))
+      :=
   PhysicalFiniteSpace.countLpEquiv
 
+@[expose]
 def cartesianCountObservation (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) :
-    CartesianPhysicalState δ hδ N →ₗ[ℝ] Lp ℝ 2 (Measure.count : Measure (CartesianInteriorIndex N)) :=
+    CartesianPhysicalState δ hδ N →ₗ[ℝ] Lp ℝ 2 (Measure.count : Measure (CartesianInteriorIndex N))
+      :=
   (cartesianCountLpEquiv δ hδ N).toLinearMap.comp
     ((cartesianPhysicalControlExtension o δ hδ N ω).toLinearMap.comp
       (cartesianPhysicalControlExtension o δ hδ N ω).adjoint.toLinearMap)
@@ -30,6 +34,7 @@ theorem cartesianCountObservation_norm (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < 
     ((cartesianPhysicalControlExtension o δ hδ N ω).adjoint f))‖ = _
   rw [LinearIsometryEquiv.norm_map,cartesianPhysicalControlExtension_norm]
 
+@[expose]
 def cartesianCountProfile (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (r : SpatialCoordinates d → ℝ) (R : ℝ) (hR : 0 ≤ R) (hr : ∀ x, |r x| ≤ R) :
     SpatialProfile (Measure.count : Measure (CartesianInteriorIndex N)) :=

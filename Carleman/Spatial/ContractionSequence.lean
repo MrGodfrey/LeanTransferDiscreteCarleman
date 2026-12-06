@@ -5,12 +5,14 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! A concrete inward sequence and actual derivative convergence on locally
 affine pieces; the simplicial interfaces have zero Lebesgue measure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology NNReal
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def inwardRatio (n : ℕ) : ℝ := (1+(n:ℝ))/(2+(n:ℝ))
 
 theorem inwardRatio_pos (n : ℕ) : 0 < inwardRatio n := by
@@ -68,16 +70,19 @@ theorem inward_fderiv_tendsto_of_local_affine (a x : SpatialCoordinates d)
     simp
   have hr : Tendsto (fun n => (inwardRatio n)⁻¹) atTop (𝓝 (1:ℝ)) := by
     simpa using inwardRatio_tendsto.inv₀ (by norm_num)
-  simpa only [one_smul] using (hr.smul (tendsto_const_nhds (x := A))).congr' (he.mono fun _ hn => hn.symm)
+  simpa only [one_smul] using (hr.smul (tendsto_const_nhds (x :=
+    A))).congr' (he.mono fun _ hn => hn.symm)
 
 namespace SimplicialPartition
 variable {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)} (M : SimplicialPartition S ι)
 
-theorem nodal_inward_fderiv_tendsto_ae (hM : M.FaceMatching)
+omit [Fintype ι] in
+theorem nodal_inward_fderiv_tendsto_ae [Finite ι] (hM : M.FaceMatching)
     (f : SpatialCoordinates d → ℝ) (a : SpatialCoordinates d) :
     ∀ᵐ x ∂volume, Tendsto (fun n => fderiv ℝ
       (contractedFunction a (inwardRatio n) (inwardRatio_pos n).ne' (M.nodalFunction f)) x)
       atTop (𝓝 (fderiv ℝ (M.nodalFunction f) x)) := by
+  let := Fintype.ofFinite ι
   have hn (i : ι) : ∀ᵐ x ∂volume, x ∉ frontier (M.cell i) := by
     apply ae_iff.mpr
     simpa only [not_not,Set.ofPred_mem_eq] using simplicialCell_frontier_null (M.simplex i).points

@@ -7,13 +7,15 @@ public import Carleman.Periodic.EulerShift
 /-! Actual Euler solutions embedded into Bochner time spaces. The extended
 difference is explicitly a discrete difference, not a claimed weak derivative
 of the piecewise constant state. Its uniform estimates are proved from T007. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 namespace Orientation
 variable (s : Orientation) (g : TimeGrid)
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
+@[expose]
 def extensionLp (u : g.Sequence H) : Lp H 2 g.timeMeasure :=
   (s.memLp_extension g u).toLp (s.extension g u)
 
@@ -59,7 +61,7 @@ theorem eulerExtension_graph (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f 
 same uniform estimate. This is a constructed approximant estimate, not B1. -/
 theorem eulerExtension_graph_bound {m : ℕ} (hm : 0 < m) {β L : ℝ}
     (hL : eulerShiftThreshold m β ≤ L) (w : TimeWeight)
-    (hw : TimeWeightRegularity w g β) (hmesh : g.dt*w.max^2 ≤ cellThreshold β 0 0)
+    (hw : TimeWeightRegularity w g β) (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β 0 0)
     (f : g.Sequence H) :
     let μ := fun i => (L*w.nodes g i)^(2*m)
     let hμ : ∀ i, 0 ≤ μ i := fun _ => (even_two_mul m).pow_nonneg _

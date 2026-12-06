@@ -3,17 +3,16 @@ module
 public import Carleman.Control.ScalarTimeEndpoints
 public import Carleman.Control.DirichletTimeContinuity
 
-/-! The unrestricted original weak control identity fixes the continuous initial and terminal states. -/
+/-! The unrestricted original weak control identity fixes the continuous initial and terminal
+   states. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.continuous_pairing_weak
     {T : ℝ} (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
     {b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S))}
@@ -21,7 +20,7 @@ theorem FiniteDirichletControlIdentity.continuous_pairing_weak
     {Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T))}
     {U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))}
     (hid : FiniteDirichletControlIdentity T S b y0 Y U)
-    (g : TimeGrid) (hT : g.period=T)
+    (g : TimeGrid) (hT : g.period = T)
     (q : ℝ → Lp ℝ 2 (volume.restrict S))
     (hq : q =ᵐ[volume.restrict (Ioc 0 T)] (fun t => dirichletStateValue S (Y t)))
     (w : DirichletEnergyState S) :
@@ -49,7 +48,6 @@ theorem FiniteDirichletControlIdentity.continuous_pairing_weak
   have hh := hwm.congr_value he
   simpa only [real_inner_comm] using hh
 
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.continuous_pairing_test
     {T : ℝ} (hTpos : 0 < T) (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
     {b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S))}
@@ -87,7 +85,6 @@ theorem FiniteDirichletControlIdentity.continuous_pairing_test
     rw [ht]
   rwa [he₁,he₂] at ht
 
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.continuous_H_endpoints
     {T : ℝ} (hTpos : 0 < T) (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
     {b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S))}
@@ -108,14 +105,17 @@ theorem FiniteDirichletControlIdentity.continuous_H_endpoints
       inner ℝ (q 0) (dirichletStateValue S w)=inner ℝ y0 (dirichletStateValue S w) ∧
         inner ℝ (q T) (dirichletStateValue S w)=0 := by
     have hw := hid.continuous_pairing_weak hS g hT q hq w
-    have hfc : ContinuousOn (fun t => inner ℝ (q t) (dirichletStateValue S w)) (Icc 0 g.period) := by
+    have hfc : ContinuousOn (fun t => inner ℝ (q t) (dirichletStateValue S w)) (Icc 0 g.period)
+      := by
       rw [hT]
       exact hc.inner (𝕜 := ℝ) continuousOn_const
     have hfd : MemLp (fun t => inner ℝ (D t) w) 2 g.timeMeasure := by
       rw [hμ]
-      simpa only [innerSL_apply_apply,real_inner_comm] using (Lp.memLp D).continuousLinearMap_comp (innerSL ℝ w)
+      simpa only [innerSL_apply_apply,real_inner_comm] using (Lp.memLp D).continuousLinearMap_comp
+          (innerSL ℝ w)
     have hz := hid.continuous_pairing_test hTpos hS q hq (fun _ => 1) (fun _ => 0)
-      continuousOn_const continuousOn_const (fun t _ => (hasDerivAt_const t (1:ℝ)).hasDerivWithinAt) w
+      continuousOn_const continuousOn_const (fun t _ => (hasDerivAt_const t
+          (1:ℝ)).hasDerivWithinAt) w
     have hl := hid.continuous_pairing_test hTpos hS q hq id (fun _ => 1)
       continuousOn_id continuousOn_const (fun t _ => (hasDerivAt_id t).hasDerivWithinAt) w
     simp only [zero_mul,integral_zero,neg_zero,one_mul] at hz
@@ -124,7 +124,8 @@ theorem FiniteDirichletControlIdentity.continuous_H_endpoints
       (by rw [hμ]; exact hz.symm) (by rw [hμ]; linarith [hl])
     simpa only [hT] using he
   have hdense : DenseRange (dirichletStateValue S) :=
-    conformingEmbed_dense (dirichletSubspace S) (dirichletSubspace_sobolev S) (dirichletSubspace_dense S hS)
+    conformingEmbed_dense (dirichletSubspace S) (dirichletSubspace_sobolev S)
+      (dirichletSubspace_dense S hS)
   constructor
   · apply ext_inner_right ℝ
     intro z
@@ -133,7 +134,8 @@ theorem FiniteDirichletControlIdentity.continuous_H_endpoints
   · apply ext_inner_right ℝ
     intro z
     rw [inner_zero_left]
-    exact hdense.induction_on z (isClosed_eq (continuous_const.inner (𝕜 := ℝ) continuous_id) continuous_const)
+    exact hdense.induction_on z (isClosed_eq (continuous_const.inner (𝕜 :=
+      ℝ) continuous_id) continuous_const)
       (fun w => (hpair w).2)
 
 theorem FiniteDirichletControlIdentity.continuous_H_trace

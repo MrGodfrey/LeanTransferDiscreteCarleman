@@ -4,9 +4,10 @@ public import Carleman.Control.ReconstructedControlCompactness
 public import Carleman.Control.ConformingRegionControl
 public import Carleman.Spatial.CartesianCellReconstruction
 
-/-! Exact Bochner control norms and time-integrated physical pairings for both actual realizations. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Exact Bochner control norms and time-integrated physical pairings for both actual realizations.
+   -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -23,7 +24,8 @@ theorem conformingTimeControl_norm (u : Fin g.steps → Lp ℝ 2 (ν.restrict ω
 
 theorem conformingTimeControl_on_cell (u : Fin g.steps → Lp ℝ 2 (ν.restrict ω)) (i : Fin g.steps) :
     ∀ᵐ t ∂volume.restrict (g.physicalTimeCell i),
-      timeCellReconstruction g (fun j => (restrictRegionCLM ω).adjoint (u j)) t = zeroExtendLp hω (u i) := by
+      timeCellReconstruction g (fun j => (restrictRegionCLM ω).adjoint (u j)) t =
+        zeroExtendLp hω (u i) := by
   simpa only [restrictRegion_adjoint ω hω] using
     timeCellReconstruction_on_cell g (fun j => (restrictRegionCLM ω).adjoint (u j)) i
 

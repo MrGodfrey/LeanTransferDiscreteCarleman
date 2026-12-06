@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Fourier.AddCircle
 
 /-! Density of actual H-valued finite time harmonics in the Bochner L²
 load space. No separability assumption is added to H. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace TimeGrid
@@ -14,7 +15,8 @@ variable (g : TimeGrid)
 
 theorem fourier_coe_trig (n : ℤ) (t : ℝ) :
     fourier n (t : AddCircle g.period) =
-      (Real.cos (g.angularFrequency n * t) : ℂ) + Real.sin (g.angularFrequency n * t) * Complex.I := by
+      (Real.cos (g.angularFrequency n * t) : ℂ) +
+        Real.sin (g.angularFrequency n * t) * Complex.I := by
   rw [fourier_coe_apply]
   have he : 2 * (Real.pi : ℂ) * Complex.I * n * t / g.period =
       ((g.angularFrequency n * t : ℝ) : ℂ) * Complex.I := by
@@ -75,6 +77,7 @@ theorem scalar_eq_zero_of_harmonics {f : ℝ → ℝ} (hf : MemLp f 2 g.timeMeas
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
+@[expose]
 def harmonicSpan : Submodule ℝ (Lp H 2 g.timeMeasure) :=
   Submodule.span ℝ {v | ∃ (n : ℤ) (f k : H), v = g.harmonicLp n f k}
 

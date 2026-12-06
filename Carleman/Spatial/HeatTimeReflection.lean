@@ -4,19 +4,22 @@ public import Carleman.Spatial.BoxObservationIntegral
 public import Carleman.Spatial.SpacetimeHeatIdentity
 
 /-! Actual time reflection, its measure preservation, and its first two time derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def heatTimeReflection (T : ℝ) (tx : ℝ × SpatialCoordinates d) : ℝ × SpatialCoordinates d :=
   (T-tx.1,tx.2)
 
 theorem heatTimeReflection_contDiff (T : ℝ) : ContDiff ℝ ∞ (heatTimeReflection (d := d) T) :=
   (contDiff_const.sub contDiff_fst).prodMk contDiff_snd
 
-theorem heatTimeReflection_involutive (T : ℝ) : Function.Involutive (heatTimeReflection (d := d) T) := by
+theorem heatTimeReflection_involutive (T : ℝ) : Function.Involutive (heatTimeReflection (d :=
+    d) T) := by
   intro tx
   simp [heatTimeReflection]
 
@@ -24,7 +27,8 @@ theorem time_reflection_mem_interval {T t : ℝ} (ht : t ∈ Icc 0 T) : T-t ∈ 
   constructor <;> linarith [ht.1,ht.2]
 
 theorem heatTimeReflection_periodic {u : (ℝ × SpatialCoordinates d) → ℝ} {T : ℝ}
-    (hu : Function.Periodic u (T,0)) : Function.Periodic (fun tx => u (heatTimeReflection T tx)) (T,0) := by
+    (hu : Function.Periodic u (T, 0)) : Function.Periodic (fun tx => u (heatTimeReflection T tx))
+      (T,0) := by
   intro tx
   have he : heatTimeReflection T (tx+(T,0))=heatTimeReflection T tx-(T,0) := by
     ext <;> simp [heatTimeReflection]
@@ -32,7 +36,8 @@ theorem heatTimeReflection_periodic {u : (ℝ × SpatialCoordinates d) → ℝ} 
   rw [he,hu.sub_eq]
 
 theorem time_reflection_measurePreserving (T : ℝ) :
-    MeasurePreserving (fun t : ℝ => T-t) (volume.restrict (Icc 0 T)) (volume.restrict (Icc 0 T)) := by
+    MeasurePreserving (fun t : ℝ => T-t) (volume.restrict (Icc 0 T)) (volume.restrict (Icc 0 T))
+      := by
   have he : (fun t : ℝ => T-t) ⁻¹' Icc 0 T=Icc 0 T := by
     ext t
     simp only [mem_preimage,mem_Icc]

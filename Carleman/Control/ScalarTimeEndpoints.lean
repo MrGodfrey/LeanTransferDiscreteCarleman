@@ -4,9 +4,8 @@ public import Carleman.Continuous.WeakTimeEnergy
 
 /-! Actual scalar weak FTC and affine Green identity recover both endpoint traces. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -32,8 +31,8 @@ theorem HasWeakTimeDerivative.scalar_affine_green {g : TimeGrid} {f df : ℝ →
 theorem HasWeakTimeDerivative.scalar_endpoints {g : TimeGrid} {f df : ℝ → ℝ}
     (hw : HasWeakTimeDerivative g f df) (hc : ContinuousOn f (Icc 0 g.period))
     (hd : MemLp df 2 g.timeMeasure) (a : ℝ)
-    (hzero : a+(∫ t, df t ∂g.timeMeasure)=0)
-    (hlin : (∫ t, f t ∂g.timeMeasure)+(∫ t, t*df t ∂g.timeMeasure)=0) :
+    (hzero : a + (∫ t, df t ∂g.timeMeasure) = 0)
+    (hlin : (∫ t, f t ∂g.timeMeasure) + (∫ t, t * df t ∂g.timeMeasure) = 0) :
     f 0=a ∧ f g.period=0 := by
   have hgreen := hw.scalar_affine_green hc hd 0
   have hi : Integrable f g.timeMeasure := (g.memLp_of_continuousOn hc).integrable (by norm_num)

@@ -4,14 +4,15 @@ public import Carleman.Spatial.CartesianFiniteDifference
 
 /-! Identifying a genuine zero-boundary rectangular nodal function with the
 existing physical lattice data, including both boundary faces. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesianLatticeData_of_box_values (o δ : Fin d → ℝ) (hδ : ∀ r, 0 < δ r)
     (N : Fin d → ℕ) (V : (Fin d → ℕ) → ℝ)
-    (hV : ∀ z r, z r=0 ∨ z r=N r → V z=0)
+    (hV : ∀ z r, z r = 0 ∨ z r = N r → V z = 0)
     (z : Fin d → ℕ) (hz : ∀ r, z r ≤ N r) :
     cartesianLatticeData o δ N (fun a => V (fun r => (a r).val+1)) (fun r => (z r:ℤ))=V z := by
   classical
@@ -37,7 +38,7 @@ theorem cartesianLatticeData_of_box_values (o δ : Fin d → ℝ) (hδ : ∀ r, 
     omega
 
 theorem cartesian_sum_box_values (N : Fin d → ℕ) (V : (Fin d → ℕ) → ℝ)
-    (hV : ∀ z r, z r=0 → V z=0) :
+    (hV : ∀ z r, z r = 0 → V z = 0) :
     (∑ z : ∀ j, Fin (N j), V (fun j => (z j).val)) =
       ∑ a : CartesianInteriorIndex N, V (fun r => (a r).val+1) := by
   have he := cartesian_sum_zero_faces_to_interior N

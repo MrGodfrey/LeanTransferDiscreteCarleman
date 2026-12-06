@@ -7,7 +7,8 @@ public import Mathlib.Topology.MetricSpace.Thickening
 
 /-! A genuine compactly supported smooth cutoff inside an arbitrary open
 Euclidean domain, equal to one on a prescribed compact subset. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Metric
 open scoped ContDiff
 namespace Carleman

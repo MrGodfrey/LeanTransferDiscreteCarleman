@@ -5,8 +5,8 @@ public import Carleman.Spatial.DirichletWeakSolve
 
 /-! The actual Dirichlet operator on a positive coordinate box has precisely
 H2 intersect H1_0 as domain, with a full H2 estimate by its original L2 load. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -17,7 +17,8 @@ theorem box_dirichlet_domain_le_h2 (hd : 0 < d) (a b : Fin d → ℝ) (hpos : �
       (openCoordinateBox_isBounded a b)).model.domain ≤
       sobolevSubspace d 2 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b) := by
   intro z hz
-  let A := boundedDirichletOriginalForm (openCoordinateBox_isOpen a b) hd (openCoordinateBox_isBounded a b)
+  let A := boundedDirichletOriginalForm (openCoordinateBox_isOpen a b) hd
+      (openCoordinateBox_isBounded a b)
   let f := A.model.operator ⟨z,hz⟩
   obtain ⟨u,huz,hu,huf⟩ := (dirichlet_operator_graph_iff (openCoordinateBox_isOpen a b) hd
     (openCoordinateBox_isBounded a b) z f).mp ⟨⟨z,hz⟩,rfl,rfl⟩
@@ -33,7 +34,8 @@ theorem box_dirichlet_domain_eq_h2 (hd : 0 < d) (a b : Fin d → ℝ) (hpos : �
       sobolevSubspace d 2 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b) ⊓
         dirichletSubspace (openCoordinateBox a b) :=
   le_antisymm (le_inf (box_dirichlet_domain_le_h2 hd a b hpos)
-    (boundedDirichletOriginalForm (openCoordinateBox_isOpen a b) hd (openCoordinateBox_isBounded a b)).domain_le)
+    (boundedDirichletOriginalForm (openCoordinateBox_isOpen a b) hd
+        (openCoordinateBox_isBounded a b)).domain_le)
     (h2_dirichlet_le_domain (openCoordinateBox_isOpen a b) hd (openCoordinateBox_isBounded a b))
 
 theorem exists_box_dirichlet_H2_estimate (hd : 0 < d) (a b : Fin d → ℝ) (hpos : ∀ i, a i < b i) :
@@ -53,7 +55,8 @@ theorem exists_box_dirichlet_H2_estimate (hd : 0 < d) (a b : Fin d → ℝ) (hpo
   refine ⟨(2*R)^2+2*R+Real.sqrt C*B,by positivity,?_⟩
   intro u hu f hf
   obtain ⟨v,hv,hvf,hvn⟩ := hbound u hu f hf
-  have hG := dirichlet_weak_solution_gradient_bound (openCoordinateBox_isOpen a b) i hR0.le hr u hu f hf
+  have hG := dirichlet_weak_solution_gradient_bound (openCoordinateBox_isOpen a b) i hR0.le hr u hu
+      f hf
   have hV := (dirichlet_poincare (openCoordinateBox_isOpen a b) i hR0.le hr u hu).trans
     (mul_le_mul_of_nonneg_left hG (by positivity : 0 ≤ 2*R))
   have hN : ‖f‖+‖WeakSobolevJet.field 1 u‖+‖WeakSobolevJet.value u‖ ≤ B*‖f‖ := by

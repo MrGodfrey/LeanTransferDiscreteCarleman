@@ -3,8 +3,8 @@ module
 public import Carleman.Spatial.CartesianPhysicalNorms
 
 /-! Exact preservation of the physical control norm under the actual nodal zero extension. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -29,7 +29,8 @@ theorem cartesianPhysicalControlExtension_weight (o δ : Fin d → ℝ) (hδ : �
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) (σ : SpatialCoordinates d → ℝ)
     (v : CartesianPhysicalControl o δ hδ N ω) :
     cartesianPhysicalStateWeight o δ hδ N σ (cartesianPhysicalControlExtension o δ hδ N ω v) =
-      cartesianPhysicalControlExtension o δ hδ N ω (cartesianPhysicalControlWeight o δ hδ N ω σ v) := by
+      cartesianPhysicalControlExtension o δ hδ N ω (cartesianPhysicalControlWeight o δ hδ N ω σ v)
+        := by
   apply PhysicalFiniteSpace.valuesEquiv.injective
   funext a
   change σ (cartesianInteriorPoint o δ N a) *

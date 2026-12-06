@@ -6,9 +6,8 @@ public import Carleman.Continuous.WeakIntervalRepresentative
 
 /-! Genuine continuous regularizations of a state with a weak mass derivative. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -23,7 +22,7 @@ theorem HasWeakTimeDerivative.linear_map {g : TimeGrid} {u du : ℝ → V}
 
 theorem mass_regularized_time_paths (M : V →L[ℝ] V)
     (hM : ∀ v, 0 ≤ inner ℝ (M v) v) (hdense : DenseRange M)
-    {g : TimeGrid} {μ : Measure ℝ} (hμ : g.timeMeasure=μ)
+    {g : TimeGrid} {μ : Measure ℝ} (hμ : g.timeMeasure = μ)
     (Y D : Lp V 2 μ)
     (hw : HasWeakTimeDerivative g (M.compLpL 2 μ Y) D)
     (ε : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hlim : Tendsto ε atTop (𝓝 0)) :
@@ -58,11 +57,13 @@ theorem mass_regularized_time_paths (M : V →L[ℝ] V)
     Eventually.of_forall fun _ => rfl
   have huclass n : (g.memLp_of_continuousOn (hu n)).toLp (u n)=(Q n).compLpL 2 g.timeMeasure Y := by
     apply Lp.ext
-    exact (g.memLp_of_continuousOn (hu n)).coeFn_toLp.trans ((huae n).trans ((Q n).coeFn_compLpL Y).symm)
+    exact (g.memLp_of_continuousOn (hu n)).coeFn_toLp.trans ((huae n).trans
+        ((Q n).coeFn_compLpL Y).symm)
   have hdclass n : ((hd n).continuousLinearMap_comp M).toLp (fun t => M (du n t))=
       (Q n).compLpL 2 g.timeMeasure D := by
     apply Lp.ext
-    exact ((hd n).continuousLinearMap_comp M).coeFn_toLp.trans ((hdae n).trans ((Q n).coeFn_compLpL D).symm)
+    exact ((hd n).continuousLinearMap_comp M).coeFn_toLp.trans ((hdae n).trans
+        ((Q n).coeFn_compLpL D).symm)
   have hstrong (Z : Lp V 2 g.timeMeasure) :
       Tendsto (fun n => (Q n).compLpL 2 g.timeMeasure Z) atTop (𝓝 Z) :=
     compLpL_strong_of_contractions g.timeMeasure Q

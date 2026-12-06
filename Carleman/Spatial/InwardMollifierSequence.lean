@@ -6,7 +6,8 @@ public import Carleman.Spatial.InwardSmoothDerivatives
 
 /-! A single geometric choice of shrinking kernels remains inside the original
 open convex domain at every inward image of its entire closure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman

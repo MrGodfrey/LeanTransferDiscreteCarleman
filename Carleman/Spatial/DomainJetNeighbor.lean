@@ -5,7 +5,8 @@ public import Carleman.Spatial.FullSpaceJetInterpolation
 
 /-! A uniform neighbor-order estimate for all actual symmetric weak jets on
 a bounded Lipschitz domain. Component maxima are only a finite proof device. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators NNReal
 namespace Carleman
@@ -49,7 +50,8 @@ theorem boundedLipschitz_jet_neighbor {F : Type*} [NormedAddCommGroup F] [Normed
     (fun i => WeakSobolevJet.field_weak_derivative u ⟨j,by omega⟩ α i)
     (fun i l => WeakSobolevJet.field_weak_derivative u ⟨j+1,by omega⟩ (Sym.cons i α) l)
     (WeakSobolevJet.componentMaximum u (j+2) : ℝ) (NNReal.coe_nonneg _)
-    (fun i l => WeakSobolevJet.component_le_maximum u (j+2) (by omega) (Sym.cons l (Sym.cons i α))) i
+    (fun i l => WeakSobolevJet.component_le_maximum u (j+2) (by omega)
+      (Sym.cons l (Sym.cons i α))) i
   have ha := WeakSobolevJet.component_le_maximum u j (by omega) α
   apply (hm.trans he).trans
   exact mul_le_mul_of_nonneg_left

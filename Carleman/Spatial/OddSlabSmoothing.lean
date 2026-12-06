@@ -4,7 +4,8 @@ public import Carleman.Spatial.FiniteOddBoxExtension
 public import Carleman.Spatial.EvenLocalMollification
 
 /-! The actual mollifications of the full Poisson extension vanish on every box face. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology Convolution ContDiff
 namespace Carleman
@@ -13,7 +14,7 @@ variable {d : ℕ}
 theorem IsOddInSlab.even_mollification_zero
     {u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     {r : Fin d} {c δ : ℝ} (h : IsOddInSlab u r c δ) (n : ℕ)
-    (hn : (shrinkingBump d n).rOut ≤ δ) {x : SpatialCoordinates d} (hx : x r=c) :
+    (hn : (shrinkingBump d n).rOut ≤ δ) {x : SpatialCoordinates d} (hx : x r = c) :
     (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] (evenSpatialMollifier d n).value) x=0 := by
   rw [real_convolution_comm]
   apply evenSpatialMollifier_convolution_zero n r c hx
@@ -42,7 +43,7 @@ theorem frontier_box_has_coordinate_face (a b : Fin d → ℝ) (hpos : ∀ i, a 
 
 theorem even_mollification_eventually_zero_boundary (a b : Fin d → ℝ)
     (hpos : ∀ i, a i < b i) (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
-    (ho : ∀ r, IsOddInSlab u r (a r) (b r-a r) ∧ IsOddInSlab u r (b r) (b r-a r)) :
+    (ho : ∀ r, IsOddInSlab u r (a r) (b r - a r) ∧ IsOddInSlab u r (b r) (b r - a r)) :
     ∀ᶠ n in atTop, ∀ x ∈ frontier (openCoordinateBox a b),
       (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] (evenSpatialMollifier d n).value) x=0 := by
   have hs : ∀ᶠ n in atTop, ∀ r, (shrinkingBump d n).rOut < b r-a r :=

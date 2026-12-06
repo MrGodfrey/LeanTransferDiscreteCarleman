@@ -2,7 +2,8 @@ module
 public import Carleman.Spatial.UniformInnerHeat
 public import Carleman.Spatial.BoxIntervalC2HeatEstimate
 /-! Actual inner-domain estimates with constants chosen on the fixed outer domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology
 namespace Carleman
@@ -16,7 +17,8 @@ theorem halfspaceSmoothInner_uniform_C2_heat_both_signs {ι : Type*} [Fintype ι
     ∃ (c : SpatialCoordinates d) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
       (∀ x, -2 < interiorCarlemanProfile c l x ∧ interiorCarlemanProfile c l x ≤ -1) ∧
-      ∀ kidx : ℕ, c ∈ halfspaceSmoothInner ℓ b kidx → ∀ T : ℝ, 0 < T → ∀ q : ℝ → ℝ, ContDiff ℝ 2 q → Function.Periodic q T →
+      ∀ kidx : ℕ, c ∈ halfspaceSmoothInner ℓ b kidx → ∀ T : ℝ, 0 < T → ∀ q : ℝ → ℝ, ContDiff ℝ 2 q →
+        Function.Periodic q T →
       (∀ t ∈ Icc 0 T, qc ≤ q t) →
       (∀ t ∈ Icc 0 T, |deriv q t| ≤ β*(q t)^2) →
       (∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β^2*(q t)^3) →
@@ -24,10 +26,12 @@ theorem halfspaceSmoothInner_uniform_C2_heat_both_signs {ι : Type*} [Fintype ι
       ∀ u : (ℝ × SpatialCoordinates d) → ℝ, ContDiff ℝ ∞ u → Function.Periodic u (T,0) →
       (∀ t : ℝ, ∀ x ∈ frontier (halfspaceSmoothInner ℓ b kidx), u (t,x)=0) →
       let L := interiorGaussianHeatPhase c l q
-      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2)+
+      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (q tx.1)^3*(Real.exp
+          (L tx))^2*(u tx)^2)+
       domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx =>
         q tx.1*(Real.exp (L tx))^2*‖gradient (fun y => u (tx.1,y)) tx.2‖^2) ≤
-      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (Real.exp (L tx)*spaceTimeOrientedHeat ε u tx)^2)+
+      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (Real.exp
+          (L tx)*spaceTimeOrientedHeat ε u tx)^2)+
         domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator
           (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2))) := by
   obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hsmooth⟩ :=
@@ -48,7 +52,8 @@ theorem halfspaceSmoothInner_uniform_C2_heat_both_signs {ι : Type*} [Fintype ι
   have hprofile : Continuous (fun p : ℝ × (ℝ × SpatialCoordinates d) =>
       Real.exp (p.1*interiorCarlemanProfile c l p.2.2)) :=
     Real.continuous_exp.comp
-      (continuous_fst.mul ((interiorCarlemanProfile_contDiff c l).continuous.comp continuous_snd.snd))
+      (continuous_fst.mul ((interiorCarlemanProfile_contDiff c l).continuous.comp
+          continuous_snd.snd))
   have hgrad : Continuous (fun tx : ℝ × SpatialCoordinates d =>
       ‖gradient (fun y => u (tx.1,y)) tx.2‖^2) := by
     have he : (fun tx : ℝ × SpatialCoordinates d => ‖gradient (fun y => u (tx.1,y)) tx.2‖^2)=
@@ -63,7 +68,8 @@ theorem halfspaceSmoothInner_uniform_C2_heat_both_signs {ι : Type*} [Fintype ι
       rw [spaceTime_timeD hu tx.1 tx.2,spaceTime_directionalLap hu tx.1 tx.2]
       rfl
     rw [he]
-    exact (continuous_const.mul (smoothD_contDiff hu _).continuous).sub (directionalLap_contDiff _ hu).continuous
+    exact (continuous_const.mul (smoothD_contDiff hu _).continuous).sub
+        (directionalLap_contDiff _ hu).continuous
   have hF₀ : Continuous (fun p : ℝ × (ℝ × SpatialCoordinates d) =>
       p.1^3*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*(u p.2)^2) :=
     ((continuous_fst.pow 3).mul (hprofile.pow 2)).mul ((hu.continuous.comp continuous_snd).pow 2)
@@ -77,7 +83,8 @@ theorem halfspaceSmoothInner_uniform_C2_heat_both_signs {ι : Type*} [Fintype ι
   have ht₀ := domainTimeIntegral_tendsto_parameter _ hS hdomain T hcont hb ht hF₀
   have ht₁ := domainTimeIntegral_tendsto_parameter _ hS hdomain T hcont hb ht hF₁
   have htR := domainTimeIntegral_tendsto_parameter _ hS hdomain T hcont hb ht hR
-  have htO := domainTimeIntegral_observation_tendsto_parameter _ hS hdomain T hW.measurableSet hcont hb ht hF₀
+  have htO := domainTimeIntegral_observation_tendsto_parameter _ hS hdomain T hW.measurableSet hcont
+      hb ht hF₀
   exact le_of_tendsto_of_tendsto (ht₀.add ht₁) ((htR.add htO).const_mul C)
     (Filter.Eventually.of_forall hseq)
 
@@ -89,7 +96,8 @@ theorem halfspaceSmoothInner_uniform_interval_C2_heat_both_signs {ι : Type*} [F
     ∃ (c : SpatialCoordinates d) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
       (∀ x, -2 < interiorCarlemanProfile c l x ∧ interiorCarlemanProfile c l x ≤ -1) ∧
-      ∀ kidx : ℕ, c ∈ halfspaceSmoothInner ℓ b kidx → ∀ T : ℝ, 0 < T → ∀ q : ℝ → ℝ, ContDiffOn ℝ 2 q (Icc 0 T) →
+      ∀ kidx : ℕ, c ∈ halfspaceSmoothInner ℓ b kidx → ∀ T : ℝ, 0 < T → ∀ q : ℝ →
+        ℝ, ContDiffOn ℝ 2 q (Icc 0 T) →
       q 0=q T → derivWithin q (Icc 0 T) 0=derivWithin q (Icc 0 T) T →
       derivWithin (derivWithin q (Icc 0 T)) (Icc 0 T) 0=
         derivWithin (derivWithin q (Icc 0 T)) (Icc 0 T) T →
@@ -100,10 +108,12 @@ theorem halfspaceSmoothInner_uniform_interval_C2_heat_both_signs {ι : Type*} [F
       ∀ u : (ℝ × SpatialCoordinates d) → ℝ, ContDiff ℝ ∞ u → Function.Periodic u (T,0) →
       (∀ t : ℝ, ∀ x ∈ frontier (halfspaceSmoothInner ℓ b kidx), u (t,x)=0) →
       let L := interiorGaussianHeatPhase c l q
-      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2)+
+      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (q tx.1)^3*(Real.exp
+          (L tx))^2*(u tx)^2)+
       domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx =>
         q tx.1*(Real.exp (L tx))^2*‖gradient (fun y => u (tx.1,y)) tx.2‖^2) ≤
-      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (Real.exp (L tx)*spaceTimeOrientedHeat ε u tx)^2)+
+      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (Real.exp
+          (L tx)*spaceTimeOrientedHeat ε u tx)^2)+
         domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator
           (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2))) := by
   obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hglobal⟩ :=
@@ -122,8 +132,10 @@ theorem halfspaceSmoothInner_uniform_interval_C2_heat_both_signs {ι : Type*} [F
     intro t ht x _
     rw [(hQe t ht).1]
   have hO (F : ℝ × (ℝ × SpatialCoordinates d) → ℝ) :
-      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator (fun tx => F (Q tx.1,tx)))=
-        domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator (fun tx => F (q tx.1,tx))) := by
+      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator (fun tx => F
+          (Q tx.1,tx)))=
+        domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator (fun tx
+            => F (q tx.1,tx))) := by
     apply domainTimeIntegral_congr_on _ (halfspaceSmoothInner_open ℓ b kidx).measurableSet
     intro t ht x _
     by_cases hx : (t,x) ∈ Prod.snd ⁻¹' W
@@ -132,13 +144,15 @@ theorem halfspaceSmoothInner_uniform_interval_C2_heat_both_signs {ι : Type*} [F
   let F₀ := fun p : ℝ × (ℝ × SpatialCoordinates d) =>
     p.1^3*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*(u p.2)^2
   let F₁ := fun p : ℝ × (ℝ × SpatialCoordinates d) =>
-    p.1*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*‖gradient (fun y => u (p.2.1,y)) p.2.2‖^2
+    p.1*(Real.exp (p.1*interiorCarlemanProfile c l p.2.2))^2*‖gradient (fun y => u (p.2.1,
+        y)) p.2.2‖^2
   let R := fun p : ℝ × (ℝ × SpatialCoordinates d) =>
     (Real.exp (p.1*interiorCarlemanProfile c l p.2.2)*spaceTimeOrientedHeat ε u p.2)^2
   change domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => F₀ (Q tx.1,tx))+
     domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => F₁ (Q tx.1,tx)) ≤
     C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => R (Q tx.1,tx))+
-      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator (fun tx => F₀ (Q tx.1,tx)))) at hfinal
+      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator (fun tx => F₀
+          (Q tx.1,tx)))) at hfinal
   rw [hI F₀,hI F₁,hI R,hO F₀] at hfinal
   exact hfinal
 

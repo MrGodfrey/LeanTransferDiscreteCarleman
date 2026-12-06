@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-! Exact box volume and translation invariance of the actual Kuhn cells.
 The sum of permutation-cell volumes is the volume of one grid box. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -26,7 +27,7 @@ theorem openCoordinateBox_volume_real (a b : Fin d → ℝ) (hab : ∀ j, a j �
   rw [hm,Real.volume_pi_Ioo_toReal hab]
 
 theorem cartesianKuhnSimplex_translation_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d+1)) :
+    (z : Fin d → ℤ) (π : Equiv.Perm (Fin d)) (k : Fin (d + 1)) :
     affineChangeEquiv (ContinuousLinearEquiv.refl ℝ (SpatialCoordinates d))
       (WithLp.toLp 2 (fun j => (z j:ℝ)*δ j))
       ((cartesianKuhnSimplex o δ hδ 0 π).points k)=
@@ -54,13 +55,15 @@ theorem cartesianKuhnSimplex_volume_translation (o δ : Fin d → ℝ) (hδ : �
     rw [affineChangeEquiv_apply,affineChange_apply]
     rfl
   rw [hfun] at he
-  have hm := (measurePreserving_add_right (volume : Measure (SpatialCoordinates d)) b).measure_preimage
+  have hm := (measurePreserving_add_right (volume : Measure
+      (SpatialCoordinates d)) b).measure_preimage
     (simplicialCell_measurable (cartesianKuhnSimplex o δ hδ z π).points).nullMeasurableSet
   rw [← he,Set.preimage_image_eq _ (add_left_injective b),he] at hm
   exact congrArg ENNReal.toReal hm.symm
 
 theorem cartesianKuhnSimplex_sum_permutation_volume (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) :
-    (∑ π : Equiv.Perm (Fin d), volume.real (simplicialCell (cartesianKuhnSimplex o δ hδ 0 π).points))=
+    (∑ π : Equiv.Perm (Fin d),
+      volume.real (simplicialCell (cartesianKuhnSimplex o δ hδ 0 π).points))=
       ∏ j, δ j := by
   have h := (cartesianKuhnPartition o δ hδ (fun _ => 1)).integral_eq_sum_cells
     (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _) (fun _ => 1) (integrable_const 1)

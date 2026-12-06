@@ -4,10 +4,12 @@ public import Carleman.Control.HeatInterpolationData
 
 /-! The original numerical data from weighted local interpolation estimates.
 N3/N4 are now conclusions; concrete mesh estimates remain explicit premises. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 
+@[expose]
 def heatInterpolationErrors (CI Cp CE C0 mesh : ℝ)
     (hCI : 0 ≤ CI) (hCp : 0 ≤ Cp) (hCE : 0 ≤ CE) (hC0 : 0 ≤ C0) (hh : 0 ≤ mesh) : ErrorScales where
   aE := (CE+(1+CI)*Cp*CE)*mesh

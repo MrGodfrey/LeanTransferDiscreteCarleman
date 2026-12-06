@@ -7,7 +7,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 /-! Actual compactly supported product tests and their genuine derivative
 in the interval coordinate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialTest
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -20,10 +21,11 @@ theorem tensor_tsupport_subset (φ : SpatialTest S) (ψ : SpatialTest I) :
   exact ⟨subset_tsupport _ (fun h => hp (by simp only [h,zero_mul])),
     subset_tsupport _ (fun h => hp (by simp only [h,mul_zero]))⟩
 
-def tensor (φ : SpatialTest S) (ψ : SpatialTest I) : SpatialTest (S ×ˢ I) where
+@[expose] def tensor (φ : SpatialTest S) (ψ : SpatialTest I) : SpatialTest (S ×ˢ I) where
   value p := φ.value p.1*ψ.value p.2
   smooth := (φ.smooth.comp contDiff_fst).mul (ψ.smooth.comp contDiff_snd)
-  compact := (φ.compact.prod ψ.compact).of_isClosed_subset (isClosed_tsupport _) (tensor_tsupport_subset φ ψ)
+  compact := (φ.compact.prod ψ.compact).of_isClosed_subset (isClosed_tsupport _)
+    (tensor_tsupport_subset φ ψ)
   support := (tensor_tsupport_subset φ ψ).trans (prod_mono φ.support ψ.support)
 
 theorem tensor_interval_derivative (φ : SpatialTest S) (ψ : SpatialTest I) (p : E × ℝ) :

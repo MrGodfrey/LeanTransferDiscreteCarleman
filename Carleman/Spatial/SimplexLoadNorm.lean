@@ -3,13 +3,14 @@ module
 public import Carleman.Spatial.SimplexLoadPolynomial
 
 /-! Exact unweighted L² energy of the true local affine load polynomial. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
 
-theorem integral_simplexLoadPolynomial (c : Fin (d+1) → ℝ) :
+theorem integral_simplexLoadPolynomial (c : Fin (d + 1) → ℝ) :
     (∫ x in simplicialCell T.points, simplexLoadPolynomial T c x)=
       (volume.real (simplicialCell T.points)/(d+1:ℝ))*(∑ k, c k) := by
   have hi (k : Fin (d+1)) : IntegrableOn (simplexBarycentric T k) (simplicialCell T.points) :=
@@ -32,22 +33,25 @@ theorem integral_simplexLoadPolynomial (c : Fin (d+1) → ℝ) :
   field_simp
   ring
 
-theorem integral_simplexLoadPolynomial_sq (c : Fin (d+1) → ℝ) :
+theorem integral_simplexLoadPolynomial_sq (c : Fin (d + 1) → ℝ) :
     (∫ x in simplicialCell T.points, (simplexLoadPolynomial T c x)^2)=
       (volume.real (simplicialCell T.points)/(d+1:ℝ))*
         ((d+2:ℝ)*(∑ k, (c k)^2)-(∑ k, c k)^2) := by
   let L := simplexLoadPolynomial T c
   have hL : IntegrableOn L (simplicialCell T.points) :=
-    (simplexLoadPolynomial_continuous T c).continuousOn.integrableOn_compact (simplicialCell_compact _)
+    (simplexLoadPolynomial_continuous T c).continuousOn.integrableOn_compact
+        (simplicialCell_compact _)
   have hprod (k : Fin (d+1)) : IntegrableOn (fun x => L x*simplexBarycentric T k x)
       (simplicialCell T.points) :=
     ((simplexLoadPolynomial_continuous T c).mul
       (simplexBarycentric T k).continuous_of_finiteDimensional).continuousOn.integrableOn_compact
         (simplicialCell_compact _)
-  have he : (fun x => (L x)^2)=(fun x => ∑ k, c k*((d+2:ℝ)*(L x*simplexBarycentric T k x)-L x)) := by
+  have he : (fun x => (L x)^2)=(fun x => ∑ k,
+    c k*((d+2:ℝ)*(L x*simplexBarycentric T k x)-L x)) := by
     funext x
     calc
-      _ = L x*(∑ k, c k*((d+2:ℝ)*simplexBarycentric T k x-1)) := by rw [← simplexLoadPolynomial]; exact sq _
+      _ = L x*(∑ k, c k*((d+2:ℝ)*simplexBarycentric T k x-1)) := by
+        rw [← simplexLoadPolynomial]; exact sq _
       _ = _ := by
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
@@ -73,7 +77,7 @@ theorem integral_simplexLoadPolynomial_sq (c : Fin (d+1) → ℝ) :
   rw [hs,← Finset.sum_mul]
   ring
 
-theorem integral_simplexLoadPolynomial_sq_le (c : Fin (d+1) → ℝ) :
+theorem integral_simplexLoadPolynomial_sq_le (c : Fin (d + 1) → ℝ) :
     (∫ x in simplicialCell T.points, (simplexLoadPolynomial T c x)^2) ≤
       (d+2:ℝ)*(volume.real (simplicialCell T.points)/(d+1:ℝ))*(∑ k, (c k)^2) := by
   rw [integral_simplexLoadPolynomial_sq]

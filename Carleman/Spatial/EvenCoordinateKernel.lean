@@ -4,7 +4,8 @@ public import Carleman.Spatial.LocalOddConvolution
 public import Carleman.Spatial.ReflectionTest
 
 /-! Explicit coordinate symmetrization of smooth compact kernels, preserving support and mass. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -27,6 +28,7 @@ theorem coordinateSignFlip_commute (r s : Fin d) :
 
 namespace SpatialTest
 
+@[expose]
 def evenCoordinate (κ : SpatialTest (univ : Set (SpatialCoordinates d))) (r : Fin d) :
     SpatialTest (univ : Set (SpatialCoordinates d)) :=
   (κ.addTest (κ.reflectCoordinate r 0)).smulTest (1/2)
@@ -45,7 +47,7 @@ theorem evenCoordinate_invariant (κ : SpatialTest (univ : Set (SpatialCoordinat
   ring
 
 theorem evenCoordinate_preserves_invariant (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
-    (r s : Fin d) (hs : ∀ x, κ.value (coordinateSignFlip s x)=κ.value x)
+    (r s : Fin d) (hs : ∀ x, κ.value (coordinateSignFlip s x) = κ.value x)
     (x : SpatialCoordinates d) :
     (κ.evenCoordinate r).value (coordinateSignFlip s x)=(κ.evenCoordinate r).value x := by
   rw [evenCoordinate_value,evenCoordinate_value,coordinateSignFlip_commute r s,hs,hs]
@@ -58,7 +60,8 @@ theorem evenCoordinate_nonneg (κ : SpatialTest (univ : Set (SpatialCoordinates 
 
 theorem evenCoordinate_integral (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (r : Fin d) : (∫ x, (κ.evenCoordinate r).value x) = ∫ x, κ.value x := by
-  have hi : Integrable κ.value volume := κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
+  have hi : Integrable κ.value volume :=
+    κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
   have hir : Integrable (κ.reflectCoordinate r 0).value volume :=
     (κ.reflectCoordinate r 0).smooth.continuous.integrable_of_hasCompactSupport
     (κ.reflectCoordinate r 0).compact

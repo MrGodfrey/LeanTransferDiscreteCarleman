@@ -6,13 +6,15 @@ public import Carleman.Spatial.SimplexWithinInterpolation
 
 /-! Actual affine coefficients, L² polynomial classes, and the genuine
 coordinate-face trace maps. The boundary values are identified explicitly. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 abbrev AffineCoefficients (d : ℕ) := ℝ × (SpatialCoordinates d →L[ℝ] ℝ)
 
+@[expose]
 def affineCoefficientPolynomial (p : AffineCoefficients d) : SpatialCoordinates d →ᵃ[ℝ] ℝ :=
   affineJetPolynomial p.1 p.2 0
 
@@ -20,16 +22,20 @@ theorem affineCoefficientPolynomial_apply (p : AffineCoefficients d) (x : Spatia
     affineCoefficientPolynomial p x=p.1+p.2 x := by
   rw [affineCoefficientPolynomial,affineJetPolynomial_apply,sub_zero]
 
+@[expose]
 def affineBoxValueMap (a b : Fin d → ℝ) :
     AffineCoefficients d →ₗ[ℝ] Lp ℝ 2 (volume.restrict (openCoordinateBox a b)) where
   toFun p := boundedAffineLp (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p)
   map_add' p q := by
     apply Lp.ext
-    filter_upwards [boundedAffineLp_ae (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial (p+q)),
+    filter_upwards [boundedAffineLp_ae (openCoordinateBox_isBounded a b)
+        (affineCoefficientPolynomial (p+q)),
       boundedAffineLp_ae (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p),
       boundedAffineLp_ae (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial q),
-      Lp.coeFn_add (boundedAffineLp (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p))
-        (boundedAffineLp (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial q))] with x hpq hp hq he
+      Lp.coeFn_add (boundedAffineLp (openCoordinateBox_isBounded a b)
+          (affineCoefficientPolynomial p))
+        (boundedAffineLp (openCoordinateBox_isBounded a b)
+          (affineCoefficientPolynomial q))] with x hpq hp hq he
     rw [hpq,he,Pi.add_apply,hp,hq]
     simp only [affineCoefficientPolynomial_apply]
     change (p.1+q.1)+(p.2 x+q.2 x)=(p.1+p.2 x)+(q.1+q.2 x)
@@ -37,19 +43,22 @@ def affineBoxValueMap (a b : Fin d → ℝ) :
   map_smul' r p := by
     simp only [RingHom.id_apply]
     apply Lp.ext
-    filter_upwards [boundedAffineLp_ae (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial (r • p)),
+    filter_upwards [boundedAffineLp_ae (openCoordinateBox_isBounded a b)
+        (affineCoefficientPolynomial (r • p)),
       boundedAffineLp_ae (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p),
-      Lp.coeFn_smul r (boundedAffineLp (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p))] with x hr hp he
+      Lp.coeFn_smul r (boundedAffineLp (openCoordinateBox_isBounded a b)
+          (affineCoefficientPolynomial p))] with x hr hp he
     rw [hr,he,Pi.smul_apply,hp]
     simp only [affineCoefficientPolynomial_apply]
     change r*p.1+r*p.2 x=r*(p.1+p.2 x)
     ring
 
 theorem affineBoxValueMap_ae (a b : Fin d → ℝ) (p : AffineCoefficients d) :
-    affineBoxValueMap a b p =ᵐ[volume.restrict (openCoordinateBox a b)] affineCoefficientPolynomial p :=
+    affineBoxValueMap a b p =ᵐ[volume.restrict (openCoordinateBox a b)] affineCoefficientPolynomial
+        p :=
   boundedAffineLp_ae (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p)
 
-def affineBoxDerivativeMap (a b : Fin d → ℝ) (i : Fin d) :
+@[expose] def affineBoxDerivativeMap (a b : Fin d → ℝ) (i : Fin d) :
     AffineCoefficients d →ₗ[ℝ] Lp ℝ 2 (volume.restrict (openCoordinateBox a b)) where
   toFun p := scalarConstantLp (volume.restrict (openCoordinateBox a b))
     (p.2 (EuclideanSpace.basisFun (Fin d) ℝ i))
@@ -57,10 +66,14 @@ def affineBoxDerivativeMap (a b : Fin d → ℝ) (i : Fin d) :
     apply Lp.ext
     filter_upwards [scalarConstantLp_ae (volume.restrict (openCoordinateBox a b))
       ((p+q).2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
-      scalarConstantLp_ae (volume.restrict (openCoordinateBox a b)) (p.2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
-      scalarConstantLp_ae (volume.restrict (openCoordinateBox a b)) (q.2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
-      Lp.coeFn_add (scalarConstantLp (volume.restrict (openCoordinateBox a b)) (p.2 (EuclideanSpace.basisFun (Fin d) ℝ i)))
-        (scalarConstantLp (volume.restrict (openCoordinateBox a b)) (q.2 (EuclideanSpace.basisFun (Fin d) ℝ i)))] with x hpq hp hq he
+      scalarConstantLp_ae (volume.restrict (openCoordinateBox a b))
+        (p.2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
+      scalarConstantLp_ae (volume.restrict (openCoordinateBox a b))
+        (q.2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
+      Lp.coeFn_add (scalarConstantLp (volume.restrict (openCoordinateBox a b)) (p.2
+          (EuclideanSpace.basisFun (Fin d) ℝ i)))
+        (scalarConstantLp (volume.restrict (openCoordinateBox a b))
+          (q.2 (EuclideanSpace.basisFun (Fin d) ℝ i)))] with x hpq hp hq he
     rw [hpq,he,Pi.add_apply,hp,hq]
     rfl
   map_smul' r p := by
@@ -68,7 +81,8 @@ def affineBoxDerivativeMap (a b : Fin d → ℝ) (i : Fin d) :
     apply Lp.ext
     filter_upwards [scalarConstantLp_ae (volume.restrict (openCoordinateBox a b))
       ((r • p).2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
-      scalarConstantLp_ae (volume.restrict (openCoordinateBox a b)) (p.2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
+      scalarConstantLp_ae (volume.restrict (openCoordinateBox a b))
+        (p.2 (EuclideanSpace.basisFun (Fin d) ℝ i)),
       Lp.coeFn_smul r (scalarConstantLp (volume.restrict (openCoordinateBox a b))
         (p.2 (EuclideanSpace.basisFun (Fin d) ℝ i)))] with x hr hp he
     rw [hr,he,Pi.smul_apply,hp]
@@ -76,19 +90,22 @@ def affineBoxDerivativeMap (a b : Fin d → ℝ) (i : Fin d) :
 
 theorem affineBoxDerivativeMap_weak (a b : Fin d → ℝ) (i : Fin d) (p : AffineCoefficients d) :
     IsWeakSpatialDerivative (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b)
-      (EuclideanSpace.basisFun (Fin d) ℝ i) (affineBoxValueMap a b p) (affineBoxDerivativeMap a b i p) := by
+      (EuclideanSpace.basisFun (Fin d) ℝ i) (affineBoxValueMap a b p)
+        (affineBoxDerivativeMap a b i p) := by
   have h := boundedAffineLp_weak (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p)
     (EuclideanSpace.basisFun (Fin d) ℝ i)
   rw [affineCoefficientPolynomial,affineJetPolynomial_derivative] at h
   exact h
 
-def affineBoxFaceMap (i : Fin (d+1)) (a b : Fin (d+1) → ℝ) (hi : a i < b i) (upper : Bool) :
+@[expose]
+def affineBoxFaceMap (i : Fin (d + 1)) (a b : Fin (d + 1) → ℝ) (hi : a i < b i) (upper : Bool) :
     AffineCoefficients (d+1) →ₗ[ℝ]
       Lp ℝ 2 (volume.restrict (openCoordinateBox (a ∘ i.succAbove) (b ∘ i.succAbove))) :=
-  (coordinateBoxFaceLinearMap i a b hi upper).comp ((affineBoxValueMap a b).prod (affineBoxDerivativeMap a b i))
+  (coordinateBoxFaceLinearMap i a b hi upper).comp ((affineBoxValueMap a b).prod
+      (affineBoxDerivativeMap a b i))
 
-theorem affineBoxFaceMap_ae (i : Fin (d+1)) (a b : Fin (d+1) → ℝ) (hi : a i < b i)
-    (upper : Bool) (p : AffineCoefficients (d+1)) :
+theorem affineBoxFaceMap_ae (i : Fin (d + 1)) (a b : Fin (d + 1) → ℝ) (hi : a i < b i)
+    (upper : Bool) (p : AffineCoefficients (d + 1)) :
     affineBoxFaceMap i a b hi upper p =ᵐ[
       volume.restrict (openCoordinateBox (a ∘ i.succAbove) (b ∘ i.succAbove))]
       (fun x => affineCoefficientPolynomial p

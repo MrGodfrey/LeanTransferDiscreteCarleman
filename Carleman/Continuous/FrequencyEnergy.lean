@@ -4,7 +4,8 @@ public import Carleman.Continuous.FrequencySolve
 
 /-! Exact frequency energy and graph estimates, independent of period and
 frequency. The frequency solutions are unique on the full associated domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] (b : CoerciveForm H V)

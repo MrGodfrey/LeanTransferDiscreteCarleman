@@ -5,17 +5,20 @@ public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 
 /-! The prescribed physical weighted norms, as actual seminorms used by the
 transfer interface. Positivity and weight homogeneity are proved explicitly. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 attribute [local instance] Classical.propDecidable
 
+@[expose]
 def cartesianStateSeminorm (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
     (σ : SpatialCoordinates d → ℝ) : Seminorm ℝ (CartesianPhysicalState δ hδ N) :=
   (normSeminorm ℝ (CartesianPhysicalState δ hδ N)).comp
     (cartesianPhysicalStateWeight o δ hδ N σ).toLinearMap
 
+@[expose]
 def cartesianControlSeminorm (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) (σ : SpatialCoordinates d → ℝ) :
     Seminorm ℝ (CartesianPhysicalControl o δ hδ N ω) :=
@@ -84,7 +87,8 @@ theorem cartesianControlSeminorm_weight_scale (o δ : Fin d → ℝ) (hδ : ∀ 
       r • cartesianPhysicalControlWeight o δ hδ N ω σ f := by
     apply PhysicalFiniteSpace.valuesEquiv.injective
     funext a
-    change (r*σ (cartesianInteriorPoint o δ N a.val))*f a=r*(σ (cartesianInteriorPoint o δ N a.val)*f a)
+    change (r*σ (cartesianInteriorPoint o δ N a.val))*f a=r*(σ
+        (cartesianInteriorPoint o δ N a.val)*f a)
     ring
   rw [cartesianControlSeminorm_apply,he,norm_smul,Real.norm_eq_abs,abs_of_nonneg hr]
   rfl

@@ -5,7 +5,8 @@ public import Carleman.Spatial.SobolevTopology
 
 /-! Finite, actual weighted space-time norms from Bochner L² regularity.
 These proofs supply measurability before using domination. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -47,7 +48,7 @@ theorem timeNorm_eq_norm_toLp [InnerProductSpace ℝ E]
 end Carleman.SpatialProfile
 namespace Carleman.DifferentialExpression
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
-  {m : ℕ} {E : Fin (m+1) → Type*}
+  {m : ℕ} {E : Fin (m + 1) → Type*}
   [∀ k, NormedAddCommGroup (E k)] [∀ k, NormedSpace ℝ (E k)]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {j : ℕ} (D : DifferentialExpression ν E F j)
@@ -80,7 +81,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
 density, for every finite allowed exponent. -/
 theorem timeSquareIntegrable_field (g : TimeGrid) (w : TimeWeight)
     (ρ : SpatialProfile ν) (τ s : ℝ) (hq : AEStronglyMeasurable w.q g.timeMeasure)
-    {u : ℝ → WeakSobolevJet d m ν S} (hu : MemLp u 2 g.timeMeasure) (k : Fin (m+1)) :
+    {u : ℝ → WeakSobolevJet d m ν S} (hu : MemLp u 2 g.timeMeasure) (k : Fin (m + 1)) :
     TimeSquareIntegrable g w.q s
       (fun t => (ρ.multiplier w τ t).seminorm.comp (field k)) u :=
   ρ.timeSquareIntegrable_of_memLp g w τ s hq (memLp_field hu k)

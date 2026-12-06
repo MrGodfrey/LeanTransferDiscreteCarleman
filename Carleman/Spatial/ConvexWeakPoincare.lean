@@ -7,7 +7,8 @@ public import Carleman.Spatial.ComponentNorms
 /-! Mean Poincaré for the original weak derivative states on bounded open
 convex domains. Compact interior estimates pass to the whole domain by a
 proved exhaustion and Fatou, without imposing a boundary trace. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -47,7 +48,8 @@ theorem convex_weak_pairwise_bound (hS : IsOpen S) (hc : Convex ℝ S) (hb : Bor
     exact he.trans (by nlinarith only [mul_le_mul_of_nonneg_left hvol hp])
   · filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hS.measurableSet),
       Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem hS.measurableSet)] with p hp hq
-    exact (convexInnerCompact_eventually_mem hS a hp).and (convexInnerCompact_eventually_mem hS a hq)
+    exact (convexInnerCompact_eventually_mem hS a hp).and
+        (convexInnerCompact_eventually_mem hS a hq)
 
 theorem convex_weak_mean_poincare (hS : IsOpen S) (hc : Convex ℝ S) (hb : Bornology.IsBounded S)
     (hvol : 0 < volume.real S)
@@ -76,7 +78,8 @@ theorem convex_weakJet_mean_poincare (hS : IsOpen S) (hc : Convex ℝ S) (hb : B
   have hs : (∑ i : Fin d, ‖derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)‖^2)=
       ‖WeakSobolevJet.field 1 u‖^2 := by
     rw [derivativeField_norm_sq]
-    exact Equiv.sum_comp Sym.oneEquiv (fun α => ‖derivativeComponent α (WeakSobolevJet.field 1 u)‖^2)
+    exact Equiv.sum_comp Sym.oneEquiv (fun α => ‖derivativeComponent α
+        (WeakSobolevJet.field 1 u)‖^2)
   rwa [hs] at he
 
 end Carleman

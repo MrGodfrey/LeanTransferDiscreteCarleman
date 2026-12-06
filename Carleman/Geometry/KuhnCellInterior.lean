@@ -4,7 +4,8 @@ public import Carleman.Geometry.FiniteCartesianKuhnCover
 public import Mathlib.Order.Preorder.Finite
 
 /-! Actual interior separation of the Cartesian Kuhn cells. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 

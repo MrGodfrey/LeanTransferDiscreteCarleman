@@ -6,14 +6,15 @@ public import Carleman.Spatial.LocalMollifierLimit
 /-! The local interpolation estimate for genuine weak derivatives on the
 original open domain. Zero extension is used only for L² convolution; the
 weak identity is required and transferred only inside the domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Metric
 open scoped Convolution
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
 theorem weak_cone_interpolation_fullLp (hS : IsOpen S) (p : InwardConePatch S)
-    {z : SpatialCoordinates d} {t : ℝ} (hz : ‖z-p.direction‖ ≤ 1)
+    {z : SpatialCoordinates d} {t : ℝ} (hz : ‖z - p.direction‖ ≤ 1)
     (ht : 0 < t) (hheight : t ≤ p.height)
     {u v w : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (huv : IsWeakSpatialDerivative volume S z u v)
@@ -27,7 +28,7 @@ theorem weak_cone_interpolation_fullLp (hS : IsOpen S) (p : InwardConePatch S)
   exact le_of_eq (shrinkingBump d n).tsupport_normed_eq
 
 theorem weak_cone_interpolation (hS : IsOpen S) (p : InwardConePatch S)
-    {z : SpatialCoordinates d} {t : ℝ} (hz : ‖z-p.direction‖ ≤ 1)
+    {z : SpatialCoordinates d} {t : ℝ} (hz : ‖z - p.direction‖ ≤ 1)
     (ht : 0 < t) (hheight : t ≤ p.height)
     {u v w : Lp ℝ 2 ((volume : Measure (SpatialCoordinates d)).restrict S)}
     (huv : IsWeakSpatialDerivative (volume.restrict S) S z u v)

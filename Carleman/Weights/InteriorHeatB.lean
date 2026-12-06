@@ -3,7 +3,8 @@ module
 public import Carleman.Weights.InteriorHeatCoefficients
 
 /-! Exact differentiation of the genuine heat B coefficient for the Gaussian phase. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
@@ -78,10 +79,12 @@ theorem interiorGaussianHeatK_pair (c : SpatialCoordinates d) (l : ℝ)
       (contDiff_const.mul (separableHeatPhase_contDiff hq (interiorGaussian_contDiff c l))),
     directionalPair_add_left _ (separableHeatPhase_contDiff hq' hρ)
       (separableHeatPhase_contDiff (hq.pow 2) hG),
-    directionalPair_const_mul_left _ (separableHeatPhase_contDiff hq (interiorGaussian_contDiff c l))]
+    directionalPair_const_mul_left _ (separableHeatPhase_contDiff hq
+        (interiorGaussian_contDiff c l))]
   change directionalPair _ (separableHeatPhase (deriv q) ρ) (separableHeatPhase q ρ) (t,x)+
     directionalPair _ (separableHeatPhase (fun s => (q s)^2) G) (separableHeatPhase q ρ) (t,x)+
-    8*l*directionalPair _ (separableHeatPhase q (interiorGaussian c l)) (separableHeatPhase q ρ) (t,x)=_
+    8*l*directionalPair _ (separableHeatPhase q (interiorGaussian c l)) (separableHeatPhase q ρ)
+      (t,x)=_
   rw [separableHeatPhase_pair hq' hq hρ hρ,separableHeatPhase_pair (hq.pow 2) hq hG hρ,
     separableHeatPhase_pair hq hq (interiorGaussian_contDiff c l) hρ,directionalPair_self,
     interiorCarlemanProfile_gaussian_pair]

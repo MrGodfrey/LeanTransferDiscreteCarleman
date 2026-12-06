@@ -5,7 +5,8 @@ public import Carleman.Section3.OriginalForm
 
 /-! One common threshold for the four genuine estimates. These are conclusions,
 not hypotheses replacing the original analytic assumptions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section3
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -14,7 +15,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   (b : CoerciveForm (Lp ℝ 2 ν) W)
   {V : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2 * m) ν S)
   (a : V → V → ℝ) (ρ : SpatialProfile ν) (c C Ccomm β τStar : ℝ)
 
 /-- Full Lemmas 3.1, 3.3, 3.4 and Theorem 3.5 with one common choice of thresholds. -/
@@ -24,7 +25,8 @@ structure Conclusions (K : ℝ) (L₀ : ℝ → ℝ) (δ : ℝ) : Prop where
     (w : TimeWeight) (h : TimeWeightRegularity w g β) (L τ : ℝ) (e : Bool),
     L₀ B ≤ L → |τ| ≤ τStar →
     AllowedFamily hS hν hV hD a b.operator ρ w c C Ccomm τStar → ∀ hLpos : 0 < L,
-    ContinuousEstimate hS hν b hD g s w (ρ.signed e) τ K h.aestronglyMeasurable (h.shiftMultiplier m L hLpos)
+    ContinuousEstimate hS hν b hD g s w (ρ.signed e) τ K h.aestronglyMeasurable
+        (h.shiftMultiplier m L hLpos)
   form_bound : ∀ (L : ℝ), 1 ≤ L → ∃ Cform : ℝ, 0 < Cform ∧
     ∀ (w : TimeWeight) (τ : ℝ) (e : Bool), |τ| ≤ τStar →
     AllowedFamily hS hν hV hD a b.operator ρ w c C Ccomm τStar → ∀ (t : ℝ) (v z : V),
@@ -43,7 +45,8 @@ structure Conclusions (K : ℝ) (L₀ : ℝ → ℝ) (δ : ℝ) : Prop where
     (L τ : ℝ) (e : Bool), L₀ 1 ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
     AllowedFamily hS hν hV hD a b.operator ρ w c C Ccomm τStar →
     EulerEstimate hS hν b hD g s w (ρ.signed e) L τ K
-  frozen : ∀ (g : TimeGrid) (s extension : Orientation) (w : TimeWeight) (h : TimeWeightRegularity w g β)
+  frozen : ∀ (g : TimeGrid) (s extension : Orientation) (w : TimeWeight)
+    (h : TimeWeightRegularity w g β)
     (L τ : ℝ) (e : Bool), L₀ 1 ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
     AllowedFamily hS hν hV hD a b.operator ρ w c C Ccomm τStar →
     ContinuousEstimate hS hν b hD g s w (ρ.signed e) τ K h.aestronglyMeasurable
@@ -62,18 +65,21 @@ variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
   (b : CoerciveForm (Lp ℝ 2 (volume.restrict S)) W)
   {V : Submodule ℝ (Lp ℝ 2 (volume.restrict S))}
   (hV : V ≤ sobolevSubspace d m (volume.restrict S) S)
-  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2*m) (volume.restrict S) S)
+  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2 * m) (volume.restrict S) S)
   (a : V → V → ℝ)
-  (htest : ∀ u : b.domain, ∀ v : V, a (b.domain.inclusion hDV u) v = inner ℝ (b.operator u) (v : Lp ℝ 2 (volume.restrict S)))
+  (htest : ∀ u : b.domain, ∀ v : V, a (b.domain.inclusion hDV u) v =
+    inner ℝ (b.operator u) (v : Lp ℝ 2 (volume.restrict S)))
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
 
 include hρ htest in
-set_option maxHeartbeats 2000000 in
 theorem complete_uniform (hm : 0 < m) (Creg c C Ccomm β τStar : ℝ)
     (hc : 0 < c) (hC : 0 ≤ C) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
-    (hell : ∀ v : b.domain, ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖b.operator v‖) :
+    (hell : ∀ v : b.domain,
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖b.operator v‖) :
     ∃ K : ℝ, 0 < K ∧ ∃ (L₀ : ℝ → ℝ) (δ : ℝ), 0 < δ ∧ δ ≤ 1 ∧
-      Conclusions hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) b hV hDV hD a ρ c C Ccomm β τStar K L₀ δ := by
+      Conclusions hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) b hV hDV hD a ρ c C Ccomm β
+          τStar K L₀ δ := by
   obtain ⟨Lc,δ,K,hLc,hδ,hd,hK,hp⟩ := signed_uniform hΩ b hV hDV hD a htest ρ hρ
     hm Creg c C Ccomm β τStar hc hCcomm hβ hτStar hell
   let L₀ : ℝ → ℝ := fun B => max Lc (max 1 (C+B))
@@ -108,17 +114,19 @@ namespace Carleman.OriginalForm
 variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   (hΩ : IsBoundedLipschitzDomain S F)
-  (a : OriginalForm (m := m) (ν := volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) (volume.restrict S) S)
+  (a : OriginalForm (m := m) (ν :=
+    volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
 
 include hρ in
-set_option maxHeartbeats 2000000 in
 /-- Original V and A1 instantiate every Section 3 conclusion; hI and the
 form/operator testing identity are supplied internally by proved bridges. -/
 theorem section3 (hm : 0 < m) (Creg c C Ccomm β τStar : ℝ)
     (hc : 0 < c) (hC : 0 ≤ C) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
-    (hell : ∀ v : a.model.domain, ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖a.model.operator v‖) :
+    (hell : ∀ v : a.model.domain,
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖a.model.operator v‖) :
     ∃ K : ℝ, 0 < K ∧ ∃ (L₀ : ℝ → ℝ) (δ : ℝ), 0 < δ ∧ δ ≤ 1 ∧
       Section3.Conclusions hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) a.model
         a.sobolev a.domain_le hD a.scalarForm ρ c C Ccomm β τStar K L₀ δ :=

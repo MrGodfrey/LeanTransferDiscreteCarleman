@@ -8,22 +8,21 @@ public import Carleman.Spatial.SpatialTestDerivative
 public import Carleman.Spatial.DerivativeFieldAssembly
 public import Carleman.Weights.CoordinateDerivatives
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
 namespace SpatialTest
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
-theorem eq_of_value_eq {φ ψ : SpatialTest S} (he : φ.value=ψ.value) : φ=ψ := by
+theorem eq_of_value_eq {φ ψ : SpatialTest S} (he : φ.value = ψ.value) : φ=ψ := by
   cases φ
   cases ψ
   cases he
   rfl
 
-def wordTest (φ : SpatialTest S) : List (Fin d) → SpatialTest S
+@[expose] def wordTest (φ : SpatialTest S) : List (Fin d) → SpatialTest S
   | [] => φ
   | i::l => (wordTest φ l).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)
 
@@ -31,13 +30,15 @@ theorem wordTest_perm (φ : SpatialTest S) {l r : List (Fin d)} (h : l.Perm r) :
     φ.wordTest l=φ.wordTest r := by
   induction h with
   | nil => rfl
-  | cons i h ih => exact congrArg (fun ψ : SpatialTest S => ψ.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)) ih
+  | cons i h ih => exact congrArg (fun ψ : SpatialTest S => ψ.derivativeTest
+      (EuclideanSpace.basisFun (Fin d) ℝ i)) ih
   | swap i j l =>
     apply eq_of_value_eq
     funext x
     exact smoothD_comm (φ.wordTest l).smooth _ _ x
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
+@[expose]
 def multiTest (φ : SpatialTest S) {k : ℕ} (α : Sym (Fin d) k) : SpatialTest S :=
   φ.wordTest ((α : Multiset (Fin d)).sort (· ≤ ·))
 
@@ -47,7 +48,8 @@ theorem multiTest_nil (φ : SpatialTest S) : φ.multiTest Sym.nil=φ := by
   rfl
 
 theorem multiTest_cons (φ : SpatialTest S) {k : ℕ} (α : Sym (Fin d) k) (i : Fin d) :
-    φ.multiTest (Sym.cons i α)=(φ.multiTest α).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i) := by
+    φ.multiTest (Sym.cons i α)=(φ.multiTest α).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)
+      := by
   change φ.wordTest ((↑(Sym.cons i α) : Multiset (Fin d)).sort (· ≤ ·))=
     φ.wordTest (i::(α : Multiset (Fin d)).sort (· ≤ ·))
   apply wordTest_perm
@@ -56,22 +58,27 @@ theorem multiTest_cons (φ : SpatialTest S) {k : ℕ} (α : Sym (Fin d) k) (i : 
   change i ::ₘ (α : Multiset (Fin d))=i ::ₘ ((α : Multiset (Fin d)).sort (· ≤ ·) : List (Fin d))
   rw [Multiset.sort_eq]
 
-set_option backward.isDefEq.respectTransparency true in
+@[expose]
 def allOrderJet (φ : SpatialTest S) (m : ℕ) : WeakSobolevJet d m (volume.restrict S) S := by
-  refine ⟨fun k => derivativeFieldAssembly (fun α : Sym (Fin d) k.val => (φ.multiTest α).toLp (volume.restrict S)),?_⟩
+  refine ⟨fun k => derivativeFieldAssembly (fun α : Sym (Fin d) k.val => (φ.multiTest α).toLp
+      (volume.restrict S)),?_⟩
   intro k α i
   dsimp only
-  rw [derivativeFieldAssembly_component,derivativeFieldAssembly_component,multiTest_cons,derivativeTest_toLp]
+  rw [derivativeFieldAssembly_component,derivativeFieldAssembly_component,multiTest_cons,
+      derivativeTest_toLp]
   exact (φ.multiTest α).weakDerivative (EuclideanSpace.basisFun (Fin d) ℝ i)
 
 theorem allOrderJet_value (φ : SpatialTest S) (m : ℕ) :
     WeakSobolevJet.value (φ.allOrderJet m)=φ.toLp (volume.restrict S) := by
   change derivativeComponent Sym.nil (derivativeFieldAssembly _)=_
-  rw [derivativeFieldAssembly_component,multiTest_nil]
+  exact (derivativeFieldAssembly_component
+    (fun α : Sym (Fin d) 0 => (φ.multiTest α).toLp (volume.restrict S)) Sym.nil).trans
+      (congrArg (fun ψ : SpatialTest S => ψ.toLp (volume.restrict S)) φ.multiTest_nil)
 
-theorem allOrderJet_component (φ : SpatialTest S) (m : ℕ) (k : Fin (m+1))
+theorem allOrderJet_component (φ : SpatialTest S) (m : ℕ) (k : Fin (m + 1))
     (α : Sym (Fin d) k.val) :
-    derivativeComponent α (WeakSobolevJet.field k (φ.allOrderJet m))=(φ.multiTest α).toLp (volume.restrict S) :=
+    derivativeComponent α (WeakSobolevJet.field k (φ.allOrderJet m))=(φ.multiTest α).toLp
+        (volume.restrict S) :=
   derivativeFieldAssembly_component _ _
 
 theorem allOrderJet_truncate (φ : SpatialTest S) {m n : ℕ} (hm : m ≤ n) :

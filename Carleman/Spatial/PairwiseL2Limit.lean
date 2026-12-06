@@ -8,7 +8,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
 /-! Fatou passage for actual scalar L² energies and pairwise differences.
 An eventual bound suffices, allowing mollifiers only after their support
 has entered the original domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman
@@ -17,7 +18,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 theorem l2_square_bound_of_ae_tendsto {f : Ω → ℝ} {F : ℕ → Ω → ℝ}
     (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
     (hlim : ∀ᵐ x ∂ν, Tendsto (fun n => F n x) atTop (𝓝 (f x)))
-    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ᶠ n in atTop, (∫ x, (F n x)^2 ∂ν) ≤ C) :
+    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ᶠ n in atTop, (∫ x, (F n x) ^ 2 ∂ν) ≤ C) :
     (∫ x, (f x)^2 ∂ν) ≤ C := by
   have hbound : ∀ᶠ n in atTop, eLpNorm (F n) 2 ν ≤ ENNReal.ofReal (Real.sqrt C) := by
     filter_upwards [hb] with n hn
@@ -50,7 +51,7 @@ theorem pairwise_square_bound_of_ae_tendsto [IsFiniteMeasure ν]
     (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
     (hlim : ∀ᵐ x ∂ν, Tendsto (fun n => F n x) atTop (𝓝 (f x)))
     {C : ℝ} (hC : 0 ≤ C)
-    (hb : ∀ᶠ n in atTop, (∫ x, ∫ y, (F n x-F n y)^2 ∂ν ∂ν) ≤ C) :
+    (hb : ∀ᶠ n in atTop, (∫ x, ∫ y, (F n x - F n y) ^ 2 ∂ν ∂ν) ≤ C) :
     (∫ x, ∫ y, (f x-f y)^2 ∂ν ∂ν) ≤ C := by
   have hpair : ∀ᵐ p ∂ν.prod ν,
       Tendsto (fun n => F n p.1-F n p.2) atTop (𝓝 (f p.1-f p.2)) := by
@@ -66,7 +67,7 @@ theorem pairwise_square_bound_of_ae_tendsto [IsFiniteMeasure ν]
 theorem l2_square_bound_on_exhaustion {f : Ω → ℝ} (hf : MemLp f 2 ν)
     (A : ℕ → Set Ω) (hA : ∀ n, MeasurableSet (A n))
     (hcover : ∀ᵐ x ∂ν, ∀ᶠ n in atTop, x ∈ A n)
-    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ n, (∫ x in A n, (f x)^2 ∂ν) ≤ C) :
+    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ n, (∫ x in A n, (f x) ^ 2 ∂ν) ≤ C) :
     (∫ x, (f x)^2 ∂ν) ≤ C := by
   have hm (n : ℕ) : MemLp ((A n).indicator f) 2 ν := hf.indicator (hA n).nullMeasurableSet
   have hlim : ∀ᵐ x ∂ν, Tendsto (fun n => (A n).indicator f x) atTop (𝓝 (f x)) := by

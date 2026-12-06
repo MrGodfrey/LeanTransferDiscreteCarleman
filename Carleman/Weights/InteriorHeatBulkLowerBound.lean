@@ -6,7 +6,8 @@ public import Carleman.Weights.InteriorHeatMixedTerm
 public import Carleman.Spatial.HeatIdentityRegularity
 
 /-! A lower bound for the actual heat bulk expression, with all coefficients internal. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
@@ -33,7 +34,8 @@ theorem interiorGaussianHeat_bulk_lower_bound {S : Set (SpatialCoordinates d)}
   have hmatrix := interiorGaussianHeatMatrixEnergy_coercive c l hq z t hq0 x
   have hmix := hmixed q hq z t ht x hx
   have hb := mul_le_mul_of_nonneg_right (hB q hq β hβ t ht hq₁ hq₂ x hx) (sq_nonneg (z (t,x)))
-  have henergy : 0 ≤ q t*l*interiorGaussian c l x*directionalEnergy spaceTimeSpatialDirection z (t,x) :=
+  have henergy : 0 ≤
+    q t*l*interiorGaussian c l x*directionalEnergy spaceTimeSpatialDirection z (t,x) :=
     mul_nonneg (by positivity [interiorGaussian_pos c l x]) (directionalEnergy_nonneg _ _ _)
   have hrest : 0 ≤ C₂*(β+β^2)*(q t)^3*(z (t,x))^2 := by positivity
   unfold heatCarlemanBulk

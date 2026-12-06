@@ -3,15 +3,15 @@ public import Carleman.Spatial.FiniteStrongH2Density
 public import Carleman.Spatial.ClassicalConvexHessian
 /-! The actual classical convex Hessian inequality passes through full strong
 H² density to the original weak state, with an exhaustion-independent constant. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
 theorem realLp_norm_sq_of_ae {X : Type*} [MeasurableSpace X] {μ : Measure X}
-    (v : Lp ℝ 2 μ) {f : X → ℝ} (hv : v=ᵐ[μ] f) : ‖v‖^2=∫ x, (f x)^2 ∂μ := by
+    (v : Lp ℝ 2 μ) {f : X → ℝ} (hv : v =ᵐ[μ] f) : ‖v‖^2=∫ x, (f x)^2 ∂μ := by
   rw [← real_inner_self_eq_norm_sq,L2.inner_def]
   apply integral_congr_ae
   filter_upwards [hv] with x hx
@@ -21,10 +21,12 @@ namespace SpatialTest
 
 theorem allOrderJetOn_component_two_smoothD_ae (φ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (S : Set (SpatialCoordinates d)) (i j : Fin d) :
-    derivativeComponent (Sym.cons j (Sym.cons i Sym.nil)) (WeakSobolevJet.field 2 (φ.allOrderJetOn S 2))
+    derivativeComponent (Sym.cons j (Sym.cons i Sym.nil))
+      (WeakSobolevJet.field 2 (φ.allOrderJetOn S 2))
       =ᵐ[volume.restrict S] smoothD (EuclideanSpace.basisFun (Fin d) ℝ j)
         (smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) φ.value) := by
-  rw [allOrderJetOn_component φ S 2 2 (Sym.cons j (Sym.cons i Sym.nil)),multiTest_cons,multiTest_cons,multiTest_nil,derivativeTest_toLp]
+  rw [allOrderJetOn_component φ S 2 2 (Sym.cons j (Sym.cons i Sym.nil)),multiTest_cons,
+      multiTest_cons,multiTest_nil,derivativeTest_toLp]
   exact (φ.derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeLp_ae
     (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j)
 
@@ -36,9 +38,11 @@ theorem allOrderJetOn_negativeLaplacian (φ : SpatialTest (univ : Set (SpatialCo
   change (∑ i : Fin d, _) = ∑ i : Fin d, _
   apply Finset.sum_congr rfl
   intro i _
-  rw [allOrderJetOn_component φ S 2 2 (Sym.cons i (Sym.cons i Sym.nil)),multiTest_cons,multiTest_cons,multiTest_nil,derivativeTest_toLp]
+  rw [allOrderJetOn_component φ S 2 2 (Sym.cons i (Sym.cons i Sym.nil)),multiTest_cons,
+      multiTest_cons,multiTest_nil,derivativeTest_toLp]
 
-theorem allOrderJetOn_negativeLaplacian_norm_sq (φ : SpatialTest (univ : Set (SpatialCoordinates d)))
+theorem allOrderJetOn_negativeLaplacian_norm_sq (φ : SpatialTest (univ : Set
+    (SpatialCoordinates d)))
     (S : Set (SpatialCoordinates d)) :
     ‖negativeLaplacian (φ.allOrderJetOn S 2)‖^2=∫ x in S, (spatialLaplacian φ.value x)^2 := by
   rw [allOrderJetOn_negativeLaplacian,norm_neg]
@@ -56,7 +60,8 @@ theorem allOrderJetOn_component_sq_le_hessian (φ : SpatialTest (univ : Set (Spa
   have hi : IntegrableOn (fun x => (smoothD (EuclideanSpace.basisFun (Fin d) ℝ j)
       (smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) φ.value) x)^2) S volume :=
     (ContinuousOn.integrableOn_compact hb.isCompact_closure
-      ((smoothD_contDiff (smoothD_contDiff φ.smooth _) _).pow 2).continuous.continuousOn).mono_set subset_closure
+      ((smoothD_contDiff (smoothD_contDiff φ.smooth _) _).pow 2).continuous.continuousOn).mono_set
+          subset_closure
   have hh : IntegrableOn (smoothHessianSq φ.value) S volume :=
     (ContinuousOn.integrableOn_compact hb.isCompact_closure
       (smoothHessianSq_contDiff φ.value φ.smooth).continuous.continuousOn).mono_set subset_closure
@@ -73,9 +78,10 @@ theorem allOrderJetOn_component_sq_le_hessian (φ : SpatialTest (univ : Set (Spa
           (smoothD (EuclideanSpace.basisFun (Fin d) ℝ k) φ.value) x)^2)
         (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Finset.mem_univ j)
 
-theorem allOrderJetOn_hessian_bound_of_classical (φ : SpatialTest (univ : Set (SpatialCoordinates d)))
+theorem allOrderJetOn_hessian_bound_of_classical (φ : SpatialTest (univ : Set
+    (SpatialCoordinates d)))
     (hb : Bornology.IsBounded S)
-    (hclass : (∫ x in S, smoothHessianSq φ.value x)≤∫ x in S, (spatialLaplacian φ.value x)^2) :
+    (hclass : (∫ x in S, smoothHessianSq φ.value x) ≤ ∫ x in S, (spatialLaplacian φ.value x) ^ 2) :
     ‖WeakSobolevJet.field 2 (φ.allOrderJetOn S 2)‖^2≤
       (Fintype.card (Sym (Fin d) 2) : ℝ)*‖negativeLaplacian (φ.allOrderJetOn S 2)‖^2 := by
   rw [derivativeField_norm_sq]
@@ -92,20 +98,21 @@ end SpatialTest
 theorem weak_hessian_bound_of_strong_density
     (hb : Bornology.IsBounded S)
     (hclass : ∀ φ : SpatialTest (univ : Set (SpatialCoordinates d)),
-      (∀ x∈frontier S, φ.value x=0) →
-      (∫ x in S, smoothHessianSq φ.value x)≤∫ x in S, (spatialLaplacian φ.value x)^2)
+      (∀ x∈frontier S, φ.value x = 0) →
+      (∫ x in S, smoothHessianSq φ.value x)≤∫ x in S, (spatialLaplacian φ.value x) ^ 2)
     (u : WeakSobolevJet d 2 (volume.restrict S) S) (hu : HasSmoothDirichletH2Approximation u) :
     ‖WeakSobolevJet.field 2 u‖^2≤(Fintype.card (Sym (Fin d) 2) : ℝ)*‖negativeLaplacian u‖^2 := by
   obtain ⟨F,hF,_,ht⟩ := hu
   have hleft := (((WeakSobolevJet.fieldCLM 2).continuous.tendsto u).comp ht).norm.pow 2
   have hright := (((negativeLaplacian (d := d) (S := S)).continuous.tendsto u).comp ht).norm.pow 2
   exact le_of_tendsto_of_tendsto hleft (tendsto_const_nhds.mul hright)
-    (Eventually.of_forall fun n => (F n).allOrderJetOn_hessian_bound_of_classical hb (hclass (F n) (hF n)))
+    (Eventually.of_forall fun n => (F n).allOrderJetOn_hessian_bound_of_classical hb (hclass (F n)
+        (hF n)))
 
-theorem halfspaceSmoothInner_weak_hessian_bound {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem halfspaceSmoothInner_weak_hessian_bound {ι : Type*} [Fintype ι] (hd : 0 < d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
-    {z : SpatialCoordinates d} (hz : z∈halfspaceSmoothInner ℓ b n)
+    {z : SpatialCoordinates d} (hz : z ∈ halfspaceSmoothInner ℓ b n)
     (u : dirichletH2JetSpace (halfspaceSmoothInner ℓ b n)) :
     ‖WeakSobolevJet.field 2 u.val‖^2≤
       (Fintype.card (Sym (Fin d) 2) : ℝ)*‖negativeLaplacian u.val‖^2 :=
@@ -114,10 +121,10 @@ theorem halfspaceSmoothInner_weak_hessian_bound {ι : Type*} [Fintype ι] (hd : 
     (fun φ hzφ => halfspaceSmoothInner_classical_hessian_bound ℓ b hb n hz φ.value φ.smooth hzφ)
     u.val (halfspaceSmoothInner_strong_h2_approximation hd ℓ b n hb hz u)
 
-theorem halfspaceSmoothInner_weak_hessian_norm_bound {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem halfspaceSmoothInner_weak_hessian_norm_bound {ι : Type*} [Fintype ι] (hd : 0 < d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
-    {z : SpatialCoordinates d} (hz : z∈halfspaceSmoothInner ℓ b n)
+    {z : SpatialCoordinates d} (hz : z ∈ halfspaceSmoothInner ℓ b n)
     (u : dirichletH2JetSpace (halfspaceSmoothInner ℓ b n)) :
     ‖WeakSobolevJet.field 2 u.val‖≤
       Real.sqrt (Fintype.card (Sym (Fin d) 2) : ℝ)*‖negativeLaplacian u.val‖ := by

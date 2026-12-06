@@ -5,7 +5,8 @@ public import Carleman.Continuous.BochnerNormAlgebra
 
 /-! A local interpolation estimate for an actual second weak directional
 chain. Only inward segments are used, with no boundary trace assumption. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Metric
 open scoped Convolution ContDiff
 namespace Carleman
@@ -14,7 +15,7 @@ variable {d : ℕ} {S A : Set (SpatialCoordinates d)}
 theorem mollified_cone_interpolation (p : InwardConePatch S) (hA : MeasurableSet A)
     {z : SpatialCoordinates d} {ε t : ℝ}
     (hmargin : ∀ x ∈ A, closedBall x ε ⊆ p.region ∩ S)
-    (hz : ‖z-p.direction‖ ≤ 1) (ht : 0 < t) (hheight : t ≤ p.height)
+    (hz : ‖z - p.direction‖ ≤ 1) (ht : 0 < t) (hheight : t ≤ p.height)
     {u v w : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (huv : IsWeakSpatialDerivative volume S z u v)
     (hvw : IsWeakSpatialDerivative volume S z v w)
@@ -39,7 +40,8 @@ theorem mollified_cone_interpolation (p : InwardConePatch S) (hA : MeasurableSet
     ((hct s).trans hheight) hvw κ hκ hκpos hunit
   have hb (s : ℝ) : bochnerL2Norm (volume.restrict A) (fun x => f (x,s)) ≤ t*‖w‖ :=
     (hs s).2.trans (mul_le_mul_of_nonneg_right (hct s) (norm_nonneg _))
-  have havg := l2_average_le_of_slice_bound hf (fun s => (hs s).1) (mul_nonneg ht.le (norm_nonneg w)) hb
+  have havg := l2_average_le_of_slice_bound hf (fun s => (hs s).1)
+    (mul_nonneg ht.le (norm_nonneg w)) hb
   have hνt : νt.real univ = t := by
     simp only [νt,measureReal_restrict_apply_univ,Real.volume_real_Ioc_of_le ht.le,sub_zero]
   have heq : (fun x => ∫ s, f (x,s) ∂νt) =ᵐ[volume.restrict A]
@@ -59,7 +61,8 @@ theorem mollified_cone_interpolation (p : InwardConePatch S) (hA : MeasurableSet
           simp only [smul_eq_mul,hνt]
           rfl
         · exact ((κ.smooth_convolution v).continuous.comp
-            (continuous_const.add (continuous_id.smul continuous_const))).integrableOn_Icc.mono_set Ioc_subset_Icc_self
+            (continuous_const.add (continuous_id.smul continuous_const))).integrableOn_Icc.mono_set
+                Ioc_subset_Icc_self
         · exact integrable_const _
   have hu : MemLp U 2 volume ∧ bochnerL2Norm volume U ≤ ‖u‖ :=
     κ.convolution_right_memLp_norm_le hκpos hunit u

@@ -2,22 +2,26 @@ module
 public import Carleman.Spatial.GraphShearHessianTransport
 /-! Actual graph metric, its quantitative ellipticity and coefficient regularity,
 and transformation of the original full weak Poisson equation. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-def graphCovectorMap (r : Fin d) (b : SpatialCoordinates d) : SpatialCoordinates d →L[ℝ] SpatialCoordinates d :=
+@[expose]
+def graphCovectorMap (r : Fin d) (b : SpatialCoordinates d)
+    : SpatialCoordinates d →L[ℝ] SpatialCoordinates d :=
   ContinuousLinearMap.id ℝ _-(EuclideanSpace.proj r).smulRight b
 
 theorem graphCovectorMap_apply (r : Fin d) (b ξ : SpatialCoordinates d) :
     graphCovectorMap r b ξ=ξ-(ξ r) • b := rfl
 
-theorem graphCovectorMap_inverse (r : Fin d) (b : SpatialCoordinates d) (hb : b r=0) (ξ : SpatialCoordinates d) :
+theorem graphCovectorMap_inverse (r : Fin d) (b : SpatialCoordinates d) (hb : b r = 0)
+    (ξ : SpatialCoordinates d) :
     graphCovectorMap r (-b) (graphCovectorMap r b ξ)=ξ := by
-  simp only [graphCovectorMap_apply,PiLp.sub_apply,PiLp.smul_apply,smul_eq_mul,hb,mul_zero,sub_zero,smul_neg]
+  simp only [graphCovectorMap_apply,PiLp.sub_apply,PiLp.smul_apply,smul_eq_mul,hb,mul_zero,sub_zero,
+      smul_neg]
   abel
 
 theorem graphCovectorMap_norm_bound (r : Fin d) (b ξ : SpatialCoordinates d) :
@@ -30,11 +34,13 @@ theorem graphCovectorMap_norm_bound (r : Fin d) (b ξ : SpatialCoordinates d) :
       exact add_le_add le_rfl (mul_le_mul_of_nonneg_right (PiLp.norm_apply_le ξ r) (norm_nonneg _))
     _ = _ := by ring
 
-theorem graphCovectorMap_lower_bound (r : Fin d) (b : SpatialCoordinates d) (hb : b r=0) (ξ : SpatialCoordinates d) :
+theorem graphCovectorMap_lower_bound (r : Fin d) (b : SpatialCoordinates d) (hb : b r = 0)
+    (ξ : SpatialCoordinates d) :
     ‖ξ‖ ≤ (1+‖b‖)*‖graphCovectorMap r b ξ‖ := by
   have hh := graphCovectorMap_norm_bound r (-b) (graphCovectorMap r b ξ)
   simpa only [graphCovectorMap_inverse r b hb ξ,norm_neg] using hh
 
+@[expose]
 def graphMetricEntry (r : Fin d) (b : SpatialCoordinates d) (i j : Fin d) : ℝ :=
   inner ℝ (graphCovectorMap r b (EuclideanSpace.basisFun (Fin d) ℝ i))
     (graphCovectorMap r b (EuclideanSpace.basisFun (Fin d) ℝ j))
@@ -75,21 +81,24 @@ theorem graphMetricEntry_bilinear (r : Fin d) (b ξ η : SpatialCoordinates d) :
   unfold graphMetricEntry
   ring
 
-theorem graphMetricEntry_elliptic (r : Fin d) (b : SpatialCoordinates d) (hb : b r=0)
+theorem graphMetricEntry_elliptic (r : Fin d) (b : SpatialCoordinates d) (hb : b r = 0)
     {D : ℝ} (hD : 0 ≤ D) (hbound : ‖b‖ ≤ D) (ξ : SpatialCoordinates d) :
     ((1+D)^2)⁻¹*(∑ i, (ξ i)^2) ≤ ∑ i, ∑ j, graphMetricEntry r b i j*(ξ i)*(ξ j) := by
   rw [graphMetricEntry_energy,← EuclideanSpace.real_norm_sq_eq]
   have hl := (graphCovectorMap_lower_bound r b hb ξ).trans
     (mul_le_mul_of_nonneg_right (add_le_add_right hbound 1) (norm_nonneg _))
-  have hs : ‖ξ‖^2 ≤ (1+D)^2*‖graphCovectorMap r b ξ‖^2 := by nlinarith [norm_nonneg ξ,norm_nonneg (graphCovectorMap r b ξ)]
+  have hs : ‖ξ‖^2 ≤ (1+D)^2*‖graphCovectorMap r b ξ‖^2 := by
+    nlinarith [norm_nonneg ξ,norm_nonneg (graphCovectorMap r b ξ)]
   have hp : 0 < (1+D)^2 := by positivity
   rw [inv_mul_le_iff₀ hp]
   nlinarith [hs]
 
-def graphSlopeVector (ψ : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) : SpatialCoordinates d :=
+@[expose] def graphSlopeVector (ψ : SpatialCoordinates d →
+    ℝ) (x : SpatialCoordinates d) : SpatialCoordinates d :=
   ∑ i, (fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i)) • EuclideanSpace.basisFun (Fin d) ℝ i
 
-theorem graphSlopeVector_apply (ψ : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) (i : Fin d) :
+theorem graphSlopeVector_apply (ψ : SpatialCoordinates d →
+    ℝ) (x : SpatialCoordinates d) (i : Fin d) :
     graphSlopeVector ψ x i=fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i) := by
   simp [graphSlopeVector,EuclideanSpace.basisFun_apply,Pi.single_apply,mul_ite]
 
@@ -102,7 +111,8 @@ theorem graphSlopeVector_contDiff (ψ : SpatialCoordinates d → ℝ) (hψ : Con
 theorem graphSlopeVector_norm (ψ : SpatialCoordinates d → ℝ) {C : NNReal} (hC : LipschitzWith C ψ)
     (x : SpatialCoordinates d) : ‖graphSlopeVector ψ x‖ ≤ (d : ℝ)*C := by
   calc
-    _ ≤ ∑ i, ‖(fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i)) • EuclideanSpace.basisFun (Fin d) ℝ i‖ := norm_sum_le _ _
+    _ ≤ ∑ i, ‖(fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i)) • EuclideanSpace.basisFun
+        (Fin d) ℝ i‖ := norm_sum_le _ _
     _ ≤ ∑ _i : Fin d, (C : ℝ) := by
       apply Finset.sum_le_sum
       intro i _
@@ -121,8 +131,10 @@ theorem graphSlopeVector_lipschitz (ψ : SpatialCoordinates d → ℝ) (B : Fin 
   change ‖(∑ i, _) - ∑ i, _‖ ≤ _
   rw [← Finset.sum_sub_distrib]
   calc
-    _ ≤ ∑ i, ‖(fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i)) • EuclideanSpace.basisFun (Fin d) ℝ i-
-        (fderiv ℝ ψ y (EuclideanSpace.basisFun (Fin d) ℝ i)) • EuclideanSpace.basisFun (Fin d) ℝ i‖ := norm_sum_le _ _
+    _ ≤ ∑ i, ‖(fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i)) • EuclideanSpace.basisFun
+        (Fin d) ℝ i-
+        (fderiv ℝ ψ y (EuclideanSpace.basisFun (Fin d) ℝ i)) • EuclideanSpace.basisFun
+            (Fin d) ℝ i‖ := norm_sum_le _ _
     _ ≤ ∑ i, (B i : ℝ)*dist x y := by
       apply Finset.sum_le_sum
       intro i _
@@ -141,7 +153,8 @@ theorem graphCovectorMap_basis_sub (r : Fin d) (b c : SpatialCoordinates d) (i :
     ‖graphCovectorMap r b (EuclideanSpace.basisFun (Fin d) ℝ i)-
       graphCovectorMap r c (EuclideanSpace.basisFun (Fin d) ℝ i)‖ ≤ ‖b-c‖ := by
   let e := EuclideanSpace.basisFun (Fin d) ℝ i
-  have he : ‖e r‖ ≤ 1 := by simpa only [e,(EuclideanSpace.basisFun (Fin d) ℝ).norm_eq_one] using PiLp.norm_apply_le e r
+  have he : ‖e r‖ ≤ 1 := by
+    simpa only [e,(EuclideanSpace.basisFun (Fin d) ℝ).norm_eq_one] using PiLp.norm_apply_le e r
   have hh : graphCovectorMap r b e-graphCovectorMap r c e=-(e r • (b-c)) := by
     simp only [graphCovectorMap_apply,smul_sub]
     abel
@@ -198,46 +211,56 @@ theorem graphMetricEntry_lipschitz (r : Fin d) (b : SpatialCoordinates d → Spa
   rw [Real.dist_eq]
   calc
     _ ≤ 2*(1+(D : ℝ))*‖b x-b y‖ := graphMetricEntry_sub_bound r (b x) (b y) (hb x) (hb y) i j
-    _ ≤ 2*(1+(D : ℝ))*((L : ℝ)*dist x y) := mul_le_mul_of_nonneg_left (hL.dist_le_mul x y) (by positivity)
+    _ ≤ 2*(1+(D : ℝ))*((L : ℝ)*dist x y) :=
+      mul_le_mul_of_nonneg_left (hL.dist_le_mul x y) (by positivity)
     _ = _ := by simp [mul_assoc]
 
+@[expose]
 def graphEllipticCoefficient (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ) (i j : Fin d) :
     BoundedMultiplier (volume : Measure (SpatialCoordinates d)) where
   value x := graphMetricEntry r (graphSlopeVector ψ x) i j
-  measurable := (graphMetricEntry_contDiff r _ (graphSlopeVector_contDiff ψ hψ) i j).continuous.aestronglyMeasurable
+  measurable := (graphMetricEntry_contDiff r _ (graphSlopeVector_contDiff ψ hψ) i
+      j).continuous.aestronglyMeasurable
   bound := (1+(d : ℝ)*C)^2
   bound_nonneg := sq_nonneg _
   bounded := Eventually.of_forall fun x => (graphMetricEntry_norm r _ i j).trans
     (by have hh := graphSlopeVector_norm ψ hC x; nlinarith [norm_nonneg (graphSlopeVector ψ x)])
 
-theorem graphEllipticCoefficient_contDiff (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
+theorem graphEllipticCoefficient_contDiff (r : Fin d) (ψ : SpatialCoordinates d →
+    ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ) (i j : Fin d) :
     ContDiff ℝ ∞ (graphEllipticCoefficient r ψ hψ hC i j).value :=
   graphMetricEntry_contDiff r _ (graphSlopeVector_contDiff ψ hψ) i j
 
-theorem graphEllipticCoefficient_lipschitz (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
+theorem graphEllipticCoefficient_lipschitz (r : Fin d) (ψ : SpatialCoordinates d →
+    ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ) (B : Fin d → NNReal)
     (hB : ∀ i, LipschitzWith (B i) (graphSlopeMultiplier ψ hψ hC i).value) (i j : Fin d) :
-    LipschitzWith (2*(1+(d : NNReal)*C)*(∑ k, B k)) (graphEllipticCoefficient r ψ hψ hC i j).value := by
+    LipschitzWith (2*(1+(d : NNReal)*C)*(∑ k,
+      B k)) (graphEllipticCoefficient r ψ hψ hC i j).value := by
   apply graphMetricEntry_lipschitz
   · intro x
     exact_mod_cast graphSlopeVector_norm ψ hC x
   · exact graphSlopeVector_lipschitz ψ B hB
 
-theorem graphEllipticCoefficient_elliptic (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
+theorem graphEllipticCoefficient_elliptic (r : Fin d) (ψ : SpatialCoordinates d →
+    ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     ∀ x, ∀ ξ : Fin d → ℝ,
       ((1+(d : ℝ)*C)^2)⁻¹*(∑ i, (ξ i)^2) ≤
         ∑ i, ∑ j, (graphEllipticCoefficient r ψ hψ hC i j).value x*(ξ i)*(ξ j) := by
   intro x ξ
-  apply graphMetricEntry_elliptic r _ _ (by positivity) (graphSlopeVector_norm ψ hC x) (WithLp.toLp 2 ξ)
+  apply graphMetricEntry_elliptic r _ _ (by positivity) (graphSlopeVector_norm ψ hC x)
+    (WithLp.toLp 2 ξ)
   rw [graphSlopeVector_apply]
   exact spatialGraphShear_normal_derivative r ψ hψ htrans x
 
 
-theorem graphMetricEntry_bilinear_coordinates (r : Fin d) (b : SpatialCoordinates d) (ξ η : Fin d → ℝ) :
+theorem graphMetricEntry_bilinear_coordinates (r : Fin d) (b : SpatialCoordinates d) (ξ η : Fin d →
+    ℝ) :
     (∑ i, ∑ j, graphMetricEntry r b i j*(ξ i)*(η j))=
       ∑ k, (ξ k-ξ r*b k)*(η k-η r*b k) := by
   have he := graphMetricEntry_bilinear r b (WithLp.toLp 2 ξ) (WithLp.toLp 2 η)
@@ -250,11 +273,15 @@ theorem graphEllipticCoefficient_pairing {S : Set (SpatialCoordinates d)}
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
     (G H : Fin d → Lp ℝ 2 (volume.restrict S)) :
-    let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν := volume.restrict S) Measure.restrict_le_self
-    let w i := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν := volume.restrict S) Measure.restrict_le_self
+    let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν :=
+      volume.restrict S) Measure.restrict_le_self
+    let w i := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν :=
+      volume.restrict S) Measure.restrict_le_self
     matrixL2Pairing a G H=∑ i, inner ℝ (G i-(w i).map (G r)) (H i-(w i).map (H r)) := by
-  let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν := volume.restrict S) Measure.restrict_le_self
-  let w i := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν := volume.restrict S) Measure.restrict_le_self
+  let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν :=
+    volume.restrict S) Measure.restrict_le_self
+  let w i := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν :=
+    volume.restrict S) Measure.restrict_le_self
   let V i := G i-(w i).map (G r)
   let W i := H i-(w i).map (H r)
   change matrixL2Pairing a G H=∑ i, inner ℝ (V i) (W i)
@@ -293,7 +320,8 @@ theorem graphEllipticCoefficient_pairing {S : Set (SpatialCoordinates d)}
       intro i _
       rw [show V i x=(G i-(w i).map (G r)) x from rfl,hvg i,
         show W i x=(H i-(w i).map (H r)) x from rfl,hvh i]
-      simp only [Pi.sub_apply,hwg i,hwh i,RCLike.inner_apply,conj_trivial,smul_eq_mul,graphSlopeVector_apply]
+      simp only [Pi.sub_apply,hwg i,hwh i,RCLike.inner_apply,conj_trivial,smul_eq_mul,
+          graphSlopeVector_apply]
       change (_-_*_)*(_-_*_)=(_-(fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))*_)*
         (_-(fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ i))*_)
       ring
@@ -304,22 +332,26 @@ variable {T : Set (SpatialCoordinates d)}
 theorem graphShearPullback_inverse_gradient (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (u : WeakSobolevJet d 1 (volume.restrict T) T) (i : Fin d) :
     let F := spatialGraphShear r ψ hψ.continuous htrans
     let P := homeomorphPullbackLp F (spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T)
-    let w := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν := volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
+    let w := (graphSlopeMultiplier ψ hψ hC i).restrictMeasure (ν :=
+      volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
     let U := graphShearPullback hT r ψ hψ hC htrans u
     derivativeComponent (Sym.cons i Sym.nil) (field 1 U)-
       w.map (derivativeComponent (Sym.cons r Sym.nil) (field 1 U))=
       P (derivativeComponent (Sym.cons i Sym.nil) (field 1 u)) := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   let P := homeomorphPullbackLp F (spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T)
-  let w j := (graphSlopeMultiplier ψ hψ hC j).restrictMeasure (ν := volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
+  let w j := (graphSlopeMultiplier ψ hψ hC j).restrictMeasure (ν :=
+    volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
   let g j := P (derivativeComponent (Sym.cons j Sym.nil) (field 1 u))
   have hz : (w r).map (g r)=0 := by
     apply Lp.ext
-    filter_upwards [(w r).map_ae (g r),Lp.coeFn_zero (E := ℝ) (p := 2) (μ := volume.restrict (F ⁻¹' T))] with x hx h0
+    filter_upwards [(w r).map_ae (g r),Lp.coeFn_zero (E := ℝ) (p := 2) (μ :=
+      volume.restrict (F ⁻¹' T))] with x hx h0
     rw [hx,h0]
     change (fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ r)) • g r x=0
     rw [spatialGraphShear_normal_derivative r ψ hψ htrans,zero_smul]
@@ -335,10 +367,12 @@ end WeakSobolevJet
 theorem graphShearPullback_energy {T : Set (SpatialCoordinates d)} (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (u v : WeakSobolevJet d 1 (volume.restrict T) T) :
     let F := spatialGraphShear r ψ hψ.continuous htrans
-    let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν := volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
+    let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν :=
+      volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
     matrixGradientPairing a (WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u)
       (WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans v)=weakGradientPairing u v := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
@@ -348,27 +382,33 @@ theorem graphShearPullback_energy {T : Set (SpatialCoordinates d)} (hT : IsOpen 
   rw [graphEllipticCoefficient_pairing,weakGradientPairing_coordinates]
   apply Finset.sum_congr rfl
   intro i _
-  rw [WeakSobolevJet.graphShearPullback_inverse_gradient,WeakSobolevJet.graphShearPullback_inverse_gradient]
+  rw [WeakSobolevJet.graphShearPullback_inverse_gradient,
+      WeakSobolevJet.graphShearPullback_inverse_gradient]
   exact P.inner_map_map _ _
 
 theorem graphShearPullback_equation {T : Set (SpatialCoordinates d)} (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (u : WeakSobolevJet d 1 (volume.restrict T) T) (f : Lp ℝ 2 (volume.restrict T))
     (hf : IsWeakNegativeLaplacian u f) :
     let F := spatialGraphShear r ψ hψ.continuous htrans
     let P := homeomorphPullbackLp F (spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T)
-    let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν := volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
+    let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν :=
+      volume.restrict (F ⁻¹' T)) Measure.restrict_le_self
     ∀ φ : SpatialTest (F ⁻¹' T),
-      matrixGradientPairing a (WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u) φ.sobolevJet=
+      matrixGradientPairing a (WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u)
+          φ.sobolevJet=
         inner ℝ (P f) (φ.toLp (volume.restrict (F ⁻¹' T))) := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   let hm := spatialGraphShear_measurePreserving_restrict r ψ hψ htrans T
   let P := homeomorphPullbackLp F hm
   let S := F ⁻¹' T
-  let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν := volume.restrict S) Measure.restrict_le_self
-  change ∀ φ : SpatialTest S, matrixGradientPairing a (WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u) φ.sobolevJet=
+  let a i j := (graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν :=
+    volume.restrict S) Measure.restrict_le_self
+  change ∀ φ : SpatialTest S,
+    matrixGradientPairing a (WeakSobolevJet.graphShearPullback hT r ψ hψ hC htrans u) φ.sobolevJet=
     inner ℝ (P f) (φ.toLp (volume.restrict S))
   intro φ
   have hS : IsOpen S := hT.preimage F.continuous
@@ -380,7 +420,8 @@ theorem graphShearPullback_equation {T : Set (SpatialCoordinates d)} (hT : IsOpe
   have hv : P (χ.toLp (volume.restrict T))=φ.toLp (volume.restrict S) := by
     apply Lp.ext
     filter_upwards [homeomorphPullbackLp_ae F hm (χ.toLp (volume.restrict T)),
-      hm.quasiMeasurePreserving.ae (χ.toLp_ae (volume.restrict T)),φ.toLp_ae (volume.restrict S)] with x hx hy hz
+      hm.quasiMeasurePreserving.ae (χ.toLp_ae (volume.restrict T)),φ.toLp_ae (volume.restrict S)]
+          with x hx hy hz
     rw [hx]
     change χ.toLp (volume.restrict T) (F x)=_
     rw [hy,hz]
@@ -397,7 +438,8 @@ theorem graphShearPullback_equation {T : Set (SpatialCoordinates d)} (hT : IsOpe
 theorem graphShearPullback_equation_integral {T : Set (SpatialCoordinates d)} (hT : IsOpen T)
     (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (u : WeakSobolevJet d 1 (volume.restrict T) T) (f : Lp ℝ 2 (volume.restrict T))
     (hf : IsWeakNegativeLaplacian u f) :
     let F := spatialGraphShear r ψ hψ.continuous htrans
@@ -422,9 +464,11 @@ theorem graphShearPullback_equation_integral {T : Set (SpatialCoordinates d)} (h
   rw [SpatialTest.sobolevJet_derivative φ j]
   rw [L2.inner_def]
   apply integral_congr_ae
-  filter_upwards [((graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν := volume.restrict (F ⁻¹' T)) Measure.restrict_le_self).map_ae
+  filter_upwards [((graphEllipticCoefficient r ψ hψ hC i j).restrictMeasure (ν :=
+    volume.restrict (F ⁻¹' T)) Measure.restrict_le_self).map_ae
     (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 U)),
-    φ.derivativeLp_ae (volume.restrict (F ⁻¹' T)) (EuclideanSpace.basisFun (Fin d) ℝ j)] with x hx hd
+    φ.derivativeLp_ae (volume.restrict (F ⁻¹' T))
+      (EuclideanSpace.basisFun (Fin d) ℝ j)] with x hx hd
   rw [hx,hd]
   simp only [RCLike.inner_apply,conj_trivial,smul_eq_mul,BoundedMultiplier.restrictMeasure]
   ring

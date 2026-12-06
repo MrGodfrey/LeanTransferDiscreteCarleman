@@ -5,12 +5,13 @@ public import Mathlib.Topology.NhdsWithin
 
 /-! Closed coordinate boxes and their actual closed faces, including edges.
 The open transverse box is dense in the closed one when every side is positive. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-def closedCoordinateBox (a b : Fin d → ℝ) : Set (SpatialCoordinates d) :=
+@[expose] def closedCoordinateBox (a b : Fin d → ℝ) : Set (SpatialCoordinates d) :=
   {x | ∀ j, a j ≤ x j ∧ x j ≤ b j}
 
 theorem closure_openCoordinateBox (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j) :
@@ -27,21 +28,23 @@ theorem closure_openCoordinateBox (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j
   simp only [mem_preimage,mem_pi,mem_univ,true_implies,mem_Icc,closedCoordinateBox,mem_ofPred_eq]
   rfl
 
-theorem coordinateFacePoint_continuous (i : Fin (d+1)) (c : ℝ) :
+theorem coordinateFacePoint_continuous (i : Fin (d + 1)) (c : ℝ) :
     Continuous (fun x : SpatialCoordinates d =>
       (WithLp.toLp 2 (i.insertNth c (fun j => x j)) : SpatialCoordinates (d+1))) := by
-  have h := (coordinateBoxChart i 0).symm.continuous.comp (continuous_id.prodMk (continuous_const (y := c)))
+  have h := (coordinateBoxChart i 0).symm.continuous.comp (continuous_id.prodMk (continuous_const
+      (y := c)))
   change Continuous (fun x : SpatialCoordinates d => (coordinateBoxChart i 0).symm (x,c)) at h
   simpa only [coordinateBoxChart_symm_apply,add_zero] using h
 
-def coordinateClosedFace (i : Fin (d+1)) (a b : Fin (d+1) → ℝ) (upper : Bool) :
+@[expose] def coordinateClosedFace (i : Fin (d + 1)) (a b : Fin (d + 1) → ℝ) (upper : Bool) :
     Set (SpatialCoordinates (d+1)) :=
   closedCoordinateBox a b ∩ {y | y i=if upper then b i else a i}
 
-theorem coordinateClosedFace_eq_image (i : Fin (d+1)) (a b : Fin (d+1) → ℝ)
+theorem coordinateClosedFace_eq_image (i : Fin (d + 1)) (a b : Fin (d + 1) → ℝ)
     (hi : a i < b i) (upper : Bool) :
     coordinateClosedFace i a b upper =
-      (fun x : SpatialCoordinates d => WithLp.toLp 2 (i.insertNth (if upper then b i else a i) (fun j => x j))) ''
+      (fun x : SpatialCoordinates d => WithLp.toLp 2 (i.insertNth (if upper then b i else a i)
+          (fun j => x j))) ''
         closedCoordinateBox (a ∘ i.succAbove) (b ∘ i.succAbove) := by
   ext y
   constructor

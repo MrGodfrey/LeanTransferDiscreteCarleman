@@ -5,7 +5,8 @@ public import Carleman.Spatial.PairwiseL2Limit
 /-! Almost-everywhere convergence and an upper bound by the limiting L²
 energy imply strong L² convergence. The proof applies Fatou to the sum and
 uses the exact parallelogram identity; no dominating function is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman
@@ -14,7 +15,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 theorem l2_square_tendsto_zero_of_ae_of_energy_le {f : Ω → ℝ} {F : ℕ → Ω → ℝ}
     (hf : MemLp f 2 ν) (hF : ∀ n, MemLp (F n) 2 ν)
     (hlim : ∀ᵐ x ∂ν, Tendsto (fun n => F n x) atTop (𝓝 (f x)))
-    (hb : ∀ n, (∫ x, (F n x)^2 ∂ν) ≤ ∫ x, (f x)^2 ∂ν) :
+    (hb : ∀ n, (∫ x, (F n x) ^ 2 ∂ν) ≤ ∫ x, (f x) ^ 2 ∂ν) :
     Tendsto (fun n => ∫ x, (F n x-f x)^2 ∂ν) atTop (𝓝 0) := by
   let E := ∫ x, (f x)^2 ∂ν
   have hid (n : ℕ) : (∫ x, (F n x+f x)^2 ∂ν)+(∫ x, (F n x-f x)^2 ∂ν) =

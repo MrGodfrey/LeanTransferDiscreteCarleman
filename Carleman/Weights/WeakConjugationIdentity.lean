@@ -4,7 +4,8 @@ public import Carleman.Weights.WeightedWeakTrajectory
 
 /-! Exact conjugation of the original weak evolution, for both orientations.
 All operator evaluations use the canonical a.e. domain representatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.PeriodicWeakTrajectory
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}

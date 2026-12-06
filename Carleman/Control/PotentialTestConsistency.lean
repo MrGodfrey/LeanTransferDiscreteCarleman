@@ -3,8 +3,8 @@ module
 public import Carleman.Control.TimePotentialStrongConvergence
 
 /-! Actual multiplication of approximating tests by the original bounded potentials. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman.BoundedMultiplier

@@ -5,7 +5,8 @@ public import Carleman.Spatial.L2ConstantShiftLimit
 
 /-! Strong convergence of the actual first and second derivatives transfers
 the smooth nodal gradient bound to the complete weak coordinate array. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -19,13 +20,13 @@ theorem simplexNodal_h2_gradient_integral_of_limit
     {G : Fin d → SpatialCoordinates d → ℝ}
     (hG : ∀ i, MemLp (G i) 2 (volume.restrict (simplicialCell T.points)))
     (ht₁ : ∀ i, Tendsto (fun n => bochnerL2Norm (volume.restrict (simplicialCell T.points))
-      (fun x => fderiv ℝ (F n) x (EuclideanSpace.basisFun (Fin d) ℝ i)-G i x)) atTop (𝓝 0))
+      (fun x => fderiv ℝ (F n) x (EuclideanSpace.basisFun (Fin d) ℝ i) - G i x)) atTop (𝓝 0))
     {Z : (Fin 2 → Fin d) → SpatialCoordinates d → ℝ}
     (hZ : ∀ v, MemLp (Z v) 2 (volume.restrict (simplicialCell T.points)))
     (ht₂ : ∀ v, Tendsto (fun n => bochnerL2Norm (volume.restrict (simplicialCell T.points))
-      (fun x => coordinateDerivative v (F n) x-Z v x)) atTop (𝓝 0))
+      (fun x => coordinateDerivative v (F n) x - Z v x)) atTop (𝓝 0))
     {a : SpatialCoordinates d} {r D κ : ℝ} (hr : 0 < r) (hD : 0 ≤ D)
-    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : D ≤ κ*r)
+    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : D ≤ κ * r)
     (hdiam : ∀ x ∈ simplicialCell T.points, ∀ y ∈ simplicialCell T.points, dist x y ≤ D) :
     (∑ i : Fin d, ∫ x in simplicialCell T.points,
       (G i x-affineScalarDerivative (simplexNodalInterpolant T (fun j => f (T.points j)))
@@ -42,7 +43,8 @@ theorem simplexNodal_h2_gradient_integral_of_limit
   let q := ((2:ℝ)^d*(d:ℝ)+128*κ^2*‖derivativeOneFiber (d := d)‖^2)*D^2
   have hq : 0 ≤ q := by dsimp only [q]; positivity
   have hg (n : ℕ) (i : Fin d) : MemLp (fun x => fderiv ℝ (F n) x (e i)) 2 (volume.restrict K) :=
-    continuous_memLp_compact hK (((hF n).continuous_fderiv (by norm_num)).clm_apply continuous_const)
+    continuous_memLp_compact hK (((hF n).continuous_fderiv
+        (by norm_num)).clm_apply continuous_const)
   have hA : Tendsto A atTop (𝓝 B) := simplexNodalDerivative_tendsto T hl
   have hE : Tendsto (fun n => ∑ i : Fin d, ∫ x in K, (fderiv ℝ (F n) x (e i)-A n (e i))^2)
       atTop (𝓝 (∑ i : Fin d, ∫ x in K, (G i x-B (e i))^2)) := by
@@ -64,6 +66,7 @@ theorem simplexNodal_h2_gradient_integral_of_limit
   change (∫ x in K, ‖derivativeOneFiber (fderiv ℝ (F n) x-A n)‖^2) ≤
     q*(∫ x in K, ‖iteratedFDeriv ℝ 2 (F n) x‖^2) at hs
   rw [hid] at hs
-  exact hs.trans ((mul_le_mul_of_nonneg_left (smooth_hessian_integral_le_coordinate_sum hK (hF n)) hq).trans_eq (by ring))
+  exact hs.trans ((mul_le_mul_of_nonneg_left (smooth_hessian_integral_le_coordinate_sum hK
+      (hF n)) hq).trans_eq (by ring))
 
 end Carleman

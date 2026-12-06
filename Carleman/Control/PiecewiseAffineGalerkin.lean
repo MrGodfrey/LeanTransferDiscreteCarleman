@@ -6,7 +6,8 @@ public import Carleman.Control.GalerkinStiffness
 /-! The actual finite dimensional conforming piecewise affine space supplies
 the Galerkin stiffness. It does not assert mesh approximation or a particular
 Dirichlet realization of the variational space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasure ν]
@@ -21,7 +22,9 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasure ν]
 arbitrary finite dimensional state space supplied by the caller. -/
 abbrev affineGalerkinSpace := conformingPiecewiseAffineSpace K hK R hR a.V
 
-def affineGalerkinStiffness : affineGalerkinSpace a K hK R hR →L[ℝ] affineGalerkinSpace a K hK R hR :=
+@[expose]
+def affineGalerkinStiffness : affineGalerkinSpace a K hK R hR →L[ℝ] affineGalerkinSpace a K hK R hR
+    :=
   galerkinStiffness a (affineGalerkinSpace a K hK R hR)
     (conformingPiecewiseAffineSpace_le K hK R hR a.V)
 
@@ -41,7 +44,7 @@ theorem affineGalerkinStiffness_nonneg (x : affineGalerkinSpace a K hK R hR) :
 
 omit [IsLocallyFiniteMeasure ν] in
 theorem affineGalerkinSpace_membership
-    (hpartition : ∀ᵐ x ∂ν, ∃ i, x ∈ K i ∧ ∀ j, x ∈ K j → j=i)
+    (hpartition : ∀ᵐ x ∂ν, ∃ i, x ∈ K i ∧ ∀ j, x ∈ K j → j = i)
     (u : Lp ℝ 2 ν) :
     u ∈ affineGalerkinSpace a K hK R hR ↔
       u ∈ a.V ∧ ∀ i, ∃ c : Fin (d+1) → ℝ, ∀ᵐ x ∂ν, x ∈ K i →

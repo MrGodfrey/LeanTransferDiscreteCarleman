@@ -4,17 +4,18 @@ public import Carleman.Geometry.FiniteHalfspaceFaces
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Topology.MetricSpace.Bounded
-set_option backward.isDefEq.respectTransparency false
 open Set Filter Metric
 open scoped Topology ContDiff BigOperators
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {ι : Type*} [Fintype ι]
 
-def halfspaceExpSum (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ) (x : E) : ℝ :=
+@[expose] def halfspaceExpSum (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ) (x : E) : ℝ :=
   ∑ i, Real.exp (((n+1 : ℕ) : ℝ)*(b i-ℓ i x))
 
+@[expose]
 def halfspaceSmoothInner (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ) : Set E :=
   {x | halfspaceExpSum ℓ b n x < 1/2}
 
@@ -46,12 +47,14 @@ theorem halfspaceSmoothInner_convex (ℓ : ι → E →L[ℝ] ℝ) (b : ι → �
   simpa only [sep_univ,halfspaceSmoothInner] using (halfspaceExpSum_convex ℓ b n).convex_lt (1/2)
 
 theorem halfspaceExpSum_le_half_mem (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ)
-    (n : ℕ) {x : E} (hx : halfspaceExpSum ℓ b n x ≤ 1/2) : ∀ i, b i < ℓ i x := by
+    (n : ℕ) {x : E} (hx : halfspaceExpSum ℓ b n x ≤ 1 / 2) : ∀ i, b i < ℓ i x := by
   classical
   intro i
   have hi : Real.exp (((n+1:ℕ):ℝ)*(b i-ℓ i x)) ≤ halfspaceExpSum ℓ b n x :=
     show Real.exp (((n+1:ℕ):ℝ)*(b i-ℓ i x)) ≤ ∑ j, Real.exp (((n+1:ℕ):ℝ)*(b j-ℓ j x)) from
-      Finset.single_le_sum (f := fun j => Real.exp (((n+1:ℕ):ℝ)*(b j-ℓ j x))) (fun j _ => (Real.exp_pos _).le) (Finset.mem_univ i)
+      Finset.single_le_sum (f :=
+        fun j => Real.exp (((n+1:ℕ):ℝ)*(b j-ℓ j x))) (fun j _ => (Real.exp_pos _).le)
+          (Finset.mem_univ i)
   have ht : Real.exp (((n+1:ℕ):ℝ)*(b i-ℓ i x)) < 1 := lt_of_le_of_lt (hi.trans hx) (by norm_num)
   have hn : (0:ℝ) < ((n+1:ℕ):ℝ) := by positivity
   have hp := Real.exp_lt_one_iff.mp ht
@@ -75,7 +78,8 @@ theorem halfspaceSmoothInner_mono (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ
   apply Finset.sum_le_sum
   intro i _
   apply Real.exp_le_exp.mpr
-  exact mul_le_mul_of_nonpos_right (by exact_mod_cast Nat.add_le_add_right hnm 1) (sub_nonpos.mpr (hi i).le)
+  exact mul_le_mul_of_nonpos_right (by exact_mod_cast Nat.add_le_add_right hnm 1)
+    (sub_nonpos.mpr (hi i).le)
 
 theorem halfspaceExpSum_tendsto_zero (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ)
     {x : E} (hx : ∀ i, b i < ℓ i x) :
@@ -84,7 +88,8 @@ theorem halfspaceExpSum_tendsto_zero (ℓ : ι → E →L[ℝ] ℝ) (b : ι → 
     simp_rw [Real.exp_nat_mul]
     exact (tendsto_pow_atTop_nhds_zero_of_lt_one (Real.exp_pos _).le
       (Real.exp_lt_one_iff.mpr (sub_neg.mpr (hx i)))).comp (tendsto_add_atTop_nat 1)
-  simpa only [halfspaceExpSum,Finset.sum_const_zero] using tendsto_finsetSum Finset.univ (fun i _ => ht i)
+  simpa only [halfspaceExpSum,Finset.sum_const_zero] using tendsto_finsetSum Finset.univ (fun i _
+      => ht i)
 
 theorem halfspaceSmoothInner_eventually_mem (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ)
     {x : E} (hx : ∀ i, b i < ℓ i x) :
@@ -106,7 +111,8 @@ theorem halfspaceSmoothInner_compact [ProperSpace E]
     (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i < ℓ i x}) (n : ℕ) :
     IsCompact (closure (halfspaceSmoothInner ℓ b n)) :=
-  isCompact_of_isClosed_isBounded isClosed_closure (hb.subset (halfspaceSmoothInner_closure_subset ℓ b n))
+  isCompact_of_isClosed_isBounded isClosed_closure (hb.subset
+      (halfspaceSmoothInner_closure_subset ℓ b n))
 
 theorem halfspaceExpSum_hasFDerivAt (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ) (n : ℕ) (x : E) :
     HasFDerivAt (halfspaceExpSum ℓ b n)
@@ -152,7 +158,8 @@ theorem halfspaceSmoothInner_boundary_regular (ℓ : ι → E →L[ℝ] ℝ) (b 
   exact (not_lt_of_ge hs) hc
 
 
-theorem exists_halfspace_smooth_exhaustion [ProperSpace E]
+omit [Fintype ι] in
+theorem exists_halfspace_smooth_exhaustion [Finite ι] [ProperSpace E]
     (ℓ : ι → E →L[ℝ] ℝ) (b : ι → ℝ) (c : E) (hc : ∀ i, b i < ℓ i c)
     (hb : Bornology.IsBounded {x | ∀ i, b i < ℓ i x}) :
     ∃ g : ℕ → E → ℝ, ∃ U : ℕ → Set E,
@@ -164,6 +171,7 @@ theorem exists_halfspace_smooth_exhaustion [ProperSpace E]
       (∀ n, closure (U n) ⊆ {x | ∀ i, b i < ℓ i x}) ∧
       (⋃ n, U n)={x | ∀ i, b i < ℓ i x} ∧
       (∀ n x, x ∈ frontier (U n) → g n x=1/2 ∧ fderiv ℝ (g n) x ≠ 0) := by
+  let := Fintype.ofFinite ι
   obtain ⟨N,hN⟩ := (halfspaceSmoothInner_eventually_mem ℓ b hc).exists
   let U := fun n => halfspaceSmoothInner ℓ b (N+n)
   have hcU (n : ℕ) : c ∈ U n := halfspaceSmoothInner_mono ℓ b (Nat.le_add_right N n) hN

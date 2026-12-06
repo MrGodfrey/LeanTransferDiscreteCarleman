@@ -4,12 +4,13 @@ public import Carleman.Spatial.SimplicialIntegrals
 
 /-! The actual inverse mesh-size multiplier and its weighted L² integral.
 Finite cell overlap is removed a.e. by the genuine partition theorem. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 
-def BoundedMultiplier.restrictMeasure {α : Type*} [MeasurableSpace α] {μ ν : Measure α}
+@[expose] def BoundedMultiplier.restrictMeasure {α : Type*} [MeasurableSpace α] {μ ν : Measure α}
     (w : BoundedMultiplier μ) (hν : ν ≤ μ) : BoundedMultiplier ν where
   value := w.value
   measurable := w.measurable.mono_measure hν
@@ -21,6 +22,7 @@ namespace SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
+@[expose]
 def inverseScale (h : ι → ℝ) : BoundedMultiplier (volume.restrict S) where
   value x := ∑ i, (M.cell i).indicator (fun _ => (h i)⁻¹) x
   measurable := Finset.univ.aestronglyMeasurable_fun_sum (fun i _ =>
@@ -52,6 +54,7 @@ theorem inverseScale_on_cell (hS : MeasurableSet S) (h : ι → ℝ) (i : ι) :
     exact Set.indicator_of_notMem (fun hj => hji (hu j hj)) _
   · simp
 
+@[expose]
 def inverseWeight (h : ι → ℝ) (w : BoundedMultiplier (volume.restrict S)) :
     BoundedMultiplier (volume.restrict S) := (M.inverseScale h).mul w
 

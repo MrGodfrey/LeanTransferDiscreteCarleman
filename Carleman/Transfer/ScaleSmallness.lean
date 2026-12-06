@@ -4,8 +4,8 @@ public import Carleman.Transfer.ScaleBudgets
 
 /-! Uniform sufficient scales for every smallness condition of Theorem 2.1.
 Zero energy-budget exponent terms are controlled by h0 and Delta0. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 namespace Carleman
 
 theorem exists_scale_smallness (a : CarlemanExponents) (C δx δt ηstar cStar : ℝ)

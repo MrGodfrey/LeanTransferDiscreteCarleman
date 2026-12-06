@@ -4,23 +4,23 @@ public import Carleman.Spatial.SmoothDirectionalCalculus
 
 /-! Pointwise differential product identities, using actual derivatives and
 finite spatial directions. No integration or boundary hypotheses enter here. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {ι : Type*} [Fintype ι]
 
-def directionalLap (e : ι → E) (f : E → ℝ) (x : E) : ℝ :=
+@[expose] def directionalLap (e : ι → E) (f : E → ℝ) (x : E) : ℝ :=
   ∑ i, smoothD (e i) (smoothD (e i) f) x
 
-def directionalPair (e : ι → E) (f g : E → ℝ) (x : E) : ℝ :=
+@[expose] def directionalPair (e : ι → E) (f g : E → ℝ) (x : E) : ℝ :=
   ∑ i, smoothD (e i) f x*smoothD (e i) g x
 
-def directionalEnergy (e : ι → E) (f : E → ℝ) (x : E) : ℝ :=
+@[expose] def directionalEnergy (e : ι → E) (f : E → ℝ) (x : E) : ℝ :=
   ∑ i, (smoothD (e i) f x)^2
 
-def directionalHessianForm (e : ι → E) (f g : E → ℝ) (x : E) : ℝ :=
+@[expose] def directionalHessianForm (e : ι → E) (f g : E → ℝ) (x : E) : ℝ :=
   ∑ i, ∑ j, smoothD (e i) (smoothD (e j) f) x*smoothD (e i) g x*smoothD (e j) g x
 
 theorem directionalLap_contDiff (e : ι → E) {f : E → ℝ} (hf : ContDiff ℝ ∞ f) :
@@ -73,7 +73,7 @@ theorem directional_transport_cancellation (e : ι → E) {f g : E → ℝ}
     rw [smoothD_comm hg (e j) (e i)]
     ring
   simp only [smoothD_directionalPair e hf hg,Finset.sum_mul,add_mul,
-    Finset.sum_add_distrib] 
+    Finset.sum_add_distrib]
   have hmain :
       (∑ i, ∑ j, smoothD (e i) (smoothD (e j) f) x*smoothD (e j) g x*smoothD (e i) g x) =
       directionalHessianForm e f g x := by

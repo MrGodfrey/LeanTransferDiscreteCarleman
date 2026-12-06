@@ -14,17 +14,18 @@ of the load or observation space is used. `powerSq` inserts the actual q
 power into this same finite sum, rather than introducing an unrelated scalar.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 
 namespace Carleman.TimeGrid
 variable (g : Carleman.TimeGrid) {E F : Type*}
   [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
 
-def weightedSq (p : g.Index → Seminorm ℝ E) (u : g.Sequence E) : ℝ :=
+@[expose] def weightedSq (p : g.Index → Seminorm ℝ E) (u : g.Sequence E) : ℝ :=
   g.dt * ∑ i, (p i (u i)) ^ 2
 
-def weightedNorm (p : g.Index → Seminorm ℝ E) (u : g.Sequence E) : ℝ :=
+@[expose] def weightedNorm (p : g.Index → Seminorm ℝ E) (u : g.Sequence E) : ℝ :=
   Real.sqrt (g.weightedSq p u)
 
 theorem weightedSq_nonneg (p : g.Index → Seminorm ℝ E) (u : g.Sequence E) :
@@ -76,7 +77,7 @@ theorem weightedSq_add_le (p : g.Index → Seminorm ℝ E) (u v : g.Sequence E) 
     _ = _ := by rw [← Finset.mul_sum, Finset.sum_add_distrib]; ring
 
 /-- Square of the norm with weight `q^(s/2) θ`. -/
-def powerSq (q : g.Sequence ℝ) (s : ℝ) (p : g.Index → Seminorm ℝ E)
+@[expose] def powerSq (q : g.Sequence ℝ) (s : ℝ) (p : g.Index → Seminorm ℝ E)
     (u : g.Sequence E) : ℝ :=
   g.dt * ∑ i, (q i) ^ s * (p i (u i)) ^ 2
 
@@ -106,7 +107,7 @@ theorem powerSq_eq_weightedSq (q : g.Sequence ℝ) (hq : ∀ i, 0 < q i)
 
 end Carleman.TimeGrid
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman
 
 /-- Both signs of the excess exponent occur in the state-defect budget. -/
@@ -181,7 +182,7 @@ theorem powerSq_mono_exponent (q : g.Sequence ℝ) (hq : ∀ i, 1 ≤ q i)
 end TimeGrid
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman.TimeGrid
 open scoped BigOperators
 variable (g : Carleman.TimeGrid) {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -212,3 +213,6 @@ theorem powerSq_le_max_pow (q : g.Sequence ℝ) (hq : ∀ i, 1 ≤ q i)
   have hQ1 : 1 ≤ Q := (hq ⟨0, g.steps_pos⟩).trans (hQ ⟨0, g.steps_pos⟩)
   simpa only [sub_zero, powerSq_zero, max_eq_right (Real.one_le_rpow hQ1 hs)] using h
 end Carleman.TimeGrid
+
+end
+end

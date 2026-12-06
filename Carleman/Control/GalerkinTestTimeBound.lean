@@ -4,7 +4,8 @@ public import Carleman.Control.GalerkinWeightedTest
 
 /-! The original uniform time bound for Pi_X(sigma² z), proved using the
 actual L2 multiplier derivative. No projection stability estimate is needed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -46,6 +47,7 @@ theorem galerkinWeightedTest_time_bound_uniform (τStar τ : ℝ) (hτ : |τ| �
       (2*β*(τStar+ρ.bound))*(w.q t*(ρ.multiplier w τ t).seminorm (z : Lp E 2 ν))^2 := by
   apply (galerkinWeightedTest_time_bound X ρ w h τ ht z).trans
   exact mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left (add_le_add hτ (le_refl ρ.bound)) (by positivity [h.beta_pos])) (sq_nonneg _)
+    (mul_le_mul_of_nonneg_left (add_le_add hτ (le_refl ρ.bound)) (by positivity [h.beta_pos]))
+      (sq_nonneg _)
 
 end Carleman.Physical

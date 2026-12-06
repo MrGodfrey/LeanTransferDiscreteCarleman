@@ -6,7 +6,8 @@ public import Mathlib.Topology.Order.ProjIcc
 
 /-! Continuous H representatives on the closed period, with a bounded
 linear extension to real time and their actual Bochner L² classes. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 open scoped BoundedContinuousFunction
 namespace Carleman.TimeGrid
@@ -18,7 +19,7 @@ instance timeMeasure_finite : IsFiniteMeasure g.timeMeasure := by
   dsimp [timeMeasure]
   infer_instance
 
-def clampPath (u : g.TracePath (H := H)) : ℝ →ᵇ H :=
+@[expose] def clampPath (u : g.TracePath (H := H)) : ℝ →ᵇ H :=
   (BoundedContinuousFunction.mkOfCompact u).compContinuous
     ⟨projIcc 0 g.period g.period_pos.le, continuous_projIcc⟩
 
@@ -30,6 +31,7 @@ theorem clampPath_on (u : g.TracePath (H := H)) (t : ℝ) (ht : t ∈ Icc 0 g.pe
 
 variable [NormedSpace ℝ H]
 
+@[expose]
 def clampPathCLM : g.TracePath (H := H) →L[ℝ] (ℝ →ᵇ H) :=
   LinearMap.mkContinuous
     { toFun := g.clampPath
@@ -40,7 +42,7 @@ def clampPathCLM : g.TracePath (H := H) →L[ℝ] (ℝ →ᵇ H) :=
       exact BoundedContinuousFunction.norm_le (norm_nonneg u) |>.mpr
         (fun t => u.norm_coe_le_norm _))
 
-def pathL2 : g.TracePath (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
+@[expose] def pathL2 : g.TracePath (H := H) →L[ℝ] Lp H 2 g.timeMeasure :=
   (BoundedContinuousFunction.toLp 2 g.timeMeasure ℝ).comp g.clampPathCLM
 
 theorem pathL2_ae (u : g.TracePath (H := H)) :

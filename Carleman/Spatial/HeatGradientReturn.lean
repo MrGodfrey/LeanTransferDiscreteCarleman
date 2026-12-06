@@ -4,7 +4,8 @@ public import Carleman.Spatial.DirectionalYoung
 public import Carleman.Spatial.PointwiseHeatConjugation
 
 /-! Returning from the conjugated gradient to the original state's actual gradient. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

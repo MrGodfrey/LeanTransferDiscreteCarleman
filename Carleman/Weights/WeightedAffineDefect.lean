@@ -7,7 +7,8 @@ public import Carleman.Continuous.AffineTimeClass
 
 /-! Genuine allowed-weight order-dt affine defects, for both orientations and
 all states. The threshold precedes the period, grid, weight and state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -29,7 +30,7 @@ theorem timeMap_extension_norm_sq (s : Orientation) (τ : ℝ) (u : g.Sequence (
 /-- Both norm comparisons, with the cell constant 3 and the real grid norm. -/
 theorem timeMap_extension_norm_comparison (s : Orientation) (τ τStar : ℝ)
     (hτStar : 0 ≤ τStar) (hτ : |τ| ≤ τStar)
-    (hmesh : g.dt*w.max^2 ≤ cellThreshold β τStar ρ.bound)
+    (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β τStar ρ.bound)
     (u : g.Sequence (Lp E 2 ν)) :
     let N := g.weightedNorm (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) u
     ‖ρ.timeMap g w τ h.aestronglyMeasurable (s.extensionLp g u)‖ ≤ 3*N ∧
@@ -39,8 +40,10 @@ theorem timeMap_extension_norm_comparison (s : Orientation) (τ τStar : ℝ)
   dsimp only at hc
   rw [← ρ.timeMap_extension_norm_sq h s τ u] at hc
   have hn := g.weightedNorm_sq (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) u
-  have hp : 0 ≤ g.weightedNorm (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) u := Real.sqrt_nonneg _
-  constructor <;> nlinarith [norm_nonneg (ρ.timeMap g w τ h.aestronglyMeasurable (s.extensionLp g u))]
+  have hp : 0 ≤ g.weightedNorm (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) u :=
+    Real.sqrt_nonneg _
+  constructor <;> nlinarith [norm_nonneg (ρ.timeMap g w τ h.aestronglyMeasurable
+      (s.extensionLp g u))]
 
 variable [CompleteSpace E]
 
@@ -64,12 +67,13 @@ include h in
 /-- An actual weighted Bochner function norm, with its MemLp obligation discharged. -/
 theorem weighted_affine_bochner_defect (s : Orientation) (τ τStar : ℝ)
     (hτStar : 0 ≤ τStar) (hτ : |τ| ≤ τStar)
-    (hmesh : g.dt*w.max^2 ≤ cellThreshold β τStar ρ.bound)
+    (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β τStar ρ.bound)
     (u : g.Sequence (Lp E 2 ν)) :
     let defect := fun t => (ρ.multiplier w τ t).map
       (g.affineReconstruction u t - s.extension g u t)
     MemLp defect 2 g.timeMeasure ∧ bochnerL2Norm g.timeMeasure defect ≤
-      3*g.dt*g.weightedNorm (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) (s.difference g u) := by
+      3*g.dt*g.weightedNorm (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) (s.difference g u)
+        := by
   have hd := (g.affine_bochner_defect_le s u).1
   have hm := ρ.memLp_map w τ h.aestronglyMeasurable hd
   refine ⟨hm, ?_⟩
@@ -92,7 +96,8 @@ theorem weighted_affine_defect_uniform (β τStar : ℝ) (hβ : 0 < β) (hτStar
       g.dt*w.max^2 ≤ δ → ∀ (s : Orientation) (τ : ℝ), |τ| ≤ τStar →
       ∀ u : g.Sequence (Lp E 2 ν),
         ‖ρ.timeMap g w τ h.aestronglyMeasurable (g.affineLp u - s.extensionLp g u)‖ ≤
-          3*g.dt*g.weightedNorm (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) (s.difference g u) := by
+          3*g.dt*g.weightedNorm (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm)
+            (s.difference g u) := by
   refine ⟨cellThreshold β τStar ρ.bound, cellThreshold_pos hβ hτStar ρ.bound_nonneg, ?_⟩
   intro g w h hm s τ hτ u
   exact (ρ.timeMap_affine_defect_le h s τ u).trans

@@ -19,7 +19,8 @@ this changes neither weak derivatives nor traces of the original H trajectory.
 Existence and graph estimates are deliberately not claimed here (bridge B1).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 
@@ -27,7 +28,7 @@ namespace Carleman
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- A choice-free modification on the null set where domain membership fails. -/
-def domainRepresentative (D : Submodule ℝ H) (u : ℝ → H) (t : ℝ) : D :=
+@[expose] def domainRepresentative (D : Submodule ℝ H) (u : ℝ → H) (t : ℝ) : D :=
   by
     classical
     exact if h : u t ∈ D then ⟨u t, h⟩ else 0
@@ -39,10 +40,10 @@ theorem domainRepresentative_ae (D : Submodule ℝ H) (u : ℝ → H)
   simp [domainRepresentative, ht]
 
 /-- Lebesgue time measure on the open period; endpoints are handled as traces. -/
-def TimeGrid.timeMeasure (g : TimeGrid) : Measure ℝ := volume.restrict (Ioo 0 g.period)
+@[expose] def TimeGrid.timeMeasure (g : TimeGrid) : Measure ℝ := volume.restrict (Ioo 0 g.period)
 
 /-- The H-valued distributional derivative, with explicit local test support. -/
-def HasWeakTimeDerivative (g : TimeGrid) (u du : ℝ → H) : Prop :=
+@[expose] def HasWeakTimeDerivative (g : TimeGrid) (u du : ℝ → H) : Prop :=
   ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ioo 0 g.period →
     (∫ t, deriv φ t • u t ∂g.timeMeasure) = -(∫ t, φ t • du t ∂g.timeMeasure)
 
@@ -74,7 +75,7 @@ variable [CompleteSpace H]
 variable {g : TimeGrid} {D : Submodule ℝ H} {A : D →ₗ[ℝ] H}
   (u : PeriodicWeakTrajectory g D A)
 
-def domainValue : ℝ → D := domainRepresentative D u.value
+@[expose] def domainValue : ℝ → D := domainRepresentative D u.value
 
 theorem domainValue_ae : (fun t => (u.domainValue t : H)) =ᵐ[g.timeMeasure] u.value :=
   domainRepresentative_ae D u.value g.timeMeasure u.domain_ae

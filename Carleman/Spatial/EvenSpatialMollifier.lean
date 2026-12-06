@@ -4,7 +4,8 @@ public import Carleman.Spatial.EvenCoordinateKernel
 public import Carleman.Spatial.FullSpaceInterpolation
 
 /-! A genuine smooth unit-mass mollifier invariant under every coordinate reflection. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution
 namespace Carleman
@@ -12,6 +13,7 @@ variable {d : ℕ}
 
 namespace SpatialTest
 
+@[expose]
 def evenCoordinates (κ : SpatialTest (univ : Set (SpatialCoordinates d))) (rs : List (Fin d)) :
     SpatialTest (univ : Set (SpatialCoordinates d)) :=
   rs.foldr (fun r φ => φ.evenCoordinate r) κ
@@ -52,7 +54,7 @@ theorem evenCoordinates_support (κ : SpatialTest (univ : Set (SpatialCoordinate
 
 end SpatialTest
 
-def evenSpatialMollifier (d n : ℕ) : SpatialTest (univ : Set (SpatialCoordinates d)) :=
+@[expose] def evenSpatialMollifier (d n : ℕ) : SpatialTest (univ : Set (SpatialCoordinates d)) :=
   (spatialMollifier d n).evenCoordinates Finset.univ.toList
 
 theorem evenSpatialMollifier_invariant (n : ℕ) (r : Fin d) (x : SpatialCoordinates d) :
@@ -72,9 +74,9 @@ theorem evenSpatialMollifier_support (n : ℕ) :
   exact ((shrinkingBump d n).support_normed_eq (μ := volume)).subset
 
 theorem evenSpatialMollifier_convolution_zero (n : ℕ) (r : Fin d) (c : ℝ)
-    {f : SpatialCoordinates d → ℝ} {x : SpatialCoordinates d} (hx : x r=c)
+    {f : SpatialCoordinates d → ℝ} {x : SpatialCoordinates d} (hx : x r = c)
     (hodd : ∀ᵐ y ∂(volume : Measure (SpatialCoordinates d)),
-      y ∈ Metric.ball x (shrinkingBump d n).rOut → f (coordinateReflection r c y)= -f y) :
+      y ∈ Metric.ball x (shrinkingBump d n).rOut → f (coordinateReflection r c y) = -f y) :
     ((evenSpatialMollifier d n).value ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] f) x=0 :=
   convolution_zero_of_local_odd r c _ (evenSpatialMollifier_invariant n r)
     (evenSpatialMollifier_support n) hx hodd

@@ -7,7 +7,8 @@ public import Carleman.Spatial.LocalHessianConvolution
 /-! Strong local convergence of actual first and second derivatives of the
 same mollified state, identified with the original distributional fields.
 Only compact subsets of the original open domain occur in this step. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology Convolution
 namespace Carleman
@@ -16,7 +17,8 @@ variable {d : ℕ} {S K : Set (SpatialCoordinates d)}
 theorem spatialMollifier_L2_error_restrict_tendsto
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) (K : Set (SpatialCoordinates d)) :
     Tendsto (fun n => bochnerL2Norm (volume.restrict K) (fun x =>
-      (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (spatialMollifier d n).value) x-u x)) atTop (𝓝 0) := by
+      (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+        volume] (spatialMollifier d n).value) x-u x)) atTop (𝓝 0) := by
   apply squeeze_zero (fun n => bochnerL2Norm_nonneg _) _ (spatialMollifier_L2_error_tendsto u)
   intro n
   have hm := ((spatialMollifier d n).convolution_right_memLp_norm_le

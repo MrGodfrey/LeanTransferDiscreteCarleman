@@ -9,7 +9,8 @@ public import Mathlib.Analysis.InnerProductSpace.Dual
 /-! The actual derivative energy of a local convolution is controlled by
 the original weak coordinate derivatives. Zero extension is only L² data;
 the weak identity is used exclusively at points with a domain margin. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution ContDiff
 namespace Carleman
@@ -25,7 +26,7 @@ theorem mollified_gradient_energy_le (hK : MeasurableSet K)
     (hv : ∀ i, IsWeakSpatialDerivative volume S (EuclideanSpace.basisFun (Fin d) ℝ i) u (v i))
     (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hκ : ∀ x, 0 ≤ κ.value x) (hunit : ∫ x, κ.value x = 1)
-    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     (∫ x in K, ‖fderiv ℝ (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x‖^2) ≤
       ∑ i : Fin d, ‖v i‖^2 := by
   let V := fun i => v i ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value
@@ -54,7 +55,7 @@ theorem convex_mollified_pairwise_bound (hK : IsCompact K) (hc : Convex ℝ K)
     (hv : ∀ i, IsWeakSpatialDerivative volume S (EuclideanSpace.basisFun (Fin d) ℝ i) u (v i))
     (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (hκ : ∀ x, 0 ≤ κ.value x) (hunit : ∫ x, κ.value x = 1)
-    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x-y ∈ S)
+    (hinside : ∀ x ∈ K, ∀ y ∈ tsupport κ.value, x - y ∈ S)
     {D : ℝ} (hD : 0 ≤ D) (hdiam : ∀ x ∈ K, ∀ y ∈ K, dist x y ≤ D) :
     let U := u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value
     (∫ x in K, ∫ y in K, (U x-U y)^2) ≤

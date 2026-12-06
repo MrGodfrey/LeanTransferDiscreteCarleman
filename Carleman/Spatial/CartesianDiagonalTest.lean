@@ -5,12 +5,14 @@ public import Carleman.Spatial.SimplicialNodalOperator
 
 /-! The original physical diagonal test on the full finite nodal space,
 including its exact weighted pairing and true nodal reconstruction. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianNodalMultiplier (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ω : SpatialCoordinates d → ℝ) :
     (CartesianInteriorIndex N → ℝ) →ₗ[ℝ] (CartesianInteriorIndex N → ℝ) where
@@ -18,12 +20,13 @@ def cartesianNodalMultiplier (o δ : Fin d → ℝ) (N : Fin d → ℕ)
   map_add' := by intro f g; funext a; exact mul_add _ _ _
   map_smul' := by intro c f; funext a; change _*(c*_)=c*(_*_); ring
 
+@[expose]
 def cartesianSquaredWeightTest (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (σ : SpatialCoordinates d → ℝ) :
     (CartesianInteriorIndex N → ℝ) →ₗ[ℝ] (CartesianInteriorIndex N → ℝ) :=
   cartesianNodalMultiplier o δ N (fun x => (σ x)^2)
 
-def cartesianWeightedNodeEnergy (o δ : Fin d → ℝ) (N : Fin d → ℕ)
+@[expose] def cartesianWeightedNodeEnergy (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (σ : SpatialCoordinates d → ℝ) (f : CartesianInteriorIndex N → ℝ) : ℝ :=
   (∏ j, δ j)*∑ a, (σ (cartesianInteriorPoint o δ N a)*f a)^2
 
@@ -52,7 +55,8 @@ theorem cartesianSquaredWeightTest_pairing (o δ : Fin d → ℝ) (N : Fin d →
 theorem cartesianWeightedNodeEnergy_nonneg (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (σ : SpatialCoordinates d → ℝ) (f : CartesianInteriorIndex N → ℝ) :
     0 ≤ cartesianWeightedNodeEnergy o δ N σ f :=
-  mul_nonneg (Finset.prod_nonneg (fun j _ => (hδ j).le)) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+  mul_nonneg (Finset.prod_nonneg (fun j _ => (hδ j).le))
+    (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
 
 theorem cartesianWeightedNodeEnergy_eq_zero_iff (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (σ : SpatialCoordinates d → ℝ)
@@ -110,22 +114,26 @@ theorem cartesianInteriorData_multiplier (o δ : Fin d → ℝ) (N : Fin d → �
 theorem cartesianKuhnReconstruction_multiplier_nodal (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : SpatialCoordinates d → ℝ) (f : CartesianInteriorIndex N → ℝ) :
     cartesianKuhnReconstruction o δ hδ N (cartesianNodalMultiplier o δ N ω f)=
-      (cartesianKuhnPartition o δ hδ N).nodalFunction (fun x => ω x*cartesianKuhnReconstruction o δ hδ N f x) := by
+      (cartesianKuhnPartition o δ hδ N).nodalFunction (fun x
+          => ω x*cartesianKuhnReconstruction o δ hδ N f x) := by
   rw [cartesianKuhnReconstruction_eq_nodal,cartesianInteriorData_multiplier]
   apply (cartesianKuhnPartition o δ hδ N).nodalFunction_congr
   intro i k
   rw [cartesianKuhnReconstruction_eq_nodal,
-    (cartesianKuhnPartition o δ hδ N).nodalFunction_vertex (cartesianKuhnPartition_faceMatching o δ hδ N)]
+    (cartesianKuhnPartition o δ hδ N).nodalFunction_vertex
+        (cartesianKuhnPartition_faceMatching o δ hδ N)]
 
 theorem cartesianKuhnReconstructionLp_multiplier_nodal (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : SpatialCoordinates d → ℝ) (f : CartesianInteriorIndex N → ℝ) :
     cartesianKuhnReconstructionLp o δ hδ N (cartesianNodalMultiplier o δ N ω f)=
       (cartesianKuhnPartition o δ hδ N).nodalLp (openCoordinateBox_isOpen _ _).measurableSet
-        (cartesianKuhnPartition_faceMatching o δ hδ N) (fun x => ω x*cartesianKuhnReconstruction o δ hδ N f x) := by
+        (cartesianKuhnPartition_faceMatching o δ hδ N)
+          (fun x => ω x*cartesianKuhnReconstruction o δ hδ N f x) := by
   rw [cartesianKuhnReconstructionLp_eq_nodal,cartesianInteriorData_multiplier]
   apply (cartesianKuhnPartition o δ hδ N).nodalLp_congr
   intro i k
   rw [cartesianKuhnReconstruction_eq_nodal,
-    (cartesianKuhnPartition o δ hδ N).nodalFunction_vertex (cartesianKuhnPartition_faceMatching o δ hδ N)]
+    (cartesianKuhnPartition o δ hδ N).nodalFunction_vertex
+        (cartesianKuhnPartition_faceMatching o δ hδ N)]
 
 end Carleman

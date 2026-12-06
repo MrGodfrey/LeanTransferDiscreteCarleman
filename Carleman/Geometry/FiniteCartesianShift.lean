@@ -5,7 +5,8 @@ public import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-! Exact finite-grid translation of a function that vanishes on the
 translated coordinate faces. Cyclic reindexing adds no boundary term. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d n : ℕ}
@@ -23,7 +24,7 @@ theorem finRotate_val_step (i : Fin n) :
 
 theorem cartesian_sum_face_zero_shift (N : Fin d → ℕ) (J : Finset (Fin d))
     (F : (Fin d → ℤ) → ℝ)
-    (hF : ∀ j ∈ J, ∀ x : Fin d → ℤ, x j=0 ∨ x j=(N j:ℤ) → F x=0) :
+    (hF : ∀ j ∈ J, ∀ x : Fin d → ℤ, x j = 0 ∨ x j = (N j:ℤ) → F x = 0) :
     (∑ z : ∀ j, Fin (N j), F (fun j => ((z j).val:ℤ)+if j ∈ J then 1 else 0))=
       ∑ z : ∀ j, Fin (N j), F (fun j => ((z j).val:ℤ)) := by
   classical

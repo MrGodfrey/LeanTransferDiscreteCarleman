@@ -5,7 +5,8 @@ public import Carleman.Control.GalerkinTestData
 
 /-! The original projected weighted test's spatial error follows from the
 interpolation error of σ²z, weighted projection stability and an inverse bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -63,7 +64,8 @@ theorem galerkinSuperapprox_of_interpolation
       ((CE+CI*Cp*Cζ)*mesh*w.max)*conformingWeightedNorm hS hν hV (w.q t)
         (ρ.multiplier w τ t) (X.inclusion hX z) := by
     apply hh.trans
-    simpa only [p,v,σ,Submodule.coe_sub,Submodule.coe_inclusion,conformingWeightedSeminorm_apply hS hν hV (w.nonneg t)] using
+    simpa only [p,v,σ,Submodule.coe_sub,Submodule.coe_inclusion,
+        conformingWeightedSeminorm_apply hS hν hV (w.nonneg t)] using
       (add_le_add he hz).trans_eq (by ring)
   rw [hp,← map_sub_rev p] at hbound
   simpa only [p,conformingWeightedSeminorm_apply hS hν hV (w.nonneg t)] using hbound

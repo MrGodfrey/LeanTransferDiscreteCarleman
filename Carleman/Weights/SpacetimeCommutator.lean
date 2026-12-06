@@ -6,7 +6,8 @@ public import Carleman.Spatial.CommutatorPerturbation
 
 /-! Original A2 yields the actual Bochner L² commutator estimate C/L.
 Measurability of A on domain paths follows from A1's closed associated graph. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -19,7 +20,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   (hw : ∀ t (u : D), (ρ.multiplier w τ t).map (u : Lp ℝ 2 ν) ∈ D)
   (hξ : ∀ t (u : D), (ρ.neg.multiplier w (-τ) t).map (u : Lp ℝ 2 ν) ∈ D)
 
-def allowedCommutatorPath (v : ℝ → D) (t : ℝ) : Lp ℝ 2 ν :=
+@[expose] def allowedCommutatorPath (v : ℝ → D) (t : ℝ) : Lp ℝ 2 ν :=
   conjugatedCommutator A (ρ.multiplier w τ t) (ρ.neg.multiplier w (-τ) t) (hw t) (hξ t) (v t)
 
 omit [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν] in
@@ -50,7 +51,7 @@ and the actual domain path. Its C/L constant is independent of T and qmax. -/
 theorem allowedCommutator_spacetime_le (g : TimeGrid)
     (hq : AEStronglyMeasurable w.q g.timeMeasure) {C L : ℝ} (hC : 0 ≤ C) (hL : 1 ≤ L)
     (hA2 : ∀ t (v : D), ‖allowedCommutatorPath A ρ w τ hw hξ (fun _ => v) t‖ ≤
-      C*∑ k : Fin n, w.q t^(n-k.val)*
+      C * ∑ k : Fin n, w.q t ^ (n - k.val) *
         ‖WeakSobolevJet.field k.castSucc (domainSobolevJet hS hν hD v)‖)
     (v : ℝ → D) (hv : MemLp (fun t => domainSobolevJet hS hν hD (v t)) 2 g.timeMeasure) :
     MemLp (allowedCommutatorPath A ρ w τ hw hξ v) 2 g.timeMeasure ∧

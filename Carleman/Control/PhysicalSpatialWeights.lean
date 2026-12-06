@@ -5,7 +5,8 @@ public import Carleman.Spatial.AllowedWeight
 public import Carleman.Spatial.MultiplierAlgebra
 
 /-! Physical-time exponential envelopes for genuine spatial L2 weights. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -62,10 +63,10 @@ theorem spatial_weight_lower_sq (t : ℝ) (u : Lp E 2 ν) :
   simpa only [mul_pow,he] using hh
 
 theorem physical_spatial_endpoint (g : TimeGrid) (qb S rstar : ℝ) (hqb : 2 ≤ qb)
-    (hS : 16*qb ≤ S) (hmesh : S ≤ qb*g.period/(4*g.dt)) (hrstar : 0 < rstar)
+    (hS : 16 * qb ≤ S) (hmesh : S ≤ qb * g.period / (4 * g.dt)) (hrstar : 0 < rstar)
     (hneg : ∀ᵐ x ∂ν, ρ.value x ≤ -rstar)
-    (hw : w.q = physicalWeight qb (qb/S) g.period)
-    (i : Fin g.steps) (hi : i ∈ transitionNodes g ((qb/S)*g.period)) (u : Lp E 2 ν) :
+    (hw : w.q = physicalWeight qb (qb / S) g.period)
+    (i : Fin g.steps) (hi : i ∈ transitionNodes g ((qb / S) * g.period)) (u : Lp E 2 ν) :
     ((ρ.multiplier w 0 (g.nodeTime i)).seminorm u)^2 ≤
       Real.exp (-(2*rstar/Real.sqrt (1+9*Real.pi^2))*S)*‖u‖^2 := by
   have hh := spatial_weight_upper_sq ρ w rstar (g.nodeTime i) hneg u

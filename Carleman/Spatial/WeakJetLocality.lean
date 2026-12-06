@@ -5,7 +5,8 @@ public import Carleman.Continuous.BochnerNormAlgebra
 
 /-! Equality of actual values on a cell determines all weak fields there.
 The argument restricts to its open interior and then restores the null boundary. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {S T : Set (SpatialCoordinates d)}
@@ -23,7 +24,7 @@ theorem SimplicialPartition.field_congr_on_cell {ι : Type*} (M : SimplicialPart
     (hS : IsOpen S) (hc : Convex ℝ S) (i : ι)
     (u v : WeakSobolevJet d m (volume.restrict S) S)
     (huv : WeakSobolevJet.value u =ᵐ[volume.restrict (M.cell i)] WeakSobolevJet.value v)
-    (k : Fin (m+1)) :
+    (k : Fin (m + 1)) :
     WeakSobolevJet.field k u =ᵐ[volume.restrict (M.cell i)] WeakSobolevJet.field k v := by
   let hIS := M.cell_interior_subset hS hc i
   have hh : WeakSobolevJet.restrictSubdomain hIS u=WeakSobolevJet.restrictSubdomain hIS v := by

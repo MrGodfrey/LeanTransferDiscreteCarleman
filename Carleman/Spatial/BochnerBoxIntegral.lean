@@ -4,7 +4,8 @@ public import Carleman.Spatial.WeightedTimeContinuity
 public import Carleman.Spatial.BoxObservationIntegral
 
 /-! Exact Fubini identification of the original weighted Bochner squares and actual cylinders. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 namespace Carleman
 variable {d : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -32,8 +33,8 @@ theorem timeSq_eq_boxTimeIntegral_of_norm_sq (s : ℝ)
     (u : Lp (Lp E 2 (volume.restrict (openCoordinateBox a b))) 2 g.timeMeasure)
     {F : (ℝ × SpatialCoordinates d) → ℝ}
     (hF : ∀ᵐ t ∂g.timeMeasure,
-      (fun x => ‖u t x‖^2) =ᵐ[volume.restrict (openCoordinateBox a b)] (fun x => F (t,x)))
-    (hi : Integrable (fun tx => (w.q tx.1)^s*(Real.exp (ρ.value tx.2*w.q tx.1))^2*F tx)
+      (fun x => ‖u t x‖ ^ 2) =ᵐ[volume.restrict (openCoordinateBox a b)] (fun x => F (t, x)))
+    (hi : Integrable (fun tx => (w.q tx.1) ^ s * (Real.exp (ρ.value tx.2 * w.q tx.1)) ^ 2 * F tx)
       ((volume.restrict (Icc 0 g.period)).prod (volume.restrict (openCoordinateBox a b)))) :
     timeSq g w.q s (fun t => (ρ.multiplier w 0 t).seminorm) u =
       boxTimeIntegral a b g.period (fun tx =>
@@ -59,7 +60,7 @@ theorem timeSq_eq_boxTimeIntegral_of_continuous (n : ℕ)
     (u : Lp (Lp E 2 (volume.restrict (openCoordinateBox a b))) 2 g.timeMeasure)
     {F : (ℝ × SpatialCoordinates d) → ℝ} (hc : Continuous F)
     (hF : ∀ᵐ t ∂g.timeMeasure,
-      (fun x => ‖u t x‖^2) =ᵐ[volume.restrict (openCoordinateBox a b)] (fun x => F (t,x))) :
+      (fun x => ‖u t x‖ ^ 2) =ᵐ[volume.restrict (openCoordinateBox a b)] (fun x => F (t, x))) :
     timeSq g w.q (n:ℝ) (fun t => (ρ.multiplier w 0 t).seminorm) u =
       boxTimeIntegral a b g.period (fun tx =>
         (w.q tx.1)^n*(Real.exp (ρ.value tx.2*w.q tx.1))^2*F tx) := by
@@ -72,8 +73,8 @@ theorem timeSq_eq_boxTimeIntegral_of_indicator (n : ℕ)
     (u : Lp (Lp E 2 (volume.restrict (openCoordinateBox a b))) 2 g.timeMeasure)
     {F : (ℝ × SpatialCoordinates d) → ℝ} (hc : Continuous F)
     (hF : ∀ᵐ t ∂g.timeMeasure,
-      (fun x => ‖u t x‖^2) =ᵐ[volume.restrict (openCoordinateBox a b)]
-        (fun x => W.indicator (fun y => F (t,y)) x)) :
+      (fun x => ‖u t x‖ ^ 2) =ᵐ[volume.restrict (openCoordinateBox a b)]
+        (fun x => W.indicator (fun y => F (t, y)) x)) :
     timeSq g w.q (n:ℝ) (fun t => (ρ.multiplier w 0 t).seminorm) u =
       boxTimeIntegral a b g.period ((Prod.snd ⁻¹' W).indicator (fun tx =>
         (w.q tx.1)^n*(Real.exp (ρ.value tx.2*w.q tx.1))^2*F tx)) := by

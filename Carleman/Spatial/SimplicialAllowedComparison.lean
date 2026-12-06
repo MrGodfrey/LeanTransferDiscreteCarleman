@@ -4,20 +4,21 @@ public import Carleman.Spatial.SimplicialDiameter
 public import Carleman.Weights.SpatialComparison
 
 /-! Uniform comparison with the actual allowed weight at any point of a cell. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
-theorem maxDiameter_mul_q_le (w : TimeWeight) {δ : ℝ} (hm : M.maxDiameter*w.max ≤ δ) (t : ℝ) :
+theorem maxDiameter_mul_q_le (w : TimeWeight) {δ : ℝ} (hm : M.maxDiameter * w.max ≤ δ) (t : ℝ) :
     M.maxDiameter*w.q t ≤ δ :=
   (mul_le_mul_of_nonneg_left (w.upper t) M.maxDiameter_nonneg).trans hm
 
 theorem allowedWeight_cell_comparison (ρ : SpatialProfile (volume.restrict S)) {L : ℝ}
     (hL : 0 ≤ L)
-    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x-ρ.value y| ≤ L*dist x y)
-    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) (hm : M.maxDiameter*w.q t ≤ 1)
+    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1) (hm : M.maxDiameter * w.q t ≤ 1)
     (i : ι) {x y : SpatialCoordinates d} (hx : x ∈ M.cell i) (hy : y ∈ M.cell i) :
     |((ρ.scaled η).multiplier w τ t).value x| ≤
         Real.exp L*((ρ.scaled η).multiplier w τ t).value y ∧

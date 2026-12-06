@@ -4,7 +4,8 @@ public import Carleman.Spatial.NodalDirichletMembership
 
 /-! Strong H1 approximation by inward contractions for actual compact
 Lipschitz functions that are C1 off a null set. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology NNReal
 namespace Carleman
@@ -17,7 +18,8 @@ theorem inward_fderiv_tendsto_of_contDiffAt (a x : SpatialCoordinates d)
       atTop (𝓝 (fderiv ℝ f x)) := by
   have he : ∀ᶠ n in atTop, fderiv ℝ
       (contractedFunction a (inwardRatio n) (inwardRatio_pos n).ne' f) x =
-      (inwardRatio n)⁻¹ • fderiv ℝ f ((centeredDilation a (inwardRatio n) (inwardRatio_pos n).ne').symm x) := by
+      (inwardRatio n)⁻¹ • fderiv ℝ f ((centeredDilation a (inwardRatio n)
+          (inwardRatio_pos n).ne').symm x) := by
     filter_upwards [(inverse_inward_tendsto a x).eventually (hf.eventually (by simp))] with n hn
     rw [(contractedFunction_hasFDerivAt a _ _ (hn.differentiableAt (by simp)).hasFDerivAt).fderiv]
     ext y

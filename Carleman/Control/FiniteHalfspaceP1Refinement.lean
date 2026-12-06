@@ -5,19 +5,19 @@ public import Carleman.Control.PhysicalRefinement
 public import Carleman.Control.P1WeakControlLimit
 public import Carleman.Control.RegionalWeakControlLimit
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 12000000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
+@[expose]
 def FiniteHalfspaceP1Refinement {κidx : Type*} [Fintype κidx]
-    (L : κidx → SpatialCoordinates (d+1) →L[ℝ] ℝ) (offset : κidx → ℝ)
+    (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (offset : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, offset i<L i x})
-    (ω : Set (SpatialCoordinates (d+1))) (shape cmesh Bmesh γ : ℝ) : Prop :=
+    (ω : Set (SpatialCoordinates (d + 1))) (shape cmesh Bmesh γ : ℝ) : Prop :=
     let S := {x | ∀ i, offset i<L i x}
     letI : IsFiniteMeasure (volume.restrict S) :=
       ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
@@ -45,7 +45,9 @@ def FiniteHalfspaceP1Refinement {κidx : Type*} [Fintype κidx]
         (∀ n, (g (n+J)).dt*M ≤ 1/2) ∧
         (∀ n, y n 0=(X (n+J)).orthogonalProjectionOnto y0 ∧
           ForwardEquation (g (n+J)).dt
-            (fun i => galerkinStiffness (boundedDirichletOriginalForm (finite_halfspace_isOpen L offset) (Nat.zero_lt_succ d) hbounded) (X (n+J)) (hX (n+J))+
+            (fun i => galerkinStiffness (boundedDirichletOriginalForm
+                (finite_halfspace_isOpen L offset) (Nat.zero_lt_succ d) hbounded) (X (n+J)) (hX
+                (n+J))+
               conformingPotential (X (n+J)) (bg (n+J) i))
             (conformingRegionControl (X (n+J)) ω) (u n) (y n) ∧
           controlNorm (g (n+J)).dt (u n) ≤ Real.sqrt C*‖(X (n+J)).orthogonalProjectionOnto y0‖ ∧
@@ -53,20 +55,23 @@ def FiniteHalfspaceP1Refinement {κidx : Type*} [Fintype κidx]
             Real.sqrt C*Real.exp (-d0*physicalMeshScale κ (mesh (n+J)).maxDiameter (g (n+J)).dt)*
               ‖(X (n+J)).orthogonalProjectionOnto y0‖ ∧
           ‖fixedTimeCellReconstruction T (g (n+J)) (hT (n+J))
-            (fun i => (restrictRegionCLM (ν := volume.restrict S) ω).adjoint (u n i))‖ ≤ Real.sqrt C*‖y0‖ ∧
+            (fun i => (restrictRegionCLM (ν :=
+              volume.restrict S) ω).adjoint (u n i))‖ ≤ Real.sqrt C*‖y0‖ ∧
           (∀ᵐ t ∂volume.restrict (Ioc 0 T), fixedTimeCellReconstruction T (g (n+J)) (hT (n+J))
-            (fun i => (restrictRegionCLM (ν := volume.restrict S) ω).adjoint (u n i)) t ∈ supportedRegionSpace ω)) ∧
+            (fun i => (restrictRegionCLM (ν :=
+              volume.restrict S) ω).adjoint (u n i)) t ∈ supportedRegionSpace ω)) ∧
         Tendsto (fun n => (y n 0 : Lp ℝ 2 (volume.restrict S))) atTop (𝓝 y0) ∧
         Tendsto (fun n => ‖y n (Fin.last (g (n+J)).steps)‖) atTop (𝓝 0) ∧
         Tendsto (fun n => (y n (Fin.last (g (n+J)).steps) : Lp ℝ 2 (volume.restrict S))) atTop (𝓝 0)
 
-theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fintype κidx] (hdim : d+1 ≤ 3)
-    (L : κidx → SpatialCoordinates (d+1) →L[ℝ] ℝ) (offset : κidx → ℝ)
+theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fintype κidx]
+    (hdim : d + 1 ≤ 3)
+    (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (offset : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, offset i<L i x})
-    {ω : Set (SpatialCoordinates (d+1))} (hω : IsOpen ω) (hne : ω.Nonempty)
+    {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
     (hωS : ω ⊆ {x | ∀ i, offset i<L i x})
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
-    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d+1)) :
+    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1)) :
     FiniteHalfspaceP1Refinement L offset hbounded ω shape cmesh Bmesh γ := by
   unfold FiniteHalfspaceP1Refinement
   intro S
@@ -75,13 +80,15 @@ theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fin
   let a := boundedDirichletOriginalForm (finite_halfspace_isOpen L offset) (Nat.zero_lt_succ d)
     hbounded
   obtain ⟨qc,κ,h0,Δ0,Cb,d0,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,hcontrol⟩ :=
-    finite_halfspace_p1_physical_observation_control hdim L offset hbounded hω hne hωS shape cmesh Bmesh γ
+    finite_halfspace_p1_physical_observation_control hdim L offset hbounded hω hne hωS shape cmesh
+        Bmesh γ
       hshape hcmesh hBmesh hγ hΓ
   refine ⟨κ,d0,hκ,hd0,?_⟩
   intro T M hTpos hM
   obtain ⟨C,hC,hdata⟩ := hcontrol T M hTpos hM
   refine ⟨C,hC,?_⟩
-  intro ι _ mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim g hT htlim b hb y0 X hX bg
+  intro ι _ mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim g hT htlim b hb y0 X
+      hX bg
   have hqb : 0 < physicalBaseAmplitude Cb qc T M := by
     have hx := (physicalBaseAmplitude_bounds Cb qc T M hCb.le (by linarith) hTpos hM).1
     exact (mul_pos hCb (by linarith)).trans_le hx
@@ -117,7 +124,8 @@ theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fin
     · exact regional_time_control_supported T (g (n+J)) (hT (n+J)) ω hω.measurableSet (u n)
   · simp only [hy0]
     exact (full_p1_initial_projection_strong_convergence (finite_halfspace_isOpen L offset)
-      (finite_halfspace_convex L offset) mesh hmesh hboundary hlim y0).comp (tendsto_add_atTop_nat J)
+      (finite_halfspace_convex L offset) mesh hmesh hboundary hlim y0).comp
+          (tendsto_add_atTop_nat J)
   · exact tendsto_zero_iff_norm_tendsto_zero.mpr hterminal
 
 

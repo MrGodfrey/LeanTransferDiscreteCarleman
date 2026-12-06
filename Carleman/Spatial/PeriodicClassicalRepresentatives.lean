@@ -4,8 +4,8 @@ public import Carleman.Spatial.DirichletHeatContinuity
 public import Carleman.Spatial.BoxSmoothHeatBothSigns
 
 /-! Two-layer representatives of values, observations and the genuine oriented heat residual. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff
 namespace Carleman
@@ -24,7 +24,8 @@ theorem periodicGraph_value_classical_ae
 theorem periodicGraph_residual_classical_ae (ε : ℝ) (hF : ContDiff ℝ ∞ F)
     (hfields : ∀ᵐ t ∂g.timeMeasure,
       (p.val.2.1 t =ᵐ[volume.restrict S] (fun x => smoothD (1,0) F (t,x))) ∧
-      (p.val.2.2 t =ᵐ[volume.restrict S] (fun x => -directionalLap spaceTimeSpatialDirection F (t,x)))) :
+      (p.val.2.2 t =ᵐ[volume.restrict S]
+        (fun x => -directionalLap spaceTimeSpatialDirection F (t,x)))) :
     ∀ᵐ t ∂g.timeMeasure,
       (ε • p.val.2.1+p.val.2.2 : Lp (Lp ℝ 2 (volume.restrict S)) 2 g.timeMeasure) t
         =ᵐ[volume.restrict S] (fun x => spaceTimeOrientedHeat ε F (t,x)) := by
@@ -32,14 +33,16 @@ theorem periodicGraph_residual_classical_ae (ε : ℝ) (hF : ContDiff ℝ ∞ F)
     with t hf ha hs
   rw [ha]
   simp only [Pi.add_apply,hs,Pi.smul_apply]
-  filter_upwards [Lp.coeFn_add (ε • p.val.2.1 t) (p.val.2.2 t),Lp.coeFn_smul ε (p.val.2.1 t),hf.1,hf.2]
+  filter_upwards [Lp.coeFn_add (ε • p.val.2.1 t) (p.val.2.2 t),Lp.coeFn_smul ε (p.val.2.1 t),hf.1,
+      hf.2]
     with x hadd hsmul hdt hA
   rw [hadd]
   simp only [Pi.add_apply,hsmul,Pi.smul_apply,smul_eq_mul,hdt,hA,
     spaceTime_timeD hF,spaceTime_directionalLap hF]
   rfl
 
-theorem periodicGraph_observation_classical_ae (W : Set (SpatialCoordinates d)) (hW : MeasurableSet W)
+theorem periodicGraph_observation_classical_ae (W : Set (SpatialCoordinates d))
+    (hW : MeasurableSet W)
     (htrace : ∀ t : Icc 0 g.period, p.val.1 t =ᵐ[volume.restrict S] (fun x => F (t,x))) :
     ∀ᵐ t ∂g.timeMeasure,
       ((BoundedMultiplier.cutoff W hW).continuousLinearMap.compLp (g.pathL2 p.val.1)) t

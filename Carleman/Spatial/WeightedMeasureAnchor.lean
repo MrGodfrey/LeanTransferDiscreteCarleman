@@ -7,7 +7,8 @@ public import Carleman.Continuous.NormDomination
 
 /-! Local anchor comparisons for the actual global weighted Lp class,
 including smaller measures whose sets need only be included almost everywhere. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.BoundedMultiplier
 variable {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -25,13 +26,13 @@ theorem bochner_map_restrict (w : BoundedMultiplier μ) (hνμ : ν ≤ μ) (u :
   rfl
 
 theorem bochner_map_le_anchor (w : BoundedMultiplier μ) (hνμ : ν ≤ μ) (W s : ℝ)
-    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W*s) (u : Lp E 2 μ) :
+    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W * s) (u : Lp E 2 μ) :
     bochnerL2Norm ν (w.map u) ≤ W*s*bochnerL2Norm ν u := by
   rw [w.bochner_map_restrict hνμ u,bochnerL2Norm_eq u ((Lp.memLp u).mono_measure hνμ)]
   exact (w.restrictMeasure hνμ).seminorm_le_anchor W s hw _
 
 theorem bochner_le_map_anchor (w : BoundedMultiplier μ) (hνμ : ν ≤ μ) (W s : ℝ) (hs : 0 < s)
-    (hw : ∀ᵐ x ∂ν, s ≤ W*|w.value x|) (u : Lp E 2 μ) :
+    (hw : ∀ᵐ x ∂ν, s ≤ W * |w.value x|) (u : Lp E 2 μ) :
     bochnerL2Norm ν u ≤ (W/s)*bochnerL2Norm ν (w.map u) := by
   rw [w.bochner_map_restrict hνμ u,bochnerL2Norm_eq u ((Lp.memLp u).mono_measure hνμ)]
   exact (w.restrictMeasure hνμ).norm_le_seminorm_anchor W s hs hw _

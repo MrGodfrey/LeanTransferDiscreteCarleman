@@ -5,7 +5,8 @@ public import Carleman.Spatial.CartesianKuhnReconstructionJet
 
 /-! The original hat reconstruction as an injective continuous linear map
 from the complete physical nodal Hilbert space into the actual L² space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -17,9 +18,12 @@ theorem cartesianKuhnReconstructionLp_eq_sum (o δ : Fin d → ℝ) (hδ : ∀ j
       ∑ a, f a • cartesianKuhnHatLp o δ hδ N (cartesianInteriorLatticeIndex N a) := by
   apply Lp.ext
   filter_upwards [cartesianKuhnReconstructionLp_ae o δ hδ N f,
-    Lp.coeFn_finsetSum Finset.univ (fun a => f a • cartesianKuhnHatLp o δ hδ N (cartesianInteriorLatticeIndex N a)),
-    ae_all_iff.mpr (fun a => Lp.coeFn_smul (f a) (cartesianKuhnHatLp o δ hδ N (cartesianInteriorLatticeIndex N a))),
-    ae_all_iff.mpr (fun a : CartesianInteriorIndex N => cartesianKuhnHatLp_ae o δ hδ N (cartesianInteriorLatticeIndex N a))]
+    Lp.coeFn_finsetSum Finset.univ (fun a => f a • cartesianKuhnHatLp o δ hδ N
+        (cartesianInteriorLatticeIndex N a)),
+    ae_all_iff.mpr (fun a => Lp.coeFn_smul (f a) (cartesianKuhnHatLp o δ hδ N
+        (cartesianInteriorLatticeIndex N a))),
+    ae_all_iff.mpr (fun a : CartesianInteriorIndex N => cartesianKuhnHatLp_ae o δ hδ N
+        (cartesianInteriorLatticeIndex N a))]
     with x hx hs hm hh
   rw [hx,hs]
   simp only [cartesianKuhnReconstruction,Finset.sum_apply]
@@ -29,6 +33,7 @@ theorem cartesianKuhnReconstructionLp_eq_sum (o δ : Fin d → ℝ) (hδ : ∀ j
   change _=f a*cartesianKuhnHatLp o δ hδ N (cartesianInteriorLatticeIndex N a) x
   rw [hh a]
 
+@[expose]
 def cartesianPhysicalReconstructionLp (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) : CartesianPhysicalState δ hδ N →L[ℝ]
       Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) :=
@@ -37,7 +42,8 @@ def cartesianPhysicalReconstructionLp (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < �
     map_add' := by
       intro f g
       change cartesianKuhnReconstructionLp o δ hδ N (fun a => f a+g a)=
-        cartesianKuhnReconstructionLp o δ hδ N (fun a => f a)+cartesianKuhnReconstructionLp o δ hδ N (fun a => g a)
+        cartesianKuhnReconstructionLp o δ hδ N (fun a => f a)+cartesianKuhnReconstructionLp o δ hδ N
+            (fun a => g a)
       simp only [cartesianKuhnReconstructionLp_eq_sum]
       simp only [add_smul,Finset.sum_add_distrib]
     map_smul' := by

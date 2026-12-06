@@ -7,7 +7,8 @@ public import Carleman.Spatial.MollifiedInterpolation
 /-! Genuine mixed second derivatives of a local convolution, using the
 original weak derivative chain only where the reflected kernel is admissible.
 Zero extensions are never asserted to have global weak derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution ContDiff
 namespace Carleman
@@ -15,7 +16,7 @@ variable {d : ℕ}
 
 namespace SpatialTest
 
-def directionalKernel (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
+@[expose] def directionalKernel (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
     (e : SpatialCoordinates d) : SpatialTest (univ : Set (SpatialCoordinates d)) where
   value x := fderiv ℝ κ.value x e
   smooth := (κ.smooth.fderiv_right (by simp)).clm_apply contDiff_const
@@ -36,7 +37,7 @@ theorem mixed_fderiv_convolution_local
     (huv : IsWeakSpatialDerivative volume S e₀ u v)
     (hvz : IsWeakSpatialDerivative volume S e₁ v z)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d))) (x : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     fderiv ℝ (fun y => fderiv ℝ
       (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) y e₁) x e₀ =
       (z ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x := by
@@ -55,7 +56,7 @@ theorem second_tensor_convolution_local
     (huv : IsWeakSpatialDerivative volume S e₀ u v)
     (hvz : IsWeakSpatialDerivative volume S e₁ v z)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d))) (x : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     iteratedFDeriv ℝ 2 (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x ![e₀,e₁] =
       (z ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x := by
   let U := u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value

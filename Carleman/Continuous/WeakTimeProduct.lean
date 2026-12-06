@@ -5,7 +5,8 @@ public import Carleman.Continuous.WeakTimeEnergy
 /-! Multiplication of general H-valued weak trajectories by time-dependent
 bounded operators. Absolute continuity, rather than everywhere classical
 regularity of the trajectory, justifies the product rule. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff
 namespace Carleman
@@ -19,7 +20,8 @@ theorem absolutelyContinuous_clm_apply {E F : Type*} [NormedAddCommGroup E] [Nor
   obtain ⟨C, hC⟩ := hW.exists_bound
   obtain ⟨D, hD⟩ := hu.exists_bound
   unfold AbsolutelyContinuousOnInterval at hW hu ⊢
-  apply squeeze_zero' (Filter.Eventually.of_forall fun _ => Finset.sum_nonneg fun _ _ => dist_nonneg)
+  apply squeeze_zero' (Filter.Eventually.of_forall fun _ => Finset.sum_nonneg fun _ _
+      => dist_nonneg)
     ?_ (by simpa using (hu.const_mul C).add (hW.const_mul D))
   rw [eventually_inf_principal]
   filter_upwards with p hp
@@ -37,7 +39,8 @@ theorem absolutelyContinuous_clm_apply {E F : Type*} [NormedAddCommGroup E] [Nor
       · exact ((W (p.2 i).1).le_opNorm _).trans
           (mul_le_mul_of_nonneg_right (hC _ hx) (norm_nonneg _))
       · exact ((W (p.2 i).1-W (p.2 i).2).le_opNorm _).trans (by
-          simpa [mul_comm] using mul_le_mul_of_nonneg_left (hD _ hy) (norm_nonneg (W (p.2 i).1-W (p.2 i).2)))
+          simpa [mul_comm] using mul_le_mul_of_nonneg_left (hD _ hy)
+            (norm_nonneg (W (p.2 i).1-W (p.2 i).2)))
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
@@ -50,7 +53,8 @@ theorem HasWeakTimeDerivative.of_ac_ae {g : TimeGrid} {u du : ℝ → H}
     simpa only [uIcc_of_le g.period_pos.le] using hu.continuousOn
   intro φ hφ _ hsupp
   have hφ0 : φ 0=0 := image_eq_zero_of_notMem_tsupport (fun h => (lt_irrefl 0) (hsupp h).1)
-  have hφT : φ g.period=0 := image_eq_zero_of_notMem_tsupport (fun h => (lt_irrefl g.period) (hsupp h).2)
+  have hφT : φ g.period=0 :=
+    image_eq_zero_of_notMem_tsupport (fun h => (lt_irrefl g.period) (hsupp h).2)
   have hiu : Integrable (fun t => deriv φ t • u t) g.timeMeasure :=
     memLp_one_iff_integrable.mp ((g.memLp_of_continuousOn
       (hφ.continuous_deriv (by simp)).continuousOn).smul (g.memLp_of_continuousOn huc))
@@ -85,7 +89,8 @@ theorem HasWeakTimeDerivative.clm_apply {g : TimeGrid} {u du : ℝ → H}
     (hdW : ∀ᵐ t ∂g.timeMeasure, HasDerivAt W (dW t) t)
     (hi : MemLp (fun t => dW t (u t) + W t (du t)) 2 g.timeMeasure) :
     HasWeakTimeDerivative g (fun t => W t (u t)) (fun t => dW t (u t) + W t (du t)) := by
-  apply HasWeakTimeDerivative.of_ac_ae (absolutelyContinuous_clm_apply hW (hu.absolutelyContinuous huc hdu)) hi
+  apply HasWeakTimeDerivative.of_ac_ae (absolutelyContinuous_clm_apply hW
+      (hu.absolutelyContinuous huc hdu)) hi
   filter_upwards [hdW, hu.ae_hasDerivAt huc hdu] with t h1 h2
   exact h1.clm_apply h2
 end Carleman

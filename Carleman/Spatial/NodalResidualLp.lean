@@ -5,7 +5,8 @@ public import Carleman.Spatial.MultiplierAlgebra
 
 /-! The residual's pointwise representative is exactly the actual L²
 multiplier difference and the genuine nodal test class. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
@@ -13,7 +14,7 @@ variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
 
 theorem nodalProductResidual_lp (hS : MeasurableSet S) (hM : M.FaceMatching)
     (w : BoundedMultiplier (volume.restrict S)) (f : SpatialCoordinates d → ℝ)
-    (u e : Lp ℝ 2 (volume.restrict S)) (hu : u=M.nodalLp hS hM f)
+    (u e : Lp ℝ 2 (volume.restrict S)) (hu : u = M.nodalLp hS hM f)
     (he : e =ᵐ[volume.restrict S] M.nodalProductResidual w.value f) :
     e=w.map u-M.nodalLp hS hM (fun x => w.value x*f x) := by
   apply Lp.ext

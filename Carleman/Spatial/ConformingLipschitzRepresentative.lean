@@ -7,7 +7,8 @@ public import Carleman.Spatial.NodalWeightedNorm
 
 /-! The full conforming piecewise affine H¹₀ space has genuine global Lipschitz
 representatives. The auxiliary bound may depend on the state and the mesh. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal
 namespace Carleman.SimplicialPartition
@@ -26,7 +27,8 @@ theorem conforming_gradient_bounded (hS : IsOpen S) (hc : Convex ℝ S)
   refine ⟨⟨∑ i, b i,hb⟩,M.ae_of_cells hS hc (fun i => ?_)⟩
   filter_upwards [hg i] with x hx
   rw [hx,(affineScalar_hasFDerivAt (p i) x).fderiv]
-  exact Finset.single_le_sum (fun j _ => norm_nonneg (derivativeOneFiber (affineScalarDerivative (p j))))
+  exact Finset.single_le_sum (fun j _ => norm_nonneg (derivativeOneFiber (affineScalarDerivative
+      (p j))))
     (Finset.mem_univ i)
 
 theorem conforming_dirichlet_lipschitz_representative (hS : IsOpen S) (hc : Convex ℝ S)
@@ -44,7 +46,8 @@ theorem conforming_dirichlet_lipschitz_representative (hS : IsOpen S) (hc : Conv
   have hb (i : Fin d) : ∀ᵐ x ∂volume, ‖v i x‖ ≤ B := by
     have hd : ∀ᵐ x ∂volume.restrict S,
         ‖derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u) x‖ ≤ B := by
-      filter_upwards [hB,derivativeComponent_ae (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)] with x hx hy
+      filter_upwards [hB,derivativeComponent_ae (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)]
+          with x hx hy
       rw [hy]
       exact (PiLp.norm_apply_le _ _).trans hx
     filter_upwards [zeroExtendLp_ae hS.measurableSet

@@ -4,7 +4,8 @@ public import Carleman.Weights.TemporalMollificationDerivative
 public import Mathlib.Analysis.Calculus.MeanValue
 
 /-! Quantitative local bounds for the actual temporal convolution. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution ContDiff Topology
 namespace Carleman
@@ -31,7 +32,7 @@ theorem temporalMollification_uniform_error {q : ℝ → ℝ} (hq : ContDiff ℝ
   simpa only [Real.dist_eq] using hd.trans (mul_le_mul_of_nonneg_left hst hD0)
 
 theorem temporalMollification_local_norm_bound {f : ℝ → ℝ} (n : ℕ) (t B : ℝ)
-    (hf : ∀ s ∈ Metric.ball (0:ℝ) (temporalBump n).rOut, |f (t-s)| ≤ B) :
+    (hf : ∀ s ∈ Metric.ball (0 : ℝ) (temporalBump n).rOut, |f (t - s)| ≤ B) :
     |temporalMollification f n t| ≤ B := by
   have hk := (temporalBump n).integrable_normed (μ := volume)
   have hh : ‖temporalMollification f n t‖ ≤ ∫ s, (temporalBump n).normed volume s*B := by
@@ -50,8 +51,8 @@ theorem temporalMollification_local_norm_bound {f : ℝ → ℝ} (n : ℕ) (t B 
 
 theorem temporalMollification_support_comparison {q : ℝ → ℝ} (hq : ContDiff ℝ 1 q)
     {D qc : ℝ} (hD0 : 0 ≤ D) (hD : ∀ t, |deriv q t| ≤ D)
-    (hqc : ∀ t, qc ≤ q t) (n : ℕ) (hn : D*(temporalBump n).rOut ≤ qc/2)
-    (t s : ℝ) (hs : s ∈ Metric.ball (0:ℝ) (temporalBump n).rOut) :
+    (hqc : ∀ t, qc ≤ q t) (n : ℕ) (hn : D * (temporalBump n).rOut ≤ qc / 2)
+    (t s : ℝ) (hs : s ∈ Metric.ball (0 : ℝ) (temporalBump n).rOut) :
     q (t-s) ≤ 3*temporalMollification q n t := by
   have herr := (temporalMollification_uniform_error hq hD0 hD n t).trans hn
   have hd := temporal_derivative_difference hq hD (t-s) t

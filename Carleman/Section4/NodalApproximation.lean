@@ -7,7 +7,8 @@ public import Carleman.Spatial.SobolevTruncation
 
 /-! N3's spatial approximation lifts to the actual nodal R norm from
 Section 3, with no replacement by an assumed sequence error estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.WeakSobolevJet
@@ -28,7 +29,8 @@ theorem weightedNorm_truncate_le_parameterNorm (hmn : m ≤ n) {q : ℝ} (hq : 1
       have hs : q^(n-j.val)*σ.seminorm (field j u) ≤ parameterNorm q σ u := by
         unfold parameterNorm
         exact Finset.single_le_sum (f := fun l : Fin (n+1) => q^(n-l.val)*σ.seminorm (field l u))
-          (fun l _ => mul_nonneg (pow_nonneg (zero_le_one.trans hq) _) (apply_nonneg σ.seminorm (field l u)))
+          (fun l _ => mul_nonneg (pow_nonneg (zero_le_one.trans hq) _)
+            (apply_nonneg σ.seminorm (field l u)))
           (Finset.mem_univ j)
       exact (mul_le_mul_of_nonneg_right hp (apply_nonneg σ.seminorm (field j u))).trans hs
     _ = _ := by simp
@@ -39,7 +41,7 @@ theorem nodal_approximation_bound (g : TimeGrid) (q : g.Sequence ℝ) (hq : ∀ 
     (σ : g.Index → BoundedMultiplier ν) (u : g.Sequence (WeakSobolevJet d n ν S))
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (p : g.Index → Seminorm ℝ E) (v : g.Sequence E) {C : ℝ} (hC : 0 ≤ C)
-    (hb : ∀ i, p i (v i) ≤ C*parameterNorm (q i) (σ i) (u i)) :
+    (hb : ∀ i, p i (v i) ≤ C * parameterNorm (q i) (σ i) (u i)) :
     g.weightedNorm p v ≤ C*nodeParameterNorm g q σ u := by
   apply g.weightedNorm_le_field_sum p v
     (fun (k : Fin (n+1)) i => q i^(n-k.val) • (σ i).map (field k (u i))) hC

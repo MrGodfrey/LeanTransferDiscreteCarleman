@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplicialLocalGradient
 
 /-! The intrinsic product derivative equals the actual derivative of the
 interpolation residual almost everywhere on the genuine closed cell. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -24,7 +25,8 @@ theorem squaredNodalResidual_fderiv_ae
   rw [Measure.restrict_congr_set (simplexCell_ae_interior T)]
   filter_upwards [ae_restrict_mem isOpen_interior.measurableSet] with x hx
   have hw := (allowedSquaredWeight_hasFDerivWithinAt hρ q τ η (hT (interior_subset hx))).mono hT
-  have hp := (affineProduct_hasFDerivWithinAt _ _ p hw).hasFDerivAt (mem_interior_iff_mem_nhds.mp hx)
+  have hp := (affineProduct_hasFDerivWithinAt _ _ p hw).hasFDerivAt
+      (mem_interior_iff_mem_nhds.mp hx)
   exact (hp.sub (affineScalar_hasFDerivAt _ x)).fderiv
 
 theorem allowedSquaredWeight_local_residual_integrals
@@ -44,7 +46,8 @@ theorem allowedSquaredWeight_local_residual_integrals
       let energy := q^4*(∫ x in simplicialCell T.points, w x*(p x)^2)+
         q^2*(∫ x in simplicialCell T.points, w x*‖derivativeOneFiber (fderiv ℝ p x)‖^2)
       (∫ x in simplicialCell T.points, (e x)^2/w x) ≤ C*h^4*energy ∧
-      (∫ x in simplicialCell T.points, ‖derivativeOneFiber (fderiv ℝ e x)‖^2/w x) ≤ C*h^2*energy := by
+      (∫ x in simplicialCell T.points, ‖derivativeOneFiber (fderiv ℝ e x)‖^2/w x) ≤
+        C*h^2*energy := by
   obtain ⟨C,hC,hbound⟩ := allowedSquaredWeight_local_integral_errors hS hc hcompact hρ hκ
   refine ⟨C,hC,?_⟩
   intro T hT q hq τ η hη h hdiam hsmall a r hr hball hshape p

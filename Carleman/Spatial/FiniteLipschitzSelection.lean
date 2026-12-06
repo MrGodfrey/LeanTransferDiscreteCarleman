@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Calculus.MeanValue
 /-! A continuous selection from finitely many equally Lipschitz real-valued
 maps is Lipschitz with the same constant. This supplies the missing global
 bound across the faces of a piecewise affine function. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Filter
 open scoped Topology NNReal
 namespace Carleman
@@ -15,7 +16,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 segment, including across points where no derivative is available. -/
 theorem lipschitzWith_of_eventually_norm_sub_le {f : E → ℝ} {C : ℝ≥0}
     (hf : Continuous f)
-    (hb : ∀ x, ∀ᶠ y in 𝓝 x, ‖f y-f x‖ ≤ C*‖y-x‖) : LipschitzWith C f := by
+    (hb : ∀ x, ∀ᶠ y in 𝓝 x, ‖f y - f x‖ ≤ C * ‖y - x‖) : LipschitzWith C f := by
   have hle (x y : E) : f y ≤ f x + C*‖y-x‖ := by
     let u : ℝ → ℝ := fun t => f (x+t • (y-x))
     let D : ℝ := C*‖y-x‖
@@ -28,7 +29,8 @@ theorem lipschitzWith_of_eventually_norm_sub_le {f : E → ℝ} {C : ℝ≥0}
         rw [sub_smul]; abel
       simpa only [u,he,norm_smul,Real.norm_eq_abs,mul_left_comm,mul_assoc,mul_comm,D] using hz
     have hB (t : ℝ) : HasDerivAt (fun z : ℝ => f x+D*z) D t := by
-      simpa only [mul_one,zero_add,Pi.add_apply,id_eq] using! (hasDerivAt_const t (f x)).add ((hasDerivAt_id t).const_mul D)
+      simpa only [mul_one,zero_add,Pi.add_apply,id_eq] using! (hasDerivAt_const t (f x)).add
+          ((hasDerivAt_id t).const_mul D)
     have hbound : ∀ t ∈ Ico (0 : ℝ) 1, ∀ r : ℝ, D < r → ∃ᶠ z in 𝓝[>] t, slope u t z < r := by
       intro t _ r hr
       apply Filter.Eventually.frequently
@@ -56,7 +58,7 @@ theorem lipschitzWith_of_eventually_norm_sub_le {f : E → ℝ} {C : ℝ≥0}
     rw [norm_sub_rev] at hh
     linarith
 
-variable {ι : Type*} [Fintype ι]
+variable {ι : Type*} [Finite ι]
 
 omit [NormedSpace ℝ E] in
 theorem finite_selection_eventually_norm_sub_le {f : E → ℝ} (g : ι → E → ℝ) {C : ℝ≥0}
@@ -76,6 +78,7 @@ theorem finite_selection_eventually_norm_sub_le {f : E → ℝ} (g : ι → E �
 theorem lipschitzWith_finite_selection {f : E → ℝ} (g : ι → E → ℝ) {C : ℝ≥0}
     (hf : Continuous f) (hg : ∀ i, LipschitzWith C (g i))
     (hselect : ∀ x, ∃ i, f x = g i x) : LipschitzWith C f :=
-  lipschitzWith_of_eventually_norm_sub_le hf (finite_selection_eventually_norm_sub_le g hf hg hselect)
+  lipschitzWith_of_eventually_norm_sub_le hf (finite_selection_eventually_norm_sub_le g hf hg
+      hselect)
 
 end Carleman

@@ -4,8 +4,8 @@ public import Carleman.Spatial.PhysicalFiniteLp
 public import Carleman.Spatial.AllowedWeight
 
 /-! Actual nodal multipliers and weights under the physical counting-L² isometry. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman

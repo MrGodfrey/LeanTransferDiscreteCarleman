@@ -8,8 +8,8 @@ public import Carleman.Spatial.SpatialTestDerivative
 
 /-! Actual compact tests built from local mollification converge together
 with their weak directional derivatives, without an exterior Sobolev extension. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Convolution Topology
 namespace Carleman
@@ -17,7 +17,9 @@ open Physical
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 namespace SpatialTest
 
-def valueMultiplier (φ : SpatialTest S) (ν : Measure (SpatialCoordinates d)) : BoundedMultiplier ν where
+@[expose]
+def valueMultiplier (φ : SpatialTest S) (ν : Measure (SpatialCoordinates d))
+    : BoundedMultiplier ν where
   value := φ.value
   measurable := φ.smooth.continuous.aestronglyMeasurable
   bound := (φ.compact.exists_bound_of_continuous φ.smooth.continuous).choose
@@ -27,9 +29,11 @@ def valueMultiplier (φ : SpatialTest S) (ν : Measure (SpatialCoordinates d)) :
     simpa only [Real.norm_eq_abs] using
       (φ.compact.exists_bound_of_continuous φ.smooth.continuous).choose_spec x
 
+@[expose]
 def mollifiedProduct (φ : SpatialTest S) (hS : IsOpen S)
     (u : Lp ℝ 2 (volume.restrict S)) (n : ℕ) : SpatialTest S :=
-  φ.mulOn hS ((spatialMollifier d n).smooth_convolution (zeroExtendLp hS.measurableSet u)).contDiffOn
+  φ.mulOn hS ((spatialMollifier d n).smooth_convolution
+      (zeroExtendLp hS.measurableSet u)).contDiffOn
 
 theorem mollifiedProduct_toLp (φ : SpatialTest S) (hS : IsOpen S)
     (u : Lp ℝ 2 (volume.restrict S)) (n : ℕ) :
@@ -58,7 +62,8 @@ theorem mollifiedProduct_derivativeLp_eventually (φ : SpatialTest S) (hS : IsOp
   filter_upwards [compact_mollifier_eventually_inside hS φ.compact φ.support] with n hn
   let U := spatialMollificationLp n (zeroExtendLp hS.measurableSet u)
   let V := spatialMollificationLp n (zeroExtendLp hS.measurableSet v)
-  let F := zeroExtendLp hS.measurableSet u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] (spatialMollifier d n).value
+  let F := zeroExtendLp hS.measurableSet u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume]
+    (spatialMollifier d n).value
   have hF : ContDiff ℝ ∞ F := (spatialMollifier d n).smooth_convolution _
   apply Lp.ext
   filter_upwards [(φ.mollifiedProduct hS u n).derivativeLp_ae (volume.restrict S) e,
@@ -75,7 +80,8 @@ theorem mollifiedProduct_derivativeLp_eventually (φ : SpatialTest S) (hS : IsOp
   rw [fderiv_mul (hF.differentiable (by simp) x) (φ.smooth.differentiable (by simp) x)]
   simp only [add_apply,smul_apply,smul_eq_mul]
   by_cases hx : x ∈ tsupport φ.value
-  · rw [(huv.zeroExtend hS.measurableSet).fderiv_convolution_local (spatialMollifier d n) x (hn x hx)]
+  · rw [(huv.zeroExtend hS.measurableSet).fderiv_convolution_local (spatialMollifier d n) x
+      (hn x hx)]
     ring
   · rw [image_eq_zero_of_notMem_tsupport hx,fderiv_of_notMem_tsupport ℝ hx]
     simp
@@ -92,7 +98,8 @@ theorem mollifiedProduct_toLp_tendsto (φ : SpatialTest S) (hS : IsOpen S)
       (spatialMollificationLp_tendsto (zeroExtendLp hS.measurableSet u)))
   change Tendsto (fun n => (φ.valueMultiplier (volume.restrict S)).map
     (restrictRegionLp S (spatialMollificationLp n (zeroExtendLp hS.measurableSet u)))) atTop
-    (𝓝 ((φ.valueMultiplier (volume.restrict S)).map (restrictRegionLp S (zeroExtendLp hS.measurableSet u)))) at ht
+    (𝓝 ((φ.valueMultiplier (volume.restrict S)).map (restrictRegionLp S
+        (zeroExtendLp hS.measurableSet u)))) at ht
   simpa only [mollifiedProduct_toLp,he] using ht
 
 theorem mollifiedProduct_derivativeLp_tendsto (φ : SpatialTest S) (hS : IsOpen S)

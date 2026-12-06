@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.SpacetimeWeightedNorm
 
 /-! Integral formulas and Cauchy--Schwarz for genuine scalar L² functions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {f g : X → ℝ}

@@ -5,12 +5,12 @@ public import Carleman.Spatial.HeatNormSquare
 
 /-! The two original Step 3 nodal residual estimates, with the actual weak
 Sobolev norm and a constant uniform in all allowed weights and full states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-set_option maxHeartbeats 800000 in
 theorem allowed_full_nodal_superapproximation
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))
@@ -50,7 +50,8 @@ theorem allowed_full_nodal_superapproximation
     ring
   change (ξ.seminorm (WeakSobolevJet.value e))^2 ≤ C*M.maxDiameter^4*(_) at hzero
   change (ξ.seminorm (WeakSobolevJet.field 1 e))^2 ≤ C*M.maxDiameter^2*(_) at hfirst
-  change ((M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e))^2 ≤ C*M.maxDiameter^2*(_) at hmesh
+  change ((M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e))^2 ≤
+    C*M.maxDiameter^2*(_) at hmesh
   rw [henergy] at hzero hfirst hmesh
   have hb0 : ξ.seminorm (WeakSobolevJet.value e) ≤ Real.sqrt C*(M.maxDiameter^2*w.q t*N) := by
     apply nonneg_le_sqrt_mul_of_sq_le (apply_nonneg _ _) hC.le (by positivity [w.nonneg t])
@@ -61,14 +62,16 @@ theorem allowed_full_nodal_superapproximation
       (mul_nonneg (mul_nonneg M.maxDiameter_nonneg (w.nonneg t)) hN)
     convert hfirst using 1
     ring
-  have hbm : (M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e) ≤ Real.sqrt C*(M.maxDiameter*w.q t*N) := by
+  have hbm : (M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e) ≤
+    Real.sqrt C*(M.maxDiameter*w.q t*N) := by
     apply nonneg_le_sqrt_mul_of_sq_le (apply_nonneg _ _) hC.le
       (mul_nonneg (mul_nonneg M.maxDiameter_nonneg (w.nonneg t)) hN)
     convert hmesh using 1
     ring
   refine ⟨I,e,hI,hmap,?_,?_⟩
   · calc
-      _ ≤ Real.sqrt C*(M.maxDiameter*w.q t*N)+Real.sqrt C*(M.maxDiameter*w.q t*N) := add_le_add hb1 hbm
+      _ ≤ Real.sqrt C*(M.maxDiameter*w.q t*N)+Real.sqrt C*(M.maxDiameter*w.q t*N) :=
+        add_le_add hb1 hbm
       _ = 2*Real.sqrt C*M.maxDiameter*w.q t*N := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (w.upper t)
         (mul_nonneg (by positivity) M.maxDiameter_nonneg)) hN
@@ -80,6 +83,7 @@ theorem allowed_full_nodal_superapproximation
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
           (pow_le_pow_left₀ (w.nonneg t) (w.upper t) 2) (by positivity)) hN
       _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (by linarith [Real.sqrt_nonneg C]) (sq_nonneg _)) (sq_nonneg _)) hN
+        (mul_le_mul_of_nonneg_right (by linarith [Real.sqrt_nonneg C]) (sq_nonneg _))
+          (sq_nonneg _)) hN
 
 end Carleman

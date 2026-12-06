@@ -6,12 +6,14 @@ public import Carleman.Spatial.WeakH2LocalContinuous
 
 /-! The actual smooth inward mollifications, their true derivative identities,
 and strong L² convergence for arbitrary original full-space L² inputs. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology Convolution ContDiff
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def inwardMollification (a : SpatialCoordinates d) (φ : ℕ → ℕ)
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) (n : ℕ) : SpatialCoordinates d → ℝ :=
   inwardPullback a n (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (spatialMollifier d (φ n)).value)
@@ -42,12 +44,14 @@ theorem IsWeakSpatialDerivative.coordinate_one_inwardMollification
     (huv : IsWeakSpatialDerivative volume S (EuclideanSpace.basisFun (Fin d) ℝ i) u v)
     (a : SpatialCoordinates d) (φ : ℕ → ℕ) (n : ℕ) (x : SpatialCoordinates d)
     (hinside : ∀ y ∈ tsupport (spatialMollifier d (φ n)).value,
-      inwardRatio n • x+(1-inwardRatio n) • a-y ∈ S) :
+      inwardRatio n • x + (1 - inwardRatio n) • a - y ∈ S) :
     coordinateDerivative (fun _ : Fin 1 => i) (inwardMollification a φ u n) x =
       inwardRatio n*inwardMollification a φ v n x := by
   change coordinateDerivative (fun _ : Fin 1 => i)
-    (inwardPullback a n (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (spatialMollifier d (φ n)).value)) x=_
-  rw [coordinateDerivative_inwardPullback ((spatialMollifier d (φ n)).smooth_convolution u |>.of_le (by simp))]
+    (inwardPullback a n (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+      volume] (spatialMollifier d (φ n)).value)) x=_
+  rw [coordinateDerivative_inwardPullback ((spatialMollifier d (φ n)).smooth_convolution u |>.of_le
+      (by simp))]
   simp only [pow_one,inwardPullback,coordinateDerivative_one]
   rw [huv.fderiv_convolution_local (spatialMollifier d (φ n)) _ hinside]
   rfl
@@ -59,12 +63,14 @@ theorem IsWeakSpatialDerivative.coordinate_two_inwardMollification
     (hvz : IsWeakSpatialDerivative volume S (EuclideanSpace.basisFun (Fin d) ℝ j) v z)
     (a : SpatialCoordinates d) (φ : ℕ → ℕ) (n : ℕ) (x : SpatialCoordinates d)
     (hinside : ∀ y ∈ tsupport (spatialMollifier d (φ n)).value,
-      inwardRatio n • x+(1-inwardRatio n) • a-y ∈ S) :
+      inwardRatio n • x + (1 - inwardRatio n) • a - y ∈ S) :
     coordinateDerivative ![i,j] (inwardMollification a φ u n) x =
       (inwardRatio n)^2*inwardMollification a φ z n x := by
   change coordinateDerivative ![i,j]
-    (inwardPullback a n (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] (spatialMollifier d (φ n)).value)) x=_
-  rw [coordinateDerivative_inwardPullback ((spatialMollifier d (φ n)).smooth_convolution u |>.of_le (by simp))]
+    (inwardPullback a n (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+      volume] (spatialMollifier d (φ n)).value)) x=_
+  rw [coordinateDerivative_inwardPullback ((spatialMollifier d (φ n)).smooth_convolution u |>.of_le
+      (by simp))]
   simp only [inwardPullback,coordinateDerivative_two,Matrix.cons_val_zero,Matrix.cons_val_one]
   rw [huv.second_tensor_convolution_local hvz (spatialMollifier d (φ n)) _ hinside]
   rfl

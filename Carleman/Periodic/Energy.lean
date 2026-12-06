@@ -6,6 +6,7 @@ public import Carleman.Periodic.LinearMap
 
 public section
 
+
 namespace Carleman.TimeGrid
 
 open scoped BigOperators

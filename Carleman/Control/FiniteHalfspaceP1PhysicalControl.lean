@@ -4,23 +4,25 @@ public import Carleman.Control.FiniteHalfspaceP1LoadCarleman
 public import Carleman.Control.PhysicalIntervalQClass
 public import Carleman.Control.PhysicalControlConclusion
 
-/-! Original physical observability and actual regional controls for all admissible full P1 meshes. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 12000000
+/-! Original physical observability and actual regional controls for all admissible full P1 meshes.
+   -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem finite_halfspace_p1_physical_observation_control {κidx : Type*} [Fintype κidx] (hdim : d+1 ≤ 3)
-    (L : κidx → SpatialCoordinates (d+1) →L[ℝ] ℝ) (offset : κidx → ℝ)
+theorem finite_halfspace_p1_physical_observation_control {κidx : Type*} [Fintype κidx]
+    (hdim : d + 1 ≤
+    3)
+    (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (offset : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, offset i<L i x})
-    {ω : Set (SpatialCoordinates (d+1))} (hω : IsOpen ω) (hne : ω.Nonempty)
+    {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
     (hωS : ω ⊆ {x | ∀ i, offset i<L i x})
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
-    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d+1)) :
+    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1)) :
     let S := {x | ∀ i, offset i<L i x}
     letI : IsFiniteMeasure (volume.restrict S) :=
       ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
@@ -56,8 +58,10 @@ theorem finite_halfspace_p1_physical_observation_control {κidx : Type*} [Fintyp
       hshape hcmesh hBmesh hγ hΓ
   let ρ := interiorSpatialProfile (volume.restrict S) c (zero_le_one.trans hl)
   have hneg : ∀ᵐ x ∂volume.restrict S, ρ.value x ≤ -(1:ℝ) :=
-    Filter.Eventually.of_forall fun x => (interiorCarlemanProfile_bounds c (zero_le_one.trans hl) x).2
-  obtain ⟨Cb,d0,hCb,hd0,hobs⟩ := conforming_observation_control_uniform (E := ℝ) ρ ω hω.measurableSet
+    Filter.Eventually.of_forall fun x => (interiorCarlemanProfile_bounds c
+        (zero_le_one.trans hl) x).2
+  obtain ⟨Cb,d0,hCb,hd0,hobs⟩ := conforming_observation_control_uniform (E :=
+    ℝ) ρ ω hω.measurableSet
     β qc CCE 1 hβ hqc hCCE.le zero_lt_one hneg
   refine ⟨qc,κ,h0,Δ0,Cb,d0,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,?_⟩
   intro T Mbound hT hMb

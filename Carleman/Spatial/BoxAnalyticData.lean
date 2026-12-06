@@ -6,8 +6,8 @@ public import Carleman.Section3.OriginalWeights
 
 /-! The original box Dirichlet operator supplies the full spatial analytic
 data, with its canonical H2 jet and constants chosen before all time weights. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2400000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -18,7 +18,8 @@ theorem box_dirichlet_graph_estimate (hd : 0 < d) (lo hi : Fin d → ℝ)
     let a := boundedDirichletOriginalForm hS hd (openCoordinateBox_isBounded lo hi)
     let hD := box_dirichlet_domain_le_h2 hd lo hi hpos
     ∃ Creg > (0:ℝ), ∀ z : a.model.domain,
-      ‖domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z‖ ≤ Creg*‖a.model.operator z‖ := by
+      ‖domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z‖ ≤
+        Creg*‖a.model.operator z‖ := by
   dsimp only
   obtain ⟨K,hK,hreg⟩ := exists_box_dirichlet_H2_estimate hd lo hi hpos
   refine ⟨max 1 K,lt_of_lt_of_le zero_lt_one (le_max_left _ _),?_⟩

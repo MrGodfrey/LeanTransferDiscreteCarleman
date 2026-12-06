@@ -6,7 +6,8 @@ public import Carleman.Spatial.NodalContractionLimit
 
 /-! Genuine zero-boundary nodal functions belong to H¹₀ defined as the
 H¹ closure of all compactly supported smooth spatial tests. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology NNReal
 namespace Carleman
@@ -23,7 +24,8 @@ theorem compactLipschitz_mem_dirichletJetSpace (hS : IsOpen S)
     (hf : HasCompactSupport f) (hsupp : tsupport f ⊆ S) :
     WeakSobolevJet.restrictDomain S (compactLipschitzSobolevJet hC hf) ∈ dirichletJetSpace S := by
   obtain ⟨δ,hδ,hbuffer⟩ := hf.exists_cthickening_subset_open hS hsupp
-  have hlim := WeakSobolevJet.restrictDomain_tendsto (S := S) (compactMollification_tendsto_H1 hC hf)
+  have hlim := WeakSobolevJet.restrictDomain_tendsto (S :=
+    S) (compactMollification_tendsto_H1 hC hf)
   apply (Submodule.isClosed_topologicalClosure _).mem_of_tendsto hlim
   have hsmall : ∀ᶠ n in atTop, (shrinkingBump d n).rOut < δ :=
     shrinkingBump_radius_tendsto.eventually (gt_mem_nhds hδ)
@@ -60,7 +62,8 @@ theorem nodal_global_restrict_mem_dirichletJetSpace (hS : IsOpen S) (hconv : Con
     (f : SpatialCoordinates d → ℝ)
     (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k) = 0)
     {a : SpatialCoordinates d} (ha : a ∈ S) :
-    WeakSobolevJet.restrictDomain S (M.nodalGlobalSobolevJet hS hM hB f hf) ∈ dirichletJetSpace S := by
+    WeakSobolevJet.restrictDomain S (M.nodalGlobalSobolevJet hS hM hB f hf) ∈ dirichletJetSpace S :=
+        by
   have hlim := WeakSobolevJet.restrictDomain_tendsto (S := S)
     (M.nodal_inward_tendsto_H1 hS hconv hM hB f hf ha)
   apply (Submodule.isClosed_topologicalClosure _).mem_of_tendsto hlim

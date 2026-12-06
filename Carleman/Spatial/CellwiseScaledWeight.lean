@@ -4,7 +4,8 @@ public import Carleman.Spatial.CellwiseInverseWeight
 
 /-! Arbitrary actual cellwise scalar multipliers, including the mesh-size
 and its square, with exact vector-valued L² energy decompositions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SimplicialPartition
@@ -12,6 +13,7 @@ variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
+@[expose]
 def cellWeight (c : ι → ℝ) (w : BoundedMultiplier (volume.restrict S)) :
     BoundedMultiplier (volume.restrict S) := M.inverseWeight (fun i => (c i)⁻¹) w
 

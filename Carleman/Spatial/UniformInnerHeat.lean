@@ -2,7 +2,8 @@ module
 public import Carleman.Spatial.DomainTimeIntegralTools
 public import Carleman.Spatial.BoxSmoothHeatBothSigns
 /-! Actual inner-domain estimates with constants chosen on the fixed outer domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology
 namespace Carleman
@@ -13,7 +14,8 @@ theorem halfspaceSmoothInner_uniform_heat_cross {ι : Type*} [Fintype ι]
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
     (c : SpatialCoordinates d)
     {l : ℝ} (hl : 0 < l) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, c ∈ halfspaceSmoothInner ℓ b n → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q →
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, c ∈ halfspaceSmoothInner ℓ b n → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ →
+      ℝ, ContDiff ℝ ∞ q →
       Function.Periodic q T → ∀ β : ℝ, 0 ≤ β →
       (∀ t ∈ Icc 0 T, 1 ≤ q t) →
       (∀ t ∈ Icc 0 T, |deriv q t| ≤ β*(q t)^2) →
@@ -27,8 +29,10 @@ theorem halfspaceSmoothInner_uniform_heat_cross {ι : Type*} [Fintype ι]
       domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx =>
         (q tx.1)^3*l^3*(interiorGaussian c l tx.2)^3*‖gradient (interiorQuadratic c) tx.2‖^2*
           (l*‖gradient (interiorQuadratic c) tx.2‖^2-6)*(z tx)^2) ≤
-      (1/4:ℝ)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (Real.exp (L tx)*spaceTimeHeat u tx)^2)+
-        C*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => ((q tx.1)^2+(β+β^2)*(q tx.1)^3)*(z tx)^2) := by
+      (1/4:ℝ)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (Real.exp
+          (L tx)*spaceTimeHeat u tx)^2)+
+        C*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx =>
+            ((q tx.1)^2+(β+β^2)*(q tx.1)^3)*(z tx)^2) := by
   obtain ⟨K,hK,hbulk⟩ := interiorGaussianHeat_bulk_lower_bound hbounded c hl
   refine ⟨K/4,by positivity,?_⟩
   intro n hc T hT q hq hqp β hβ hq1 hq' hq'' u hu hup hub
@@ -39,7 +43,8 @@ theorem halfspaceSmoothInner_uniform_heat_cross {ι : Type*} [Fintype ι]
   let p := interiorGaussianHeatPsi c l q
   let k := heatConjugationK spaceTimeSpatialDirection (1,0) L p
   let z := fun tx => Real.exp (L tx)*u tx
-  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection z tx
+  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection
+      z tx
   let A := fun tx => (q tx.1)^3*l^3*(interiorGaussian c l tx.2)^3*
     ‖gradient (interiorQuadratic c) tx.2‖^2*(l*‖gradient (interiorQuadratic c) tx.2‖^2-6)*(z tx)^2
   let W := fun tx => ((q tx.1)^2+(β+β^2)*(q tx.1)^3)*(z tx)^2
@@ -71,15 +76,19 @@ theorem halfspaceSmoothInner_uniform_heat_cross {ι : Type*} [Fintype ι]
     apply domainTimeIntegral_mono_on _ hS hb T (f := fun tx => 4*(G tx+A tx))
       (g := fun tx => B tx+K*W tx) (continuous_const.mul (hG.add hA)) (hB.add hKW)
     intro t ht x hx
-    have hh := hbulk q hq β hβ z t (hq1 t ht) (hq' t ht) (hq'' t ht) x (halfspaceExpSum_le_half_mem ℓ b n (show halfspaceExpSum ℓ b n x≤1/2 from hx.le))
+    have hh := hbulk q hq β hβ z t (hq1 t ht) (hq' t ht)
+      (hq'' t ht) x (halfspaceExpSum_le_half_mem ℓ b n
+          (show halfspaceExpSum ℓ b n x≤1/2 from hx.le))
     dsimp only [G,A,B,W,L,k,p,interiorHeatLeadingCoefficient] at hh ⊢
     nlinarith [hh]
   rw [domainTimeIntegral_const_mul,domainTimeIntegral_add _ hb T hG hA,
     domainTimeIntegral_add _ hb T hB hKW,domainTimeIntegral_const_mul] at hi
-  have hint := halfspaceSmoothInner_smooth_heat_carleman_inequality ℓ b hbounded n c hc hT hl.le hL hp hu
+  have hint := halfspaceSmoothInner_smooth_heat_carleman_inequality ℓ b hbounded n c hc hT hl.le hL
+      hp hu
     (interiorGaussianHeatPhase_periodic c l hqp) (interiorGaussianHeatPsi_periodic c l hqp) hup
     (fun _ _ => rfl) hub (fun t ht => le_trans (by norm_num) (hq1 t ht))
-  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T G+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T A ≤ _
+  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T G+domainTimeIntegral
+      (halfspaceSmoothInner ℓ b n) T A ≤ _
   change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T B ≤ _ at hint
   nlinarith
 
@@ -90,7 +99,8 @@ theorem halfspaceSmoothInner_uniform_heat_observation {ι : Type*} [Fintype ι]
     (hWS : W ⊆ {x | ∀ i, b i<ℓ i x}) :
     ∃ (c : SpatialCoordinates d) (l β qc A₁ A₀ K : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < A₁ ∧ 0 < A₀ ∧ 0 < K ∧
-      ∀ n : ℕ, c ∈ halfspaceSmoothInner ℓ b n → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q → Function.Periodic q T →
+      ∀ n : ℕ, c ∈ halfspaceSmoothInner ℓ b n → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q →
+        Function.Periodic q T →
       (∀ t ∈ Icc 0 T, qc ≤ q t) →
       (∀ t ∈ Icc 0 T, |deriv q t| ≤ β*(q t)^2) →
       (∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β^2*(q t)^3) →
@@ -98,10 +108,13 @@ theorem halfspaceSmoothInner_uniform_heat_observation {ι : Type*} [Fintype ι]
       (∀ t : ℝ, ∀ x ∈ frontier (halfspaceSmoothInner ℓ b n), u (t,x)=0) →
       let L := interiorGaussianHeatPhase c l q
       let z := fun tx => Real.exp (L tx)*u tx
-      A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => q tx.1*directionalEnergy spaceTimeSpatialDirection z tx)+
+      A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx
+          => q tx.1*directionalEnergy spaceTimeSpatialDirection z tx)+
       A₀*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (q tx.1)^3*(z tx)^2) ≤
-      (1/4:ℝ)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (Real.exp (L tx)*spaceTimeHeat u tx)^2)+
-        K*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T ((Prod.snd ⁻¹' W).indicator (fun tx => (q tx.1)^3*(z tx)^2)) := by
+      (1/4:ℝ)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (Real.exp
+          (L tx)*spaceTimeHeat u tx)^2)+
+        K*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T ((Prod.snd ⁻¹' W).indicator (fun tx =>
+            (q tx.1)^3*(z tx)^2)) := by
   classical
   obtain ⟨c,l,A₁,m,K,hc,hl,hA₁,hm,hK,hspace⟩ :=
     exists_interior_heat_observation_coefficients hbounded hW hne hWS
@@ -118,7 +131,8 @@ theorem halfspaceSmoothInner_uniform_heat_observation {ι : Type*} [Fintype ι]
   let E := fun tx => q tx.1*directionalEnergy spaceTimeSpatialDirection z tx
   let V := fun tx => (q tx.1)^3*(z tx)^2
   let R := fun tx => ((q tx.1)^2+(β+β^2)*(q tx.1)^3)*(z tx)^2
-  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection z tx
+  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection
+      z tx
   let F := fun tx => (q tx.1)^3*l^3*(interiorGaussian c l tx.2)^3*
     ‖gradient (interiorQuadratic c) tx.2‖^2*(l*‖gradient (interiorQuadratic c) tx.2‖^2-6)*(z tx)^2
   let O := (Prod.snd ⁻¹' W).indicator V
@@ -136,7 +150,8 @@ theorem halfspaceSmoothInner_uniform_heat_observation {ι : Type*} [Fintype ι]
     dsimp only [F]
     simp only [interiorQuadratic_gradient_norm_sq]
     fun_prop
-  have hO : Integrable O ((volume.restrict (Icc 0 T)).prod (volume.restrict (halfspaceSmoothInner ℓ b n))) :=
+  have hO : Integrable O ((volume.restrict (Icc 0 T)).prod (volume.restrict
+      (halfspaceSmoothInner ℓ b n))) :=
     continuous_domain_observation_integrable _ hb T hW.measurableSet hV
   have hAE : Continuous (fun tx => A₁*E tx) := continuous_const.mul hE
   have hMV : Continuous (fun tx => (m/2)*V tx) := continuous_const.mul hV
@@ -144,8 +159,10 @@ theorem halfspaceSmoothInner_uniform_heat_observation {ι : Type*} [Fintype ι]
   have hAM : Continuous (fun tx => A₁*E tx+(m/2)*V tx) := hAE.add hMV
   have hGF : Continuous (fun tx => G tx+F tx) := hG.add hF
   have hKO : Integrable (fun tx => K*O tx)
-      ((volume.restrict (Icc 0 T)).prod (volume.restrict (halfspaceSmoothInner ℓ b n))) := hO.const_mul K
-  have hi : domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => A₁*E tx+(m/2)*V tx+C*R tx) ≤
+      ((volume.restrict (Icc 0 T)).prod (volume.restrict (halfspaceSmoothInner ℓ b n))) :=
+        hO.const_mul K
+  have hi : domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx
+      => A₁*E tx+(m/2)*V tx+C*R tx) ≤
       domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => G tx+F tx+K*O tx) := by
     apply domainTimeIntegral_mono_on_integrable _ hS T
       (f := fun tx => A₁*E tx+(m/2)*V tx+C*R tx)
@@ -156,7 +173,9 @@ theorem halfspaceSmoothInner_uniform_heat_observation {ι : Type*} [Fintype ι]
     have hq0 : 0 ≤ q t := le_trans (by linarith) (hqmin t ht)
     have hh := interiorHeat_observation_absorption c l W x hq0
       (directionalEnergy_nonneg spaceTimeSpatialDirection z (t,x))
-      (hspace x (halfspaceExpSum_le_half_mem ℓ b n (show halfspaceExpSum ℓ b n x≤1/2 from hx.le))).1 (hspace x (halfspaceExpSum_le_half_mem ℓ b n (show halfspaceExpSum ℓ b n x≤1/2 from hx.le))).2 (hsmall (q t) (hqmin t ht)) (Z := z (t,x))
+      (hspace x (halfspaceExpSum_le_half_mem ℓ b n (show halfspaceExpSum ℓ b n x≤1/2 from hx.le))).1
+          (hspace x (halfspaceExpSum_le_half_mem ℓ b n (show halfspaceExpSum ℓ b n x≤1/2 from
+          hx.le))).2 (hsmall (q t) (hqmin t ht)) (Z := z (t,x))
     have hoe : O (t,x)=W.indicator (fun _ => (q t)^3*(z (t,x))^2) x := by
       by_cases hxW : x ∈ W <;> simp [O,V,indicator,hxW]
     dsimp only [E,V,R,G,F]
@@ -167,9 +186,12 @@ theorem halfspaceSmoothInner_uniform_heat_observation {ι : Type*} [Fintype ι]
     domainTimeIntegral_const_mul,domainTimeIntegral_const_mul,domainTimeIntegral_const_mul,
     domainTimeIntegral_add_integrable _ T (continuous_domain_time_integrable _ hb T hGF) hKO,
     domainTimeIntegral_add _ hb T hG hF,domainTimeIntegral_const_mul] at hi
-  have hcros := hcross n hcn T hT q hq hqp β hβ.le (fun t ht => hqc.trans (hqmin t ht)) hq' hq'' u hu hup hub
-  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T G+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T F ≤ _ at hcros
-  change A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+(m/2)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T V ≤ _
+  have hcros := hcross n hcn T hT q hq hqp β hβ.le (fun t ht => hqc.trans
+      (hqmin t ht)) hq' hq'' u hu hup hub
+  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T G+domainTimeIntegral
+      (halfspaceSmoothInner ℓ b n) T F ≤ _ at hcros
+  change A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+(m/2)*domainTimeIntegral
+      (halfspaceSmoothInner ℓ b n) T V ≤ _
   nlinarith
 
 theorem halfspaceSmoothInner_uniform_heat_estimate {ι : Type*} [Fintype ι]
@@ -180,17 +202,20 @@ theorem halfspaceSmoothInner_uniform_heat_estimate {ι : Type*} [Fintype ι]
     ∃ (c : SpatialCoordinates d) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
       (∀ x, -2 < interiorCarlemanProfile c l x ∧ interiorCarlemanProfile c l x ≤ -1) ∧
-      ∀ n : ℕ, c ∈ halfspaceSmoothInner ℓ b n → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q → Function.Periodic q T →
+      ∀ n : ℕ, c ∈ halfspaceSmoothInner ℓ b n → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q →
+        Function.Periodic q T →
       (∀ t ∈ Icc 0 T, qc ≤ q t) →
       (∀ t ∈ Icc 0 T, |deriv q t| ≤ β*(q t)^2) →
       (∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β^2*(q t)^3) →
       ∀ u : (ℝ × SpatialCoordinates d) → ℝ, ContDiff ℝ ∞ u → Function.Periodic u (T,0) →
       (∀ t : ℝ, ∀ x ∈ frontier (halfspaceSmoothInner ℓ b n), u (t,x)=0) →
       let L := interiorGaussianHeatPhase c l q
-      domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2)+
+      domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (q tx.1)^3*(Real.exp
+          (L tx))^2*(u tx)^2)+
       domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx =>
         q tx.1*(Real.exp (L tx))^2*‖gradient (fun y => u (tx.1,y)) tx.2‖^2) ≤
-      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (Real.exp (L tx)*spaceTimeHeat u tx)^2)+
+      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b n) T (fun tx => (Real.exp
+          (L tx)*spaceTimeHeat u tx)^2)+
         domainTimeIntegral (halfspaceSmoothInner ℓ b n) T ((Prod.snd ⁻¹' W).indicator
           (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2))) := by
   classical
@@ -258,27 +283,38 @@ theorem halfspaceSmoothInner_uniform_heat_estimate {ι : Type*} [Fintype ι]
     apply domainTimeIntegral_mono_on _ hS hb T (f := fun tx => U₀ tx+U₁ tx)
       (g := fun tx => H*(E tx+V tx)) (hU₀.add hU₁) (continuous_const.mul (hE.add hV))
     intro t ht x hx
-    exact hreturn q hq u hu t (hq0 t ht) x (halfspaceExpSum_le_half_mem ℓ b n (show halfspaceExpSum ℓ b n x≤1/2 from hx.le))
+    exact hreturn q hq u hu t (hq0 t ht) x (halfspaceExpSum_le_half_mem ℓ b n
+        (show halfspaceExpSum ℓ b n x≤1/2 from hx.le))
   rw [domainTimeIntegral_add _ hb T hU₀ hU₁,domainTimeIntegral_const_mul,
     domainTimeIntegral_add _ hb T hE hV] at hint
   have ho := hobs n hcn T hT q hq hqp hqmin hq' hq'' u hu hup hub
-  change A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+A₀*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T V ≤
-    (1/4:ℝ)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+K*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T O at ho
-  have hnormal : domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T V ≤
-      D*(A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+A₀*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T V) := by
+  change A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+A₀*domainTimeIntegral
+      (halfspaceSmoothInner ℓ b n) T V ≤
+    (1/4:ℝ)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+K*domainTimeIntegral
+        (halfspaceSmoothInner ℓ b n) T O at ho
+  have hnormal : domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+domainTimeIntegral
+      (halfspaceSmoothInner ℓ b n) T V ≤
+      D*(A₁*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T E+A₀*domainTimeIntegral
+          (halfspaceSmoothInner ℓ b n) T V) := by
     nlinarith [mul_le_mul_of_nonneg_right hD₁ hEn,mul_le_mul_of_nonneg_right hD₀ hVn]
   have hbound := mul_le_mul_of_nonneg_left ho (show 0 ≤ H*D by positivity)
   have hnormH := mul_le_mul_of_nonneg_left hnormal hH.le
-  have hsurplus : 0 ≤ H*D*((K+3/4)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T O) := by positivity
+  have hsurplus : 0 ≤
+    H*D*((K+3/4)*domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+domainTimeIntegral
+        (halfspaceSmoothInner ℓ b n) T O) := by positivity
   have hVU : V=U₀ := by
     funext tx
     dsimp only [V,U₀,z]
     ring
-  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T U₀+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T U₁ ≤
-    H*D*(1+K)*(domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T ((Prod.snd ⁻¹' W).indicator U₀))
+  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T U₀+domainTimeIntegral
+      (halfspaceSmoothInner ℓ b n) T U₁ ≤
+    H*D*(1+K)*(domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+domainTimeIntegral
+        (halfspaceSmoothInner ℓ b n) T ((Prod.snd ⁻¹' W).indicator U₀))
   rw [← hVU]
-  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T V+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T U₁ ≤
-    H*D*(1+K)*(domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+domainTimeIntegral (halfspaceSmoothInner ℓ b n) T O)
+  change domainTimeIntegral (halfspaceSmoothInner ℓ b n) T V+domainTimeIntegral
+      (halfspaceSmoothInner ℓ b n) T U₁ ≤
+    H*D*(1+K)*(domainTimeIntegral (halfspaceSmoothInner ℓ b n) T R+domainTimeIntegral
+        (halfspaceSmoothInner ℓ b n) T O)
   rw [← hVU] at hint
   nlinarith
 
@@ -290,7 +326,8 @@ theorem halfspaceSmoothInner_uniform_heat_both_signs {ι : Type*} [Fintype ι]
     ∃ (c : SpatialCoordinates d) (l β qc C : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
       (∀ x, -2 < interiorCarlemanProfile c l x ∧ interiorCarlemanProfile c l x ≤ -1) ∧
-      ∀ kidx : ℕ, c ∈ halfspaceSmoothInner ℓ b kidx → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q → Function.Periodic q T →
+      ∀ kidx : ℕ, c ∈ halfspaceSmoothInner ℓ b kidx → ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q →
+        Function.Periodic q T →
       (∀ t ∈ Icc 0 T, qc ≤ q t) →
       (∀ t ∈ Icc 0 T, |deriv q t| ≤ β*(q t)^2) →
       (∀ t ∈ Icc 0 T, |deriv (deriv q) t| ≤ β^2*(q t)^3) →
@@ -298,10 +335,12 @@ theorem halfspaceSmoothInner_uniform_heat_both_signs {ι : Type*} [Fintype ι]
       ∀ u : (ℝ × SpatialCoordinates d) → ℝ, ContDiff ℝ ∞ u → Function.Periodic u (T,0) →
       (∀ t : ℝ, ∀ x ∈ frontier (halfspaceSmoothInner ℓ b kidx), u (t,x)=0) →
       let L := interiorGaussianHeatPhase c l q
-      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2)+
+      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (q tx.1)^3*(Real.exp
+          (L tx))^2*(u tx)^2)+
       domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx =>
         q tx.1*(Real.exp (L tx))^2*‖gradient (fun y => u (tx.1,y)) tx.2‖^2) ≤
-      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (Real.exp (L tx)*spaceTimeOrientedHeat ε u tx)^2)+
+      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => (Real.exp
+          (L tx)*spaceTimeOrientedHeat ε u tx)^2)+
         domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T ((Prod.snd ⁻¹' W).indicator
           (fun tx => (q tx.1)^3*(Real.exp (L tx))^2*(u tx)^2))) := by
   obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hforward⟩ :=
@@ -314,7 +353,8 @@ theorem halfspaceSmoothInner_uniform_heat_both_signs {ι : Type*} [Fintype ι]
   · have hqr : ContDiff ℝ ∞ (fun t => q (T-t)) := hq.comp (contDiff_const.sub contDiff_id)
     have hur : ContDiff ℝ ∞ (fun tx => u (heatTimeReflection T tx)) :=
       hu.comp (heatTimeReflection_contDiff T)
-    have hminr : ∀ t ∈ Icc 0 T, qc ≤ q (T-t) := fun t ht => hqmin (T-t) (time_reflection_mem_interval ht)
+    have hminr : ∀ t ∈ Icc 0 T, qc ≤ q (T-t) :=
+      fun t ht => hqmin (T-t) (time_reflection_mem_interval ht)
     have hq1r : ∀ t ∈ Icc 0 T, |deriv (fun s => q (T-s)) t| ≤ β*(q (T-t))^2 := by
       intro t ht
       rw [deriv_time_reflection hq,abs_neg]
@@ -333,10 +373,14 @@ theorem halfspaceSmoothInner_uniform_heat_both_signs {ι : Type*} [Fintype ι]
     let F₁ := fun tx => q tx.1*(Real.exp (L tx))^2*‖gradient (fun y => u (tx.1,y)) tx.2‖^2
     let R := fun tx => (Real.exp (L tx)*spaceTimeOrientedHeat (-1) u tx)^2
     let O := (Prod.snd ⁻¹' W).indicator F₀
-    change domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => F₀ (heatTimeReflection T tx))+
-      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => F₁ (heatTimeReflection T tx)) ≤
-      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => R (heatTimeReflection T tx))+
-        domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => O (heatTimeReflection T tx))) at hback
+    change domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => F₀
+        (heatTimeReflection T tx))+
+      domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => F₁
+          (heatTimeReflection T tx)) ≤
+      C*(domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => R
+          (heatTimeReflection T tx))+
+        domainTimeIntegral (halfspaceSmoothInner ℓ b kidx) T (fun tx => O
+            (heatTimeReflection T tx))) at hback
     simp only [domainTimeIntegral_reflection] at hback
     exact hback
 

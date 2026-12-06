@@ -5,7 +5,8 @@ public import Carleman.Spatial.SobolevTimeGraph
 
 /-! Two-sided conjugation for the manuscript's actual Bochner space-time R.
 The same constant works before T, q, tau, sign, and the trajectory are chosen. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman

@@ -5,11 +5,12 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-! A finite physical Hilbert space with its actual positive mass weight.
 The separate type keeps its physical norm distinct from the function sup norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 
-def PhysicalFiniteSpace (ι : Type*) (mass : ℝ) (_hmass : 0 < mass) := ι → ℝ
+@[expose] def PhysicalFiniteSpace (ι : Type*) (mass : ℝ) (_hmass : 0 < mass) := ι → ℝ
 
 namespace PhysicalFiniteSpace
 variable {ι : Type*} {mass : ℝ} {hmass : 0 < mass}
@@ -18,11 +19,12 @@ instance : CoeFun (PhysicalFiniteSpace ι mass hmass) (fun _ => ι → ℝ) := �
 instance : AddCommGroup (PhysicalFiniteSpace ι mass hmass) := inferInstanceAs (AddCommGroup (ι → ℝ))
 instance : Module ℝ (PhysicalFiniteSpace ι mass hmass) := inferInstanceAs (Module ℝ (ι → ℝ))
 
-def valuesEquiv : PhysicalFiniteSpace ι mass hmass ≃ₗ[ℝ] (ι → ℝ) := LinearEquiv.refl ℝ _
+@[expose] def valuesEquiv : PhysicalFiniteSpace ι mass hmass ≃ₗ[ℝ] (ι → ℝ) := LinearEquiv.refl ℝ _
 
 variable [Fintype ι]
 
-@[instance_reducible] def core : InnerProductSpace.Core ℝ (PhysicalFiniteSpace ι mass hmass) where
+@[expose, instance_reducible]
+def core : InnerProductSpace.Core ℝ (PhysicalFiniteSpace ι mass hmass) where
   inner f g := mass*∑ i, f i*g i
   conj_inner_symm := by intro f g; simp only [conj_trivial,mul_comm]
   re_inner_nonneg f := mul_nonneg hmass.le (Finset.sum_nonneg (fun i _ => mul_self_nonneg (f i)))
@@ -51,11 +53,13 @@ instance : NormedAddCommGroup (PhysicalFiniteSpace ι mass hmass) :=
 instance : InnerProductSpace ℝ (PhysicalFiniteSpace ι mass hmass) :=
   InnerProductSpace.ofCore (core (ι := ι) (hmass := hmass)).toCore
 
-instance : FiniteDimensional ℝ (PhysicalFiniteSpace ι mass hmass) :=
-  FiniteDimensional.of_injective (valuesEquiv (ι := ι) (hmass := hmass)).toLinearMap
+omit [Fintype ι] in
+instance [Finite ι] : FiniteDimensional ℝ (PhysicalFiniteSpace ι mass hmass) := by
+  let := Fintype.ofFinite ι
+  exact FiniteDimensional.of_injective (valuesEquiv (ι := ι) (hmass := hmass)).toLinearMap
     (valuesEquiv (ι := ι) (hmass := hmass)).injective
 
-instance : CompleteSpace (PhysicalFiniteSpace ι mass hmass) := FiniteDimensional.complete ℝ _
+instance : CompleteSpace (PhysicalFiniteSpace ι mass hmass) := FiniteDimensional.completeSpace ℝ _
 
 theorem inner_eq (f g : PhysicalFiniteSpace ι mass hmass) :
     inner ℝ f g=mass*∑ i, f i*g i := rfl
@@ -69,7 +73,8 @@ theorem norm_eq (f : PhysicalFiniteSpace ι mass hmass) :
     ‖f‖=Real.sqrt (mass*∑ i, (f i)^2) := by
   rw [← norm_sq,Real.sqrt_sq (norm_nonneg f)]
 
-def multiplier (b : ι → ℝ) : PhysicalFiniteSpace ι mass hmass →L[ℝ] PhysicalFiniteSpace ι mass hmass :=
+@[expose] def multiplier (b : ι →
+    ℝ) : PhysicalFiniteSpace ι mass hmass →L[ℝ] PhysicalFiniteSpace ι mass hmass :=
   LinearMap.toContinuousLinearMap {
     toFun := fun f i => b i*f i
     map_add' := by intro f g; funext i; exact mul_add _ _ _

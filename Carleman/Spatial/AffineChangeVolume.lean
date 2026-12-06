@@ -5,17 +5,19 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-! Actual invertible affine changes of Euclidean coordinates, including
 the Jacobian in restricted volume and scalar integrals. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (A : SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d) (b : SpatialCoordinates d)
 
+@[expose]
 def affineChange : SpatialCoordinates d ≃ₜ SpatialCoordinates d :=
   A.toHomeomorph.trans (Homeomorph.addRight b)
 
 theorem affineChange_apply (x : SpatialCoordinates d) : affineChange A b x = A x+b := rfl
 
-def affineJacobian : ℝ := |LinearMap.det A.toLinearMap|
+@[expose] def affineJacobian : ℝ := |LinearMap.det A.toLinearMap|
 
 theorem affineJacobian_pos : 0 < affineJacobian A :=
   abs_pos.mpr A.toLinearEquiv.isUnit_det'.ne_zero

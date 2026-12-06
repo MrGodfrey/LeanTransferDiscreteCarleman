@@ -4,7 +4,8 @@ public import Carleman.Spatial.SubdomainRestriction
 
 /-! Every original compactly supported test lies eventually inside an
 increasing open exhaustion. The index is allowed to depend on the test. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}

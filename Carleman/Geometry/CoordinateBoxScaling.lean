@@ -6,11 +6,13 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-! Positive diagonal coordinate changes, their actual determinant and Euclidean
 norm bounds. These are the physical-box scaling maps, not assigned norm models. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def coordinateDilation (ℓ : Fin d → ℝ) (hℓ : ∀ i, 0 < ℓ i) :
     SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d :=
   (show SpatialCoordinates d ≃ₗ[ℝ] SpatialCoordinates d from

@@ -7,7 +7,8 @@ public import Carleman.Continuous.WeightedGraphErrorNorm
 /-! General m actual temporal L² and N_m rates, conditional on the explicit
 original-domain parameter interpolation. No final error or weighted graph bound
 is assumed; a.e. operator-domain representatives and weak H derivatives persist. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -17,19 +18,18 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   (b : CoerciveForm (Lp ℝ 2 ν) W)
   {V : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S) (hDV : b.domain ≤ V)
-  (hD : b.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : b.domain ≤ sobolevSubspace d (2 * m) ν S)
   (a : V → V → ℝ)
   (htest : ∀ u : b.domain, ∀ v : V,
     a (b.domain.inclusion hDV u) v = inner ℝ (b.operator u) (v : Lp ℝ 2 ν))
   (ρ : SpatialProfile ν) (hρ : SmoothOnClosure ρ.value S)
 
 include hbounded hρ htest
-set_option maxHeartbeats 1200000 in
 theorem interpolated_weighted_temporal_error_uniform (hm : 0 < m)
     (Cinterp Creg c C Ccomm β τStar : ℝ) (hCi : 1 ≤ Cinterp)
     (hc : 0 < c) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
     (hI : DomainParameterInterpolation hS hν hD Cinterp)
-    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖b.operator v‖) :
+    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖b.operator v‖) :
     ∃ L₀ δ : ℝ, 1 ≤ L₀ ∧ 0 < δ ∧
       ∀ (g : TimeGrid) (s : Orientation) (w : TimeWeight) (_h : TimeWeightRegularity w g β)
         (L τ : ℝ), L₀ ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
@@ -50,32 +50,73 @@ theorem interpolated_weighted_temporal_error_uniform (hm : 0 < m)
             (fun t => domainSobolevJet hS hν hV
               (b.domain.inclusion hDV (p.toTrajectory.domainError s u t))) ≤
             Real.sqrt (466560/c)*Real.sqrt g.dt*F := by
-  obtain ⟨L₁,δ₁,hL₁,hδ₁,hl2⟩ := b.interpolated_weighted_temporal_l2_uniform
+  have hFirstThreshold := b.interpolated_weighted_temporal_l2_uniform
     hS hbounded hν hV hD a ρ hρ hm Cinterp Creg c C Ccomm β τStar hCi hCcomm hβ hτStar hI hell
-  obtain ⟨L₂,δ₂,hL₂,hδ₂,hEuler⟩ := b.interpolated_weighted_euler_graph_uniform
+  let L₁ := hFirstThreshold.choose
+  have hFirstThresholdSpec := hFirstThreshold.choose_spec
+  let δ₁ := hFirstThresholdSpec.choose
+  have hFirstThresholdSpecSpec := hFirstThresholdSpec.choose_spec
+  have hL₁ := hFirstThresholdSpecSpec.1
+  have hδ₁ := hFirstThresholdSpecSpec.2.1
+  have hl2 := hFirstThresholdSpecSpec.2.2
+  have hSecondThreshold := b.interpolated_weighted_euler_graph_uniform
     hS hν hD ρ hm Cinterp Creg Ccomm β τStar hCi hCcomm hβ hτStar hI hell
-  obtain ⟨L₃,δ₃,hL₃,hδ₃,hCont⟩ := b.interpolated_weighted_frozen_graph_uniform
+  let L₂ := hSecondThreshold.choose
+  have hSecondThresholdSpec := hSecondThreshold.choose_spec
+  let δ₂ := hSecondThresholdSpec.choose
+  have hSecondThresholdSpecSpec := hSecondThresholdSpec.choose_spec
+  have hL₂ := hSecondThresholdSpecSpec.1
+  have hδ₂ := hSecondThresholdSpecSpec.2.1
+  have hEuler := hSecondThresholdSpecSpec.2.2
+  have hThirdThreshold := b.interpolated_weighted_frozen_graph_uniform
     hS hbounded hν hD ρ hρ hm Cinterp Creg Ccomm β τStar hCi hCcomm hβ hτStar hI hell
-  obtain ⟨L₄,δ₄,hL₄,hδ₄,hEnergy⟩ := frozen_spacetime_operator_energy_uniform
+  let L₃ := hThirdThreshold.choose
+  have hThirdThresholdSpec := hThirdThreshold.choose_spec
+  let δ₃ := hThirdThresholdSpec.choose
+  have hThirdThresholdSpecSpec := hThirdThresholdSpec.choose_spec
+  have hL₃ := hThirdThresholdSpecSpec.1
+  have hδ₃ := hThirdThresholdSpecSpec.2.1
+  have hCont := hThirdThresholdSpecSpec.2.2
+  have hFourthThreshold := frozen_spacetime_operator_energy_uniform
     hS hν hV hDV a b.operator htest hm C β hβ
+  let L₄ := hFourthThreshold.choose
+  have hFourthThresholdSpec := hFourthThreshold.choose_spec
+  let δ₄ := hFourthThresholdSpec.choose
+  have hFourthThresholdSpecSpec := hFourthThresholdSpec.choose_spec
+  have hL₄ := hFourthThresholdSpecSpec.1
+  have hδ₄ := hFourthThresholdSpecSpec.2.1
+  have hEnergy := hFourthThresholdSpecSpec.2.2
   let δ₅ := cellThreshold β τStar ρ.bound
   refine ⟨max L₁ (max L₂ (max L₃ L₄)),min δ₁ (min δ₂ (min δ₃ (min δ₄ δ₅))),
     hL₁.trans (le_max_left _ _),
-    lt_min hδ₁ (lt_min hδ₂ (lt_min hδ₃ (lt_min hδ₄ (cellThreshold_pos hβ hτStar ρ.bound_nonneg)))),?_⟩
+    lt_min hδ₁ (lt_min hδ₂ (lt_min hδ₃ (lt_min hδ₄ (cellThreshold_pos hβ hτStar ρ.bound_nonneg)))),
+        ?_⟩
   intro g s w h L τ hL hmesh hτ pos inv f μ hμ u F
   have hL1 : L₁ ≤ L := (le_max_left _ _).trans hL
   have hL2 : L₂ ≤ L := (le_max_left _ _).trans ((le_max_right _ _).trans hL)
-  have hL3 : L₃ ≤ L := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hL))
-  have hL4 : L₄ ≤ L := (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hL))
+  have hL3 : L₃ ≤ L :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hL))
+  have hL4 : L₄ ≤ L :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hL))
   have hm1 : g.dt*w.max^2 ≤ δ₁ := hmesh.trans (min_le_left _ _)
   have hm2 : g.dt*w.max^2 ≤ δ₂ := hmesh.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hm3 : g.dt*w.max^2 ≤ δ₃ := hmesh.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
-  have hm4 : g.dt*w.max^2 ≤ δ₄ := hmesh.trans ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))))
-  have hm5 : g.dt*w.max^2 ≤ δ₅ := hmesh.trans ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))))
-  obtain ⟨p,hp,herr⟩ := hl2 g s w h L τ hL1 hm1 hτ pos inv f
+  have hm3 : g.dt*w.max^2 ≤ δ₃ :=
+    hmesh.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hm4 : g.dt*w.max^2 ≤ δ₄ :=
+    hmesh.trans ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
+        (min_le_left _ _))))
+  have hm5 : g.dt*w.max^2 ≤ δ₅ :=
+    hmesh.trans ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
+        (min_le_right _ _))))
+  have hApproximationWitness := hl2 g s w h L τ hL1 hm1 hτ pos inv f
+  let p := hApproximationWitness.choose
+  have hApproximationWitnessSpec := hApproximationWitness.choose_spec
+  have hp := hApproximationWitnessSpec.1
+  have herr := hApproximationWitnessSpec.2
   let U := fun i => (u i : Lp ℝ 2 ν)
   let M := ρ.timeMap (E := ℝ) g w τ h.aestronglyMeasurable
-  let J := fun t => domainSobolevJet hS hν hV (b.domain.inclusion hDV (p.toTrajectory.domainError s u t))
+  let J := fun t => domainSobolevJet hS hν hV (b.domain.inclusion hDV
+      (p.toTrajectory.domainError s u t))
   let N := WeakSobolevJet.spacetimeWeightedNorm g w.q (ρ.multiplier w τ) J
   have hJ : MemLp J 2 g.timeMeasure :=
     p.toTrajectory.domainError_conforming_L2 hS hν hV hDV hD b.operator Creg hell s u
@@ -103,12 +144,14 @@ theorem interpolated_weighted_temporal_error_uniform (hm : 0 < m)
     rw [hp] at he
     have hh := (ρ.timeMap_extension_norm_comparison h s τ τStar hτStar hτ hm5 f).1
     rw [← ρ.nodeMap_l2Norm g w τ] at hh
-    linarith [norm_nonneg (M p.val.2.2),norm_nonneg ((s.frozenMultiplier g μ).map (M (g.pathL2 p.val.1)))]
+    linarith [norm_nonneg (M p.val.2.2),norm_nonneg ((s.frozenMultiplier g μ).map (M
+        (g.pathL2 p.val.1)))]
   have henergy := hEnergy L hL4 g s ρ w τ c h hm4 pos.form_preserving
     pos.coercive
     (p.toTrajectory.domainError s u) hJ (p.toTrajectory.domainError_operator_L2 s u)
   let pair := p.frozenEulerPair s μ hμ f hp
-  have hres := p.toTrajectory.domainError_residual_ae s u μ f pair.continuous_equation pair.discrete_equation
+  have hres := p.toTrajectory.domainError_residual_ae s u μ f pair.continuous_equation
+      pair.discrete_equation
   have hresw : (fun t => (ρ.multiplier w τ t).map (b.operator (p.toTrajectory.domainError s u t)+
       s.extension g μ t • (p.toTrajectory.domainError s u t : Lp ℝ 2 ν))) =ᵐ[g.timeMeasure]
       (fun t => (ρ.multiplier w τ t).map (s.extension g (s.difference g U) t) -
@@ -118,7 +161,8 @@ theorem interpolated_weighted_temporal_error_uniform (hm : 0 < m)
     change (ρ.multiplier w τ t).linearMap (_ - _ • _) = _
     rw [map_sub,map_smul]
     rfl
-  have hvalw : (fun t => (ρ.multiplier w τ t).map (p.toTrajectory.domainError s u t : Lp ℝ 2 ν)) =ᵐ[g.timeMeasure]
+  have hvalw : (fun t => (ρ.multiplier w τ t).map (p.toTrajectory.domainError s u t : Lp ℝ 2 ν))
+      =ᵐ[g.timeMeasure]
       (fun t => (ρ.multiplier w τ t).map (p.toTrajectory.value t-s.extension g U t)) :=
     (p.toTrajectory.domainError_value_ae s u).mono fun t ht => congrArg _ ht
   change c*N^2 ≤ bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map

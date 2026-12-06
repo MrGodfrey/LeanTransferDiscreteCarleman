@@ -4,15 +4,17 @@ public import Carleman.Control.CartesianWeakLimitIdentity
 public import Carleman.Control.FixedBoxControlData
 public import Carleman.Spatial.CartesianCellStrongConvergence
 
-/-! An arbitrary given weak control limit has one energy state satisfying all original finite tests. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! An arbitrary given weak control limit has one energy state satisfying all original finite tests.
+   -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators
 namespace Carleman
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
+@[expose]
 def FiniteDirichletControlIdentity (T : ℝ) (S : Set (SpatialCoordinates d))
     [IsFiniteMeasure (volume.restrict S)]
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
@@ -36,27 +38,28 @@ def FiniteDirichletControlIdentity (T : ℝ) (S : Set (SpatialCoordinates d))
       inner ℝ (b.map (bochnerL2ProductIsometry Yv)) (finiteTensorTestMultiplier T η ψ hη).toL2=
       inner ℝ y0 Φ0+inner ℝ U Φ
 
-set_option maxHeartbeats 2200000 in
 theorem cartesian_weak_control_limit_finite_identity (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
+    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
     (h : ℕ → ℝ) (hh : ∀ n, 0 < h n) {ratio : ℝ} (hratio : 0 < ratio)
     (hlower : ∀ n j, h n/ratio ≤ δ n j) (hupper : ∀ n j, δ n j ≤ h n)
     (hlim : Tendsto h atTop (𝓝 0))
     (T M CU : ℝ) (hM : 0 ≤ M) (hCU : 0 ≤ CU)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
-    (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0)) (hsmall : ∀ n, (g n).dt*M ≤ 1/2)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
+    (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0)) (hsmall : ∀ n, (g n).dt * M ≤ 1/2)
     (ωobs : Set (SpatialCoordinates d))
-    (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi))))
+    (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict
+        (openCoordinateBox lo hi))))
     (hb : b.bound ≤ M) (y0 : Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi)))
     (u : ∀ n, Fin (g n).steps → CartesianPhysicalControl lo (δ n) (hδ n) (N n) ωobs)
-    (y : ∀ n, Fin ((g n).steps+1) → CartesianPhysicalState (δ n) (hδ n) (N n))
+    (y : ∀ n, Fin ((g n).steps + 1) → CartesianPhysicalState (δ n) (hδ n) (N n))
     (hy : ∀ n, Physical.ForwardEquation (g n).dt
       (fun i => cartesianPhysicalLaplacian lo (δ n) (hδ n) (N n)+
         PhysicalFiniteSpace.multiplier (cartesianAveragedPotential lo (δ n) (N n) (g n)
           (cartesianGridPotential T lo hi (δ n) (N n) (hbox n) (g n) (hT n) b) i))
       (cartesianPhysicalControlExtension lo (δ n) (hδ n) (N n) ωobs) (u n) (y n))
-    (hy0 : ∀ n, y n 0=(cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n) (hbox n)).toContinuousLinearMap.adjoint y0)
+    (hy0 : ∀ n, y n 0 = (cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n)
+        (hbox n)).toContinuousLinearMap.adjoint y0)
     (hu : ∀ n, Physical.controlNorm (g n).dt (u n) ≤ CU)
     (hyN : Tendsto (fun n => ‖y n (Fin.last (g n).steps)‖) atTop (𝓝 0))
     (U : Lp (Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi))) 2 (volume.restrict (Ioc 0 T)))

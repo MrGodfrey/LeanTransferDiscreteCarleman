@@ -4,11 +4,12 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 
 /-! A finite maximum principle for nonnegative log-convex sequences. -/
-@[expose] public section
+public section
+
 namespace Carleman
 
 theorem discrete_convex_maximum (x : ℕ → ℝ) (n : ℕ)
-    (h : ∀ k, 0 < k → k < n → 2*x k ≤ x (k-1)+x (k+1)) :
+    (h : ∀ k, 0 < k → k < n → 2 * x k ≤ x (k - 1) + x (k + 1)) :
     ∀ k, k ≤ n → x k ≤ max (x 0) (x n) := by
   induction n with
   | zero =>
@@ -35,7 +36,7 @@ theorem discrete_convex_maximum (x : ℕ → ℝ) (n : ℕ)
 
 theorem discrete_logConvex_maximum (x : ℕ → ℝ) (n : ℕ)
     (hx : ∀ k, 0 ≤ x k)
-    (h : ∀ k, 0 < k → k < n → (x k)^2 ≤ x (k-1)*x (k+1)) :
+    (h : ∀ k, 0 < k → k < n → (x k) ^ 2 ≤ x (k - 1) * x (k + 1)) :
     ∀ k, k ≤ n → x k ≤ max (x 0) (x n) := by
   apply discrete_convex_maximum x n
   intro k hk hn

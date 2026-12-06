@@ -4,8 +4,8 @@ public import Carleman.Control.ProjectedHeatData
 
 /-! Physical observation and regional HUM with the actual projected weighted
 test. Its original spatial superapproximation remains explicit. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2000000
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Physical
@@ -14,12 +14,12 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)}
   (hΩ : IsBoundedLipschitzDomain S E)
   (a : OriginalForm (m := CarlemanExponents.heat.m) (ν := volume.restrict S)
     hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
-  (hD : a.model.domain ≤ sobolevSubspace d (2*CarlemanExponents.heat.m) (volume.restrict S) S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * CarlemanExponents.heat.m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
   {Z : Fin CarlemanExponents.heat.m → Type*}
   [∀ j, NormedAddCommGroup (Z j)] [∀ j, InnerProductSpace ℝ (Z j)]
   (P : ∀ j : Fin CarlemanExponents.heat.m, DifferentialExpression (volume.restrict S)
-    (fun k : Fin (CarlemanExponents.heat.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+    (fun k : Fin (CarlemanExponents.heat.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
 
 include hρ in
@@ -31,7 +31,8 @@ theorem projected_heat_observation_control_uniform
     (hCs : 0 ≤ Csuper) (hδ : 0 < δnum) (hCce : 0 ≤ Cce)
     (hcover : max (CarlemanExponents.heat.dStar/2) (CarlemanExponents.heat.bStar/2) ≤ τStar)
     (hell : ∀ v : a.model.domain,
-      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖a.model.operator v‖)
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖a.model.operator v‖)
     (hqc : 1 ≤ qc) (hrstar : 0 < rstar)
     (hneg : ∀ᵐ x ∂(volume.restrict S), ρ.value x ≤ -rstar) :
     ∃ κ h0 Δ0 Cb d0 : ℝ,

@@ -8,16 +8,17 @@ The shear and its actual inverse map the half-space onto its epigraph;
 the Jacobian determinant is proved to equal one, so the actual restricted
 volume and L² classes are transported without a missing density. Smooth
 tests and the true slope multipliers supply later weak chain rules. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-def spatialGraphShear (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
+@[expose] def spatialGraphShear (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : Continuous ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     SpatialCoordinates d ≃ₜ SpatialCoordinates d where
   toFun x := x+ψ x • EuclideanSpace.basisFun (Fin d) ℝ r
   invFun x := x-ψ x • EuclideanSpace.basisFun (Fin d) ℝ r
@@ -32,22 +33,26 @@ def spatialGraphShear (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
   continuous_invFun := continuous_id.sub (hψ.smul continuous_const)
 
 theorem spatialGraphShear_psi (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : Continuous ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) (x : SpatialCoordinates d) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) (x : SpatialCoordinates d) :
     ψ (spatialGraphShear r ψ hψ htrans x)=ψ x := htrans x (ψ x)
 
 theorem spatialGraphShear_halfspace (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : Continuous ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     spatialGraphShear r ψ hψ htrans ⁻¹' {x | ψ x < x r} = {x | 0 < x r} := by
   ext x
   change ψ (spatialGraphShear r ψ hψ htrans x) < (x+ψ x • EuclideanSpace.basisFun (Fin d) ℝ r) r ↔ _
   rw [spatialGraphShear_psi r ψ hψ htrans x]
-  simp only [PiLp.add_apply,PiLp.smul_apply,EuclideanSpace.basisFun_apply,PiLp.single_apply,ite_true,smul_eq_mul,mul_one]
+  simp only [PiLp.add_apply,PiLp.smul_apply,EuclideanSpace.basisFun_apply,PiLp.single_apply,
+      ite_true,smul_eq_mul,mul_one]
   change ψ x < x r+ψ x ↔ 0 < x r
   constructor <;> intro h <;> linarith
 
 theorem spatialGraphShear_hasFDerivAt (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) (x : SpatialCoordinates d) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) (x : SpatialCoordinates d) :
     HasFDerivAt (spatialGraphShear r ψ hψ.continuous htrans)
       ((ContinuousLinearMap.id ℝ (SpatialCoordinates d))+
         (fderiv ℝ ψ x).smulRight (EuclideanSpace.basisFun (Fin d) ℝ r)) x :=
@@ -55,22 +60,26 @@ theorem spatialGraphShear_hasFDerivAt (r : Fin d) (ψ : SpatialCoordinates d →
 
 theorem spatialGraphShear_normal_derivative (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) (x : SpatialCoordinates d) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) (x : SpatialCoordinates d) :
     fderiv ℝ ψ x (EuclideanSpace.basisFun (Fin d) ℝ r)=0 := by
   have hl : HasDerivAt (fun t : ℝ => x+t • EuclideanSpace.basisFun (Fin d) ℝ r)
       (EuclideanSpace.basisFun (Fin d) ℝ r) 0 :=
-    by simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (EuclideanSpace.basisFun (Fin d) ℝ r)).const_add x
+    by simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (EuclideanSpace.basisFun
+        (Fin d) ℝ r)).const_add x
   have hp : HasFDerivAt ψ (fderiv ℝ ψ x) (x+(0 : ℝ) • EuclideanSpace.basisFun (Fin d) ℝ r) := by
     simpa using (hψ.differentiable (by simp) x).hasFDerivAt
   have hd := hp.comp_hasDerivAt (0 : ℝ) hl
-  have he : (fun t : ℝ => ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r))=fun _ => ψ x := funext (htrans x)
+  have he : (fun t : ℝ => ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r))=fun _ => ψ x :=
+    funext (htrans x)
   change HasDerivAt (fun t : ℝ => ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)) _ 0 at hd
   rw [he] at hd
   exact hd.unique (hasDerivAt_const 0 (ψ x))
 
 theorem spatialGraphShear_det (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) (x : SpatialCoordinates d) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) (x : SpatialCoordinates d) :
     (fderiv ℝ (spatialGraphShear r ψ hψ.continuous htrans) x).det=1 := by
   classical
   rw [(spatialGraphShear_hasFDerivAt r ψ hψ htrans x).fderiv]
@@ -93,7 +102,8 @@ theorem spatialGraphShear_det (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
 
 theorem spatialGraphShear_measurePreserving (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     MeasurePreserving (spatialGraphShear r ψ hψ.continuous htrans) volume volume := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   refine ⟨F.continuous.measurable,?_⟩
@@ -102,7 +112,8 @@ theorem spatialGraphShear_measurePreserving (r : Fin d) (ψ : SpatialCoordinates
     (spatialGraphShear_hasFDerivAt r ψ hψ htrans x).differentiableAt.hasFDerivAt.hasFDerivWithinAt
   have he := map_withDensity_abs_det_fderiv_eq_addHaar (volume : Measure (SpatialCoordinates d))
     MeasurableSet.univ.nullMeasurableSet hdiff F.injective.injOn
-  have hdensity : (fun x => ENNReal.ofReal |(fderiv ℝ F x).det|)=(1 : SpatialCoordinates d → ENNReal) := by
+  have hdensity : (fun x => ENNReal.ofReal |(fderiv ℝ F x).det|)=(1 : SpatialCoordinates d →
+    ENNReal) := by
     funext x
     rw [spatialGraphShear_det r ψ hψ htrans x]
     simp
@@ -111,10 +122,12 @@ theorem spatialGraphShear_measurePreserving (r : Fin d) (ψ : SpatialCoordinates
 
 theorem spatialGraphShear_measurePreserving_restrict (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (T : Set (SpatialCoordinates d)) :
     MeasurePreserving (spatialGraphShear r ψ hψ.continuous htrans)
-      (volume.restrict ((spatialGraphShear r ψ hψ.continuous htrans) ⁻¹' T)) (volume.restrict T) := by
+      (volume.restrict ((spatialGraphShear r ψ hψ.continuous htrans) ⁻¹' T)) (volume.restrict T)
+        := by
   let F := spatialGraphShear r ψ hψ.continuous htrans
   refine ⟨F.continuous.measurable,?_⟩
   have he := F.toMeasurableEquiv.measurableEmbedding.restrict_map volume T
@@ -124,7 +137,8 @@ theorem spatialGraphShear_measurePreserving_restrict (r : Fin d) (ψ : SpatialCo
 
 theorem spatialGraphShear_halfspace_measurePreserving (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     MeasurePreserving (spatialGraphShear r ψ hψ.continuous htrans)
       (volume.restrict {x : SpatialCoordinates d | 0 < x r}) (volume.restrict {x | ψ x < x r}) := by
   simpa only [spatialGraphShear_halfspace] using
@@ -132,24 +146,29 @@ theorem spatialGraphShear_halfspace_measurePreserving (r : Fin d) (ψ : SpatialC
 
 theorem spatialGraphShear_contDiff (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     ContDiff ℝ ∞ (spatialGraphShear r ψ hψ.continuous htrans) :=
   contDiff_id.add (hψ.smul contDiff_const)
 
 theorem spatialGraphShear_symm_contDiff (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x) :
     ContDiff ℝ ∞ (spatialGraphShear r ψ hψ.continuous htrans).symm :=
   contDiff_id.sub (hψ.smul contDiff_const)
 
 theorem spatialGraphShear_fderiv_invariant (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (x : SpatialCoordinates d) (t : ℝ) :
     fderiv ℝ ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=fderiv ℝ ψ x := by
-  have hd := (hψ.differentiable (by simp) (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)).hasFDerivAt.comp x
+  have hd := (hψ.differentiable (by simp)
+    (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)).hasFDerivAt.comp x
     ((hasFDerivAt_id x).add_const (t • EuclideanSpace.basisFun (Fin d) ℝ r))
-  have he : (ψ ∘ (fun y => y+t • EuclideanSpace.basisFun (Fin d) ℝ r))=ψ := funext fun y => htrans y t
+  have he : (ψ ∘ (fun y => y+t • EuclideanSpace.basisFun (Fin d) ℝ r))=ψ :=
+    funext fun y => htrans y t
   simp only [id_eq] at hd
   rw [he] at hd
   simpa only [ContinuousLinearMap.comp_id] using hd.fderiv.symm
@@ -157,6 +176,7 @@ theorem spatialGraphShear_fderiv_invariant (r : Fin d) (ψ : SpatialCoordinates 
 namespace SpatialTest
 variable {S T : Set (SpatialCoordinates d)}
 
+@[expose]
 def pullbackSmoothHomeomorph (φ : SpatialTest T) (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d)
     (hF : ContDiff ℝ ∞ F) (hST : F ⁻¹' T ⊆ S) : SpatialTest S where
   value := φ.value ∘ F
@@ -166,7 +186,8 @@ def pullbackSmoothHomeomorph (φ : SpatialTest T) (F : SpatialCoordinates d ≃�
     rw [tsupport_comp_eq_preimage]
     exact (preimage_mono φ.support).trans hST
 
-theorem pullbackSmoothHomeomorph_derivative (φ : SpatialTest T) (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d)
+theorem pullbackSmoothHomeomorph_derivative (φ : SpatialTest T)
+    (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d)
     (hF : ContDiff ℝ ∞ F) (hST : F ⁻¹' T ⊆ S) (x e : SpatialCoordinates d) :
     fderiv ℝ (φ.pullbackSmoothHomeomorph F hF hST).value x e =
       fderiv ℝ φ.value (F x) (fderiv ℝ F x e) := by
@@ -176,7 +197,8 @@ theorem pullbackSmoothHomeomorph_derivative (φ : SpatialTest T) (F : SpatialCoo
 
 theorem pullbackGraphShear_derivative (φ : SpatialTest T) (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (hST : spatialGraphShear r ψ hψ.continuous htrans ⁻¹' T ⊆ S) (x e : SpatialCoordinates d) :
     fderiv ℝ (φ.pullbackSmoothHomeomorph (spatialGraphShear r ψ hψ.continuous htrans)
       (spatialGraphShear_contDiff r ψ hψ htrans) hST).value x e =
@@ -191,8 +213,10 @@ end SpatialTest
 
 theorem SpatialTest.pullbackGraphShear_symm_derivative {S T : Set (SpatialCoordinates d)}
     (φ : SpatialTest T) (r : Fin d) (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
-    (hST : (spatialGraphShear r ψ hψ.continuous htrans).symm ⁻¹' T ⊆ S) (x e : SpatialCoordinates d) :
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
+    (hST : (spatialGraphShear r ψ hψ.continuous htrans).symm ⁻¹' T ⊆ S) (x e : SpatialCoordinates d)
+      :
     fderiv ℝ (φ.pullbackSmoothHomeomorph (spatialGraphShear r ψ hψ.continuous htrans).symm
       (spatialGraphShear_symm_contDiff r ψ hψ htrans) hST).value x e =
       fderiv ℝ φ.value ((spatialGraphShear r ψ hψ.continuous htrans).symm x) e-
@@ -206,6 +230,7 @@ theorem SpatialTest.pullbackGraphShear_symm_derivative {S T : Set (SpatialCoordi
   simp only [sub_apply,ContinuousLinearMap.id_apply,ContinuousLinearMap.smulRight_apply,
     map_sub,map_smul,smul_eq_mul]
 
+@[expose]
 def graphSlopeMultiplier (ψ : SpatialCoordinates d → ℝ) (hψ : ContDiff ℝ ∞ ψ)
     {C : NNReal} (hC : LipschitzWith C ψ) (j : Fin d) :
     BoundedMultiplier (volume : Measure (SpatialCoordinates d)) where
@@ -225,7 +250,8 @@ theorem graphSlopeMultiplier_contDiff (ψ : SpatialCoordinates d → ℝ) (hψ :
 
 theorem graphSlopeMultiplier_normal_derivative (r : Fin d) (ψ : SpatialCoordinates d → ℝ)
     (hψ : ContDiff ℝ ∞ ψ) {C : NNReal} (hC : LipschitzWith C ψ)
-    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ), ψ (x+t • EuclideanSpace.basisFun (Fin d) ℝ r)=ψ x)
+    (htrans : ∀ (x : SpatialCoordinates d) (t : ℝ),
+      ψ (x + t • EuclideanSpace.basisFun (Fin d) ℝ r) = ψ x)
     (j : Fin d) (x : SpatialCoordinates d) :
     fderiv ℝ (graphSlopeMultiplier ψ hψ hC j).value x (EuclideanSpace.basisFun (Fin d) ℝ r)=0 := by
   apply spatialGraphShear_normal_derivative r _ (graphSlopeMultiplier_contDiff ψ hψ hC j) _ x
@@ -233,20 +259,25 @@ theorem graphSlopeMultiplier_normal_derivative (r : Fin d) (ψ : SpatialCoordina
   exact congrArg (fun L : SpatialCoordinates d →L[ℝ] ℝ => L (EuclideanSpace.basisFun (Fin d) ℝ j))
     (spatialGraphShear_fderiv_invariant r ψ hψ htrans y t)
 
+@[expose]
 def homeomorphPullbackLp {ν μ : Measure (SpatialCoordinates d)}
     (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d) (hm : MeasurePreserving F μ ν) :
     Lp ℝ 2 ν →ₗᵢ[ℝ] Lp ℝ 2 μ := Lp.compMeasurePreservingₗᵢ ℝ F hm
 
 theorem homeomorphPullbackLp_ae {ν μ : Measure (SpatialCoordinates d)}
-    (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d) (hm : MeasurePreserving F μ ν) (u : Lp ℝ 2 ν) :
+    (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d) (hm : MeasurePreserving F μ ν) (u : Lp ℝ 2 ν)
+      :
     homeomorphPullbackLp F hm u =ᵐ[μ] u ∘ F := Lp.coeFn_compMeasurePreserving _ _
 
 theorem homeomorphPullbackLp_inverse {ν μ : Measure (SpatialCoordinates d)}
-    (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d) (hm : MeasurePreserving F μ ν) (u : Lp ℝ 2 ν) :
+    (F : SpatialCoordinates d ≃ₜ SpatialCoordinates d) (hm : MeasurePreserving F μ ν) (u : Lp ℝ 2 ν)
+      :
     homeomorphPullbackLp F.symm (hm.symm F.toMeasurableEquiv) (homeomorphPullbackLp F hm u)=u := by
   apply Lp.ext
-  filter_upwards [homeomorphPullbackLp_ae F.symm (hm.symm F.toMeasurableEquiv) (homeomorphPullbackLp F hm u),
-    (hm.symm F.toMeasurableEquiv).quasiMeasurePreserving.ae (homeomorphPullbackLp_ae F hm u)] with y hy hx
+  filter_upwards [homeomorphPullbackLp_ae F.symm (hm.symm F.toMeasurableEquiv)
+      (homeomorphPullbackLp F hm u),
+    (hm.symm F.toMeasurableEquiv).quasiMeasurePreserving.ae (homeomorphPullbackLp_ae F hm u)]
+        with y hy hx
   simpa using hy.trans hx
 
 theorem integral_mul_homeomorphPullbackLp {ν μ : Measure (SpatialCoordinates d)}
@@ -254,7 +285,8 @@ theorem integral_mul_homeomorphPullbackLp {ν μ : Measure (SpatialCoordinates d
     (u : Lp ℝ 2 ν) (a : SpatialCoordinates d → ℝ) :
     (∫ x, a x*homeomorphPullbackLp F hm u x ∂μ)=∫ y, a (F.symm y)*u y ∂ν := by
   calc
-    _ = ∫ x, a x*u (F x) ∂μ := integral_congr_ae ((homeomorphPullbackLp_ae F hm u).mono fun x hx => by rw [hx]; rfl)
+    _ = ∫ x, a x*u (F x) ∂μ :=
+      integral_congr_ae ((homeomorphPullbackLp_ae F hm u).mono fun x hx => by rw [hx]; rfl)
     _ = _ := by simpa using hm.integral_comp' (f := F.toMeasurableEquiv) (fun y => a (F.symm y)*u y)
 
 theorem SpatialTest.pullbackSmoothHomeomorph_toLp {ν μ : Measure (SpatialCoordinates d)}
@@ -264,7 +296,8 @@ theorem SpatialTest.pullbackSmoothHomeomorph_toLp {ν μ : Measure (SpatialCoord
     (φ.pullbackSmoothHomeomorph F hF hST).toLp μ = homeomorphPullbackLp F hm (φ.toLp ν) := by
   apply Lp.ext
   filter_upwards [(φ.pullbackSmoothHomeomorph F hF hST).toLp_ae μ,
-    homeomorphPullbackLp_ae F hm (φ.toLp ν),hm.quasiMeasurePreserving.ae (φ.toLp_ae ν)] with x hx hy hz
+    homeomorphPullbackLp_ae F hm (φ.toLp ν),hm.quasiMeasurePreserving.ae (φ.toLp_ae ν)]
+        with x hx hy hz
   rw [hx,hy]
   exact hz.symm
 

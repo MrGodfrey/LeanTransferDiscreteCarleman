@@ -7,12 +7,13 @@ public import Mathlib.Data.Multiset.Sort
 /-! Fréchet tensors evaluated on coordinate directions are actual iterated
 coordinate derivatives. The derivative collection uses each multi-index once,
 in its sorted order, and has the Euclidean norm used in the manuscript. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped BigOperators ContDiff
 namespace Carleman
 
-def coordinateTensorEval {d k : ℕ} (v : Fin k → Fin d) :
+@[expose] def coordinateTensorEval {d k : ℕ} (v : Fin k → Fin d) :
     (SpatialCoordinates d [×k]→L[ℝ] ℝ) →L[ℝ] ℝ :=
   ({ toFun := fun T => T (fun i => EuclideanSpace.basisFun (Fin d) ℝ (v i))
      map_add' := fun _ _ => rfl
@@ -22,7 +23,7 @@ def coordinateTensorEval {d k : ℕ} (v : Fin k → Fin d) :
       have h := T.le_opNorm (fun i => EuclideanSpace.basisFun (Fin d) ℝ (v i))
       simpa [EuclideanSpace.basisFun_apply] using h)
 
-def coordinateDerivative {d k : ℕ} (v : Fin k → Fin d)
+@[expose] def coordinateDerivative {d k : ℕ} (v : Fin k → Fin d)
     (f : SpatialCoordinates d → ℝ) (x : SpatialCoordinates d) : ℝ :=
   coordinateTensorEval v (iteratedFDeriv ℝ k f x)
 
@@ -36,7 +37,7 @@ theorem coordinateDerivative_zero {d : ℕ} (v : Fin 0 → Fin d)
 differentiation, rather than merely naming arbitrary tensor components. -/
 theorem coordinateDerivative_cons {d k : ℕ} (v : Fin k → Fin d) (i : Fin d)
     {f : SpatialCoordinates d → ℝ} {x : SpatialCoordinates d}
-    (hf : ContDiffAt ℝ (k+1) f x) :
+    (hf : ContDiffAt ℝ (k + 1) f x) :
     coordinateDerivative (Fin.cons i v) f x =
       fderiv ℝ (coordinateDerivative v f) x (EuclideanSpace.basisFun (Fin d) ℝ i) := by
   have hd := (coordinateTensorEval v).hasFDerivAt.comp x
@@ -44,7 +45,8 @@ theorem coordinateDerivative_cons {d k : ℕ} (v : Fin k → Fin d) (i : Fin d)
   change HasFDerivAt (coordinateDerivative v f) _ x at hd
   rw [hd.fderiv]
   change iteratedFDeriv ℝ (k+1) f x
-      (fun l : Fin (k+1) => EuclideanSpace.basisFun (Fin d) ℝ (Fin.cons (α := fun _ => Fin d) i v l)) = _
+      (fun l : Fin (k+1) => EuclideanSpace.basisFun (Fin d) ℝ (Fin.cons (α :=
+        fun _ => Fin d) i v l)) = _
   rw [iteratedFDeriv_succ_apply_left]
   rfl
 
@@ -57,6 +59,7 @@ theorem abs_coordinateDerivative_le {d k : ℕ} (v : Fin k → Fin d)
     Real.norm_eq_abs] using h
 
 /-- The canonical increasing list contains exactly the given multi-index. -/
+@[expose]
 def coordinateVector {d k : ℕ} (α : Sym (Fin d) k) : List.Vector (Fin d) k :=
   ⟨(α : Multiset (Fin d)).sort (· ≤ ·), by rw [Multiset.length_sort, Sym.card_coe]⟩
 
@@ -65,6 +68,7 @@ theorem coordinateVector_represents {d k : ℕ} (α : Sym (Fin d) k) :
   apply Subtype.ext
   exact Multiset.sort_eq _ _
 
+@[expose]
 def coordinateCollection {d k : ℕ} (f : SpatialCoordinates d → ℝ)
     (x : SpatialCoordinates d) : DerivativeFiber d k :=
   WithLp.toLp 2 (fun α => coordinateDerivative (coordinateVector α).get f x)

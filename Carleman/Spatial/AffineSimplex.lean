@@ -3,12 +3,14 @@ module
 public import Carleman.Spatial.AffineChangeVolume
 
 /-! Actual affine images of simplices and their nodal polynomials. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
   (A : SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d) (b : SpatialCoordinates d)
 
+@[expose]
 def affineChangeEquiv : SpatialCoordinates d ≃ᵃ[ℝ] SpatialCoordinates d :=
   AffineEquiv.ofLinearEquiv A.toLinearEquiv 0 b
 
@@ -16,10 +18,11 @@ theorem affineChangeEquiv_apply (x : SpatialCoordinates d) :
     affineChangeEquiv A b x = affineChange A b x := by
   simp [affineChangeEquiv,affineChange_apply]
 
+@[expose]
 def affineSimplex : Affine.Simplex ℝ (SpatialCoordinates d) d :=
   T.map (affineChangeEquiv A b).toAffineMap (affineChangeEquiv A b).injective
 
-theorem affineSimplex_points (i : Fin (d+1)) :
+theorem affineSimplex_points (i : Fin (d + 1)) :
     (affineSimplex T A b).points i = affineChange A b (T.points i) :=
   affineChangeEquiv_apply A b (T.points i)
 
@@ -31,7 +34,7 @@ theorem affineSimplex_cell :
   rw [simplicialCell,hp,Set.range_comp]
   simpa only [simplicialCell,AffineEquiv.coe_toAffineMap,affineChangeEquiv_apply] using h.symm
 
-theorem affineSimplex_nodal_comp (c : Fin (d+1) → ℝ) (x : SpatialCoordinates d) :
+theorem affineSimplex_nodal_comp (c : Fin (d + 1) → ℝ) (x : SpatialCoordinates d) :
     simplexNodalInterpolant (affineSimplex T A b) c (affineChange A b x) =
       simplexNodalInterpolant T c x := by
   let p := (simplexNodalInterpolant (affineSimplex T A b) c).comp
@@ -44,9 +47,10 @@ theorem affineSimplex_nodal_comp (c : Fin (d+1) → ℝ) (x : SpatialCoordinates
   have h := congrArg (fun q : SpatialCoordinates d →ᵃ[ℝ] ℝ => q x)
     (simplexNodalInterpolant_reproduces T p)
   rw [hp] at h
-  simpa only [p,AffineMap.comp_apply,AffineEquiv.coe_toAffineMap,affineChangeEquiv_apply] using h.symm
+  simpa only [p,AffineMap.comp_apply,AffineEquiv.coe_toAffineMap,affineChangeEquiv_apply]
+      using h.symm
 
-theorem affineSimplex_derivative_comp (c : Fin (d+1) → ℝ) :
+theorem affineSimplex_derivative_comp (c : Fin (d + 1) → ℝ) :
     (simplexNodalDerivativeLinear (affineSimplex T A b) c).comp A.toContinuousLinearMap =
       simplexNodalDerivativeLinear T c := by
   have hF : HasFDerivAt (affineChange A b) A.toContinuousLinearMap 0 := by
@@ -59,7 +63,7 @@ theorem affineSimplex_derivative_comp (c : Fin (d+1) → ℝ) :
   rw [he] at h
   exact h.unique (simplexNodalInterpolant_hasFDerivAt T c 0)
 
-theorem affineSimplex_derivative (c : Fin (d+1) → ℝ) :
+theorem affineSimplex_derivative (c : Fin (d + 1) → ℝ) :
     simplexNodalDerivativeLinear (affineSimplex T A b) c =
       (simplexNodalDerivativeLinear T c).comp A.symm.toContinuousLinearMap := by
   ext x

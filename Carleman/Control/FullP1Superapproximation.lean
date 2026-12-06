@@ -5,7 +5,8 @@ public import Carleman.Control.GalerkinTestData
 
 /-! The concrete full P1 spatial estimates discharge the original
 GalerkinSuperapprox interface for the actual Pi_h(sigma² z) test. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -15,7 +16,6 @@ theorem SpatialProfile.scaled_neg {Ω : Type*} [MeasurableSpace Ω] {ν : Measur
   simp only [scaled,neg,neg_mul,abs_neg,Pi.neg_def]
 
 variable {d : ℕ}
-set_option maxHeartbeats 1200000 in
 theorem full_p1_galerkin_superapproximation
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))
@@ -46,7 +46,8 @@ theorem full_p1_galerkin_superapproximation
   let hV := dirichletSubspace_sobolev S
   let σ := (ρ.scaled η).multiplier w τ t
   let u := domainSobolevJet hS hν hV (X.inclusion hX z)
-  have huv : WeakSobolevJet.value u = (z : Lp ℝ 2 (volume.restrict S)) := domainSobolevJet_value hS hν hV (X.inclusion hX z)
+  have huv : WeakSobolevJet.value u = (z : Lp ℝ 2 (volume.restrict S)) :=
+    domainSobolevJet_value hS hν hV (X.inclusion hX z)
   have hu : WeakSobolevJet.value u ∈ X := by
     rw [domainSobolevJet_value]
     exact z.property
@@ -56,7 +57,8 @@ theorem full_p1_galerkin_superapproximation
   have hid : e=domainSobolevJet hS hν hV v := by
     apply WeakSobolevJet.value_injective hS hν
     rw [he,huv,domainSobolevJet_value]
-    change (X.orthogonalProjectionOnto ((σ.mul σ).map (z : Lp ℝ 2 (volume.restrict S))) : Lp ℝ 2 (volume.restrict S))-
+    change (X.orthogonalProjectionOnto ((σ.mul σ).map (z : Lp ℝ 2 (volume.restrict S)))
+      : Lp ℝ 2 (volume.restrict S))-
       (σ.mul σ).map (z : Lp ℝ 2 (volume.restrict S)) =
       (Physical.galerkinWeightedTest X (ρ.scaled η) w τ t z : Lp ℝ 2 (volume.restrict S))-
         σ.map (σ.map (z : Lp ℝ 2 (volume.restrict S)))

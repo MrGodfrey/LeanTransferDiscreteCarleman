@@ -5,16 +5,17 @@ public import Carleman.Spatial.FixedBoxKuhnConsistency
 public import Carleman.Spatial.CartesianPhysicalStability
 
 /-! The original Kuhn state, as an element of the actual fixed-box H¹₀ energy space. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 attribute [local instance] Classical.propDecidable
 
+@[expose]
 def cartesianBoxDirichletState (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
     (f : CartesianPhysicalState δ hδ N) : DirichletEnergyState (openCoordinateBox lo hi) :=
   ⟨SobolevHilbert.ofJet (cartesianBoxKuhnReconstructionJet lo hi δ hδ N hbox f), by
     have he := funext hbox
@@ -25,21 +26,23 @@ def cartesianBoxDirichletState (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j
     exact cartesianKuhnReconstructionLp_mem_dirichlet lo δ hδ N f⟩
 
 theorem cartesianBoxDirichletState_value (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
     (f : CartesianPhysicalState δ hδ N) :
     dirichletStateValue (openCoordinateBox lo hi) (cartesianBoxDirichletState lo hi δ hδ N hbox f)=
       WeakSobolevJet.value (cartesianBoxKuhnReconstructionJet lo hi δ hδ N hbox f) := rfl
 
 theorem cartesianBoxDirichletState_gradient (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
     (f : CartesianPhysicalState δ hδ N) :
-    dirichletStateGradient (openCoordinateBox lo hi) (cartesianBoxDirichletState lo hi δ hδ N hbox f)=
+    dirichletStateGradient (openCoordinateBox lo hi)
+      (cartesianBoxDirichletState lo hi δ hδ N hbox f)=
       WeakSobolevJet.field 1 (cartesianBoxKuhnReconstructionJet lo hi δ hδ N hbox f) := rfl
 
 theorem cartesianBoxDirichletState_value_norm_le (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
     (f : CartesianPhysicalState δ hδ N) :
-    ‖dirichletStateValue (openCoordinateBox lo hi) (cartesianBoxDirichletState lo hi δ hδ N hbox f)‖ ≤ ‖f‖ := by
+    ‖dirichletStateValue (openCoordinateBox lo hi)
+      (cartesianBoxDirichletState lo hi δ hδ N hbox f)‖ ≤ ‖f‖ := by
   have he := funext hbox
   subst hi
   rw [cartesianBoxDirichletState_value]
@@ -59,11 +62,12 @@ theorem timeCellReconstruction_norm_sq_le
     _ ≤ g.dt*∑ _i : Fin g.steps, B^2 :=
       mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun i _ =>
         (sq_le_sq₀ (norm_nonneg _) hB).mpr (hb i))) g.dt_pos.le
-    _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,TimeGrid.period]; ring
+    _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,
+        TimeGrid.period]; ring
 
 theorem fixedTimeCellReconstruction_norm_sq_le
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
-    (T : ℝ) (g : TimeGrid) (hT : g.period=T) (u : Fin g.steps → H)
+    (T : ℝ) (g : TimeGrid) (hT : g.period = T) (u : Fin g.steps → H)
     {B : ℝ} (hB : 0 ≤ B) (hb : ∀ i, ‖u i‖ ≤ B) :
     ‖fixedTimeCellReconstruction T g hT u‖^2 ≤ T*B^2 := by
   subst T

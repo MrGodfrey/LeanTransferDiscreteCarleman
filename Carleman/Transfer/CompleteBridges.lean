@@ -6,8 +6,8 @@ public import Carleman.Continuous.VariablePeriodicExistence
 
 /-! Assemble all actual transfer bridges from continuous Carleman, original
 numerical norm bounds, and the proved combined error theorem. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -20,18 +20,20 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   [∀ j, InnerProductSpace ℝ (Z j)]
   (w : TimeWeight) (ρ : SpatialProfile ν)
   (P : ∀ j : Fin α.m, DifferentialExpression ν
-      (fun k : Fin (α.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (α.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (state : ℝ → Seminorm ℝ X) (load : ℝ → Seminorm ℝ F) (control : ℝ → Seminorm ℝ Y)
   (hstate : ∀ t v, state t v = 0 → v = 0)
   (hload : ∀ t v, load t v = 0 → v = 0)
   (hcontrol : ∀ t v, control t v = 0 → v = 0)
 
-local notation "p" => sobolevGeometry hS hν a.sobolev w ρ P obs hobs state load control hstate hload hcontrol
+local notation "p" => sobolevGeometry hS hν a.sobolev w ρ P obs hobs state load control hstate hload
+    hcontrol
 
 variable {g : TimeGrid} {β : ℝ} (hq : TimeWeightRegularity w g β)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*α.m) ν S)
-  (Creg : ℝ) (hell : ∀ v : a.model.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖a.model.operator v‖)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * α.m) ν S)
+  (Creg : ℝ) (hell : ∀ v : a.model.domain, ‖domainSobolevJet hS hν hD v‖ ≤
+    Creg * ‖a.model.operator v‖)
   (r : Reconstruction a.V X) (l : LoadInterface r F) (A : X →ₗ[ℝ] X)
   (Bstar : X →ₗ[ℝ] Y) (L τStar Kc K Cnum Cce : ℝ) (errors : ErrorScales)
 
@@ -39,22 +41,23 @@ include hq hD Creg hell in
 /-- All B1/B3/B4 fields are constructed from actual equations and norms.
 The final uniform theorem supplies the combined estimates internally. -/
 theorem sobolevGeometry_transferBridges
-    (hL : 1 ≤ L) (hmesh : g.dt*w.max^2 ≤ cellThreshold β α.comparisonExponent ρ.bound)
-    (hCn : 0 ≤ Cnum) (hKc : 0 ≤ Kc) (hK9 : 9 ≤ K) (hKn : 9*Cnum ≤ K)
-    (hKD : differentialFamilyBound P ≤ K) (hKL : (2*L)^(4*α.m) ≤ K)
-    (hKcK : Kc^2 ≤ K) (hKce : Cce ≤ K)
+    (hL : 1 ≤ L) (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β α.comparisonExponent ρ.bound)
+    (hCn : 0 ≤ Cnum) (hKc : 0 ≤ Kc) (hK9 : 9 ≤ K) (hKn : 9 * Cnum ≤ K)
+    (hKD : differentialFamilyBound P ≤ K) (hKL : (2 * L) ^ (4 * α.m) ≤ K)
+    (hKcK : Kc ^ 2 ≤ K) (hKce : Cce ≤ K)
     (hcover : max (α.dStar/2) (α.bStar/2) ≤ τStar)
-    (hR : ∀ i v, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH v))^2 ≤
-      Cnum*(state (g.nodeTime i) v)^2)
-    (hnode : ∀ i v, (state (g.nodeTime i) v)^2 ≤
-      Cnum*((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH v))^2)
-    (hlift : ∀ i v, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (l.lift v))^2 ≤
-      Cnum*(load (g.nodeTime i) v)^2)
-    (hobsbound : ∀ i v, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH v))^2 ≤
-      Cnum*(control (g.nodeTime i) (Bstar v))^2)
+    (hR : ∀ i v, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH v)) ^ 2 ≤
+      Cnum * (state (g.nodeTime i) v) ^ 2)
+    (hnode : ∀ i v, (state (g.nodeTime i) v) ^ 2 ≤
+      Cnum * ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH v)) ^ 2)
+    (hlift : ∀ i v, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (l.lift v)) ^ 2 ≤
+      Cnum * (load (g.nodeTime i) v) ^ 2)
+    (hobsbound : ∀ i v, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH v)) ^ 2 ≤
+      Cnum * (control (g.nodeTime i) (Bstar v)) ^ 2)
     (hCE : ∀ (s : Orientation) (u : PeriodicWeakTrajectory g a.model.domain a.model.operator),
       (p).continuousEnergy g ((p).trajectory g a.domain_le u) ≤ Cce *
-        (timeSq g w.q 0 (p).space (fun t => s.sign • u.derivative t+a.model.operator (u.domainValue t))+
+        (timeSq g w.q 0 (p).space (fun t => s.sign • u.derivative t + a.model.operator
+            (u.domainValue t))+
          timeSq g w.q α.o (p).observation (fun t => (u.domainValue t : Lp ℝ 2 ν))))
     (hc : ∀ s τ, |τ| ≤ τStar → Section4.CombinedEstimate a r g s A ρ w L τ
       errors.aE errors.a₀ errors.ηA Kc) :

@@ -5,7 +5,8 @@ public import Carleman.Spatial.FullNodalGradient
 
 /-! The actual full conforming H¹₀ state supplies a zero-boundary nodal
 representative and test, with the original weak-state energy on the right. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -52,7 +53,8 @@ theorem allowedSquaredWeight_full_nodal_residual
     filter_upwards [hgrad] with x hx
     rw [hx]
   change (∫ x in S, (M.nodalProductResidual w f x)^2/w x) ≤ C*M.maxDiameter^4*
-      (q^4*(∫ x in S, w x*(WeakSobolevJet.value u x)^2)+q^2*(∫ x in S, w x*‖WeakSobolevJet.field 1 u x‖^2)) ∧ _
+      (q^4*(∫ x in S, w x*(WeakSobolevJet.value u x)^2)+q^2*(∫ x in S,
+        w x*‖WeakSobolevJet.field 1 u x‖^2)) ∧ _
   rw [hv,hg]
   exact hbound M hM q hq τ η hη hsmall a r hr hball hshape f
 

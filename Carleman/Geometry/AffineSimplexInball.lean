@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplexNodalLp
 
 /-! Genuine contained balls in a full-dimensional simplex and its actual
 affine images, with radius controlled by the inverse operator norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -31,9 +32,11 @@ theorem affineSimplex_contains_ball (T : Affine.Simplex ℝ (SpatialCoordinates 
       abel
     rw [he]
     calc
-      _ ≤ ‖A.symm.toContinuousLinearMap‖*‖y-affineChange A b a‖ := A.symm.toContinuousLinearMap.le_opNorm _
+      _ ≤ ‖A.symm.toContinuousLinearMap‖*‖y-affineChange A b a‖ :=
+        A.symm.toContinuousLinearMap.le_opNorm _
       _ ≤ Γ*‖y-affineChange A b a‖ := mul_le_mul_of_nonneg_right hinv (norm_nonneg _)
-      _ < Γ*(r/Γ) := mul_lt_mul_of_pos_left (by simpa only [Metric.mem_ball,dist_eq_norm] using hy) hΓ
+      _ < Γ*(r/Γ) := mul_lt_mul_of_pos_left (by
+        simpa only [Metric.mem_ball,dist_eq_norm] using hy) hΓ
       _ = r := mul_div_cancel₀ r hΓ.ne'
   · rw [affineChange_apply,ContinuousLinearEquiv.apply_symm_apply,sub_add_cancel]
 

@@ -6,7 +6,8 @@ public import Carleman.Spatial.DirichletDistribution
 
 /-! Restriction and zero extension preserve the exact test pairings needed
 for inner-domain Dirichlet approximation. No boundary flux is discarded. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}

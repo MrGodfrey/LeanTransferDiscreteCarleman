@@ -6,8 +6,8 @@ public import Carleman.Spatial.BoundaryAffineLemma
 /-! Apply the genuine boundary-affine lemma to every global H²∩H¹₀ state
 on local physical boxes. Local boundary traces are discharged from the global
 Dirichlet closure, and the Hessian norm is the actual local restriction. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 800000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -25,7 +25,8 @@ theorem dirichlet_h2_local_boundary_affine (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ)
       ∀ u : WeakSobolevJet (d+1) 2 (volume.restrict S) S,
       WeakSobolevJet.value u ∈ dirichletSubspace S →
       ∃ (p : SpatialCoordinates (d+1) →ᵃ[ℝ] ℝ)
-        (r : WeakSobolevJet (d+1) 1 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b)),
+        (r : WeakSobolevJet (d+1) 1 (volume.restrict (openCoordinateBox a b))
+          (openCoordinateBox a b)),
         (∀ f ∈ J, ∀ y ∈ coordinateClosedFace f.1 a b f.2, p y=0) ∧
         (WeakSobolevJet.value r =ᵐ[volume.restrict (openCoordinateBox a b)]
           (fun x => WeakSobolevJet.value u x-p x)) ∧

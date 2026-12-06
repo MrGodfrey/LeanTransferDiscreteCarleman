@@ -3,15 +3,16 @@ module
 public import Carleman.Spatial.WeightedL2
 public import Mathlib.MeasureTheory.Integral.Prod
 
-/-! Actual averages of a.e. bounded potentials, with the original bound and representative independence. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Actual averages of a.e. bounded potentials, with the original bound and representative
+   independence. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set
 namespace Carleman.BoundedMultiplier
 variable {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
   {μ : Measure Ω} {ν : Measure Ξ}
 
-def ofMeasureLE (b : BoundedMultiplier μ) {μ' : Measure Ω} (h : μ' ≤ μ) :
+@[expose] def ofMeasureLE (b : BoundedMultiplier μ) {μ' : Measure Ω} (h : μ' ≤ μ) :
     BoundedMultiplier μ' where
   value := b.value
   measurable := b.measurable.mono_measure h
@@ -26,7 +27,7 @@ theorem integrable [IsFiniteMeasure μ] (b : BoundedMultiplier μ) : Integrable 
   apply (integrable_const b.bound).mono' b.measurable
   simpa only [Real.norm_eq_abs] using b.bounded
 
-def averageFirst [IsFiniteMeasure μ] [SFinite ν] (b : BoundedMultiplier (μ.prod ν))
+@[expose] def averageFirst [IsFiniteMeasure μ] [SFinite ν] (b : BoundedMultiplier (μ.prod ν))
     (mass : ℝ) (hm : 0 < mass) (hvol : μ.real univ = mass) : BoundedMultiplier ν where
   value x := mass⁻¹ * ∫ t, b.value (t,x) ∂μ
   measurable := b.measurable.prod_swap.integral_prod_right'.const_mul _

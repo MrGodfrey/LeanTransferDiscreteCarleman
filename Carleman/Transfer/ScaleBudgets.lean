@@ -3,7 +3,8 @@ module
 public import Carleman.Transfer.ScaleRates
 
 /-! Both exact transfer defects are bounded by the original budget powers. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.ErrorScales
 variable (e : ErrorScales) (g : TimeGrid) (a : CarlemanExponents) (Q : ℝ)
 

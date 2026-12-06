@@ -4,8 +4,10 @@ public import Carleman.Continuous.TimeInterval
 public import Carleman.Transfer.Weights
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
-/-! Every original positive continuous interval weight has a bounded representative preserving both within derivatives. -/
-@[expose] public noncomputable section
+/-! Every original positive continuous interval weight has a bounded representative preserving both
+   within derivatives. -/
+public noncomputable section
+
 open Set
 namespace Carleman
 

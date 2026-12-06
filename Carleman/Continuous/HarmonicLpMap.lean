@@ -2,7 +2,8 @@ module
 public import Carleman.Continuous.HarmonicGraphFields
 public import Carleman.Continuous.TimeTraceBound
 /-! Actual harmonic Bochner fields depend continuously on their two spatial coefficients. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
@@ -19,6 +20,7 @@ theorem harmonicValue_norm_le (ω t : ℝ) (x y : H) :
 namespace TimeGrid
 variable (g : TimeGrid) (j : ℤ)
 
+@[expose]
 def harmonicLpLinear : (H × H) →ₗ[ℝ] Lp H 2 g.timeMeasure where
   toFun z := g.harmonicLp j z.1 z.2
   map_add' x y := by
@@ -47,6 +49,7 @@ theorem harmonicLp_norm_le (x y : H) :
   rw [ht,hu,norm_one,mul_one]
   exact harmonicValue_norm_le _ _ x y
 
+@[expose]
 def harmonicLpCLM : (H × H) →L[ℝ] Lp H 2 g.timeMeasure :=
   (g.harmonicLpLinear j).mkContinuous (2*Real.sqrt g.period) (by
     intro z

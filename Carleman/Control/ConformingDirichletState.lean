@@ -5,14 +5,14 @@ public import Carleman.Control.DirichletTimeWeakCompactness
 
 /-! The actual Galerkin state lifted into the full original Dirichlet energy space. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 600000
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def dirichletGalerkinState (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.IsBounded S)
     (X : Submodule ℝ (Lp ℝ 2 (volume.restrict S))) [FiniteDimensional ℝ X]
     (hX : X ≤ dirichletSubspace S) : X →L[ℝ] DirichletEnergyState S :=
@@ -21,7 +21,8 @@ def dirichletGalerkinState (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.IsBounde
 theorem dirichletGalerkinState_value (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.IsBounded S)
     (X : Submodule ℝ (Lp ℝ 2 (volume.restrict S))) [FiniteDimensional ℝ X]
     (hX : X ≤ dirichletSubspace S) (x : X) :
-    dirichletStateValue S (dirichletGalerkinState hS hd hb X hX x)=(x : Lp ℝ 2 (volume.restrict S)) := by
+    dirichletStateValue S (dirichletGalerkinState hS hd hb X hX x)=(x : Lp ℝ 2 (volume.restrict S))
+      := by
   have h := Physical.conformingEnergyLift_value (boundedDirichletOriginalForm hS hd hb) X hX x
   exact congrArg (fun z : dirichletSubspace S => (z : Lp ℝ 2 (volume.restrict S))) h
 

@@ -6,7 +6,8 @@ public import Carleman.Spatial.WeakPoissonConvolution
 /-! The exact localized Poisson identity for a smooth convolution.
 The cutoff support, rather than the entire ambient domain, must remain
 inside the region where the reflected convolution kernel is admissible. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution BigOperators ContDiff
 namespace Carleman
@@ -17,7 +18,8 @@ theorem spatialLaplacian_smooth {f : SpatialCoordinates d → ℝ}
   apply ContDiff.sum
   intro i _
   have hd := (hf.fderiv_right (by simp)).clm_apply
-    (contDiff_const : ContDiff ℝ ∞ (fun _ : SpatialCoordinates d => EuclideanSpace.basisFun (Fin d) ℝ i))
+    (contDiff_const : ContDiff ℝ ∞ (fun _ : SpatialCoordinates d => EuclideanSpace.basisFun
+        (Fin d) ℝ i))
   exact (hd.fderiv_right (by simp)).clm_apply contDiff_const
 
 theorem SpatialTest.laplacian_eq_zero_of_notMem_tsupport (η : SpatialTest S)
@@ -33,9 +35,10 @@ theorem IsWeakNegativeLaplacian.cutoff_convolution (hS : MeasurableSet S)
     {u : WeakSobolevJet d 1 (volume.restrict S) S} {f : Lp ℝ 2 (volume.restrict S)}
     (h : IsWeakNegativeLaplacian u f) (η : SpatialTest S)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
-    (hinside : ∀ x ∈ tsupport η.value, ∀ y ∈ tsupport κ.value, x-y ∈ S)
+    (hinside : ∀ x ∈ tsupport η.value, ∀ y ∈ tsupport κ.value, x - y ∈ S)
     (x : SpatialCoordinates d) :
-    let U := zeroExtendLp hS (WeakSobolevJet.value u) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value;
+    let U := zeroExtendLp hS (WeakSobolevJet.value u) ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
+      volume] κ.value;
     spatialLaplacian (fun y => η.value y*U y) x =
       -η.value x*(zeroExtendLp hS f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x +
       2*(∑ i : Fin d, (fderiv ℝ η.value x (EuclideanSpace.basisFun (Fin d) ℝ i))*

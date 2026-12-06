@@ -2,14 +2,15 @@ module
 
 public import Carleman.Spatial.DomainJetInterpolation
 public import Carleman.Spatial.ParameterConjugation
-@[expose] public noncomputable section
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BigOperators
 namespace Carleman.WeakSobolevJet
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def lowerParameterNorm (q : ℝ) (u : WeakSobolevJet d n ν S) : ℝ :=
   ∑ k : Fin n, q^(n-k.val)*‖field k.castSucc u‖
 
@@ -31,7 +32,8 @@ theorem lowerParameterNorm_rescale {q R : ℝ} (hq : 0 ≤ q) (hR : 1 ≤ R)
     rw [mul_pow]
     nlinarith [mul_le_mul_of_nonneg_right hp
       (mul_nonneg (pow_nonneg hq (n-k.val)) (norm_nonneg (field k.castSucc u)))]
-  · exact le_add_of_nonneg_right (mul_nonneg (pow_nonneg (mul_nonneg (zero_le_one.trans hR) hq) _) (norm_nonneg _))
+  · exact le_add_of_nonneg_right (mul_nonneg (pow_nonneg (mul_nonneg (zero_le_one.trans hR) hq) _)
+      (norm_nonneg _))
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
@@ -49,7 +51,9 @@ theorem boundedLipschitz_lowerParameter_small (hS : IsBoundedLipschitzDomain S F
     have he := (div_le_iff₀ hη).mp (le_max_right 1 (I/η))
     nlinarith
   let C := 1+I*R^n/R
-  have hC : 1 ≤ C := le_add_of_nonneg_right (div_nonneg (mul_nonneg (zero_le_one.trans hI) (pow_nonneg hRp.le _)) hRp.le)
+  have hC : 1 ≤ C :=
+    le_add_of_nonneg_right (div_nonneg (mul_nonneg (zero_le_one.trans hI)
+        (pow_nonneg hRp.le _)) hRp.le)
   refine ⟨C,hC,?_⟩
   intro q hq u
   have hRq : 1 ≤ R*q := one_le_mul_of_one_le_of_one_le hR hq
@@ -62,7 +66,8 @@ theorem boundedLipschitz_lowerParameter_small (hS : IsBoundedLipschitzDomain S F
       R*lowerParameterNorm q u ≤ I*(‖u‖+(R*q)^n*‖value u‖) := by nlinarith [hs.trans hb]
       _ = R*(I/R*‖u‖+(I*R^n/R)*q^n*‖value u‖) := by rw [mul_pow]; field_simp
   exact he.trans (add_le_add (mul_le_mul_of_nonneg_right hIR (norm_nonneg _))
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (show I*R^n/R ≤ C by dsimp [C]; linarith)
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (show I*R^n/R ≤
+      C by dsimp [C]; linarith)
       (pow_nonneg (zero_le_one.trans hq) _)) (norm_nonneg _)))
 theorem boundedLipschitz_lowerParameter_product_small (hS : IsBoundedLipschitzDomain S F)
     (n : ℕ) {η : ℝ} (hη : 0 < η) :
@@ -138,7 +143,8 @@ theorem lowerOrderQuadratic_le {q : ℝ} (hq : 0 ≤ q) (u : WeakSobolevJet d n 
       intro j _
       exact ite_eq_left (by simp only [Fin.val_castSucc]; omega)
   rw [he]
-  have ht : X (Fin.last n) ≤ ∑ j : Fin (n+1), X j := Finset.single_le_sum (fun j _ => hX j) (Finset.mem_univ _)
+  have ht : X (Fin.last n) ≤ ∑ j : Fin (n+1), X j :=
+    Finset.single_le_sum (fun j _ => hX j) (Finset.mem_univ _)
   have hl : 0 ≤ ∑ j : Fin n, X j.castSucc := Finset.sum_nonneg fun j _ => hX _
   have hfull : parameterNorm q BoundedMultiplier.one u=∑j : Fin (n+1),X j := by
     simp only [parameterNorm,BoundedMultiplier.one_seminorm,X]
@@ -173,7 +179,9 @@ theorem SobolevHilbert.toJet_norm_le (u : SobolevHilbert d n ν S) :
   intro k
   apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   rw [SobolevHilbert.norm_sq]
-  exact Finset.single_le_sum (f := fun j : Fin (n+1) => ‖WeakSobolevJet.field j (SobolevHilbert.toJet u)‖^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ k)
+  exact Finset.single_le_sum (f :=
+    fun j : Fin (n+1) => ‖WeakSobolevJet.field j (SobolevHilbert.toJet u)‖^2)
+      (fun _ _ => sq_nonneg _) (Finset.mem_univ k)
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 

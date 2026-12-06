@@ -4,13 +4,15 @@ public import Carleman.Spatial.ComponentNorms
 
 /-! Full-order weighted parameter norm comparison from the actual weak
 Leibniz formula. The constant is fixed before the parameter and states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.WeakSobolevJet
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def leibnizConstant (d n : ℕ) : ℝ :=
   1 + ∑ k : Fin (n+1), Real.sqrt (Fintype.card (Sym (Fin d) k.val)) * (2:ℝ)^k.val
 
@@ -30,7 +32,7 @@ theorem parameterNorm_mono {q r : ℝ} (hq : 0 ≤ q) (hqr : q ≤ r)
 theorem parameterNorm_leibniz_bound (a : List (Fin d) → BoundedMultiplier ν)
     (outer w : BoundedMultiplier ν) {q C : ℝ} (hq : 0 ≤ q) (hC : 0 ≤ C)
     (ha : ∀ l, l.length ≤ n → ∀ᵐ x ∂ν,
-      |outer.value x*(a l).value x| ≤ C*q^l.length*|w.value x|)
+      |outer.value x * (a l).value x| ≤ C * q ^ l.length * |w.value x|)
     (u v : WeakSobolevJet d n ν S)
     (hv : ∀ l, l.length ≤ n → wordField v l = leibnizField a u l) :
     parameterNorm q outer v ≤ leibnizConstant d n*C*parameterNorm q w u := by
@@ -60,7 +62,8 @@ theorem weightedNorm_le_parameterNorm {q : ℝ} (hq : 0 ≤ q) (w : BoundedMulti
     (u : WeakSobolevJet d n ν S) : weightedNorm q w u ≤ parameterNorm q w u := by
   apply (sq_le_sq₀ (weightedNorm_nonneg q w u) (parameterNorm_nonneg hq w u)).mp
   rw [weightedNorm_sq]
-  exact Finset.sum_sq_le_sq_sum_of_nonneg (fun _ _ => mul_nonneg (pow_nonneg hq _) (apply_nonneg _ _))
+  exact Finset.sum_sq_le_sq_sum_of_nonneg (fun _ _ => mul_nonneg (pow_nonneg hq _)
+      (apply_nonneg _ _))
 
 theorem parameterNorm_le_weightedNorm {q : ℝ} (hq : 0 ≤ q) (w : BoundedMultiplier ν)
     (u : WeakSobolevJet d n ν S) : parameterNorm q w u ≤ (n+1:ℝ)*weightedNorm q w u := by

@@ -4,7 +4,8 @@ public import Carleman.Spatial.DirichletTestPairing
 
 /-! Zero extension preserves the genuine H¹ jet for H¹₀ states. The global
 weak identity follows from the defining closure of all compact smooth tests. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -26,7 +27,8 @@ theorem dirichlet_zeroExtend_weak_derivative (hS : IsOpen S)
       ∫ x in S, inner ℝ (WeakSobolevJet.value u x)
         (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i) x) := by
     apply integral_congr_ae
-    filter_upwards [φ.derivativeLp_ae (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)] with x hx
+    filter_upwards [φ.derivativeLp_ae (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)]
+        with x hx
     simp only [hx,RCLike.inner_apply,conj_trivial]
   have hr : (∫ x in S, φ.value x *
       derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u) x) =
@@ -50,6 +52,7 @@ theorem derivativeComponent_zeroExtend (hS : MeasurableSet S) {k : ℕ}
   · simp only [indicator_of_mem hx,h4 hx]
   · simp only [indicator_of_notMem hx,PiLp.zero_apply]
 
+@[expose]
 def WeakSobolevJet.zeroExtendDirichlet (hS : IsOpen S)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S) :
     WeakSobolevJet d 1 volume univ := by
@@ -61,7 +64,8 @@ def WeakSobolevJet.zeroExtendDirichlet (hS : IsOpen S)
   subst α
   change IsWeakSpatialDerivative volume univ _
     (derivativeComponent Sym.nil (zeroExtendLp hS.measurableSet (WeakSobolevJet.field 0 u)))
-    (derivativeComponent (Sym.cons i Sym.nil) (zeroExtendLp hS.measurableSet (WeakSobolevJet.field 1 u)))
+    (derivativeComponent (Sym.cons i Sym.nil)
+      (zeroExtendLp hS.measurableSet (WeakSobolevJet.field 1 u)))
   rw [derivativeComponent_zeroExtend,derivativeComponent_zeroExtend]
   exact dirichlet_zeroExtend_weak_derivative hS u hu i
 

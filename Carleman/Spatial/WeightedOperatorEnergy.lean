@@ -7,7 +7,8 @@ public import Carleman.Spatial.SpacetimeWeightedNorm
 directly on D(A). This route uses the actual form/operator pairing and avoids
 a separate Sobolev interpolation theorem for this energy step. It does not
 provide the still-needed uniform weighted L² or operator graph estimates. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -43,10 +44,10 @@ theorem shiftedOperator_weighted_pair (μ : ℝ) (w : BoundedMultiplier ν)
 /-- A3 and the original shift give a parameter N estimate on every actual
 operator-domain state. No boundary condition or interpolation is added. -/
 theorem shiftedOperator_weighted_energy {q L c C : ℝ} (hm : 0 < m) (hq : 1 ≤ q)
-    (hmargin : C ≤ L^(2*m)) (w : BoundedMultiplier ν)
+    (hmargin : C ≤ L ^ (2 * m)) (w : BoundedMultiplier ν)
     (hw : ∀ v : V, w.map (v : Lp ℝ 2 ν) ∈ V)
-    (ha : ∀ v : V, c*(conformingWeightedNorm hS hν hV q w v)^2 -
-      C*(q^m*w.seminorm (v : Lp ℝ 2 ν))^2 ≤
+    (ha : ∀ v : V, c * (conformingWeightedNorm hS hν hV q w v) ^ 2 -
+      C * (q ^ m * w.seminorm (v : Lp ℝ 2 ν)) ^ 2 ≤
         a v (conformingWeight w hw (conformingWeight w hw v))) (u : D) :
     c*(conformingWeightedNorm hS hν hV q w (D.inclusion hDV u))^2 ≤
       w.seminorm (A u + (L*q)^(2*m) • (u : Lp ℝ 2 ν))*w.seminorm (u : Lp ℝ 2 ν) := by
@@ -59,16 +60,16 @@ theorem shiftedOperator_weighted_energy {q L c C : ℝ} (hm : 0 < m) (hq : 1 ≤
 /-- The same estimate integrated in time, for the genuine Bochner N norm.
 All finiteness premises concern actual fields and no error estimate is assumed. -/
 theorem shiftedOperator_spacetime_energy (g : TimeGrid) (w : TimeWeight)
-    (σ : ℝ → BoundedMultiplier ν) {L c C : ℝ} (hm : 0 < m) (hmargin : C ≤ L^(2*m))
+    (σ : ℝ → BoundedMultiplier ν) {L c C : ℝ} (hm : 0 < m) (hmargin : C ≤ L ^ (2 * m))
     (hw : ∀ t (v : V), (σ t).map (v : Lp ℝ 2 ν) ∈ V)
-    (ha : ∀ t (v : V), c*(conformingWeightedNorm hS hν hV (w.q t) (σ t) v)^2 -
-      C*(w.q t^m*(σ t).seminorm (v : Lp ℝ 2 ν))^2 ≤
+    (ha : ∀ t (v : V), c * (conformingWeightedNorm hS hν hV (w.q t) (σ t) v) ^ 2 -
+      C * (w.q t ^ m * (σ t).seminorm (v : Lp ℝ 2 ν)) ^ 2 ≤
         a v (conformingWeight (σ t) (hw t) (conformingWeight (σ t) (hw t) v)))
     (u : ℝ → D)
     (hfields : ∀ k, MemLp (WeakSobolevJet.parameterTimeField w.q σ
       (fun t => domainSobolevJet hS hν hV (D.inclusion hDV (u t))) k) 2 g.timeMeasure)
     (hu : MemLp (fun t => (σ t).map (u t : Lp ℝ 2 ν)) 2 g.timeMeasure)
-    (hAu : MemLp (fun t => (σ t).map (A (u t) + (L*w.q t)^(2*m) • (u t : Lp ℝ 2 ν)))
+    (hAu : MemLp (fun t => (σ t).map (A (u t) + (L * w.q t) ^ (2 * m) • (u t : Lp ℝ 2 ν)))
       2 g.timeMeasure) :
     c*(WeakSobolevJet.spacetimeWeightedNorm g w.q σ
       (fun t => domainSobolevJet hS hν hV (D.inclusion hDV (u t))))^2 ≤
@@ -100,7 +101,8 @@ theorem shiftedOperator_spacetime_energy (g : TimeGrid) (w : TimeWeight)
     rw [shiftedOperator_weighted_pair hDV a A htest] at hh
     simpa only [conformingWeightedNorm, WeakSobolevJet.weightedNorm_sq] using hh
   apply he.trans
-  change inner ℝ (hAu.toLp f) (hu.toLp z) ≤ bochnerL2Norm g.timeMeasure f*bochnerL2Norm g.timeMeasure z
+  change inner ℝ (hAu.toLp f) (hu.toLp z) ≤
+    bochnerL2Norm g.timeMeasure f*bochnerL2Norm g.timeMeasure z
   rw [bochnerL2Norm_eq f hAu, bochnerL2Norm_eq z hu]
   exact real_inner_le_norm _ _
 

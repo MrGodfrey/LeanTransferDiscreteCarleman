@@ -4,15 +4,17 @@ public import Carleman.Control.TimeCellReconstruction
 public import Carleman.Spatial.HilbertWeakSubsequence
 public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
-/-! Actual reconstructed controls in a common Bochner space, with weak subsequences and the original cost. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Actual reconstructed controls in a common Bochner space,
+   with weak subsequences and the original cost. -/
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology BigOperators
 namespace Carleman
 variable {H U : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U]
 
+@[expose]
 def reconstructedControl (T : ℝ) (g : TimeGrid) (hT : g.period = T) (K : U →L[ℝ] H)
     (u : Fin g.steps → U) : Lp H 2 (volume.restrict (Ioc 0 T)) :=
   hT ▸ timeCellReconstruction g (fun i => K (u i))

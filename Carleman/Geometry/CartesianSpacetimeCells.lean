@@ -4,18 +4,20 @@ public import Carleman.Geometry.CartesianDualCells
 public import Carleman.Control.TimeCellReconstruction
 
 /-! The actual product time cells and interior Cartesian dual cells. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def cartesianSpacetimeCell (o δ : Fin d → ℝ) (N : Fin d → ℕ) (g : TimeGrid)
+@[expose] def cartesianSpacetimeCell (o δ : Fin d → ℝ) (N : Fin d → ℕ) (g : TimeGrid)
     (a : Fin g.steps × CartesianInteriorIndex N) : Set (ℝ × SpatialCoordinates d) :=
   g.physicalTimeCell a.1 ×ˢ cartesianDualCell o δ N a.2
 
 theorem cartesianSpacetimeCell_measurable (o δ : Fin d → ℝ) (N : Fin d → ℕ) (g : TimeGrid)
-    (a : Fin g.steps × CartesianInteriorIndex N) : MeasurableSet (cartesianSpacetimeCell o δ N g a) :=
+    (a : Fin g.steps × CartesianInteriorIndex N) : MeasurableSet (cartesianSpacetimeCell o δ N g a)
+      :=
   measurableSet_Ioc.prod (cartesianDualCell_measurable o δ N a.2)
 
 theorem cartesianSpacetimeCell_disjoint (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)

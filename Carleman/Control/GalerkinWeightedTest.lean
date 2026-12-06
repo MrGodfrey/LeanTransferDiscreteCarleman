@@ -6,7 +6,8 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-! The actual weighted Galerkin test is Pi_X(sigma² z), equivalently F*F
 for F=sigma times the inclusion. This includes its true time derivative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -14,9 +15,11 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   (X : Submodule ℝ (Lp E 2 ν)) [CompleteSpace X]
   (ρ : SpatialProfile ν) (w : TimeWeight)
 
+@[expose]
 def weightedInclusion (τ t : ℝ) : X →L[ℝ] Lp E 2 ν :=
   (ρ.weightCLM w τ t).comp X.subtypeL
 
+@[expose]
 def galerkinWeightedTest (τ t : ℝ) : X →L[ℝ] X :=
   (weightedInclusion X ρ w τ t).adjoint.comp (weightedInclusion X ρ w τ t)
 
@@ -25,11 +28,13 @@ theorem galerkinWeightedTest_pairing (τ t : ℝ) (x z : X) :
       inner ℝ ((ρ.multiplier w τ t).map (x : Lp E 2 ν))
         ((ρ.multiplier w τ t).map (z : Lp E 2 ν)) := by
   rw [galerkinWeightedTest,ContinuousLinearMap.comp_apply,ContinuousLinearMap.adjoint_inner_right]
-  simp only [weightedInclusion,ContinuousLinearMap.comp_apply,Submodule.subtypeL_apply,ρ.weightCLM_apply]
+  simp only [weightedInclusion,ContinuousLinearMap.comp_apply,Submodule.subtypeL_apply,
+      ρ.weightCLM_apply]
 
 theorem galerkinWeightedTest_apply (τ t : ℝ) (z : X) :
     galerkinWeightedTest X ρ w τ t z =
-      X.orthogonalProjectionOnto ((ρ.multiplier w τ t).map ((ρ.multiplier w τ t).map (z : Lp E 2 ν))) := by
+      X.orthogonalProjectionOnto ((ρ.multiplier w τ t).map ((ρ.multiplier w τ t).map
+          (z : Lp E 2 ν))) := by
   apply ext_inner_left ℝ
   intro x
   rw [galerkinWeightedTest_pairing,X.inner_orthogonalProjectionOnto_eq_of_mem_left]
@@ -37,7 +42,8 @@ theorem galerkinWeightedTest_apply (τ t : ℝ) (z : X) :
     ((ρ.multiplier w τ t).map (z : Lp E 2 ν))
 
 theorem galerkinWeightedTest_symmetric (τ t : ℝ) (x z : X) :
-    inner ℝ x (galerkinWeightedTest X ρ w τ t z) = inner ℝ z (galerkinWeightedTest X ρ w τ t x) := by
+    inner ℝ x (galerkinWeightedTest X ρ w τ t z) =
+      inner ℝ z (galerkinWeightedTest X ρ w τ t x) := by
   rw [galerkinWeightedTest_pairing,galerkinWeightedTest_pairing]
   exact real_inner_comm _ _
 
@@ -54,9 +60,11 @@ theorem galerkinWeightedTest_nonneg (τ t : ℝ) (z : X) :
 
 variable {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
 
+@[expose]
 def weightedInclusionDerivative (τ t : ℝ) : X →L[ℝ] Lp E 2 ν :=
   (ρ.weightDerivativeCLM h τ t).comp X.subtypeL
 
+@[expose]
 def galerkinWeightedTestDerivative (τ t : ℝ) : X →L[ℝ] X :=
   (weightedInclusionDerivative X ρ w h τ t).adjoint.comp (weightedInclusion X ρ w τ t)+
     (weightedInclusion X ρ w τ t).adjoint.comp (weightedInclusionDerivative X ρ w h τ t)

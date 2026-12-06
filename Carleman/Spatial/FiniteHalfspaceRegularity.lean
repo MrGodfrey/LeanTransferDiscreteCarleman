@@ -3,39 +3,46 @@ public import Carleman.Spatial.WeakConvexHessian
 public import Carleman.Spatial.DirichletExhaustionLimit
 /-! Genuine smooth inner solutions and a uniform Hessian bound yield full
 Dirichlet H² regularity and the original operator domain on finite half-space domains. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
-theorem IsWeakNegativeLaplacian.unique_dirichlet (hS : IsOpen S) (hd : 0<d) (hb : Bornology.IsBounded S)
+theorem IsWeakNegativeLaplacian.unique_dirichlet (hS : IsOpen S) (hd : 0 < d)
+    (hb : Bornology.IsBounded S)
     {u v : WeakSobolevJet d 1 (volume.restrict S) S}
-    (hu : u∈dirichletJetSpace S) (hv : v∈dirichletJetSpace S)
-    {f : Lp ℝ 2 (volume.restrict S)} (huf : IsWeakNegativeLaplacian u f) (hvf : IsWeakNegativeLaplacian v f) : u=v := by
+    (hu : u ∈ dirichletJetSpace S) (hv : v ∈ dirichletJetSpace S)
+    {f : Lp ℝ 2 (volume.restrict S)} (huf : IsWeakNegativeLaplacian u f)
+      (hvf : IsWeakNegativeLaplacian v f) : u=v := by
   let a := boundedDirichletOriginalForm hS hd hb
-  obtain ⟨z,hz,hzf⟩ := (dirichlet_operator_graph_iff hS hd hb (WeakSobolevJet.value u) f).mpr ⟨u,rfl,hu,huf⟩
-  obtain ⟨w,hw,hwf⟩ := (dirichlet_operator_graph_iff hS hd hb (WeakSobolevJet.value v) f).mpr ⟨v,rfl,hv,hvf⟩
+  obtain ⟨z,hz,hzf⟩ :=
+    (dirichlet_operator_graph_iff hS hd hb (WeakSobolevJet.value u) f).mpr ⟨u,rfl,hu,huf⟩
+  obtain ⟨w,hw,hwf⟩ :=
+    (dirichlet_operator_graph_iff hS hd hb (WeakSobolevJet.value v) f).mpr ⟨v,rfl,hv,hvf⟩
   have hzw : z=w := by
     exact (a.model.resolvent_unique 0 le_rfl f (by simpa only [zero_smul,add_zero] using hzf)).trans
       (a.model.resolvent_unique 0 le_rfl f (by simpa only [zero_smul,add_zero] using hwf)).symm
   apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
   exact hz.symm.trans ((congrArg Subtype.val hzw).trans hw)
 
-theorem finite_halfspace_isOpen {ι : Type*} [Fintype ι]
+theorem finite_halfspace_isOpen {ι : Type*} [Finite ι]
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ) : IsOpen {x | ∀ i, b i<ℓ i x} := by
+  let := Fintype.ofFinite ι
   have he : {x | ∀ i, b i<ℓ i x}=⋂ i, {x | b i<ℓ i x} := by ext x; simp
   rw [he]
   exact isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (ℓ i).continuous
 
-theorem exists_finite_halfspace_dirichlet_H2_solution {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem exists_finite_halfspace_dirichlet_H2_solution {ι : Type*} [Finite ι] (hd : 0 < d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
-    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i, b i<ℓ i c)
+    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
+      b i < ℓ i c)
     (f : Lp ℝ 2 (volume.restrict {x | ∀ i, b i<ℓ i x})) :
     ∃ v : WeakSobolevJet d 2 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x},
       WeakSobolevJet.value v∈dirichletSubspace {x | ∀ i, b i<ℓ i x} ∧ negativeLaplacian v=f ∧
       ‖WeakSobolevJet.field 2 v‖^2≤(Fintype.card (Sym (Fin d) 2) : ℝ)^2*‖f‖^2 := by
+  let := Fintype.ofFinite ι
   let S := {x | ∀ i, b i<ℓ i x}
   have hS : IsOpen S := finite_halfspace_isOpen ℓ b
   obtain ⟨N,hN⟩ := (halfspaceSmoothInner_eventually_mem ℓ b hc).exists
@@ -52,13 +59,15 @@ theorem exists_finite_halfspace_dirichlet_H2_solution {ι : Type*} [Fintype ι] 
       WeakSobolevJet.truncate (by decide : 1≤2) U∈dirichletJetSpace (T n) ∧
       negativeLaplacian U=subdomainLp (hTS n) f ∧
       ‖WeakSobolevJet.field 2 U‖≤Real.sqrt (Fintype.card (Sym (Fin d) 2) : ℝ)*‖f‖ := by
-    obtain ⟨u,hu,huf⟩ := exists_dirichlet_weak_solution (hT n) hd (hb.subset (hTS n)) (subdomainLp (hTS n) f)
+    obtain ⟨u,hu,huf⟩ :=
+      exists_dirichlet_weak_solution (hT n) hd (hb.subset (hTS n)) (subdomainLp (hTS n) f)
     obtain ⟨U,hU,hUf⟩ := halfspaceSmoothInner_dirichlet_H2 ℓ b (N+n) hb (hcT n) u hu _ huf
     have hUD : WeakSobolevJet.truncate (by decide : 1≤2) U∈dirichletJetSpace (T n) := by rwa [hU]
     refine ⟨U,hUD,hUf,?_⟩
     have hbound := halfspaceSmoothInner_weak_hessian_norm_bound hd ℓ b (N+n) hb (hcT n) ⟨U,hUD⟩
     rw [hUf] at hbound
-    exact hbound.trans (mul_le_mul_of_nonneg_left (subdomainLp_norm_le (hTS n) f) (Real.sqrt_nonneg _))
+    exact hbound.trans (mul_le_mul_of_nonneg_left (subdomainLp_norm_le (hTS n) f)
+        (Real.sqrt_nonneg _))
   choose U hU hUf hbound using hsol
   obtain ⟨v,hv,hvf,hvn⟩ := exists_dirichlet_H2_of_exhaustion hS hd hb f T hT hTS hm hcover U hU hUf
     (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)) hbound
@@ -66,15 +75,17 @@ theorem exists_finite_halfspace_dirichlet_H2_solution {ι : Type*} [Fintype ι] 
   rw [mul_pow,Real.sq_sqrt (Nat.cast_nonneg _)] at hvn
   nlinarith
 
-theorem finite_halfspace_dirichlet_H2_regular {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_dirichlet_H2_regular {ι : Type*} [Finite ι] (hd : 0 < d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
-    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i, b i<ℓ i c)
+    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
+      b i < ℓ i c)
     (u : WeakSobolevJet d 1 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x})
-    (hu : u∈dirichletJetSpace {x | ∀ i, b i<ℓ i x})
+    (hu : u ∈ dirichletJetSpace {x | ∀ i, b i<ℓ i x})
     (f : Lp ℝ 2 (volume.restrict {x | ∀ i, b i<ℓ i x})) (hf : IsWeakNegativeLaplacian u f) :
     ∃ v : WeakSobolevJet d 2 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x},
       WeakSobolevJet.truncate (by decide : 1≤2) v=u ∧ negativeLaplacian v=f ∧
       ‖WeakSobolevJet.field 2 v‖≤(Fintype.card (Sym (Fin d) 2) : ℝ)*‖f‖ := by
+  let := Fintype.ofFinite ι
   have hS := finite_halfspace_isOpen ℓ b
   obtain ⟨v,hv,hvf,hvn⟩ := exists_finite_halfspace_dirichlet_H2_solution hd ℓ b hb hc f
   have hD : WeakSobolevJet.truncate (by decide : 1≤2) v∈dirichletJetSpace {x | ∀ i, b i<ℓ i x} :=
@@ -85,15 +96,17 @@ theorem finite_halfspace_dirichlet_H2_regular {ι : Type*} [Fintype ι] (hd : 0<
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _))).mp
   rwa [mul_pow]
 
-theorem exists_finite_halfspace_dirichlet_H2_estimate {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem exists_finite_halfspace_dirichlet_H2_estimate {ι : Type*} [Finite ι] (hd : 0 < d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
-    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i, b i<ℓ i c) :
+    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
+      b i < ℓ i c) :
     ∃ K : ℝ, 0≤K ∧
       ∀ (u : WeakSobolevJet d 1 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x}),
         u∈dirichletJetSpace {x | ∀ i, b i<ℓ i x} →
       ∀ f : Lp ℝ 2 (volume.restrict {x | ∀ i, b i<ℓ i x}), IsWeakNegativeLaplacian u f →
       ∃ v : WeakSobolevJet d 2 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x},
         WeakSobolevJet.truncate (by decide : 1≤2) v=u ∧ negativeLaplacian v=f ∧ ‖v‖≤K*‖f‖ := by
+  let := Fintype.ofFinite ι
   have hS := finite_halfspace_isOpen ℓ b
   obtain ⟨R,hR0,hR⟩ := hb.exists_pos_norm_le
   let i : Fin d := ⟨0,hd⟩
@@ -116,7 +129,8 @@ theorem exists_finite_halfspace_dirichlet_H2_estimate {ι : Type*} [Fintype ι] 
 
 theorem finite_halfspace_dirichlet_domain_le_h2 {ι : Type*} [Fintype ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
-    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i, b i<ℓ i c) :
+    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
+      b i<ℓ i c) :
     (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd hb).model.domain≤
       sobolevSubspace d 2 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x} := by
   intro z hz
@@ -129,7 +143,8 @@ theorem finite_halfspace_dirichlet_domain_le_h2 {ι : Type*} [Fintype ι] (hd : 
 
 theorem finite_halfspace_dirichlet_domain_eq_h2 {ι : Type*} [Fintype ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
-    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i, b i<ℓ i c) :
+    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
+      b i<ℓ i c) :
     (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd hb).model.domain=
       sobolevSubspace d 2 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x} ⊓
         dirichletSubspace {x | ∀ i, b i<ℓ i x} :=
@@ -137,15 +152,15 @@ theorem finite_halfspace_dirichlet_domain_eq_h2 {ι : Type*} [Fintype ι] (hd : 
     (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd hb).domain_le)
     (h2_dirichlet_le_domain (finite_halfspace_isOpen ℓ b) hd hb)
 
-set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 2000000 in
 theorem dirichlet_graph_estimate_of_weak_estimate
     (hS : IsOpen S) (hd : 0<d) (hb : Bornology.IsBounded S)
-    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain≤sobolevSubspace d 2 (volume.restrict S) S)
-    (hreg : ∃ K : ℝ, 0≤K ∧ ∀ (u : WeakSobolevJet d 1 (volume.restrict S) S),
+    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain ≤ sobolevSubspace d 2
+        (volume.restrict S) S)
+    (hreg : ∃ K : ℝ, 0 ≤ K ∧ ∀ (u : WeakSobolevJet d 1 (volume.restrict S) S),
       u∈dirichletJetSpace S → ∀ f : Lp ℝ 2 (volume.restrict S), IsWeakNegativeLaplacian u f →
       ∃ v : WeakSobolevJet d 2 (volume.restrict S) S,
-        WeakSobolevJet.truncate (by decide : 1≤2) v=u ∧ negativeLaplacian v=f ∧ ‖v‖≤K*‖f‖) :
+        WeakSobolevJet.truncate
+          (by decide : 1 ≤ 2) v = u ∧ negativeLaplacian v = f ∧ ‖v‖ ≤ K * ‖f‖) :
     ∃ Creg > (0:ℝ), ∀ z : (boundedDirichletOriginalForm hS hd hb).model.domain,
       ‖domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z‖≤
         Creg*‖(boundedDirichletOriginalForm hS hd hb).model.operator z‖ := by
@@ -167,7 +182,8 @@ theorem dirichlet_graph_estimate_of_weak_estimate
 
 theorem finite_halfspace_dirichlet_graph_estimate {ι : Type*} [Fintype ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
-    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i, b i<ℓ i c) :
+    (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
+      b i<ℓ i c) :
     let hS := finite_halfspace_isOpen ℓ b
     let a := boundedDirichletOriginalForm hS hd hb
     let hD := finite_halfspace_dirichlet_domain_le_h2 hd ℓ b hb hc

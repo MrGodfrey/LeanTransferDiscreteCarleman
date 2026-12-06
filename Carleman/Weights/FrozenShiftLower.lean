@@ -5,14 +5,15 @@ public import Carleman.Continuous.PeriodicEvolution
 
 /-! The actual frozen shift has the original coercive lower bound. Only the
 proved factor-two cell comparison is used, for both cell orientations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.TimeWeightRegularity
 variable {g : TimeGrid} {w : TimeWeight} {β : ℝ} (h : TimeWeightRegularity w g β)
 include h
 
 theorem frozen_shift_lower (s : Orientation) {L : ℝ} (hL : 0 ≤ L) (k : ℕ)
-    {t : ℝ} (ht : t ∈ Icc 0 g.period) (hcell : β*g.dt*w.max^2 ≤ 1/2) :
+    {t : ℝ} (ht : t ∈ Icc 0 g.period) (hcell : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     (L/2*w.q t)^k ≤ (s.frozenMultiplier g (fun i => (L*w.nodes g i)^k)).value t := by
   have hq := (h.comparable (s.anchor_mem g ht) ht (s.anchor_distance g t) hcell).1
   have hp : (L/2*w.q t)^k ≤ (L*w.q (s.anchor g t))^k := by
@@ -24,7 +25,7 @@ theorem frozen_shift_lower (s : Orientation) {L : ℝ} (hL : 0 ≤ L) (k : ℕ)
   exact hp
 
 theorem frozen_shift_lower_ae (s : Orientation) {L : ℝ} (hL : 0 ≤ L) (k : ℕ)
-    (hcell : β*g.dt*w.max^2 ≤ 1/2) :
+    (hcell : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     ∀ᵐ t ∂g.timeMeasure,
       (L/2)^k*w.q t^k ≤ (s.frozenMultiplier g (fun i => (L*w.nodes g i)^k)).value t := by
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht

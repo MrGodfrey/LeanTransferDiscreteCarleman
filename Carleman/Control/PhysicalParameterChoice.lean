@@ -4,11 +4,12 @@ public import Carleman.Control.PhysicalWeightLocalization
 public import Carleman.Control.PhysicalCutoffEnergy
 
 /-! The original delta=qb/S choice and its genuine mesh consequences. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
 theorem physical_delta_conditions (g : TimeGrid) (qb S : ℝ) (hqb : 2 ≤ qb)
-    (hS : 16*qb ≤ S) (hmesh : S ≤ qb*g.period/(4*g.dt)) :
+    (hS : 16 * qb ≤ S) (hmesh : S ≤ qb * g.period / (4 * g.dt)) :
     0 < qb/S ∧ qb/S ≤ 1/16 ∧ qb/(qb/S) = S ∧
     Real.sqrt (1+(qb/S)^2) ≤ qb ∧ 0 < (qb/S)*g.period ∧
     (qb/S)*g.period ≤ g.period/16 ∧ g.dt ≤ ((qb/S)*g.period)/4 := by
@@ -32,8 +33,8 @@ theorem physical_delta_conditions (g : TimeGrid) (qb S : ℝ) (hqb : 2 ≤ qb)
   nlinarith only [harea]
 
 theorem physical_transition_weight (g : TimeGrid) (qb S : ℝ) (hqb : 2 ≤ qb)
-    (hS : 16*qb ≤ S) (hmesh : S ≤ qb*g.period/(4*g.dt)) (i : Fin g.steps)
-    (hi : i ∈ transitionNodes g ((qb/S)*g.period)) :
+    (hS : 16 * qb ≤ S) (hmesh : S ≤ qb * g.period / (4 * g.dt)) (i : Fin g.steps)
+    (hi : i ∈ transitionNodes g ((qb / S) * g.period)) :
     S/Real.sqrt (1+9*Real.pi^2) ≤ physicalWeight qb (qb/S) g.period ((i.val:ℝ)*g.dt) := by
   obtain ⟨hd,_,hid,_,ha,_,hdt⟩ := physical_delta_conditions g qb S hqb hS hmesh
   have hloc := cutoffNodes_transition_location g ((qb/S)*g.period) ha i (Finset.mem_filter.mp hi).2
@@ -50,8 +51,9 @@ theorem physical_transition_weight (g : TimeGrid) (qb S : ℝ) (hqb : 2 ≤ qb)
   simpa only [hid] using hh
 
 theorem physical_weight_endpoint_decay (g : TimeGrid) (qb S r rstar : ℝ) (hqb : 2 ≤ qb)
-    (hS : 16*qb ≤ S) (hmesh : S ≤ qb*g.period/(4*g.dt)) (hrstar : 0 < rstar) (hr : r ≤ -rstar)
-    (i : Fin g.steps) (hi : i ∈ transitionNodes g ((qb/S)*g.period)) :
+    (hS : 16 * qb ≤ S) (hmesh : S ≤ qb * g.period / (4 * g.dt)) (hrstar : 0 < rstar)
+      (hr : r ≤ -rstar)
+    (i : Fin g.steps) (hi : i ∈ transitionNodes g ((qb / S) * g.period)) :
     Real.exp (physicalWeight qb (qb/S) g.period ((i.val:ℝ)*g.dt)*r)^2 ≤
       Real.exp (-(2*rstar/Real.sqrt (1+9*Real.pi^2))*S) := by
   have hq := physical_transition_weight g qb S hqb hS hmesh i hi

@@ -4,23 +4,27 @@ public import Carleman.Spatial.SimplexTaylorInterpolation
 
 /-! Nodal Taylor estimates from genuine derivatives within a closed simplex.
 The derivative field is linked by HasFDerivWithinAt; no exterior extension is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped NNReal
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def affineJetPolynomial (v : ℝ) (A : SpatialCoordinates d →L[ℝ] ℝ) (a : SpatialCoordinates d) :
     SpatialCoordinates d →ᵃ[ℝ] ℝ :=
   AffineMap.const ℝ (SpatialCoordinates d) (v-A a)+A.toLinearMap.toAffineMap
 
-theorem affineJetPolynomial_apply (v : ℝ) (A : SpatialCoordinates d →L[ℝ] ℝ) (a x : SpatialCoordinates d) :
+theorem affineJetPolynomial_apply (v : ℝ) (A : SpatialCoordinates d →L[ℝ] ℝ)
+    (a x : SpatialCoordinates d) :
     affineJetPolynomial v A a x=v+A (x-a) := by
   change v-A a+A x=v+A (x-a)
   rw [map_sub]
   ring
 
-theorem affineJetPolynomial_derivative (v : ℝ) (A : SpatialCoordinates d →L[ℝ] ℝ) (a : SpatialCoordinates d) :
+theorem affineJetPolynomial_derivative (v : ℝ) (A : SpatialCoordinates d →L[ℝ] ℝ)
+    (a : SpatialCoordinates d) :
     affineScalarDerivative (affineJetPolynomial v A a)=A := by
   have hh : HasFDerivAt (affineJetPolynomial v A a) A a := by
     convert (hasFDerivAt_const (v-A a) a).add A.hasFDerivAt using 1
@@ -74,7 +78,7 @@ theorem simplexNodal_within_gradient_error
     (hf : ∀ x ∈ simplicialCell T.points, HasFDerivWithinAt f (F x) (simplicialCell T.points) x)
     (L : ℝ≥0) (hL : LipschitzOnWith L F (simplicialCell T.points))
     {a : SpatialCoordinates d} {r h κ : ℝ} (hr : 0 < r) (hh : 0 ≤ h)
-    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : h ≤ κ*r)
+    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : h ≤ κ * r)
     (hdiam : ∀ x ∈ simplicialCell T.points, ∀ y ∈ simplicialCell T.points, dist x y ≤ h)
     {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points) :
     ‖F x-affineScalarDerivative (simplexNodalInterpolant T (fun i => f (T.points i)))‖ ≤
@@ -102,7 +106,8 @@ theorem simplexNodal_within_gradient_error
   calc
     _ ≤ ‖F x-affineScalarDerivative p‖+‖affineScalarDerivative p-affineScalarDerivative I‖ :=
       norm_sub_le_norm_sub_add_norm_sub _ _ _
-    _ ≤ (L:ℝ)*h+4*((L:ℝ)*h^2)/r := add_le_add (hb x hx).2 (by simpa only [norm_sub_rev] using hbound)
+    _ ≤ (L:ℝ)*h+4*((L:ℝ)*h^2)/r :=
+      add_le_add (hb x hx).2 (by simpa only [norm_sub_rev] using hbound)
     _ ≤ (1+4*κ)*L*h := by nlinarith only [hratio]
 
 end Carleman

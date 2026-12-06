@@ -4,7 +4,8 @@ public import Carleman.Control.PhysicalSolutions
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-! Exact physical-time duality, with observation at p^(n-1). -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.Physical
 variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -12,7 +13,7 @@ variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   {N : ℕ} (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X)
 
 theorem duality_increment (hL : ∀ i, (L i).IsSymmetric)
-    (f : Fin N → X) (y p : Fin (N+1) → X)
+    (f : Fin N → X) (y p : Fin (N + 1) → X)
     (hy : Forward dt L f y) (hp : Adjoint dt L p) (i : Fin N) :
     inner ℝ (y i.succ) (p i.succ)-inner ℝ (y i.castSucc) (p i.castSucc) =
       dt*inner ℝ (f i) (p i.castSucc) := by
@@ -22,7 +23,7 @@ theorem duality_increment (hL : ∀ i, (L i).IsSymmetric)
   linarith only [he]
 
 theorem physical_duality (hL : ∀ i, (L i).IsSymmetric)
-    (f : Fin N → X) (y p : Fin (N+1) → X)
+    (f : Fin N → X) (y p : Fin (N + 1) → X)
     (hy : Forward dt L f y) (hp : Adjoint dt L p) :
     inner ℝ (y (Fin.last N)) (p (Fin.last N))-inner ℝ (y 0) (p 0) =
       dt*∑ i, inner ℝ (f i) (p i.castSucc) := by
@@ -35,7 +36,7 @@ theorem physical_duality (hL : ∀ i, (L i).IsSymmetric)
 
 theorem control_duality [CompleteSpace X] [CompleteSpace U]
     (hL : ∀ i, (L i).IsSymmetric) (B : U →L[ℝ] X)
-    (u : Fin N → U) (y p : Fin (N+1) → X)
+    (u : Fin N → U) (y p : Fin (N + 1) → X)
     (hy : Forward dt L (fun i => B (u i)) y) (hp : Adjoint dt L p) :
     inner ℝ (y (Fin.last N)) (p (Fin.last N))-inner ℝ (y 0) (p 0) =
       dt*∑ i, inner ℝ (u i) (B.adjoint (p i.castSucc)) := by

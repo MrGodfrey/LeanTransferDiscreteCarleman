@@ -5,7 +5,8 @@ public import Carleman.Spatial.EnergyLowOrderAbsorption
 
 /-! Full R₂ control from forward A1, A2 and A3 on D(A). No extension of
 arbitrary Sobolev functions and no reverse A1 estimate is required. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -21,7 +22,7 @@ include htest
 theorem secondOrder_parameter_graph_uniform (hbounded : Bornology.IsBounded S)
     (ρ : SpatialProfile ν) (hρ : SmoothOnClosure ρ.value S)
     (c C Ccomm Creg : ℝ) (hc : 0 < c) (hCcomm : 0 ≤ Ccomm)
-    (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖A v‖) :
+    (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖A v‖) :
     ∃ H K : ℝ, 1 ≤ H ∧ 0 < K ∧ ∀ (w : TimeWeight) (τ t μ : ℝ), H*w.q t^2 ≤ μ →
       ∀ (hwV : ∀ v : V, (ρ.multiplier w τ t).map (v : Lp ℝ 2 ν) ∈ V)
         (hw : ∀ u : D, (ρ.multiplier w τ t).map (u : Lp ℝ 2 ν) ∈ D)
@@ -88,7 +89,8 @@ theorem secondOrder_parameter_graph_uniform (hbounded : Bornology.IsBounded S)
       _ ≤ B*‖A v‖ := mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)
       _ ≤ B*(2*(X+Y)) := mul_le_mul_of_nonneg_left hA (le_max_left _ _)
       _ = 2*B*(X+Y) := by ring
-  have hR : conformingParameterNorm hS hν hD (w.q t) BoundedMultiplier.one v ≤ (2*J₁+2*B)*(X+Y) := by
+  have hR : conformingParameterNorm hS hν hD (w.q t) BoundedMultiplier.one v ≤
+    (2*J₁+2*B)*(X+Y) := by
     unfold conformingParameterNorm WeakSobolevJet.parameterNorm
     simp only [BoundedMultiplier.one_seminorm]
     rw [Fin.sum_univ_castSucc]

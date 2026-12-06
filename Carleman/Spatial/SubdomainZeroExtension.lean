@@ -4,13 +4,14 @@ public import Carleman.Spatial.SubdomainContinuity
 
 /-! Actual extension by zero between nested spatial L² spaces. It is an
 isometry and is adjoint to restriction, including for vector fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
   {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-def subdomainZeroExtend (S : Set (SpatialCoordinates d)) (hT : MeasurableSet T)
+@[expose] def subdomainZeroExtend (S : Set (SpatialCoordinates d)) (hT : MeasurableSet T)
     (u : Lp E 2 (volume.restrict T)) : Lp E 2 (volume.restrict S) :=
   Physical.restrictRegionLp S (zeroExtendLp hT u)
 

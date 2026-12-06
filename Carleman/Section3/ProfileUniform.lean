@@ -4,7 +4,8 @@ public import Carleman.Section3.SolvedProfiles
 
 /-! One common threshold for the four genuine estimates. These are conclusions,
 not hypotheses replacing the original analytic assumptions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section3
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -13,7 +14,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   (b : CoerciveForm (Lp ℝ 2 ν) W)
   {V : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2 * m) ν S)
   (a : V → V → ℝ) (ρ : SpatialProfile ν) (c C Ccomm β τStar : ℝ)
 
 structure ProfileEstimates (L₀ δ K : ℝ) : Prop where
@@ -25,7 +26,8 @@ structure ProfileEstimates (L₀ δ K : ℝ) : Prop where
     (L τ : ℝ), L₀ ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
     AllowedWeightData hS hν hV hD a b.operator ρ w τ c C Ccomm →
     EulerEstimate hS hν b hD g s w ρ L τ K
-  frozen : ∀ (g : TimeGrid) (s extension : Orientation) (w : TimeWeight) (h : TimeWeightRegularity w g β)
+  frozen : ∀ (g : TimeGrid) (s extension : Orientation) (w : TimeWeight)
+    (h : TimeWeightRegularity w g β)
     (L τ : ℝ), L₀ ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
     AllowedWeightData hS hν hV hD a b.operator ρ w τ c C Ccomm →
     ContinuousEstimate hS hν b hD g s w ρ τ K h.aestronglyMeasurable
@@ -58,22 +60,30 @@ variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
   (b : CoerciveForm (Lp ℝ 2 (volume.restrict S)) W)
   {V : Submodule ℝ (Lp ℝ 2 (volume.restrict S))}
   (hV : V ≤ sobolevSubspace d m (volume.restrict S) S)
-  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2*m) (volume.restrict S) S)
+  (hDV : b.domain ≤ V) (hD : b.domain ≤ sobolevSubspace d (2 * m) (volume.restrict S) S)
   (a : V → V → ℝ)
-  (htest : ∀ u : b.domain, ∀ v : V, a (b.domain.inclusion hDV u) v = inner ℝ (b.operator u) (v : Lp ℝ 2 (volume.restrict S)))
+  (htest : ∀ u : b.domain, ∀ v : V, a (b.domain.inclusion hDV u) v =
+    inner ℝ (b.operator u) (v : Lp ℝ 2 (volume.restrict S)))
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
 
 include hρ htest in
-set_option maxHeartbeats 1600000 in
 theorem profile_uniform (hm : 0 < m) (Creg c C Ccomm β τStar : ℝ)
     (hc : 0 < c) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
-    (hell : ∀ v : b.domain, ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖b.operator v‖) :
+    (hell : ∀ v : b.domain,
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖b.operator v‖) :
     ∃ L₀ δ K : ℝ, 1 ≤ L₀ ∧ 0 < δ ∧ δ ≤ 1 ∧ 0 < K ∧
-      ProfileEstimates hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) b hV hDV hD a ρ c C Ccomm β τStar L₀ δ K := by
-  obtain ⟨Ls,Ks,hLs,hKs,hs⟩ := shift_solved_uniform hΩ b hV hD a ρ hρ hm Creg c C Ccomm β τStar hCcomm hβ hτStar hell
-  obtain ⟨Le,de,Ke,hLe,hde,hKe,he⟩ := euler_solved_uniform hΩ b hV hD a ρ hρ hm Creg c C Ccomm β τStar hCcomm hβ hτStar hell
-  obtain ⟨Lf,df,Kf,hLf,hdf,hKf,hf⟩ := frozen_solved_uniform hΩ b hV hD a ρ hρ hm Creg c C Ccomm β τStar hCcomm hβ hτStar hell
-  obtain ⟨Lt,dt,hLt,hdt,ht⟩ := temporal_arbitrary_uniform hΩ b hV hDV hD a htest ρ hρ hm Creg c C Ccomm β τStar hc hCcomm hβ hτStar hell
+      ProfileEstimates hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) b hV hDV hD a ρ c C Ccomm
+          β τStar L₀ δ K := by
+  obtain ⟨Ls,Ks,hLs,hKs,hs⟩ :=
+    shift_solved_uniform hΩ b hV hD a ρ hρ hm Creg c C Ccomm β τStar hCcomm hβ hτStar hell
+  obtain ⟨Le,de,Ke,hLe,hde,hKe,he⟩ :=
+    euler_solved_uniform hΩ b hV hD a ρ hρ hm Creg c C Ccomm β τStar hCcomm hβ hτStar hell
+  obtain ⟨Lf,df,Kf,hLf,hdf,hKf,hf⟩ :=
+    frozen_solved_uniform hΩ b hV hD a ρ hρ hm Creg c C Ccomm β τStar hCcomm hβ hτStar hell
+  obtain ⟨Lt,dt,hLt,hdt,ht⟩ :=
+    temporal_arbitrary_uniform hΩ b hV hDV hD a htest ρ hρ hm Creg c C Ccomm β τStar hc hCcomm hβ
+        hτStar hell
   let L₀ := max (max Ls Le) (max Lf Lt)
   let δ := min 1 (min de (min df dt))
   let K := max (max Ks Ke) (max Kf (max 2160 (Real.sqrt (466560/c))))
@@ -88,7 +98,8 @@ theorem profile_uniform (hm : 0 < m) (Creg c C Ccomm β τStar : ℝ)
   have hKe' : Ke ≤ K := (le_max_right _ _).trans (le_max_left _ _)
   have hKf' : Kf ≤ K := (le_max_left _ _).trans (le_max_right _ _)
   have hKt' : max 2160 (Real.sqrt (466560/c)) ≤ K := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨L₀,δ,K,hLs.trans hLs',lt_min zero_lt_one (lt_min hde (lt_min hdf hdt)),min_le_left _ _,hKs.trans_le hKs',?_⟩
+  refine ⟨L₀,δ,K,hLs.trans hLs',lt_min zero_lt_one (lt_min hde (lt_min hdf hdt)),min_le_left _ _,
+      hKs.trans_le hKs',?_⟩
   constructor
   · intro g s w h L τ hp hL hτ hd
     exact (hs g s w h L τ hp (hLs'.trans hL) hτ hd).mono _ _ _ _ hKs'

@@ -5,17 +5,19 @@ public import Carleman.Weights.TemporalDerivatives
 
 /-! The original allowed diagonal test as an actual operator-valued path,
 its operator-norm time derivative, endpoint matching, and physical pairing bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-def cartesianAllowedTestOperator (o δ : Fin d → ℝ) (N : Fin d → ℕ)
+@[expose] def cartesianAllowedTestOperator (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ρ : SpatialCoordinates d → ℝ) (w : TimeWeight) (τ η t : ℝ) :
     (CartesianInteriorIndex N → ℝ) →L[ℝ] (CartesianInteriorIndex N → ℝ) :=
   finiteDiagonalOperatorFamily (fun a =>
     (TimeWeightRegularity.allowedWeight (w := w) τ (η*ρ (cartesianInteriorPoint o δ N a)) t)^2)
 
+@[expose]
 def cartesianAllowedTestDerivative (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (ρ : SpatialCoordinates d → ℝ) {w : TimeWeight} {g : TimeGrid} {β : ℝ}
     (H : TimeWeightRegularity w g β) (τ η t : ℝ) :
@@ -37,7 +39,8 @@ theorem cartesianAllowedTestOperator_hasDerivWithinAt (o δ : Fin d → ℝ) (N 
       (cartesianAllowedTestDerivative o δ N ρ H τ η t) (Icc 0 g.period) t := by
   apply finiteDiagonalOperatorFamily_hasDerivWithinAt
   intro a
-  convert (H.hasDerivWithinAt_allowedWeight τ (η*ρ (cartesianInteriorPoint o δ N a)) ht).pow 2 using 1
+  convert (H.hasDerivWithinAt_allowedWeight τ (η*ρ (cartesianInteriorPoint o δ N a)) ht).pow 2
+      using 1
   ring
 
 theorem cartesianAllowedTestOperator_endpoint (o δ : Fin d → ℝ) (N : Fin d → ℕ)

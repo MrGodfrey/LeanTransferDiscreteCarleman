@@ -4,8 +4,8 @@ public import Carleman.Spatial.FiniteCellReconstruction
 public import Carleman.Spatial.PhysicalFiniteWeights
 
 /-! The actual cellwise potential and its exact physical multiplication and pairing. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -13,7 +13,7 @@ variable {Ω ι : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure
   (K : ι → Set Ω) (hK : ∀ i, MeasurableSet (K i))
 attribute [local instance] Classical.propDecidable
 
-def finiteCellFunction (c : ι → ℝ) (x : Ω) : ℝ := ∑ i, (K i).indicator (fun _ => c i) x
+@[expose] def finiteCellFunction (c : ι → ℝ) (x : Ω) : ℝ := ∑ i, (K i).indicator (fun _ => c i) x
 
 omit [MeasurableSpace Ω] in
 theorem finiteCellFunction_on_cell (hdis : Pairwise fun i j => Disjoint (K i) (K j))
@@ -42,6 +42,7 @@ theorem finiteCellFunction_bound (hdis : Pairwise fun i j => Disjoint (K i) (K j
   · rw [finiteCellFunction_zero_outside K c hx,abs_zero]
     exact hB
 
+@[expose]
 def finiteCellMultiplier (hdis : Pairwise fun i j => Disjoint (K i) (K j))
     (c : ι → ℝ) (B : ℝ) (hB : 0 ≤ B) (hc : ∀ i, |c i| ≤ B) : BoundedMultiplier ν where
   value := finiteCellFunction K c
@@ -59,7 +60,8 @@ theorem finiteCellMultiplier_commute (hdis : Pairwise fun i j => Disjoint (K i) 
     (finiteCellMultiplier K hK hdis c B hB hc).map (finiteCellLinear (ν := ν) K hK hm f)=
       finiteCellLinear (ν := ν) K hK hm (PhysicalFiniteSpace.multiplier c f) := by
   apply Lp.ext
-  filter_upwards [(finiteCellMultiplier K hK hdis c B hB hc).map_ae (finiteCellLinear (ν := ν) K hK hm f),
+  filter_upwards [(finiteCellMultiplier K hK hdis c B hB hc).map_ae (finiteCellLinear (ν :=
+    ν) K hK hm f),
     finiteCellLinear_ae (ν := ν) K hK hm f,
     finiteCellLinear_ae (ν := ν) K hK hm (PhysicalFiniteSpace.multiplier c f)] with x hb hx hprod
   rw [hb,hx,hprod]
@@ -70,13 +72,15 @@ theorem finiteCellMultiplier_commute (hdis : Pairwise fun i j => Disjoint (K i) 
     rw [finiteCellFunction_on_cell K hdis c i hi,finiteCellFunction_on_cell K hdis f i hi,
       finiteCellFunction_on_cell K hdis (PhysicalFiniteSpace.multiplier c f) i hi]
     rfl
-  · rw [finiteCellFunction_zero_outside K c hi,finiteCellFunction_zero_outside K (PhysicalFiniteSpace.multiplier c f) hi,zero_mul]
+  · rw [finiteCellFunction_zero_outside K c hi,finiteCellFunction_zero_outside K
+      (PhysicalFiniteSpace.multiplier c f) hi,zero_mul]
 
 theorem finiteCellMultiplier_pairing (hdis : Pairwise fun i j => Disjoint (K i) (K j))
     (c : ι → ℝ) (B : ℝ) (hB : 0 ≤ B) (hc : ∀ i, |c i| ≤ B)
-    {mass : ℝ} (hm : 0 < mass) (hvol : ∀ i, ν.real (K i)=mass)
+    {mass : ℝ} (hm : 0 < mass) (hvol : ∀ i, ν.real (K i) = mass)
     (f z : PhysicalFiniteSpace ι mass hm) :
-    inner ℝ ((finiteCellMultiplier K hK hdis c B hB hc).map (finiteCellIsometry K hK hm hdis hvol f))
+    inner ℝ ((finiteCellMultiplier K hK hdis c B hB hc).map
+        (finiteCellIsometry K hK hm hdis hvol f))
       (finiteCellIsometry K hK hm hdis hvol z)=inner ℝ (PhysicalFiniteSpace.multiplier c f) z := by
   change inner ℝ ((finiteCellMultiplier K hK hdis c B hB hc).map (finiteCellLinear K hK hm f))
     (finiteCellLinear K hK hm z)=_

@@ -5,7 +5,8 @@ public import Carleman.Geometry.LipschitzInwardCone
 /-! The local boundary-chart hypothesis uses a graph function Lipschitz only
 on a horizontal ball. The global graph used by the cone construction is obtained
 by the proved real-valued Lipschitz extension theorem, not postulated. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Metric
 open scoped NNReal Topology
 namespace Carleman
@@ -91,9 +92,11 @@ theorem HasLipschitzGraphCharts.local_charts {S : Set E} (hS : IsOpen S)
       ((e.continuous.comp (continuous_id.sub continuous_const)).snd)
   have hnonpos : f 0 ≤ 0 := by
     by_contra hn
-    have hp : 0 < g c := by simpa only [g,sub_self,map_zero,Prod.fst_zero,Prod.snd_zero,sub_zero] using lt_of_not_ge hn
+    have hp : 0 < g c := by
+      simpa only [g,sub_self,map_zero,Prod.fst_zero,Prod.snd_zero,sub_zero] using lt_of_not_ge hn
     have hpos := (isOpen_lt continuous_const hg).mem_nhds hp
-    have hfreq := ((mem_closure_iff_frequently.mp hc.1).and_eventually (ball_mem_nhds c hR)).and_eventually hpos
+    have hfreq := ((mem_closure_iff_frequently.mp hc.1).and_eventually
+        (ball_mem_nhds c hR)).and_eventually hpos
     obtain ⟨x,⟨hxS,hxR⟩,hxg⟩ := hfreq.exists
     have hxneg : g x < 0 := sub_neg.mpr ((hloc x hxR).mp hxS)
     exact (not_lt_of_ge hxg.le) hxneg

@@ -3,9 +3,8 @@ module
 public import Carleman.Control.WeakDerivativeInjection
 public import Carleman.Control.DirichletDualTimeDerivative
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -15,7 +14,7 @@ theorem dirichlet_dual_mass_weak_iff
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
     (Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
     (U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T)))
-    (g : TimeGrid) (hT : g.period=T) :
+    (g : TimeGrid) (hT : g.period = T) :
     (∀ (φ : ℝ → ℝ), ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ioo 0 T →
       (∫ t, deriv φ t • dirichletPivotDual S hS (Y t) ∂(volume.restrict (Ioc 0 T)))=
         -(∫ t, φ t • dirichletDualTimeLoad T hS b Y U t ∂(volume.restrict (Ioc 0 T)))) ↔

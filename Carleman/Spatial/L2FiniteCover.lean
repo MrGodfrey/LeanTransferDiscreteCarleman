@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 
 /-! Finite measurable covers control the actual restricted L² norm. No
 partition of unity, boundary regularity, or overlap bound is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -25,7 +26,9 @@ theorem bochnerL2Norm_finite_cover {f : X → E} (hf : MemLp f 2 μ)
     rw [one_mul]
     calc
       _ = ‖(A i).indicator f x‖ := by rw [indicator_of_mem hi]
-      _ ≤ _ := Finset.single_le_sum (fun j _ => norm_nonneg ((A j).indicator f x)) (Finset.mem_univ i)
+      _ ≤ _ := Finset.single_le_sum (fun j _ => norm_nonneg ((A j).indicator f x))
+        (Finset.mem_univ i)
   have he := bochnerL2Norm_le_sum hf (fun i => (A i).indicator f) hmem zero_le_one hb
-  simpa only [one_mul,bochnerL2Norm,eLpNorm_indicator_eq_eLpNorm_restrict (hA _).nullMeasurableSet] using he
+  simpa only [one_mul,bochnerL2Norm,eLpNorm_indicator_eq_eLpNorm_restrict (hA _).nullMeasurableSet]
+      using he
 end Carleman

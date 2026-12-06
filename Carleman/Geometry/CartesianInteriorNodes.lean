@@ -4,7 +4,8 @@ public import Carleman.Geometry.KuhnNodeIncidence
 
 /-! The original full finite set of interior Cartesian nodes, with values
 extended to physical points only by evaluation at this finite node set. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -12,9 +13,11 @@ variable {d : ℕ}
 
 abbrev CartesianInteriorIndex (N : Fin d → ℕ) := ∀ j, Fin (N j-1)
 
+@[expose]
 def cartesianInteriorLatticeIndex (N : Fin d → ℕ) (a : CartesianInteriorIndex N) : Fin d → ℤ :=
   fun j => (a j).val+1
 
+@[expose]
 def cartesianInteriorPoint (o δ : Fin d → ℝ) (N : Fin d → ℕ) (a : CartesianInteriorIndex N) :
     SpatialCoordinates d := cartesianGridPoint o δ (cartesianInteriorLatticeIndex N a)
 
@@ -45,7 +48,7 @@ theorem cartesianInteriorPoint_injective (o δ : Fin d → ℝ) (hδ : ∀ j, 0 
   have hval : ((a j).val:ℝ)=(b j).val := add_right_cancel hmul
   exact_mod_cast hval
 
-def cartesianInteriorData (o δ : Fin d → ℝ) (N : Fin d → ℕ)
+@[expose] def cartesianInteriorData (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (f : CartesianInteriorIndex N → ℝ) (x : SpatialCoordinates d) : ℝ := by
   classical
   exact ∑ a : CartesianInteriorIndex N, if cartesianInteriorPoint o δ N a=x then f a else 0

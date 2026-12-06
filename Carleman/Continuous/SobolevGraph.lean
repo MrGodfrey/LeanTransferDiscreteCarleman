@@ -6,7 +6,8 @@ public import Carleman.Spatial.WeightedTime
 L² regularity of A u to the genuine weak Sobolev graph, not just to the
 numerical values of derivative norms. Domain representatives are only a.e.
 representatives of the original H-valued trajectory. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 namespace Carleman
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -14,6 +15,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {D : Submodule ℝ (Lp ℝ 2 ν)} (hD : D ≤ sobolevSubspace d n ν S)
 
+@[expose]
 def domainSobolevJet : D →ₗ[ℝ] WeakSobolevJet d n ν S :=
   (sobolevJetEquiv hS hν).symm.toLinearMap.comp (D.inclusion hD)
 
@@ -74,7 +76,7 @@ No extra time measurability of named derivative fields is assumed. -/
 theorem weighted_domain_field_finite (u : PeriodicWeakTrajectory g D A) (C : ℝ)
     (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ C * ‖A v‖)
     (w : TimeWeight) (ρ : SpatialProfile ν) (τ s : ℝ)
-    (hq : AEStronglyMeasurable w.q g.timeMeasure) (k : Fin (n+1)) :
+    (hq : AEStronglyMeasurable w.q g.timeMeasure) (k : Fin (n + 1)) :
     TimeSquareIntegrable g w.q s
       (fun t => (ρ.multiplier w τ t).seminorm.comp
         ((WeakSobolevJet.field k).comp (domainSobolevJet hS hν hD))) u.domainValue :=

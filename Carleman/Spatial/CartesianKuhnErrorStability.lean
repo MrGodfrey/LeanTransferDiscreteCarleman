@@ -4,7 +4,8 @@ public import Carleman.Spatial.CartesianKuhnErrorLocality
 
 /-! Stability of the genuine value/weak-gradient error on one actual cell,
 controlled by the original residual on its actual clipped patch. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -18,7 +19,8 @@ theorem cartesianKuhnErrorJet_local_stability (d : ℕ) (κ : ℝ) (hκ : 0 < κ
       let μB := volume.restrict (cartesianClippedPatch o δ N i)
       bochnerL2Norm μK (WeakSobolevJet.value (cartesianKuhnErrorJet o δ hδ N u))+
         h*bochnerL2Norm μK (WeakSobolevJet.field 1 (cartesianKuhnErrorJet o δ hδ N u)) ≤
-      C*(bochnerL2Norm μB (WeakSobolevJet.value u)+h*bochnerL2Norm μB (WeakSobolevJet.field 1 u)) := by
+      C*(bochnerL2Norm μB (WeakSobolevJet.value u)+h*bochnerL2Norm μB (WeakSobolevJet.field 1 u))
+        := by
   obtain ⟨A,hA,hgrad⟩ := cartesianKuhnProjection_local_gradient_bound d κ hκ
   refine ⟨A+2,by positivity,?_⟩
   intro o δ hδ N i h hh hlower u
@@ -32,19 +34,24 @@ theorem cartesianKuhnErrorJet_local_stability (d : ℕ) (κ : ℝ) (hκ : 0 < κ
   have hKS := hKB.trans hBS
   have hv : bochnerL2Norm μK (WeakSobolevJet.value u) ≤ bochnerL2Norm μB (WeakSobolevJet.value u) :=
     bochnerL2Norm_mono_measure ((Lp.memLp _).mono_measure hBS) hKB
-  have hg : bochnerL2Norm μK (WeakSobolevJet.field 1 u) ≤ bochnerL2Norm μB (WeakSobolevJet.field 1 u) :=
+  have hg : bochnerL2Norm μK (WeakSobolevJet.field 1 u) ≤
+    bochnerL2Norm μB (WeakSobolevJet.field 1 u) :=
     bochnerL2Norm_mono_measure ((Lp.memLp _).mono_measure hBS) hKB
-  have hq : bochnerL2Norm μK (WeakSobolevJet.value q) ≤ bochnerL2Norm μB (WeakSobolevJet.value u) := by
-    rw [bochnerL2Norm_congr_ae ((cartesianKuhnProjectionJet_ae o δ hδ N (WeakSobolevJet.value u)).filter_mono (ae_mono hKS))]
+  have hq : bochnerL2Norm μK (WeakSobolevJet.value q) ≤
+    bochnerL2Norm μB (WeakSobolevJet.value u) := by
+    rw [bochnerL2Norm_congr_ae ((cartesianKuhnProjectionJet_ae o δ hδ N
+        (WeakSobolevJet.value u)).filter_mono (ae_mono hKS))]
     exact cartesianKuhnProjection_patch_norm_bound o δ hδ N _ i
   have hqg := hgrad o δ hδ N i h hh hlower (WeakSobolevJet.value u)
-  change bochnerL2Norm μK (WeakSobolevJet.field 1 q) ≤ (A/h)*bochnerL2Norm μB (WeakSobolevJet.value u) at hqg
+  change bochnerL2Norm μK (WeakSobolevJet.field 1 q) ≤
+    (A/h)*bochnerL2Norm μB (WeakSobolevJet.value u) at hqg
   have hev : bochnerL2Norm μK (WeakSobolevJet.value (cartesianKuhnErrorJet o δ hδ N u)) ≤
       2*bochnerL2Norm μB (WeakSobolevJet.value u) := by
     rw [cartesianKuhnErrorJet,map_sub]
     exact (bochnerL2Norm_lp_sub hKS _ _).trans (by linarith)
   have heg : bochnerL2Norm μK (WeakSobolevJet.field 1 (cartesianKuhnErrorJet o δ hδ N u)) ≤
-      bochnerL2Norm μB (WeakSobolevJet.field 1 u)+(A/h)*bochnerL2Norm μB (WeakSobolevJet.value u) := by
+      bochnerL2Norm μB (WeakSobolevJet.field 1 u)+(A/h)*bochnerL2Norm μB (WeakSobolevJet.value u)
+        := by
     rw [cartesianKuhnErrorJet,map_sub]
     exact (bochnerL2Norm_lp_sub hKS _ _).trans (add_le_add hg hqg)
   have hgscaled := mul_le_mul_of_nonneg_left heg hh.le

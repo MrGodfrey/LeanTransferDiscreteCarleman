@@ -6,11 +6,13 @@ public import Carleman.Continuous.VariablePeriodicExistence
 
 /-! Adjoint identities on the actual periodic H¹ and closed operator graphs.
 Both temporal signs use the same frozen coefficient and full spatial domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace Orientation
 
+@[expose]
 def opposite : Orientation → Orientation | .plus => .minus | .minus => .plus
 
 theorem opposite_sign (s : Orientation) : s.opposite.sign = -s.sign := by
@@ -77,7 +79,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   (b : CoerciveForm H V)
 
 theorem timeOperatorGraph_symmetric {μ : Measure ℝ} {u a v c : Lp H 2 μ}
-    (hu : (u,a) ∈ b.timeOperatorGraph μ) (hv : (v,c) ∈ b.timeOperatorGraph μ) :
+    (hu : (u, a) ∈ b.timeOperatorGraph μ) (hv : (v, c) ∈ b.timeOperatorGraph μ) :
     inner ℝ a v = inner ℝ u c := by
   rw [L2.inner_def,L2.inner_def]
   apply integral_congr_ae

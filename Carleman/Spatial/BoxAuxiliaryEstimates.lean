@@ -6,12 +6,12 @@ public import Carleman.Section3.Complete
 
 /-! All original Section 3 auxiliary estimates on an actual positive box:
 geometry, regularity and the entire allowed family are supplied internally. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2400000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
-theorem box_section3 {d : ℕ} (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
+theorem box_section3 {d : ℕ} (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
     (ρ : SpatialProfile (volume.restrict (openCoordinateBox lo hi)))
     (hρ : SmoothOnClosure ρ.value (openCoordinateBox lo hi))
     (β τStar : ℝ) (hβ : 0 < β) (hτStar : 0 ≤ τStar) :

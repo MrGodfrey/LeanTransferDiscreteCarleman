@@ -5,7 +5,8 @@ public import Carleman.Spatial.CoordinateWords
 /-! The full distributional Leibniz formula for every order, on actual L²
 weak derivatives. The multiplier derivatives are linked by their true
 Fréchet derivative identities. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -14,7 +15,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
 
-def leibnizField (a : List (Fin d) → BoundedMultiplier ν)
+@[expose] def leibnizField (a : List (Fin d) → BoundedMultiplier ν)
     (u : WeakSobolevJet d n ν S) (l : List (Fin d)) : Lp ℝ 2 ν :=
   ((derivativeSplits l).map (fun p => (a p.1).map (wordField u p.2))).sum
 

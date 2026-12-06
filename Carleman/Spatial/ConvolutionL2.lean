@@ -5,7 +5,8 @@ public import Carleman.Spatial.RealL2Integral
 
 /-! L² contraction by a nonnegative smooth compactly supported unit-mass
 kernel, proved from weighted Cauchy--Schwarz and the actual convolution integral. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff Convolution ENNReal
 namespace Carleman.SpatialTest
@@ -39,7 +40,8 @@ theorem convolution_square_le (u : Lp ℝ 2 (volume : Measure (SpatialCoordinate
 theorem convolution_memLp_norm_le (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
     MemLp (κ.value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] u) 2 volume ∧
       bochnerL2Norm volume (κ.value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] u) ≤ ‖u‖ := by
-  have hk : Integrable κ.value volume := κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
+  have hk : Integrable κ.value volume :=
+    κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
   have hu := (Lp.memLp u).integrable_sq
   have hconv := hk.integrable_convolution (ContinuousLinearMap.lsmul ℝ ℝ) hu
   have hmeas := κ.smooth.continuous.aestronglyMeasurable.convolution

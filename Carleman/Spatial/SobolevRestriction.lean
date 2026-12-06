@@ -5,14 +5,15 @@ public import Carleman.Control.ObservedRegionLp
 
 /-! Restriction of genuine full-space weak Sobolev jets to an open domain,
 with actual L² fields and continuity in the full graph topology. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
-set_option maxHeartbeats 1200000
 namespace Carleman
 open Physical
 variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def SpatialTest.toUniv (φ : SpatialTest S) : SpatialTest (univ : Set (SpatialCoordinates d)) where
   value := φ.value
   smooth := φ.smooth
@@ -22,7 +23,8 @@ def SpatialTest.toUniv (φ : SpatialTest S) : SpatialTest (univ : Set (SpatialCo
 theorem IsWeakSpatialDerivative.restrictDomain {e : SpatialCoordinates d}
     {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (h : IsWeakSpatialDerivative volume univ e u v) :
-    IsWeakSpatialDerivative (volume.restrict S) S e (restrictRegionLp S u) (restrictRegionLp S v) := by
+    IsWeakSpatialDerivative (volume.restrict S) S e (restrictRegionLp S u) (restrictRegionLp S v)
+      := by
   rw [IsWeakSpatialDerivative.iff_integral]
   intro φ
   have hi := IsWeakSpatialDerivative.iff_integral.mp h φ.toUniv
@@ -48,13 +50,15 @@ theorem IsWeakSpatialDerivative.restrictDomain {e : SpatialCoordinates d}
 
 theorem derivativeComponent_restrict {k : ℕ} (α : Sym (Fin d) k)
     (u : Lp (DerivativeFiber d k) 2 (volume : Measure (SpatialCoordinates d))) :
-    derivativeComponent α (restrictRegionLp S u) = restrictRegionLp S (derivativeComponent α u) := by
+    derivativeComponent α (restrictRegionLp S u) =
+      restrictRegionLp S (derivativeComponent α u) := by
   apply Lp.ext
   filter_upwards [derivativeComponent_ae α (restrictRegionLp S u),restrictRegionLp_ae S u,
     restrictRegionLp_ae S (derivativeComponent α u),
     (derivativeComponent_ae α u).filter_mono ae_restrict_le] with x h1 h2 h3 h4
   rw [h1,h2,h3,h4]
 
+@[expose]
 def WeakSobolevJet.restrictDomain (S : Set (SpatialCoordinates d))
     (u : WeakSobolevJet d m volume univ) : WeakSobolevJet d m (volume.restrict S) S := by
   refine ⟨fun k => restrictRegionLp S (u.val k),?_⟩
@@ -66,12 +70,14 @@ def WeakSobolevJet.restrictDomain (S : Set (SpatialCoordinates d))
   exact (u.property k α i).restrictDomain
 
 theorem WeakSobolevJet.restrictDomain_value (u : WeakSobolevJet d m volume univ) :
-    value (WeakSobolevJet.restrictDomain S u) = restrictRegionLp S (value u) := derivativeComponent_restrict Sym.nil _
+    value (WeakSobolevJet.restrictDomain S u) = restrictRegionLp S (value u) :=
+      derivativeComponent_restrict Sym.nil _
 
 theorem WeakSobolevJet.restrictDomain_tendsto
     {u : ℕ → WeakSobolevJet d m volume univ} {v : WeakSobolevJet d m volume univ}
     (hu : Tendsto u atTop (𝓝 v)) :
-    Tendsto (fun n => WeakSobolevJet.restrictDomain S (u n)) atTop (𝓝 (WeakSobolevJet.restrictDomain S v)) := by
+    Tendsto (fun n => WeakSobolevJet.restrictDomain S (u n)) atTop (𝓝
+        (WeakSobolevJet.restrictDomain S v)) := by
   apply tendsto_subtype_rng.mpr
   apply tendsto_pi_nhds.mpr
   intro k

@@ -3,9 +3,11 @@ module
 public import Carleman.Control.FilteredControl
 
 /-! The complementary penalty decays at the original rate, uniformly in the terminal subspace. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
+@[expose]
 def filterTerminalFactor (T M : ℝ) : ℝ :=
   Real.sqrt (1+2*(Real.exp (2*M*T))^2)*Real.exp (M*T+M^2*T^2/2)
 
@@ -13,7 +15,7 @@ theorem filterTerminalFactor_nonneg (T M : ℝ) : 0 ≤ filterTerminalFactor T M
   mul_nonneg (Real.sqrt_nonneg _) (Real.exp_pos _).le
 
 theorem filter_terminal_constant_budget (T M C0 : ℝ) (hC : 0 ≤ C0)
-    (hbudget : 2*(filterTerminalFactor T M)^2 ≤ C0) :
+    (hbudget : 2 * (filterTerminalFactor T M) ^ 2 ≤ C0) :
     Real.sqrt (2*C0)*filterTerminalFactor T M ≤ C0 := by
   apply (sq_le_sq₀ (mul_nonneg (Real.sqrt_nonneg _) (filterTerminalFactor_nonneg T M)) hC).mp
   rw [mul_pow,Real.sq_sqrt (by positivity)]
@@ -38,14 +40,15 @@ theorem filterConstant_ge_one (T M Λ : ℝ) (hT : 0 ≤ T) (hM : 0 ≤ M) (hΛ 
 theorem complementaryPenalty_le (ε L K : ℝ) (hε : 0 ≤ ε) (hK : 1 ≤ K) :
     complementaryPenalty ε L K ≤ ε*Real.sqrt (1+2*L^2)*K := by
   have hroot : Real.sqrt (1+2*L^2*K^2) ≤ Real.sqrt (1+2*L^2)*K := by
-    apply (sq_le_sq₀ (Real.sqrt_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) (zero_le_one.trans hK))).mp
+    apply (sq_le_sq₀ (Real.sqrt_nonneg _)
+      (mul_nonneg (Real.sqrt_nonneg _) (zero_le_one.trans hK))).mp
     rw [Real.sq_sqrt (by positivity),mul_pow,Real.sq_sqrt (by positivity)]
     nlinarith only [sq_nonneg (K-1),hK]
   have hh := mul_le_mul_of_nonneg_left hroot hε
   simpa only [complementaryPenalty,mul_assoc] using hh
 
 theorem filter_penalty_decay (T M Λ θ d S : ℝ) (hT : 0 ≤ T) (hM : 0 ≤ M) (hΛ0 : 0 ≤ Λ)
-    (hΛ : T*Λ ≤ θ*d*S) :
+    (hΛ : T * Λ ≤ θ * d * S) :
     complementaryPenalty (Real.exp (-d*S)) (Real.exp (2*M*T)) (filterConstant T M Λ) ≤
       Real.sqrt (1+2*(Real.exp (2*M*T))^2)*Real.exp (M*T+M^2*T^2/2)*
         Real.exp (-(1-θ)*d*S) := by

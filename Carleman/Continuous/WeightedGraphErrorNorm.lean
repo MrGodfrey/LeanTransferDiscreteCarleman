@@ -6,7 +6,8 @@ public import Carleman.Continuous.NormDomination
 
 /-! Identify the actual weak-trajectory and Euler error function with its
 Bochner L² class. The continuous representative keeps the original H traces. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -30,6 +31,7 @@ variable {H W : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   {b : CoerciveForm H W} {g : TimeGrid} (p : b.PeriodicGraph g)
 
+@[expose]
 def frozenEulerPair (s : Orientation) (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i)
     (f : g.Sequence H) (hp : b.evolution g s (s.frozenMultiplier g μ) p = s.extensionLp g f) :
     FrozenEulerPair g s μ b.operator f where

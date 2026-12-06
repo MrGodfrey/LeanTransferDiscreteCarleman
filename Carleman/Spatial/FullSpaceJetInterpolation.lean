@@ -7,7 +7,8 @@ public import Carleman.Spatial.DiscreteMaximum
 /-! Parameter interpolation for the original symmetric derivative collections
 on full space. Finite component maxima are an internal proof device only;
 the final conclusion uses the actual Euclidean L² fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators NNReal
 namespace Carleman.WeakSobolevJet
@@ -15,7 +16,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] {S : Set (SpatialCoordinates d)}
   (u : WeakSobolevJet d n ν S)
 
-def componentMaximum (k : ℕ) : ℝ≥0 :=
+@[expose] def componentMaximum (k : ℕ) : ℝ≥0 :=
   if hk : k ≤ n then Finset.univ.sup (fun α : Sym (Fin d) k =>
     ‖derivativeComponent α (field ⟨k, by omega⟩ u)‖₊) else 0
 
@@ -48,7 +49,7 @@ theorem componentMaximum_zero : (componentMaximum u 0 : ℝ) = ‖value u‖ := 
 
 variable (u : WeakSobolevJet d n (volume : Measure (SpatialCoordinates d)) univ)
 
-theorem component_neighbor_sq_le (k : ℕ) (hk : k+2 ≤ n)
+theorem component_neighbor_sq_le (k : ℕ) (hk : k + 2 ≤ n)
     (α : Sym (Fin d) k) (i : Fin d) :
     ‖derivativeComponent (Sym.cons i α) (field ⟨k+1, by omega⟩ u)‖^2 ≤
       ‖derivativeComponent α (field ⟨k, by omega⟩ u)‖*

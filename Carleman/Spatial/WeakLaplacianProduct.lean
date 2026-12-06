@@ -5,7 +5,8 @@ public import Carleman.Spatial.DirichletWeakProduct
 
 /-! The negative Laplacian product rule directly in the genuine
 weak H¹ graph, without assuming H² elliptic regularity. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff BigOperators
 namespace Carleman
@@ -20,7 +21,8 @@ theorem weakGradientPairing_product_test (hS : IsOpen S)
     (hddw : ∀ i, (ddw i).value =ᵐ[volume.restrict S]
       (fun x => fderiv ℝ (dw i).value x (EuclideanSpace.basisFun (Fin d) ℝ i)))
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (φ : SpatialTest S) :
-    weakGradientPairing (weakFirstProduct hS (ae_restrict_mem hS.measurableSet) w dw hw hdw u) φ.sobolevJet =
+    weakGradientPairing (weakFirstProduct hS (ae_restrict_mem hS.measurableSet) w dw hw hdw u)
+        φ.sobolevJet =
       weakGradientPairing u (φ.mulOn hS hw).sobolevJet-
         ∑ i : Fin d, inner ℝ
           ((2:ℝ) • (dw i).map (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))+
@@ -31,7 +33,8 @@ theorem weakGradientPairing_product_test (hS : IsOpen S)
   rw [weakFirstProduct_component,φ.sobolevJet_derivative,(φ.mulOn hS hw).sobolevJet_derivative,
     φ.mulOn_derivativeLp hS (ae_restrict_mem hS.measurableSet) _ w (dw i) hw (hdw i)]
   have hb := weak_product_coordinate_test hS u φ i (dw i) (ddw i) (hd i) (hddw i)
-  simp only [inner_add_left,inner_add_right,real_inner_smul_left,w.inner_map_left,(dw i).inner_map_left] at hb ⊢
+  simp only [inner_add_left,inner_add_right,real_inner_smul_left,w.inner_map_left,
+      (dw i).inner_map_left] at hb ⊢
   linarith only [hb]
 
 theorem IsWeakNegativeLaplacian.mul (hS : IsOpen S)

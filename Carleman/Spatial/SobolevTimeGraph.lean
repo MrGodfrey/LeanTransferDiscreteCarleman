@@ -6,23 +6,24 @@ public import Carleman.Continuous.BochnerNorm
 
 /-! The manuscript's space-time R norm is the sum of the Bochner L² norms
 of all scaled derivative collections. It is not the L² norm of their sum. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.WeakSobolevJet
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
-def parameterTimeField (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
-    (u : ℝ → WeakSobolevJet d n ν S) (k : Fin (n+1)) (t : ℝ) :
+@[expose] def parameterTimeField (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
+    (u : ℝ → WeakSobolevJet d n ν S) (k : Fin (n + 1)) (t : ℝ) :
     Lp (DerivativeFiber d k.val) 2 ν := r t^(n-k.val) • (σ t).map (field k (u t))
 
-def spacetimeParameterNorm (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
+@[expose] def spacetimeParameterNorm (g : TimeGrid) (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
     (u : ℝ → WeakSobolevJet d n ν S) : ℝ :=
   ∑ k, bochnerL2Norm g.timeMeasure (parameterTimeField r σ u k)
 
 theorem parameterTimeField_norm (r : ℝ → ℝ) (σ : ℝ → BoundedMultiplier ν)
-    (u : ℝ → WeakSobolevJet d n ν S) (k : Fin (n+1)) {t : ℝ} (ht : 0 ≤ r t) :
+    (u : ℝ → WeakSobolevJet d n ν S) (k : Fin (n + 1)) {t : ℝ} (ht : 0 ≤ r t) :
     ‖parameterTimeField r σ u k t‖ = r t^(n-k.val)*(σ t).seminorm (field k (u t)) := by
   rw [parameterTimeField, norm_smul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg ht _)]
   rfl
@@ -37,7 +38,7 @@ theorem parameterNorm_eq_sum_timeField (r : ℝ → ℝ) (σ : ℝ → BoundedMu
 qmax, but none of the subsequent comparison constants use it. -/
 theorem memLp_parameterTimeField (g : TimeGrid) (w : TimeWeight) (ρ : SpatialProfile ν)
     (τ L : ℝ) (hq : AEStronglyMeasurable w.q g.timeMeasure)
-    {u : ℝ → WeakSobolevJet d n ν S} (hu : MemLp u 2 g.timeMeasure) (k : Fin (n+1)) :
+    {u : ℝ → WeakSobolevJet d n ν S} (hu : MemLp u 2 g.timeMeasure) (k : Fin (n + 1)) :
     MemLp (parameterTimeField (fun t => L*w.q t) (ρ.multiplier w τ) u k) 2 g.timeMeasure := by
   have hv := ρ.memLp_map w τ hq (memLp_field hu k)
   apply hv.of_le_mul (c := (|L| *w.max)^(n-k.val))
@@ -51,7 +52,7 @@ theorem memLp_parameterTimeField (g : TimeGrid) (w : TimeWeight) (ρ : SpatialPr
 
 theorem memLp_unweightedParameterTimeField (g : TimeGrid) (w : TimeWeight) (L : ℝ)
     (hq : AEStronglyMeasurable w.q g.timeMeasure)
-    {u : ℝ → WeakSobolevJet d n ν S} (hu : MemLp u 2 g.timeMeasure) (k : Fin (n+1)) :
+    {u : ℝ → WeakSobolevJet d n ν S} (hu : MemLp u 2 g.timeMeasure) (k : Fin (n + 1)) :
     MemLp (parameterTimeField (fun t => L*w.q t) (fun _ => BoundedMultiplier.one) u k)
       2 g.timeMeasure := by
   change MemLp (fun t => (L*w.q t)^(n-k.val) •
@@ -76,7 +77,7 @@ theorem spacetimeParameterNorm_le (g : TimeGrid) (r s : ℝ → ℝ)
     (hr : ∀ᵐ t ∂g.timeMeasure, 0 ≤ r t) (hs : ∀ᵐ t ∂g.timeMeasure, 0 ≤ s t)
     {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ᵐ t ∂g.timeMeasure, parameterNorm (r t) (σ t) (u t) ≤
-      C*parameterNorm (s t) (ξ t) (v t)) :
+      C * parameterNorm (s t) (ξ t) (v t)) :
     spacetimeParameterNorm g r σ u ≤ (n+1:ℝ)*C*spacetimeParameterNorm g s ξ v := by
   have hk (k : Fin (n+1)) : bochnerL2Norm g.timeMeasure (parameterTimeField r σ u k) ≤
       C*spacetimeParameterNorm g s ξ v := by

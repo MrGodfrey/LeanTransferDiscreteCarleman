@@ -7,7 +7,8 @@ public import Carleman.Spatial.SimplicialDiameter
 
 /-! Actual uniform inballs and diameters for the physical Cartesian Kuhn
 partition. These supply the shape hypotheses of the nodal estimates. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}

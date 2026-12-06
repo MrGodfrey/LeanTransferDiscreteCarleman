@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Calculus.MeanValue
 
 /-! Quantitative nodal interpolation from an actual affine approximation.
 All function values and derivatives are classical; no H² embedding is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 variable {d : ℕ}
@@ -49,7 +50,7 @@ theorem simplexNodalInterpolant_sub_affine
 theorem simplexNodal_error_of_affine_approximation
     (T : Affine.Simplex ℝ (SpatialCoordinates d) d) (f : SpatialCoordinates d → ℝ)
     (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) {R : ℝ}
-    (hb : ∀ x ∈ simplicialCell T.points, |f x-p x| ≤ R)
+    (hb : ∀ x ∈ simplicialCell T.points, |f x - p x| ≤ R)
     {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points) :
     |f x-simplexNodalInterpolant T (fun i => f (T.points i)) x| ≤ 2*R := by
   have hi := simplexNodalInterpolant_abs_le T (fun i => f (T.points i)-p (T.points i)) R
@@ -65,9 +66,9 @@ theorem simplexNodal_derivative_error_of_affine_approximation
     (T : Affine.Simplex ℝ (SpatialCoordinates d) d) (f : SpatialCoordinates d → ℝ)
     (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) {a : SpatialCoordinates d} {r R G : ℝ}
     (hr : 0 < r) (hR : 0 ≤ R) (hball : Metric.ball a r ⊆ simplicialCell T.points)
-    (hb : ∀ x ∈ simplicialCell T.points, |f x-p x| ≤ R)
+    (hb : ∀ x ∈ simplicialCell T.points, |f x - p x| ≤ R)
     {x : SpatialCoordinates d}
-    (hg : ‖fderiv ℝ f x-affineScalarDerivative p‖ ≤ G) :
+    (hg : ‖fderiv ℝ f x - affineScalarDerivative p‖ ≤ G) :
     ‖fderiv ℝ f x-affineScalarDerivative (simplexNodalInterpolant T (fun i => f (T.points i)))‖ ≤
       G+4*R/r := by
   let I := simplexNodalInterpolant T (fun i => f (T.points i))
@@ -83,7 +84,8 @@ theorem simplexNodal_derivative_error_of_affine_approximation
   rw [he] at hbound
   calc
     _ ≤ ‖fderiv ℝ f x-affineScalarDerivative p‖ +
-        ‖affineScalarDerivative p-affineScalarDerivative I‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
+        ‖affineScalarDerivative p-affineScalarDerivative I‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
     _ ≤ G+4*R/r := add_le_add hg (by simpa only [norm_sub_rev] using hbound)
 
 end Carleman

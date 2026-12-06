@@ -5,7 +5,8 @@ public import Carleman.Continuous.WeakTimeSpace
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 
 /-! Compactly supported primitives of zero-mean time tests. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman

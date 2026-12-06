@@ -9,7 +9,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Const
 scalar test function is admissible; its L² membership and that of its actual
 Fréchet derivative are proved. The integration-by-parts condition is not a
 pointwise regularity requirement on the state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -32,8 +33,9 @@ theorem memLp_derivative (e : E) : MemLp (fun x => fderiv ℝ φ.value x e) 2 ν
   ((φ.smooth.continuous_fderiv (by simp)).clm_apply continuous_const).memLp_of_hasCompactSupport
     (φ.compact.fderiv_apply ℝ e)
 
-def toLp : Lp ℝ 2 ν := (φ.memLp ν).toLp φ.value
+@[expose] def toLp : Lp ℝ 2 ν := (φ.memLp ν).toLp φ.value
 
+@[expose]
 def derivativeLp (e : E) : Lp ℝ 2 ν :=
   (φ.memLp_derivative ν e).toLp (fun x => fderiv ℝ φ.value x e)
 
@@ -47,7 +49,7 @@ end SpatialTest
 
 /-- For the paper choose ν=volume restricted to the spatial domain S.
 All state functions are L² equivalence classes. -/
-def IsWeakSpatialDerivative (ν : Measure E) [IsFiniteMeasureOnCompacts ν]
+@[expose] def IsWeakSpatialDerivative (ν : Measure E) [IsFiniteMeasureOnCompacts ν]
     (S : Set E) (e : E) (u v : Lp ℝ 2 ν) : Prop :=
   ∀ φ : SpatialTest S, inner ℝ u (φ.derivativeLp ν e) = -inner ℝ v (φ.toLp ν)
 

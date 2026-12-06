@@ -7,21 +7,23 @@ public import Carleman.Spatial.SobolevTruncation
 
 /-! Unconstrained affine approximation on the unit cube for every original
 weak H² jet, expressed as a difference of genuine H¹ jets. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem h2AffineResidual_eq_jet_sub (a b : Fin d → ℝ)
     (u : WeakSobolevJet d 2 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b))
-    (p : AffineCoefficients d) (hp : affineCoefficientPolynomial p=h2MeanAffine u) :
+    (p : AffineCoefficients d) (hp : affineCoefficientPolynomial p = h2MeanAffine u) :
     h2AffineResidual (openCoordinateBox_isBounded a b) u =
       WeakSobolevJet.truncate (by decide : 1 ≤ 2) u-affineBoxJet a b p := by
   apply WeakSobolevJet.value_injective (openCoordinateBox_isOpen a b)
     (ae_restrict_mem (openCoordinateBox_isOpen a b).measurableSet)
   rw [h2AffineResidual_value,map_sub,WeakSobolevJet.truncate_value,affineBoxJet_value]
   change WeakSobolevJet.value u-boundedAffineLp (openCoordinateBox_isBounded a b) (h2MeanAffine u)=
-    WeakSobolevJet.value u-boundedAffineLp (openCoordinateBox_isBounded a b) (affineCoefficientPolynomial p)
+    WeakSobolevJet.value u-boundedAffineLp (openCoordinateBox_isBounded a b)
+      (affineCoefficientPolynomial p)
   rw [hp]
 
 theorem unitCube_h2_affine_approximation (d : ℕ) :

@@ -5,7 +5,8 @@ public import Carleman.Section4.L2Estimate
 
 /-! Full Lemma 4.1: energy and L² rates with one uniform choice of
 constants, on every original conforming reconstruction and actual state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 universe u
 namespace Carleman.Section4
@@ -13,12 +14,13 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} {hS : IsOpen S} {hν : ∀ᵐ x ∂ν, x ∈ S}
   (a : OriginalForm (m := m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
   (ρ : SpatialProfile ν) (c C Ccomm β τStar Ctime Csuper δnum : ℝ)
 
 /-- Original Lemma 4.1. Both signs and orientations and the full discrete
 space occur after the constants. N3 is supplied at σ and σ⁻¹, as in the
 original allowed family, and all spatial bounds are conclusions. -/
+@[expose]
 def SpatialUniform : Prop :=
   ∃ Lmin δt : ℝ, 1 ≤ Lmin ∧ 0 < δt ∧ ∀ L : ℝ, Lmin ≤ L →
     ∃ δx ηstar K : ℝ, 0 < δx ∧ δx ≤ δnum ∧ 0 < ηstar ∧ 0 < K ∧
@@ -60,7 +62,8 @@ theorem spatial_uniform_of_section3 (hbounded : Bornology.IsBounded S)
   obtain ⟨Cf,hCf,hform⟩ := H.form_bound L (hLe.trans hLeL)
   let K₂ := (Kg+Cf*Ke+Ke*(m+2))*Kg
   refine ⟨δx,ηstar,max Ke K₂,hδx,hδxnum,hηstar,hKe.trans_le (le_max_left _ _),?_⟩
-  intro X _ _ r A b hA g s w hw htime τ e hτw ha mesh aE a0 ηA hmesh hx haE haE1 ha0 hη hηs happ happi T hdef
+  intro X _ _ r A b hA g s w hw htime τ e hτw ha mesh aE a0 ηA hmesh hx haE haE1 ha0 hη hηs happ
+      happi T hdef
   have hg : Section3.EulerEstimate hS hν a.model hD g s w (ρ.signed e) L τ Kg :=
     H.euler g s w hw L τ e hL₀L (htime.trans (min_le_right _ _)) hτw ha
   have hd : Section3.EulerEstimate hS hν a.model hD g s.opposite w (ρ.signed e).neg L (-τ) Kg := by
@@ -89,8 +92,9 @@ namespace Carleman.OriginalForm
 variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   (hΩ : IsBoundedLipschitzDomain S F)
-  (a : OriginalForm (m := m) (ν := volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) (volume.restrict S) S)
+  (a : OriginalForm (m := m) (ν :=
+    volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
 
 include hρ in
@@ -100,7 +104,9 @@ conditions are proved dependencies, not additional premises. -/
 theorem spatial_uniform (hm : 0 < m) (Creg c C Ccomm β τStar Ctime Csuper δnum : ℝ)
     (hc : 0 < c) (hC : 0 ≤ C) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
     (hCt : 0 ≤ Ctime) (hCs : 0 ≤ Csuper) (hδnum : 0 < δnum)
-    (hell : ∀ v : a.model.domain, ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖a.model.operator v‖) :
+    (hell : ∀ v : a.model.domain,
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖a.model.operator v‖) :
     Section4.SpatialUniform a hD ρ c C Ccomm β τStar Ctime Csuper δnum := by
   obtain ⟨Kg,hKg,L₀,δ,hδ,_,H⟩ := a.section3 hΩ hD ρ hρ
     hm Creg c C Ccomm β τStar hc hC hCcomm hβ hτStar hell

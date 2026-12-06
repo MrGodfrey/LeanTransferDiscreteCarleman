@@ -4,12 +4,14 @@ public import Mathlib.Topology.MetricSpace.Thickening
 
 /-! Measurable interior regions with a certified closed-ball margin. They
 exhaust every open set as the margin tends to zero, including the whole space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Metric Filter
 open scoped Topology
 namespace Carleman
 variable {E : Type*} [MetricSpace E]
 
+@[expose]
 def interiorRegion (U : Set E) (ε : ℝ) : Set E := (cthickening ε Uᶜ)ᶜ
 
 theorem isOpen_interiorRegion (U : Set E) (ε : ℝ) : IsOpen (interiorRegion U ε) :=
@@ -31,6 +33,7 @@ theorem interiorRegion_closedBall_subset {U : Set E} {ε : ℝ} {x : E}
 theorem eventually_mem_interiorRegion {U : Set E} (hU : IsOpen U) {x : E} (hx : x ∈ U)
     {ι : Type*} {l : Filter ι} {ε : ι → ℝ} (hε : Tendsto ε l (𝓝 0)) :
     ∀ᶠ i in l, x ∈ interiorRegion U (ε i) := by
-  have hn : x ∉ closure Uᶜ := by simpa only [hU.isClosed_compl.closure_eq,mem_compl_iff,not_not] using hx
+  have hn : x ∉ closure Uᶜ := by
+    simpa only [hU.isClosed_compl.closure_eq,mem_compl_iff,not_not] using hx
   exact hε.eventually (eventually_notMem_cthickening_of_infEDist_pos hn)
 end Carleman

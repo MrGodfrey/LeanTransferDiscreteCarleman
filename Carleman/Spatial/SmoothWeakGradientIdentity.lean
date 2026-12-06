@@ -3,8 +3,10 @@ module
 public import Carleman.Spatial.BoxCompactSmoothDensity
 public import Carleman.Weights.InteriorHeatGradientReturn
 
-/-! A smooth representative of an original weak H1 value has exactly its classical spatial gradient. -/
-@[expose] public noncomputable section
+/-! A smooth representative of an original weak H1 value has exactly its classical spatial gradient.
+   -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -12,7 +14,8 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
 theorem SpatialTest.sobolevJet_component_ae (φ : SpatialTest S) (i : Fin d) :
     derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 φ.sobolevJet)
-      =ᵐ[volume.restrict S] (fun x => fderiv ℝ φ.value x (EuclideanSpace.basisFun (Fin d) ℝ i)) := by
+      =ᵐ[volume.restrict S] (fun x => fderiv ℝ φ.value x (EuclideanSpace.basisFun (Fin d) ℝ i))
+        := by
   change derivativeComponent (Sym.cons i Sym.nil)
     ((OperatorMultiplier.const derivativeOneFiber).map φ.fderivLp) =ᵐ[volume.restrict S] _
   rw [derivativeOneFiber_component]
@@ -28,7 +31,8 @@ theorem WeakSobolevJet.component_eq_smooth_derivative (hS : IsOpen S)
     (hu : WeakSobolevJet.value u =ᵐ[volume.restrict S] F) (i : Fin d) :
     derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)
       =ᵐ[volume.restrict S] (fun x => fderiv ℝ F x (EuclideanSpace.basisFun (Fin d) ℝ i)) := by
-  obtain ⟨η,hη⟩ := exists_spatialTest_eq_one_on_compact isOpen_univ hb.isCompact_closure (subset_univ _)
+  obtain ⟨η,hη⟩ :=
+    exists_spatialTest_eq_one_on_compact isOpen_univ hb.isCompact_closure (subset_univ _)
   let φ := η.mulSmooth hF
   have he : EqOn φ.value F S := by
     intro x hx
@@ -53,9 +57,12 @@ theorem WeakSobolevJet.gradient_norm_sq_eq_smooth (hS : IsOpen S)
     (hb : Bornology.IsBounded S) (u : WeakSobolevJet d 1 (volume.restrict S) S)
     {F : SpatialCoordinates d → ℝ} (hF : ContDiff ℝ ∞ F)
     (hu : WeakSobolevJet.value u =ᵐ[volume.restrict S] F) :
-    (fun x => ‖WeakSobolevJet.field 1 u x‖^2) =ᵐ[volume.restrict S] (fun x => ‖gradient F x‖^2) := by
-  filter_upwards [ae_all_iff.mpr (fun i => WeakSobolevJet.component_eq_smooth_derivative hS hb u hF hu i),
-    ae_all_iff.mpr (fun i => derivativeComponent_ae (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))]
+    (fun x => ‖WeakSobolevJet.field 1 u x‖^2) =ᵐ[volume.restrict S] (fun x => ‖gradient F x‖^2)
+      := by
+  filter_upwards [ae_all_iff.mpr (fun i => WeakSobolevJet.component_eq_smooth_derivative hS hb u hF
+      hu i),
+    ae_all_iff.mpr (fun i => derivativeComponent_ae (Sym.cons i Sym.nil)
+        (WeakSobolevJet.field 1 u))]
     with x hcomp hfield
   rw [EuclideanSpace.real_norm_sq_eq,← spatial_directionalEnergy_gradient]
   trans ∑ i : Fin d, (WeakSobolevJet.field 1 u x (Sym.oneEquiv i))^2

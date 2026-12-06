@@ -4,7 +4,8 @@ public import Carleman.Continuous.TimeAdjoint
 
 /-! Actual Euler/continuous error cancellation against the opposite evolution.
 No error estimate, reconstruction equation, or adjoint solvability is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -44,7 +45,8 @@ theorem eulerExtension_adjoint (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (
   intro u
   have hq := (b.periodicGraph_mem g q.val).mp q.property
   have hper : (g.affinePath u) ⟨0, by simp [g.period_pos.le]⟩ =
-      (g.affinePath u) ⟨g.period, by simp [g.period_pos.le]⟩ := g.affineReconstruction_periodic_trace u
+      (g.affinePath u) ⟨g.period, by simp [g.period_pos.le]⟩ :=
+        g.affineReconstruction_periodic_trace u
   have ht := g.weak_pairing_L2 (g.affinePath u) q.val.1
     (s.sign • s.extensionLp g (s.difference g u)) q.val.2.1
     (g.affine_weakTimeClass s u) hq.1 hper hq.2.2

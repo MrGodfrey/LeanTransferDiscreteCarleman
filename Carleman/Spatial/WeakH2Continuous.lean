@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Measure.OpenPos
 /-! Every original weak H² state in dimensions at most three has a genuine
 continuous representative on its open domain. This is an interior result;
 continuity on the domain closure is a separate boundary obligation. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set Metric
 open scoped Topology Convolution ContDiff
 namespace Carleman
@@ -39,7 +40,8 @@ theorem WeakSobolevJet.exists_continuous_representative
       have h₂ : dist x z ≤ r := by simpa only [mem_closedBall,dist_comm] using hz
       linarith
     obtain ⟨g,hg,_,hu⟩ := WeakSobolevJet.exists_local_continuous_representative hS
-      (isCompact_closedBall x r) (convex_closedBall x r) hsub hvol hd u (by positivity : 0 ≤ 2*r) hdiam
+      (isCompact_closedBall x r) (convex_closedBall x r) hsub hvol hd u (by positivity : 0 ≤
+        2*r) hdiam
     exact ⟨r,hr,g,hg,hu⟩
   have hcont (x : SpatialCoordinates d) (hx : x ∈ S) : ContinuousAt f x := by
     obtain ⟨r,hr,g,hg,hu⟩ := hlocal x hx
@@ -54,8 +56,10 @@ theorem WeakSobolevJet.exists_continuous_representative
     exact ht
   refine ⟨f,fun x hx => (hcont x hx).continuousWithinAt,?_,hlim⟩
   filter_upwards [ae_restrict_mem hS.measurableSet,
-    (spatialMollifier_converges (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u))).filter_mono
-      (ae_mono Measure.restrict_le_self),zeroExtendLp_ae_restrict hS.measurableSet (WeakSobolevJet.value u)] with x hx hl he
+    (spatialMollifier_converges (zeroExtendLp hS.measurableSet
+        (WeakSobolevJet.value u))).filter_mono
+      (ae_mono Measure.restrict_le_self),zeroExtendLp_ae_restrict hS.measurableSet
+          (WeakSobolevJet.value u)] with x hx hl he
   exact (tendsto_nhds_unique (hlim x hx) hl).trans he
 
 theorem WeakSobolevJet.continuous_representative_unique

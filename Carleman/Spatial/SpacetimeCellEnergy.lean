@@ -7,7 +7,8 @@ public import Carleman.Weights.WeightedAffineDefect
 /-! The actual piecewise constant weak Sobolev energy is controlled by its
 nodal energy. The enlarged exponent is used only for analytic cell bounds,
 never as an additional numerical allowed-weight assumption. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.WeakSobolevJet
@@ -17,18 +18,21 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
 
 theorem spacetimeWeightedNorm_extension_le {β τ τStar : ℝ}
     (h : TimeWeightRegularity w g β) (hτStar : 0 ≤ τStar) (hτ : |τ| ≤ τStar)
-    (hmesh : g.dt*w.max^2 ≤ cellThreshold β (τStar+n) ρ.bound)
+    (hmesh : g.dt * w.max ^ 2 ≤ cellThreshold β (τStar + n) ρ.bound)
     (u : g.Sequence (WeakSobolevJet d n ν S)) :
     spacetimeWeightedNorm g w.q (ρ.multiplier w τ) (s.extension g u) ≤
-      3*g.weightedNorm (fun i => weightedSeminorm (w.nodes g i) (ρ.multiplier w τ (g.nodeTime i))) u := by
+      3*g.weightedNorm (fun i => weightedSeminorm (w.nodes g i) (ρ.multiplier w τ
+          (g.nodeTime i))) u := by
   have hfields (k : Fin (n+1)) : MemLp
       (parameterTimeField w.q (ρ.multiplier w τ) (s.extension g u) k) 2 g.timeMeasure := by
     simpa only [one_mul] using memLp_parameterTimeField g w ρ τ 1 h.aestronglyMeasurable
       (s.memLp_extension g u) k
   have hb := h.mesh_bounds (τStar+n) ρ.bound (by positivity) ρ.bound_nonneg hmesh
   have hcomponent (k : Fin (n+1)) :
-      (bochnerL2Norm g.timeMeasure (parameterTimeField w.q (ρ.multiplier w τ) (s.extension g u) k))^2 ≤
-        9*(g.dt*∑ i, (w.nodes g i^(n-k.val)*(ρ.multiplier w τ (g.nodeTime i)).seminorm (field k (u i)))^2) := by
+      (bochnerL2Norm g.timeMeasure (parameterTimeField w.q (ρ.multiplier w τ)
+          (s.extension g u) k))^2 ≤
+        9*(g.dt*∑ i, (w.nodes g i^(n-k.val)*(ρ.multiplier w τ (g.nodeTime i)).seminorm (field k
+            (u i)))^2) := by
     have hk : |τ+(((n-k.val)*2:ℕ):ℝ)/2| ≤ τStar+n := by
       have ht := abs_add_le τ ((((n-k.val)*2:ℕ):ℝ)/2)
       have hn : ((n-k.val:ℕ):ℝ) ≤ n := by exact_mod_cast Nat.sub_le n k.val
@@ -59,7 +63,8 @@ theorem spacetimeWeightedNorm_extension_le {β τ τStar : ℝ}
         (w.nodes g i^(n-k.val)*(ρ.multiplier w τ (g.nodeTime i)).seminorm (field k (u i)))^2) :=
       Finset.sum_le_sum fun k _ => hcomponent k
     _ = _ := by
-      have hs (i : g.Index) : weightedSeminorm (w.nodes g i) (ρ.multiplier w τ (g.nodeTime i)) (u i) =
+      have hs (i : g.Index) : weightedSeminorm (w.nodes g i) (ρ.multiplier w τ (g.nodeTime i))
+        (u i) =
           weightedNorm (w.nodes g i) (ρ.multiplier w τ (g.nodeTime i)) (u i) :=
         weightedSeminorm_apply (w.nonneg _) _ _
       simp only [TimeGrid.weightedSq,hs,weightedNorm_sq,weightedSq,

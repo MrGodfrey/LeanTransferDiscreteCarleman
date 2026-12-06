@@ -4,22 +4,25 @@ public import Carleman.Spatial.CartesianKuhnLoadLift
 
 /-! The original reconstruction is the finite sum of actual interior-node
 hats, with the exact local nodal interpolation formula. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def cartesianKuhnReconstruction (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
+@[expose] def cartesianKuhnReconstruction (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) (x : SpatialCoordinates d) : ℝ :=
   ∑ a, f a*cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a) x
 
 theorem cartesianKuhnReconstruction_on_cell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) (i : CartesianCellIndex N)
-    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points) :
+    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)
+      :
     cartesianKuhnReconstruction o δ hδ N f x=
       simplexNodalInterpolant (cartesianFiniteSimplex o δ hδ N i)
-        (fun k => cartesianInteriorData o δ N f ((cartesianFiniteSimplex o δ hδ N i).points k)) x := by
+        (fun k => cartesianInteriorData o δ N f ((cartesianFiniteSimplex o δ hδ N i).points k)) x :=
+            by
   classical
   simp only [cartesianKuhnReconstruction,cartesianKuhnHat_on_cell o δ hδ N _ i hx,
     simplexNodalInterpolant_apply,cartesianInteriorData]
@@ -37,7 +40,8 @@ theorem cartesianKuhnReconstruction_continuous (o δ : Fin d → ℝ) (hδ : ∀
     Continuous (cartesianKuhnReconstruction o δ hδ N f) := by
   apply continuous_finsetSum
   intro a _
-  exact continuous_const.mul (cartesianKuhnHat_continuous o δ hδ N _ (cartesianInteriorPoint_mem o δ hδ N a))
+  exact continuous_const.mul (cartesianKuhnHat_continuous o δ hδ N _
+      (cartesianInteriorPoint_mem o δ hδ N a))
 
 theorem cartesianKuhnReconstruction_compact (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) :

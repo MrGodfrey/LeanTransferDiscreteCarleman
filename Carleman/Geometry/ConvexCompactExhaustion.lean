@@ -5,12 +5,14 @@ public import Carleman.Spatial.ContractionSequence
 /-! A concrete compact convex exhaustion lying strictly inside a bounded
 open convex set. Every original interior point belongs eventually, and no
 boundary trace or extension theorem is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter Metric
 open scoped Topology
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def convexInnerCompact (S : Set (SpatialCoordinates d)) (a : SpatialCoordinates d) (n : ℕ) :
     Set (SpatialCoordinates d) :=
   centeredDilation a (inwardRatio n) (inwardRatio_pos n).ne' '' closure S
@@ -39,6 +41,7 @@ theorem convexInnerCompact_eventually_mem (hS : IsOpen S) (a : SpatialCoordinate
     {x : SpatialCoordinates d} (hx : x ∈ S) : ∀ᶠ n in atTop, x ∈ convexInnerCompact S a n := by
   filter_upwards [(inverse_inward_tendsto a x).eventually (hS.mem_nhds hx)] with n hn
   exact ⟨(centeredDilation a (inwardRatio n) (inwardRatio_pos n).ne').symm x,
-    subset_closure hn,(centeredDilation a (inwardRatio n) (inwardRatio_pos n).ne').apply_symm_apply x⟩
+    subset_closure hn,(centeredDilation a (inwardRatio n)
+        (inwardRatio_pos n).ne').apply_symm_apply x⟩
 
 end Carleman

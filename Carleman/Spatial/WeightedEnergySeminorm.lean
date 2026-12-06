@@ -5,7 +5,8 @@ public import Carleman.Spatial.ShiftedFormBounds
 /-! The actual weighted Sobolev energy is a seminorm, obtained from the
 Hilbert product of all weighted derivative fields. This permits the spatial
 error analysis to use norm algebra without replacing N by an unrelated norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -13,6 +14,7 @@ namespace WeakSobolevJet
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def weightedFieldMap (q : ℝ) (w : BoundedMultiplier ν) :
     WeakSobolevJet d m ν S →ₗ[ℝ] HilbertJetFields d m ν :=
   (WithLp.linearEquiv 2 ℝ (JetFields d m ν)).symm.toLinearMap.comp
@@ -24,6 +26,7 @@ theorem weightedFieldMap_norm_sq {q : ℝ} (hq : 0 ≤ q) (w : BoundedMultiplier
   rw [PiLp.norm_sq_eq_of_L2, weightedSq_eq_sum_norm hq]
   rfl
 
+@[expose]
 def weightedSeminorm (q : ℝ) (w : BoundedMultiplier ν) :
     Seminorm ℝ (WeakSobolevJet d m ν S) :=
   (normSeminorm ℝ (HilbertJetFields d m ν)).comp (weightedFieldMap q w)
@@ -50,6 +53,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
 
+@[expose]
 def conformingWeightedSeminorm (q : ℝ) (w : BoundedMultiplier ν) : Seminorm ℝ V :=
   (WeakSobolevJet.weightedSeminorm q w).comp (domainSobolevJet hS hν hV)
 

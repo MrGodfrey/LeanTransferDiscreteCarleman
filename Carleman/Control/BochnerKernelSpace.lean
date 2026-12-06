@@ -3,14 +3,15 @@ module
 public import Carleman.Control.ReconstructedControlCompactness
 
 /-! Pointwise kernels as closed Bochner subspaces, preserved by true weak subsequences. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators
 namespace Carleman
 variable {H G Ω : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [NormedAddCommGroup G] [InnerProductSpace ℝ G] [MeasurableSpace Ω]
 
+@[expose]
 def bochnerKernelSpace (L : H →L[ℝ] G) (μ : Measure Ω) : Submodule ℝ (Lp H 2 μ) :=
   (L.compLpL 2 μ).ker
 

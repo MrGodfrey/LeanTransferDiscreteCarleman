@@ -5,12 +5,14 @@ public import Carleman.Spatial.AffineSimplexNorm
 
 /-! The actual L² reconstruction and load satisfy the original diagonal
 mass estimates with constants depending only on the fixed dimension. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianKuhnReconstructionLp (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) :
     Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) :=
@@ -27,7 +29,8 @@ theorem cartesianKuhnReconstructionLp_ae (o δ : Fin d → ℝ) (hδ : ∀ j, 0 
 theorem cartesianKuhnReconstructionLp_norm_sq (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) :
     ‖cartesianKuhnReconstructionLp o δ hδ N f‖^2=
-      ∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j), (cartesianKuhnReconstruction o δ hδ N f x)^2 := by
+      ∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j),
+        (cartesianKuhnReconstruction o δ hδ N f x)^2 := by
   rw [lp_two_norm_sq_integral]
   apply integral_congr_ae
   filter_upwards [cartesianKuhnReconstructionLp_ae o δ hδ N f] with x hx
@@ -46,7 +49,8 @@ theorem cartesianKuhnLoadLiftLp_norm_sq_bound (o δ : Fin d → ℝ) (hδ : ∀ 
   rw [lp_two_norm_sq_integral]
   have he : (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j),
       ‖cartesianKuhnLoadLiftLp o δ hδ N f x‖^2)=
-      (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j), (cartesianKuhnLoadLift o δ hδ N f x)^2) := by
+      (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j),
+        (cartesianKuhnLoadLift o δ hδ N f x)^2) := by
     apply integral_congr_ae
     filter_upwards [cartesianKuhnLoadLiftLp_ae o δ hδ N f] with x hx
     rw [hx,Real.norm_eq_abs,sq_abs]

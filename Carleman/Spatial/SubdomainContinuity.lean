@@ -4,7 +4,8 @@ public import Carleman.Spatial.SubdomainRestriction
 
 /-! Restriction to a smaller spatial domain is a contraction on the genuine
 L² classes and the complete weak Sobolev graph space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {S T : Set (SpatialCoordinates d)}
@@ -17,6 +18,7 @@ theorem subdomainLp_norm_le (hTS : T ⊆ S) (u : Lp E 2 (volume.restrict S)) :
   exact ENNReal.toReal_mono (Lp.memLp u).ne
     (eLpNorm_mono_measure u (Measure.restrict_mono hTS le_rfl))
 
+@[expose]
 def subdomainLinearMap (hTS : T ⊆ S) :
     Lp E 2 (volume.restrict S) →ₗ[ℝ] Lp E 2 (volume.restrict T) where
   toFun := subdomainLp hTS
@@ -50,6 +52,7 @@ theorem restrictSubdomain_norm_le (hTS : T ⊆ S)
   intro k
   exact (subdomainLp_norm_le hTS (u.val k)).trans (norm_field_le k u)
 
+@[expose]
 def restrictSubdomainLinearMap (hTS : T ⊆ S) :
     WeakSobolevJet d m (volume.restrict S) S →ₗ[ℝ] WeakSobolevJet d m (volume.restrict T) T where
   toFun := restrictSubdomain hTS
@@ -62,6 +65,7 @@ def restrictSubdomainLinearMap (hTS : T ⊆ S) :
     funext k
     exact (subdomainLinearMap hTS).map_smul c (u.val k)
 
+@[expose]
 def restrictSubdomainCLM (hTS : T ⊆ S) :
     WeakSobolevJet d m (volume.restrict S) S →L[ℝ] WeakSobolevJet d m (volume.restrict T) T :=
   (restrictSubdomainLinearMap hTS).mkContinuous 1 (fun u => by

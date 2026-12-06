@@ -7,7 +7,8 @@ public import Carleman.Spatial.WeakH2ClosureContinuous
 /-! The actual continuous representative of an H¹₀ state vanishes at every
 boundary point of an open convex domain. A smooth cutoff and genuine weak
 Poincaré exclude a jump across the boundary, without assuming a trace theorem. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter Metric
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -35,11 +36,13 @@ theorem dirichlet_continuous_zero_on_frontier (hS : IsOpen S) (hc : Convex ℝ S
   let v := fun i : Fin d => zeroExtendLp hS.measurableSet
     (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))
   have hw (i : Fin d) : IsWeakSpatialDerivative volume univ
-      (EuclideanSpace.basisFun (Fin d) ℝ i) w (v i) := dirichlet_zeroExtend_weak_derivative hS u hu i
+      (EuclideanSpace.basisFun (Fin d) ℝ i) w (v i) :=
+        dirichlet_zeroExtend_weak_derivative hS u hu i
   have hrep : ∀ᵐ y ∂volume, y ∈ S → WeakSobolevJet.value u y=f y :=
     (ae_restrict_iff' hS.measurableSet).mp hfu.symm
   have hgap : ∀ᵐ y ∂volume.restrict B, w y=0 ∨ δ ≤ |w y| := by
-    filter_upwards [(zeroExtendLp_ae hS.measurableSet (WeakSobolevJet.value u)).filter_mono ae_restrict_le,
+    filter_upwards [(zeroExtendLp_ae hS.measurableSet
+        (WeakSobolevJet.value u)).filter_mono ae_restrict_le,
       hrep.filter_mono ae_restrict_le,ae_restrict_mem hB.measurableSet] with y hy he hyB
     change w y=_ at hy
     by_cases hyS : y ∈ S
@@ -52,7 +55,8 @@ theorem dirichlet_continuous_zero_on_frontier (hS : IsOpen S) (hc : Convex ℝ S
   · let O := S ∩ B
     have hO : IsOpen O := hS.inter hB
     have hfw : f =ᵐ[volume.restrict O] w :=
-      (hfu.trans (zeroExtendLp_ae_restrict hS.measurableSet (WeakSobolevJet.value u)).symm).filter_mono
+      (hfu.trans (zeroExtendLp_ae_restrict hS.measurableSet
+          (WeakSobolevJet.value u)).symm).filter_mono
         (ae_mono (Measure.restrict_mono inter_subset_left le_rfl))
     have hfzero : f =ᵐ[volume.restrict O] (fun _ => 0) :=
       hfw.trans (hz.filter_mono (ae_mono (Measure.restrict_mono inter_subset_right le_rfl)))
@@ -65,7 +69,8 @@ theorem dirichlet_continuous_zero_on_frontier (hS : IsOpen S) (hc : Convex ℝ S
     exact (not_le_of_gt hδ) hh
   · have hreg : interior (closure S)=S := by
       by_cases hs : S.Nonempty
-      · rw [hc.interior_closure_eq_interior_of_nonempty_interior (hS.interior_eq.symm ▸ hs),hS.interior_eq]
+      · rw [hc.interior_closure_eq_interior_of_nonempty_interior (hS.interior_eq.symm ▸ hs),
+          hS.interior_eq]
       · rw [Set.not_nonempty_iff_eq_empty.mp hs,closure_empty,interior_empty]
     have hxout : x ∈ closure (closure S)ᶜ := by
       rw [closure_compl,hreg]

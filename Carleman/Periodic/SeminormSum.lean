@@ -5,7 +5,8 @@ public import Carleman.Periodic.L2Algebra
 
 /-! Finite Minkowski domination for actual dt-weighted seminorms, allowing
 different Hilbert derivative-field spaces at the different orders. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.TimeGrid
 variable (g : TimeGrid) {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -25,7 +26,7 @@ period factor when lifting nodewise approximation estimates. -/
 theorem weightedNorm_le_field_sum {ι : Type*} [Fintype ι]
     {F : ι → Type*} [∀ k, NormedAddCommGroup (F k)] [∀ k, InnerProductSpace ℝ (F k)]
     (p : g.Index → Seminorm ℝ E) (u : g.Sequence E) (f : ∀ k, g.Sequence (F k))
-    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ i, p i (u i) ≤ C*∑ k, ‖f k i‖) :
+    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ i, p i (u i) ≤ C * ∑ k, ‖f k i‖) :
     g.weightedNorm p u ≤ C*∑ k, g.l2Norm (f k) := by
   let q : g.Index → Seminorm ℝ ℝ := fun _ => normSeminorm ℝ ℝ
   let v : ι → g.Sequence ℝ := fun k i => ‖f k i‖

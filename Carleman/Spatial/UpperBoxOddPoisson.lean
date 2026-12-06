@@ -5,8 +5,8 @@ public import Carleman.Geometry.UpperReflectedBox
 
 /-! The original weak Dirichlet Poisson solution really extends across a
 box face, with the original equation and no assumed reflected test condition. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -34,7 +34,8 @@ theorem upper_box_odd_poisson (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j)
         (oddExtendLp (openCoordinateBox_isOpen a b).measurableSet f r (b r))) :=
   oddExtend_isWeakNegativeLaplacian (openCoordinateBox_isOpen a b) (openCoordinateBox_isOpen _ _)
     (openCoordinateBox_convex a b) (openCoordinateBox_isBounded a b)
-    (openCoordinateBox_nonempty a b hpos) u hu f hf r (b r) (upperReflectedBox_test_boundary a b hpos r)
+    (openCoordinateBox_nonempty a b hpos) u hu f hf r (b r)
+      (upperReflectedBox_test_boundary a b hpos r)
 
 theorem upper_box_odd_restrict (a b : Fin d → ℝ)
     (u : WeakSobolevJet d 1 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b))
@@ -50,7 +51,8 @@ theorem upper_box_odd_dirichlet (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j)
     WeakSobolevJet.restrictDomain (upperReflectedBox a b r)
       (WeakSobolevJet.oddExtend (openCoordinateBox_isOpen a b) u hu r (b r)) ∈
         dirichletJetSpace (upperReflectedBox a b r) :=
-  WeakSobolevJet.oddExtend_mem (openCoordinateBox_isOpen a b) (openCoordinateBox_isOpen _ _) u hu r (b r)
+  WeakSobolevJet.oddExtend_mem (openCoordinateBox_isOpen a b)
+    (openCoordinateBox_isOpen _ _) u hu r (b r)
     (upperReflectedBox_contains_original a b hpos r) (upperReflectedBox_contains_reflection a b r)
 
 end Carleman

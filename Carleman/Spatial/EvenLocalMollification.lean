@@ -4,7 +4,8 @@ public import Carleman.Spatial.EvenMollifierLimit
 public import Carleman.Spatial.LocalStrongMollification
 
 /-! Full local first and second weak-derivative convergence for the even kernels. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology Convolution ContDiff
 namespace Carleman
@@ -20,7 +21,8 @@ theorem evenSpatialMollifier_tsupport_subset (n : ℕ) :
 theorem evenSpatialMollifier_L2_error_restrict_tendsto
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) (K : Set (SpatialCoordinates d)) :
     Tendsto (fun n => bochnerL2Norm (volume.restrict K) (fun x =>
-      (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] (evenSpatialMollifier d n).value) x-u x)) atTop (𝓝 0) := by
+      (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume]
+        (evenSpatialMollifier d n).value) x-u x)) atTop (𝓝 0) := by
   have ht := evenSpatialMollifier_L2_error_tendsto u
   simp only [real_convolution_comm (u : SpatialCoordinates d → ℝ)]
   apply squeeze_zero (fun n => bochnerL2Norm_nonneg _) _ ht
@@ -34,7 +36,8 @@ theorem IsWeakSpatialDerivative.local_even_mollification_strong_first
     {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))} {e : SpatialCoordinates d}
     (huv : IsWeakSpatialDerivative volume S e u v) :
     Tendsto (fun n => bochnerL2Norm (volume.restrict K) (fun x =>
-      fderiv ℝ (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] (evenSpatialMollifier d n).value) x e-v x))
+      fderiv ℝ (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume]
+        (evenSpatialMollifier d n).value) x e-v x))
       atTop (𝓝 0) := by
   apply (evenSpatialMollifier_L2_error_restrict_tendsto v K).congr'
   filter_upwards [compact_mollifier_eventually_inside hS hK hKS] with n hn

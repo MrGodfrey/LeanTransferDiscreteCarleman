@@ -4,7 +4,8 @@ public import Carleman.Weights.InteriorHeatMatrix
 public import Carleman.Spatial.SmoothDirectionalEnergy
 
 /-! Actual Laplacian and gradient-energy derivatives of the Gaussian profile. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}

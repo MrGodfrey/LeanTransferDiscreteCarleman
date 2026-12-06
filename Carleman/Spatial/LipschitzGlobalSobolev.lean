@@ -4,7 +4,8 @@ public import Carleman.Spatial.LipschitzWeakDerivative
 public import Carleman.Spatial.FirstOrderSobolevJet
 
 /-! Global weak H¹ membership from actual Lipschitz and a.e. derivative data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal
 namespace Carleman
@@ -30,7 +31,7 @@ theorem weakSpatialDerivative_of_lipschitz_full {f : SpatialCoordinates d → �
   rw [huI,hvI]
   linarith
 
-def lipschitzGlobalJet {f : SpatialCoordinates d → ℝ} {C : ℝ≥0} (hf : LipschitzWith C f)
+@[expose] def lipschitzGlobalJet {f : SpatialCoordinates d → ℝ} {C : ℝ≥0} (hf : LipschitzWith C f)
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
     (A : Lp (SpatialCoordinates d →L[ℝ] ℝ) 2 (volume : Measure (SpatialCoordinates d)))
     (hu : u =ᵐ[volume] f) (hA : ∀ᵐ x ∂volume, HasFDerivAt f (A x) x) :

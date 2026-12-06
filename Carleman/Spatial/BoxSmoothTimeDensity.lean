@@ -4,8 +4,8 @@ public import Carleman.Spatial.DirichletSmoothTimeCore
 public import Carleman.Spatial.BoxSmoothGraphDensity
 
 /-! Smooth periodic zero-boundary functions are dense in the full weak box time graph. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman

@@ -5,14 +5,17 @@ public import Carleman.Weights.GradingThreshold
 
 /-! The four actual Section 6 weights have a mesh-independent grading bound
 strictly below Gamma_d. This does not yet prove projection stability. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
+@[expose]
 def p1GradingLimit (d : ℕ) : ℝ := (Real.sqrt (d+2)+1)/(Real.sqrt (d+2)-1)
 
 theorem p1GradingLimit_gt_one (d : ℕ) : 1 < p1GradingLimit d := by
-  have hs : 1 < Real.sqrt (d+2) := (Real.lt_sqrt (by norm_num)).mpr (by nlinarith [show (0:ℝ) ≤ (d:ℝ) from Nat.cast_nonneg d])
+  have hs : 1 < Real.sqrt (d+2) :=
+    (Real.lt_sqrt (by norm_num)).mpr (by nlinarith [show (0:ℝ) ≤ (d:ℝ) from Nat.cast_nonneg d])
   unfold p1GradingLimit
   apply (lt_div_iff₀ (sub_pos.mpr hs)).mpr
   linarith
@@ -27,7 +30,7 @@ theorem p1GradingLimit_three : p1GradingLimit 3=(3+Real.sqrt 5)/2 := by
     have h : 1 < Real.sqrt 5 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
     linarith
   have hsq := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 5)
-  norm_num only [p1GradingLimit,Nat.cast_ofNat,Nat.reduceAdd] 
+  norm_num only [p1GradingLimit,Nat.cast_ofNat,Nat.reduceAdd]
   field_simp
   nlinarith
 

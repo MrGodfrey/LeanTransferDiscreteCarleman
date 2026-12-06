@@ -4,7 +4,8 @@ public import Carleman.Control.PhysicalEquations
 
 /-! Original Lemma 7.1: one C(T,M) before every spatial and temporal
 discretization, exact equations and complete initial/terminal state spaces. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 universe u v
 namespace Carleman.Physical

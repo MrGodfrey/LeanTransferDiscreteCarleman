@@ -4,7 +4,8 @@ public import Carleman.Spatial.InterpolatedCommutator
 
 /-! Actual full R_n norm from forward A1 and A2, with the remaining
 original-domain interpolation input explicit. No reverse elliptic estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -17,7 +18,7 @@ theorem interpolated_parameter_graph_uniform (hbounded : Bornology.IsBounded S)
     (ρ : SpatialProfile ν) (hρ : SmoothOnClosure ρ.value S)
     (Cinterp Creg Ccomm : ℝ) (hCi : 1 ≤ Cinterp) (hCcomm : 0 ≤ Ccomm)
     (hI : DomainParameterInterpolation hS hν hD Cinterp)
-    (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖A v‖) :
+    (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖A v‖) :
     ∃ H K : ℝ, 1 ≤ H ∧ 0 < K ∧ ∀ (w : TimeWeight) (τ t μ : ℝ), H*w.q t^n ≤ μ →
       ∀ (hw : ∀ u : D, (ρ.multiplier w τ t).map (u : Lp ℝ 2 ν) ∈ D)
         (hξ : ∀ u : D, (ρ.neg.multiplier w (-τ) t).map (u : Lp ℝ 2 ν) ∈ D),

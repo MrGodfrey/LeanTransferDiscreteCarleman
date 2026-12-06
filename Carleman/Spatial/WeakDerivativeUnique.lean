@@ -4,7 +4,8 @@ public import Carleman.Spatial.WeakDerivative
 public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
 /-! Uniqueness of the genuine spatial weak derivative on an open domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

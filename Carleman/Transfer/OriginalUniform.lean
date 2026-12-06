@@ -4,8 +4,8 @@ public import Carleman.Transfer.OriginalData
 
 /-! Original Theorem 2.1: constants precede every grid, numerical space,
 allowed weight, full state and load. The combined error theorem is internal. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2000000
+public noncomputable section
+
 open MeasureTheory Set
 universe u v y
 namespace Carleman.Section5
@@ -13,17 +13,18 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} {hS : IsOpen S} {hν : ∀ᵐ x ∂ν, x ∈ S}
   {α : CarlemanExponents} (a : OriginalForm (m := α.m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*α.m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * α.m) ν S)
   (ρ : SpatialProfile ν)
   {Z : Fin α.m → Type*} [∀ j, NormedAddCommGroup (Z j)]
   [∀ j, InnerProductSpace ℝ (Z j)]
   (P : ∀ j : Fin α.m, DifferentialExpression ν
-      (fun k : Fin (α.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (α.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (c C Ccomm β τStar Ctime Csuper δnum Cnum Cce : ℝ)
 
 /-- Original A4 and N1--N5 are the only remaining analytic/numerical inputs.
 Neither TransferBridges nor any error, graph or solution estimate is an input. -/
+@[expose]
 def TransferUniform : Prop :=
   ∃ δx δt ηstar cStar Cfinal : ℝ,
     0 < δx ∧ δx ≤ δnum ∧ 0 < δt ∧ 0 < ηstar ∧ 0 < cStar ∧ 0 < Cfinal ∧
@@ -43,10 +44,12 @@ def TransferUniform : Prop :=
       errors.aE ≤ 1 → errors.ηA ≤ ηstar →
       NumericalData a hD r A b l Bstar g w ρ obs hobs state load control
         τStar Ctime Csuper Cnum mesh errors →
-      let p := sobolevGeometry hS hν a.sobolev w ρ P obs hobs state load control hstate hload hcontrol
+      let p := sobolevGeometry hS hν a.sobolev w ρ P obs hobs state load control hstate hload
+          hcontrol
       (∀ (s : Orientation) (U : PeriodicWeakTrajectory g a.model.domain a.model.operator),
         p.continuousEnergy g (p.trajectory g a.domain_le U) ≤ Cce *
-          (timeSq g w.q 0 p.space (fun t => s.sign • U.derivative t+a.model.operator (U.domainValue t))+
+          (timeSq g w.q 0 p.space (fun t => s.sign • U.derivative t+a.model.operator
+              (U.domainValue t))+
            timeSq g w.q α.o p.observation (fun t => (U.domainValue t : Lp ℝ 2 ν)))) →
       errors.loadDefect g α w.max ≤ 1 → errors.stateDefect g α w.max ≤ cStar →
       (∀ (s : Orientation) (f : g.Sequence F) (z : g.Sequence X),
@@ -63,7 +66,8 @@ hypothesis once the actual Section 4 uniform theorem has been proved. -/
 theorem transfer_uniform_of_combined [SFinite ν]
     (hβ : 0 < β) (hCn : 0 ≤ Cnum) (hCce : 0 ≤ Cce)
     (hcover : max (α.dStar/2) (α.bStar/2) ≤ τStar)
-    (Creg : ℝ) (hell : ∀ v : a.model.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖a.model.operator v‖)
+    (Creg : ℝ) (hell : ∀ v : a.model.domain, ‖domainSobolevJet hS hν hD v‖ ≤
+      Creg * ‖a.model.operator v‖)
     (hcombined : Section4.CombinedUniform.{u} a hD ρ c C Ccomm β τStar Ctime Csuper δnum) :
     TransferUniform.{u,v,y} a hD ρ P obs hobs c C Ccomm β τStar Ctime Csuper δnum Cnum Cce := by
   obtain ⟨L,δtime,hL,hδtime,hcomb⟩ := hcombined
@@ -119,12 +123,13 @@ namespace Carleman.OriginalForm
 variable {d : ℕ} {S : Set (SpatialCoordinates d)} {α : CarlemanExponents}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (hΩ : IsBoundedLipschitzDomain S E)
-  (a : OriginalForm (m := α.m) (ν := volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
-  (hD : a.model.domain ≤ sobolevSubspace d (2*α.m) (volume.restrict S) S)
+  (a : OriginalForm (m := α.m) (ν :=
+    volume.restrict S) hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet))
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * α.m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
   {Z : Fin α.m → Type*} [∀ j, NormedAddCommGroup (Z j)] [∀ j, InnerProductSpace ℝ (Z j)]
   (P : ∀ j : Fin α.m, DifferentialExpression (volume.restrict S)
-      (fun k : Fin (α.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (α.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
 
 include hρ in
@@ -134,9 +139,13 @@ theorem transfer_uniform (Creg c C Ccomm β τStar Ctime Csuper δnum Cnum Cce :
     (hc : 0 < c) (hC : 0 ≤ C) (hCc : 0 ≤ Ccomm) (hβ : 0 < β) (hτ : 0 ≤ τStar)
     (hCt : 0 ≤ Ctime) (hCs : 0 ≤ Csuper) (hδ : 0 < δnum) (hCn : 0 ≤ Cnum) (hCce : 0 ≤ Cce)
     (hcover : max (α.dStar/2) (α.bStar/2) ≤ τStar)
-    (hell : ∀ v : a.model.domain, ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖a.model.operator v‖) :
-    Section5.TransferUniform.{u,v,y} a hD ρ P obs hobs c C Ccomm β τStar Ctime Csuper δnum Cnum Cce := by
-  exact Section5.transfer_uniform_of_combined a hD ρ P obs hobs c C Ccomm β τStar Ctime Csuper δnum Cnum Cce
+    (hell : ∀ v : a.model.domain,
+      ‖domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤
+        Creg * ‖a.model.operator v‖) :
+    Section5.TransferUniform.{u,v,y} a hD ρ P obs hobs c C Ccomm β τStar Ctime Csuper δnum Cnum Cce
+        := by
+  exact Section5.transfer_uniform_of_combined a hD ρ P obs hobs c C Ccomm β τStar Ctime Csuper δnum
+      Cnum Cce
     hβ hCn hCce hcover Creg hell
     (a.combined_uniform hΩ hD ρ hρ α.m_pos Creg c C Ccomm β τStar Ctime Csuper δnum
       hc hC hCc hβ hτ hCt hCs hδ hell)

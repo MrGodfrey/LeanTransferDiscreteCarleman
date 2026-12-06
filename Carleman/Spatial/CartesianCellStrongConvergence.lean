@@ -6,8 +6,8 @@ public import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-! Strong L² consistency of the original interior dual-cell averages for arbitrary L² data. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BigOperators BoundedContinuousFunction Topology
 namespace Carleman
@@ -16,13 +16,14 @@ attribute [local instance] Classical.propDecidable
 
 theorem cartesianBoxCell_continuous_residual_tendsto (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
+    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j + (N n j : ℝ) * δ n j = hi j)
     (h : ℕ → ℝ) (hh : ∀ n, 0 ≤ h n) (hstep : ∀ n j, δ n j ≤ h n)
     (hlim : Tendsto h atTop (𝓝 0)) (f : SpatialCoordinates d →ᵇ ℝ) :
     let ν := volume.restrict (openCoordinateBox lo hi)
     let u := BoundedContinuousFunction.toLp 2 ν ℝ f
     Tendsto (fun n => ‖u-cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n) (hbox n)
-      ((cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n) (hbox n)).toContinuousLinearMap.adjoint u)‖)
+      ((cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n)
+        (hbox n)).toContinuousLinearMap.adjoint u)‖)
       atTop (𝓝 0) := by
   dsimp only
   let ν := volume.restrict (openCoordinateBox lo hi)
@@ -77,16 +78,18 @@ theorem cartesianBoxCell_continuous_residual_tendsto (lo hi : Fin d → ℝ)
 
 theorem cartesianBoxCell_average_strong_convergence (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
+    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j + (N n j : ℝ) * δ n j = hi j)
     (h : ℕ → ℝ) (hh : ∀ n, 0 ≤ h n) (hstep : ∀ n j, δ n j ≤ h n)
     (hlim : Tendsto h atTop (𝓝 0)) (u : Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi))) :
     Tendsto (fun n => cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n) (hbox n)
-      ((cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n) (hbox n)).toContinuousLinearMap.adjoint u))
+      ((cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n)
+        (hbox n)).toContinuousLinearMap.adjoint u))
       atTop (𝓝 u) := by
   apply isometric_reconstruction_tendsto_of_denseRange
     (fun n => cartesianBoxCellIsometry lo hi (δ n) (hδ n) (N n) (hbox n))
     (BoundedContinuousFunction.toLp 2 (volume.restrict (openCoordinateBox lo hi)) ℝ)
-    (BoundedContinuousFunction.toLp_denseRange ℝ (volume.restrict (openCoordinateBox lo hi)) ℝ (by norm_num))
+    (BoundedContinuousFunction.toLp_denseRange ℝ (volume.restrict (openCoordinateBox lo hi)) ℝ
+        (by norm_num))
   exact cartesianBoxCell_continuous_residual_tendsto lo hi δ hδ N hN hbox h hh hstep hlim
 
 end Carleman

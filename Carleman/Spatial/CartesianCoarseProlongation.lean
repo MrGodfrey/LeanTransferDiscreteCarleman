@@ -6,11 +6,13 @@ public import Carleman.Spatial.CartesianPhysicalStiffness
 
 /-! Actual tensor prolongation into the original fine physical Hilbert space,
 and its precise mass and stiffness identities. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianCoarseProlongation (h : Fin d → ℝ) (hh : ∀ r, 0 < h r)
     (m K : Fin d → ℕ) : (CartesianInteriorIndex K → ℝ) →ₗ[ℝ]
       CartesianPhysicalState h hh (fun r => m r*K r) where
@@ -31,7 +33,7 @@ def cartesianCoarseProlongation (h : Fin d → ℝ) (hh : ∀ r, 0 < h r)
 
 theorem cartesianCoarseProlongation_values (h : Fin d → ℝ) (hh : ∀ r, 0 < h r)
     (m K : Fin d → ℕ) (u : CartesianInteriorIndex K → ℝ)
-    (a : CartesianInteriorIndex (fun r => m r*K r)) :
+    (a : CartesianInteriorIndex (fun r => m r * K r)) :
     cartesianCoarseProlongation h hh m K u a=
       tensorLinearProlongation m K u (fun r => (a r).val+1) := rfl
 
@@ -49,7 +51,7 @@ theorem cartesianCoarseProlongation_mass (h : Fin d → ℝ) (hh : ∀ r, 0 < h 
 
 theorem cartesianCoarseProlongation_axis (o h : Fin d → ℝ) (hh : ∀ r, 0 < h r)
     (m K : Fin d → ℕ) (hm : ∀ r, 0 < m r) (u : CartesianInteriorIndex K → ℝ)
-    (z : ∀ r, Fin (m r*K r)) (r : Fin d) :
+    (z : ∀ r, Fin (m r * K r)) (r : Fin d) :
     cartesianAxisDifference o h (fun j => m j*K j)
       (fun a => cartesianCoarseProlongation h hh m K u a) (fun j => ((z j).val:ℤ)) r =
       (tensorLinearProlongation m K u (Function.update (fun j => (z j).val) r ((z r).val+1))-
@@ -62,7 +64,8 @@ theorem cartesianCoarseProlongation_axis (o h : Fin d → ℝ) (hh : ∀ r, 0 < 
     by_cases hj : j=r
     · subst j; simp only [Function.update_self]; exact (z r).isLt
     · rw [Function.update_of_ne hj]; exact hb j
-  change (cartesianLatticeData o h _ (fun a => tensorLinearProlongation m K u (fun j => (a j).val+1))
+  change (cartesianLatticeData o h _ (fun a => tensorLinearProlongation m K u (fun j =>
+      (a j).val+1))
     (cartesianLatticeSuccessor (fun j => ((z j).val:ℤ)) r)-
     cartesianLatticeData o h _ (fun a => tensorLinearProlongation m K u (fun j => (a j).val+1))
       (fun j => ((z j).val:ℤ)))/h r=_

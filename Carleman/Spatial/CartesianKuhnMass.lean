@@ -7,7 +7,8 @@ public import Carleman.Spatial.SimplexBarycentricDistribution
 
 /-! Exact zeroth moment of the actual finite-domain interior-node hat.
 The true incidence sum reduces to one complete Cartesian box volume. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -15,9 +16,11 @@ variable {d : ℕ}
 
 theorem integral_cartesianKuhnHat_cell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ) (i : CartesianCellIndex N) :
-    (∫ x in simplicialCell (cartesianFiniteSimplex o δ hδ N i).points, cartesianKuhnHat o δ hδ N a x)=
+    (∫ x in simplicialCell (cartesianFiniteSimplex o δ hδ N i).points,
+      cartesianKuhnHat o δ hδ N a x)=
       ∑ k : Fin (d+1), if (cartesianFiniteSimplex o δ hδ N i).points k=cartesianGridPoint o δ a
-      then volume.real (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)/(d+1:ℝ) else 0 := by
+      then volume.real (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)/(d+1:ℝ) else 0 :=
+          by
   let T := cartesianFiniteSimplex o δ hδ N i
   calc
     _ = ∫ x in simplicialCell T.points, ∑ k : Fin (d+1),
@@ -30,7 +33,8 @@ theorem integral_cartesianKuhnHat_cell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < 
       apply integral_finsetSum
       intro k _
       split_ifs
-      · exact (simplexBarycentric T k).continuous_of_finiteDimensional.continuousOn.integrableOn_compact
+      · exact (simplexBarycentric T
+          k).continuous_of_finiteDimensional.continuousOn.integrableOn_compact
           (simplicialCell_compact _)
       · exact integrable_zero _ _ _
     _ = _ := by
@@ -38,14 +42,15 @@ theorem integral_cartesianKuhnHat_cell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < 
       intro k _
       change (∫ x in simplicialCell T.points,
         if T.points k=cartesianGridPoint o δ a then simplexBarycentric T k x else 0)=
-        if T.points k=cartesianGridPoint o δ a then volume.real (simplicialCell T.points)/(d+1:ℝ) else 0
+        if T.points k=cartesianGridPoint o δ a then volume.real
+            (simplicialCell T.points)/(d+1:ℝ) else 0
       split_ifs
       · exact integral_simplexBarycentric T k
       · exact integral_zero _ _
 
 theorem cartesianKuhnHat_mass_domain (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
     (∫ x in openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j), cartesianKuhnHat o δ hδ N a x)=
       ∏ j, δ j := by
   rw [(cartesianKuhnPartition o δ hδ N).integral_eq_sum_cells
@@ -71,7 +76,7 @@ theorem cartesianKuhnHat_mass_domain (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ
 
 theorem cartesianKuhnHat_mass (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (a : Fin d → ℤ)
-    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) :
+    (ha : cartesianGridPoint o δ a ∈ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)) :
     (∫ x, cartesianKuhnHat o δ hδ N a x)=∏ j, δ j := by
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero
     (fun x hx => cartesianKuhnHat_zero_compl o δ hδ N a ha hx)]

@@ -4,9 +4,8 @@ public import Carleman.Spatial.DirichletHarmonicFields
 public import Carleman.Spatial.DirichletHeatFields
 public import Carleman.Continuous.HarmonicLpMap
 /-! Genuine periodic inner states converge in all four original ambient heat fields. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
@@ -23,7 +22,8 @@ theorem exists_dirichlet_exhaustion_harmonic_field_approximation (hS : IsOpen S)
         (dirichletHeatFields (hT n) hd (hb.subset (hTS n)) g (P n))) atTop
         (𝓝 (dirichletHeatFields hS hd hb g (B.harmonicGraph g j x y))) := by
   intro B Bn x y
-  have happrox := exists_dirichlet_exhaustion_graph_approximation (d := d) (S := S) hS hd hb T hT hTS hm hcover
+  have happrox := exists_dirichlet_exhaustion_graph_approximation (d := d) (S :=
+    S) hS hd hb T hT hTS hm hcover
   have hx := happrox x
   obtain ⟨X,_hXA,hX0,hXG,hXA⟩ := hx
   have hy := happrox y
@@ -33,26 +33,33 @@ theorem exists_dirichlet_exhaustion_harmonic_field_approximation (hS : IsOpen S)
     subdomainZeroExtendCLM_apply (hT n).measurableSet v
   let P (n : ℕ) := (Bn n).harmonicGraph g j (X n) (Y n)
   refine ⟨P,?_⟩
-  have hX0' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphH (X n))) atTop (𝓝 (B.graphH x)) := by
+  have hX0' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphH (X n))) atTop (𝓝
+      (B.graphH x)) := by
     simpa only [hE] using hX0
-  have hY0' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphH (Y n))) atTop (𝓝 (B.graphH y)) := by
+  have hY0' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphH (Y n))) atTop (𝓝
+      (B.graphH y)) := by
     simpa only [hE] using hY0
-  have hXA' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphA (X n))) atTop (𝓝 (B.graphA x)) := by
+  have hXA' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphA (X n))) atTop (𝓝
+      (B.graphA x)) := by
     simpa only [hE] using hXA
-  have hYA' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphA (Y n))) atTop (𝓝 (B.graphA y)) := by
+  have hYA' : Tendsto (fun n => subdomainZeroExtendCLM S (T n) ((Bn n).graphA (Y n))) atTop (𝓝
+      (B.graphA y)) := by
     simpa only [hE] using hYA
   have hXG' : Tendsto (fun n => subdomainZeroExtendCLM S (T n)
-      (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n)) ((Bn n).graphDomain (X n)))))
+      (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n)) ((Bn n).graphDomain
+          (X n)))))
       atTop (𝓝 (WeakSobolevJet.field 1 (dirichletDomainJet hS hd hb (B.graphDomain x)))) := by
     exact hXG.congr' (Filter.Eventually.of_forall (fun n =>
       (subdomainZeroExtendCLM_apply (hT n).measurableSet _).symm))
   have hYG' : Tendsto (fun n => subdomainZeroExtendCLM S (T n)
-      (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n)) ((Bn n).graphDomain (Y n)))))
+      (WeakSobolevJet.field 1 (dirichletDomainJet (hT n) hd (hb.subset (hTS n)) ((Bn n).graphDomain
+          (Y n)))))
       atTop (𝓝 (WeakSobolevJet.field 1 (dirichletDomainJet hS hd hb (B.graphDomain y)))) := by
     exact hYG.congr' (Filter.Eventually.of_forall (fun n =>
       (subdomainZeroExtendCLM_apply (hT n).measurableSet _).symm))
   have h0 := g.harmonicLp_tendsto j hX0' hY0'
-  have hD := g.harmonicLp_tendsto j (hY0'.const_smul (g.angularFrequency j)) (hX0'.const_smul (-g.angularFrequency j))
+  have hD := g.harmonicLp_tendsto j (hY0'.const_smul (g.angularFrequency j))
+    (hX0'.const_smul (-g.angularFrequency j))
   have hA := g.harmonicLp_tendsto j hXA' hYA'
   have hG := g.harmonicLp_tendsto j hXG' hYG'
   simp only [subdomainHeatFields_apply,dirichletHeatFields_apply,P,B,Bn,

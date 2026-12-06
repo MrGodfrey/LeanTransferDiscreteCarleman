@@ -4,7 +4,8 @@ public import Carleman.Periodic.AffineReconstruction
 
 /-! The affine cell identity controls every real seminorm at the same time.
 This allows varying spatial weights without differentiating the step state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Orientation
 variable (s : Orientation) (g : TimeGrid) {H : Type*} [NormedAddCommGroup H]

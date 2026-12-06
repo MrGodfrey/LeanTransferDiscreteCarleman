@@ -6,15 +6,16 @@ public import Carleman.Continuous.FormSelfAdjoint
 /-! Original Corollary A.2: the genuine Dirichlet Laplacian on bounded convex
 polytopes and boxes supplies the complete spatial analytic package, without a
 regularity premise. Constants precede all admissible time weights and parameters. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 2000000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def DirichletSpatialAnalyticData (hS : IsOpen S) (hd : 0<d) (hb : Bornology.IsBounded S)
-    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain≤sobolevSubspace d 2 (volume.restrict S) S)
+    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain ≤ sobolevSubspace d 2
+        (volume.restrict S) S)
     (r : SpatialCoordinates d → ℝ) : Prop :=
   let a := boundedDirichletOriginalForm hS hd hb
   (∃ Ahalf : a.V →ₗ[ℝ] Lp ℝ 2 (volume.restrict S), a.SquareRootData Ahalf) ∧
@@ -23,7 +24,8 @@ def DirichletSpatialAnalyticData (hS : IsOpen S) (hd : 0<d) (hb : Bornology.IsBo
   IsClosed (a.model.operatorGraph : Set (Lp ℝ 2 (volume.restrict S) × Lp ℝ 2 (volume.restrict S))) ∧
   (∀ z : a.model.domain, 0 ≤ inner ℝ (a.model.operator z) (z : Lp ℝ 2 (volume.restrict S))) ∧
   (∀ y g : Lp ℝ 2 (volume.restrict S),
-    (∀ z : a.model.domain, inner ℝ (a.model.operator z) y=inner ℝ (z : Lp ℝ 2 (volume.restrict S)) g) ↔
+    (∀ z : a.model.domain,
+      inner ℝ (a.model.operator z) y=inner ℝ (z : Lp ℝ 2 (volume.restrict S)) g) ↔
       ∃ z : a.model.domain, (z : Lp ℝ 2 (volume.restrict S))=y ∧ a.model.operator z=g) ∧
   ∃ ρ : SpatialProfile (volume.restrict S), ρ.value=r ∧
     ∃ Creg > (0:ℝ), ∃ C Ccomm : ℝ, 1≤C ∧ 0<Ccomm ∧
@@ -33,11 +35,13 @@ def DirichletSpatialAnalyticData (hS : IsOpen S) (hd : 0<d) (hb : Bornology.IsBo
         Section3.AllowedFamily hS (ae_restrict_mem hS.measurableSet)
           (dirichletSubspace_sobolev S) hD a.scalarForm a.model.operator ρ w (1/2) C Ccomm τStar
 
-theorem dirichlet_spatial_analytic_of_regularity (hS : IsOpen S) (hd : 0<d) (hb : Bornology.IsBounded S)
-    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain≤sobolevSubspace d 2 (volume.restrict S) S)
+theorem dirichlet_spatial_analytic_of_regularity (hS : IsOpen S) (hd : 0<d)
+    (hb : Bornology.IsBounded S)
+    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain ≤ sobolevSubspace d 2
+        (volume.restrict S) S)
     (hgraph : ∃ Creg > (0:ℝ), ∀ z : (boundedDirichletOriginalForm hS hd hb).model.domain,
       ‖domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z‖≤
-        Creg*‖(boundedDirichletOriginalForm hS hd hb).model.operator z‖)
+        Creg * ‖(boundedDirichletOriginalForm hS hd hb).model.operator z‖)
     (r : SpatialCoordinates d → ℝ) (hr : SmoothOnClosure r S) :
     DirichletSpatialAnalyticData hS hd hb hD r := by
   let a := boundedDirichletOriginalForm hS hd hb
@@ -60,10 +64,13 @@ theorem finite_halfspace_analytic_realization {ι : Type*} [Fintype ι] (hd : 0<
     (finite_halfspace_dirichlet_graph_estimate hd ℓ b hb hc) r hr
 
 theorem box_full_spatial_analytic_realization (hd : 0<d) (lo hi : Fin d → ℝ)
-    (hpos : ∀ i, lo i<hi i) (r : SpatialCoordinates d → ℝ) (hr : SmoothOnClosure r (openCoordinateBox lo hi)) :
-    DirichletSpatialAnalyticData (openCoordinateBox_isOpen lo hi) hd (openCoordinateBox_isBounded lo hi)
+    (hpos : ∀ i, lo i<hi i) (r : SpatialCoordinates d →
+      ℝ) (hr : SmoothOnClosure r (openCoordinateBox lo hi)) :
+    DirichletSpatialAnalyticData (openCoordinateBox_isOpen lo hi) hd
+        (openCoordinateBox_isBounded lo hi)
       (box_dirichlet_domain_le_h2 hd lo hi hpos) r :=
-  dirichlet_spatial_analytic_of_regularity (openCoordinateBox_isOpen lo hi) hd (openCoordinateBox_isBounded lo hi)
+  dirichlet_spatial_analytic_of_regularity (openCoordinateBox_isOpen lo hi) hd
+      (openCoordinateBox_isBounded lo hi)
     (box_dirichlet_domain_le_h2 hd lo hi hpos) (box_dirichlet_graph_estimate hd lo hi hpos) r hr
 
 end Carleman

@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-! A genuine smooth scalar cutoff separates zero from values with a fixed
 positive absolute gap. Its derivative vanishes on both parts of that range. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Filter Metric
 open scoped Topology ContDiff NNReal
 namespace Carleman
@@ -21,7 +22,8 @@ theorem exists_smooth_gap_cutoff {δ : ℝ} (hδ : 0 < δ) :
   have hL : LipschitzWith M η := by
     apply LipschitzWith.of_dist_le_mul
     intro x y
-    simpa only [η,dist_eq_norm,show (1-b x)-(1-b y)=-(b x-b y) by ring,norm_neg] using hM.dist_le_mul x y
+    simpa only [η,dist_eq_norm,show (1-b x)-(1-b y)=-(b x-b y) by ring,norm_neg]
+        using hM.dist_le_mul x y
   have hnear : η =ᶠ[𝓝 (0:ℝ)] (fun _ => 0) :=
     b.eventuallyEq_one.mono fun t ht => by dsimp only [η]; rw [ht]; simp
   refine ⟨η,M,hη,hL,hnear.eq_of_nhds,?_,?_⟩

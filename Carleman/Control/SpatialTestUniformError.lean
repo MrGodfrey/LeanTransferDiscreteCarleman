@@ -4,20 +4,22 @@ public import Carleman.Control.CartesianTensorTestConsistency
 public import Carleman.Control.P1TensorTestConsistency
 
 /-! Actual spatial test errors, including the original Cartesian boundary strips. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology NNReal BigOperators ContDiff
 namespace Carleman
 variable {d : ℕ}
 
 theorem cartesian_test_cell_uniform_error (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (φ : SpatialTest (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))
+    (N : Fin d → ℕ) (φ : SpatialTest (openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j)))
     {C : ℝ≥0} (hφ : LipschitzWith C φ.value) (h : ℝ) (hh : 0 < h) (hstep : ∀ j, δ j ≤ h) :
     ∀ᵐ x ∂volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)),
-      |finiteCellFunction (cartesianDualCell o δ N) (cartesianNodalSample o δ hδ N φ.value) x-φ.value x|
+      |finiteCellFunction (cartesianDualCell o δ N)
+        (cartesianNodalSample o δ hδ N φ.value) x-φ.value x|
         ≤ C*(d+1:ℝ)*h := by
-  apply (cartesianKuhnPartition o δ hδ N).ae_of_cells (openCoordinateBox_isOpen _ _) (openCoordinateBox_convex _ _)
+  apply (cartesianKuhnPartition o δ hδ N).ae_of_cells (openCoordinateBox_isOpen _ _)
+    (openCoordinateBox_convex _ _)
   intro i
   let z := (cartesianCellLatticeIndex N i).1
   let S := cartesianFiniteSimplex o δ hδ N i
@@ -39,11 +41,12 @@ theorem cartesian_test_cell_uniform_error (o δ : Fin d → ℝ) (hδ : ∀ j, 0
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hd C.coe_nonneg)
 
 theorem cartesian_box_test_cell_uniform_error (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
     (φ : SpatialTest (openCoordinateBox lo hi)) {C : ℝ≥0} (hφ : LipschitzWith C φ.value)
     (h : ℝ) (hh : 0 < h) (hstep : ∀ j, δ j ≤ h) :
     ∀ᵐ x ∂volume.restrict (openCoordinateBox lo hi),
-      |finiteCellFunction (cartesianDualCell lo δ N) (cartesianNodalSample lo δ hδ N φ.value) x-φ.value x|
+      |finiteCellFunction (cartesianDualCell lo δ N)
+        (cartesianNodalSample lo δ hδ N φ.value) x-φ.value x|
         ≤ C*(d+1:ℝ)*h := by
   have he := funext hbox
   subst hi

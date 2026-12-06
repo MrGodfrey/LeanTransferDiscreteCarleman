@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-! Differentiation of the actual temporal convolution, with a proved integrable majorant. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution ContDiff Topology
 namespace Carleman
@@ -53,8 +54,10 @@ theorem temporalMollification_second_deriv_periodic {q : ℝ → ℝ} (hq : Cont
     {T : ℝ} (hT : 0 < T) (hp : Function.Periodic q T) (n : ℕ) :
     deriv (deriv (temporalMollification q n))=temporalMollification (deriv (deriv q)) n := by
   have hq1 : ContDiff ℝ 1 q := hq.of_le (by norm_num)
-  have hdq : ContDiff ℝ 1 (deriv q) := (hq.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
+  have hdq : ContDiff ℝ 1 (deriv q) := (hq.fderiv_right (m :=
+    1) (by norm_num)).clm_apply contDiff_const
   rw [temporalMollification_deriv_periodic hq1 hT hp,
-    temporalMollification_deriv_periodic hdq hT (show Function.Periodic (deriv q) T from smoothD_periodic hp 1)]
+    temporalMollification_deriv_periodic hdq hT (show Function.Periodic
+        (deriv q) T from smoothD_periodic hp 1)]
 
 end Carleman

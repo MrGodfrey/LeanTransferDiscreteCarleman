@@ -5,7 +5,8 @@ public import Carleman.Geometry.InteriorErosion
 
 /-! Fatou on an exhaustion by interior regions. This passes uniform local
 estimates for actual mollifications to the original L² equivalence class. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter Metric
 open scoped Convolution Topology
 namespace Carleman
@@ -23,7 +24,8 @@ theorem local_mollifier_norm_bound {U : Set (SpatialCoordinates d)} (hU : IsOpen
   have hA (n : ℕ) : MeasurableSet (A n) := (isOpen_interiorRegion _ _).measurableSet
   have hm (n : ℕ) : MemLp (f n) 2 volume :=
     (((spatialMollifier d n).convolution_right_memLp_norm_le
-      (spatialMollifier_nonneg n) (spatialMollifier_integral n) v).1).indicator (hA n).nullMeasurableSet
+      (spatialMollifier_nonneg n)
+        (spatialMollifier_integral n) v).1).indicator (hA n).nullMeasurableSet
   have hbound : ∀ᶠ n in atTop, eLpNorm (f n) 2 volume ≤ ENNReal.ofReal C := by
     filter_upwards with n
     apply (ENNReal.toReal_le_toReal (hm n).eLpNorm_lt_top.ne ENNReal.ofReal_ne_top).mp

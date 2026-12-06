@@ -4,8 +4,8 @@ public import Carleman.Spatial.SmoothPlaneBoundary
 public import Carleman.Weights.InteriorGaussianGeometry
 
 /-! Identification of the true pointwise heat flux on a flat Dirichlet face. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
@@ -29,9 +29,9 @@ theorem spacetime_directional_normal_sum (f : (ℝ × SpatialCoordinates d) → 
     _ = _ := h
 
 theorem pointwiseHeatFlux_normal_eq (l k p z : (ℝ × SpatialCoordinates d) → ℝ)
-    (t : ℝ) (x n : SpatialCoordinates d) (hn : ‖n‖=1) (a : ℝ)
-    (hz : z (t,x)=0) (ht : smoothD (1,0) z (t,x)=0)
-    (hg : ∀ i : Fin d, smoothD (spaceTimeSpatialDirection i) z (t,x)=a*(n i)) :
+    (t : ℝ) (x n : SpatialCoordinates d) (hn : ‖n‖ = 1) (a : ℝ)
+    (hz : z (t, x) = 0) (ht : smoothD (1, 0) z (t, x) = 0)
+    (hg : ∀ i : Fin d, smoothD (spaceTimeSpatialDirection i) z (t,x) = a * (n i)) :
     (∑ i, pointwiseHeatFlux spaceTimeSpatialDirection (1,0) l k p z i (t,x)*(n i)) =
       2*smoothD (0,n) l (t,x)*a^2 := by
   have hnorm : (∑ i : Fin d, (n i)^2)=1 := by
@@ -54,8 +54,8 @@ theorem pointwiseHeatFlux_normal_eq (l k p z : (ℝ × SpatialCoordinates d) →
 
 theorem smooth_plane_heat_flux {z : (ℝ × SpatialCoordinates d) → ℝ}
     (hz : ContDiff ℝ ∞ z) (l k p : (ℝ × SpatialCoordinates d) → ℝ)
-    (t : ℝ) (x n : SpatialCoordinates d) (hn : ‖n‖=1) {r : ℝ} (hr : 0 < r)
-    (hzero : ∀ s : ℝ, ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n=0 → z (s,y)=0) :
+    (t : ℝ) (x n : SpatialCoordinates d) (hn : ‖n‖ = 1) {r : ℝ} (hr : 0 < r)
+    (hzero : ∀ s : ℝ, ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n = 0 → z (s,y) = 0) :
     (∑ i, pointwiseHeatFlux spaceTimeSpatialDirection (1,0) l k p z i (t,x)*(n i)) =
       2*smoothD (0,n) l (t,x)*(fderiv ℝ (fun y => z (t,y)) x n)^2 := by
   obtain ⟨h0,ht,hg⟩ := spacetime_plane_zero_derivatives hz t x n hn hr hzero
@@ -65,11 +65,11 @@ theorem gaussian_plane_heat_flux_nonpos {S : Set (SpatialCoordinates d)}
     {c : SpatialCoordinates d} (hc : c ∈ S) {l : ℝ} (hl : 0 ≤ l)
     {q : ℝ → ℝ} {L z : (ℝ × SpatialCoordinates d) → ℝ}
     (hL : ContDiff ℝ ∞ L) (hz : ContDiff ℝ ∞ z)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
     (k p : (ℝ × SpatialCoordinates d) → ℝ) (t : ℝ) (hq : 0 ≤ q t)
-    (x n : SpatialCoordinates d) (hn : ‖n‖=1)
-    (hsupport : ∀ y ∈ S, inner ℝ (y-x) n ≤ 0) {r : ℝ} (hr : 0 < r)
-    (hzero : ∀ s : ℝ, ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n=0 → z (s,y)=0) :
+    (x n : SpatialCoordinates d) (hn : ‖n‖ = 1)
+    (hsupport : ∀ y ∈ S, inner ℝ (y - x) n ≤ 0) {r : ℝ} (hr : 0 < r)
+    (hzero : ∀ s : ℝ, ∀ y, ‖y-x‖ < r → inner ℝ (y-x) n = 0 → z (s,y) = 0) :
     (∑ i, pointwiseHeatFlux spaceTimeSpatialDirection (1,0) L k p z i (t,x)*(n i)) ≤ 0 := by
   rw [smooth_plane_heat_flux hz L k p t x n hn hr hzero,spaceTime_spatialD hL]
   have he : (fun y => L (t,y))=(fun y => q t*interiorCarlemanProfile c l y) :=

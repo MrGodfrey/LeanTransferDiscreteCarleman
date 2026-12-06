@@ -3,7 +3,8 @@ module
 public import Carleman.Continuous.FormOperator
 
 /-! Full equality of the original associated operator graph and its adjoint graph. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -37,4 +38,3 @@ theorem operator_adjoint_graph_iff (y f : H) :
   · rintro ⟨z,rfl,rfl⟩
     exact fun v => b.operator_symmetric v z
 end Carleman.CoerciveForm
-

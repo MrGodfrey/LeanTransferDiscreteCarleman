@@ -5,7 +5,8 @@ public import Carleman.Transfer.SobolevBridges
 
 /-! Exact identification of the Section 5 squared quantities with the actual
 Section 4 Bochner and weak Sobolev norms. No comparison constants occur. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SpatialProfile
@@ -20,7 +21,8 @@ theorem timeSq_eq_bochnerL2Norm_sq (g : TimeGrid) (w : TimeWeight) (b : ℝ)
   rw [bochnerL2Norm_sq_integral (ρ.memLp_map w (b/2) hq hu)]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun t => by
-    simpa only [zero_add,timeDensity,BoundedMultiplier.seminorm_apply] using ρ.density_eq_shifted_seminorm_sq w 0 b t (u t)
+    simpa only [zero_add,timeDensity,BoundedMultiplier.seminorm_apply]
+        using ρ.density_eq_shifted_seminorm_sq w 0 b t (u t)
 
 theorem nodeMap_l2Norm_sq_powerSq (g : TimeGrid) (w : TimeWeight) (b : ℝ)
     (u : g.Sequence (Lp E 2 ν)) :
@@ -31,7 +33,8 @@ theorem nodeMap_l2Norm_sq_powerSq (g : TimeGrid) (w : TimeWeight) (b : ℝ)
   congr 1
   apply Finset.sum_congr rfl
   intro i _
-  simpa only [zero_add,TimeWeight.nodes] using (ρ.density_eq_shifted_seminorm_sq w 0 b (g.nodeTime i) (u i)).symm
+  simpa only [zero_add,TimeWeight.nodes] using (ρ.density_eq_shifted_seminorm_sq w 0 b
+      (g.nodeTime i) (u i)).symm
 
 end Carleman.SpatialProfile
 namespace Carleman.WeakSobolevJet
@@ -79,14 +82,15 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   [∀ j, InnerProductSpace ℝ (Z j)]
   (w : TimeWeight) (ρ : SpatialProfile ν)
   (P : ∀ j : Fin a.m, DifferentialExpression ν
-      (fun k : Fin (a.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (a.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (state : ℝ → Seminorm ℝ X) (load : ℝ → Seminorm ℝ F) (control : ℝ → Seminorm ℝ Y)
   (hstate : ∀ t v, state t v = 0 → v = 0)
   (hload : ∀ t v, load t v = 0 → v = 0)
   (hcontrol : ∀ t v, control t v = 0 → v = 0)
 
-local notation "p" => sobolevGeometry hS hν hV w ρ P obs hobs state load control hstate hload hcontrol
+local notation "p" => sobolevGeometry hS hν hV w ρ P obs hobs state load control hstate hload
+    hcontrol
 
 variable {g : TimeGrid} (hq : AEStronglyMeasurable w.q g.timeMeasure)
 

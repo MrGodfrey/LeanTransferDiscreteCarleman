@@ -7,13 +7,15 @@ public import Carleman.Continuous.FormAssociated
 /-! Solve every finite H-valued time Fourier polynomial in the complete
 periodic graph space, with both orientations and the original associated A.
 Extension from this class to arbitrary L² loads remains a separate theorem. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 namespace TimeGrid
 variable (g : TimeGrid) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
+@[expose]
 def constantMultiplier (r : ℝ) : BoundedMultiplier g.timeMeasure where
   value := fun _ => r
   measurable := aestronglyMeasurable_const
@@ -21,6 +23,7 @@ def constantMultiplier (r : ℝ) : BoundedMultiplier g.timeMeasure where
   bound_nonneg := abs_nonneg _
   bounded := Filter.Eventually.of_forall fun _ => le_rfl
 
+@[expose]
 def harmonicLp (n : ℤ) (f k : H) : Lp H 2 g.timeMeasure :=
   (g.memLp_of_continuousOn (harmonic_continuous (g.angularFrequency n) f k).continuousOn).toLp
     (harmonicValue (g.angularFrequency n) f k)
@@ -34,6 +37,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V) (g : TimeGrid) (s : Orientation) (r : ℝ) (hr : 0 ≤ r)
 
+@[expose]
 def frequencyGraph (n : ℤ) (f k : H) : b.PeriodicGraph g :=
   (b.frequencyTrajectory g s r hr n f k).toPeriodicGraph
 
@@ -50,6 +54,7 @@ theorem frequencyGraph_equation (n : ℤ) (f k : H) :
   rw [hd, ha, u.toPeriodicGraph_value_on t ⟨ht.1.le, ht.2.le⟩, hf]
   exact b.frequencyTrajectory_equation g s r hr n f k t
 
+@[expose]
 def finiteFrequencyGraph (I : Finset ℤ) (f k : ℤ → H) : b.PeriodicGraph g :=
   ∑ n ∈ I, b.frequencyGraph g s r hr n (f n) (k n)
 

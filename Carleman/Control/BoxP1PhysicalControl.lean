@@ -4,22 +4,22 @@ public import Carleman.Control.BoxP1LoadCarleman
 public import Carleman.Control.PhysicalIntervalQClass
 public import Carleman.Control.PhysicalControlConclusion
 
-/-! Original physical observability and actual regional controls for all admissible full P1 meshes. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 12000000
+/-! Original physical observability and actual regional controls for all admissible full P1 meshes.
+   -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_p1_physical_observation_control (hdim : d+1 ≤ 3)
-    (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {ω : Set (SpatialCoordinates (d+1))} (hω : IsOpen ω) (hne : ω.Nonempty)
+theorem box_p1_physical_observation_control (hdim : d + 1 ≤ 3)
+    (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
     (hωS : ω ⊆ openCoordinateBox lo hi)
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
-    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d+1)) :
+    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1)) :
     let S := openCoordinateBox lo hi
     let a := boundedDirichletOriginalForm (openCoordinateBox_isOpen lo hi) (Nat.zero_lt_succ d)
       (openCoordinateBox_isBounded lo hi)
@@ -51,8 +51,10 @@ theorem box_p1_physical_observation_control (hdim : d+1 ≤ 3)
       hshape hcmesh hBmesh hγ hΓ
   let ρ := interiorSpatialProfile (volume.restrict S) c (zero_le_one.trans hl)
   have hneg : ∀ᵐ x ∂volume.restrict S, ρ.value x ≤ -(1:ℝ) :=
-    Filter.Eventually.of_forall fun x => (interiorCarlemanProfile_bounds c (zero_le_one.trans hl) x).2
-  obtain ⟨Cb,d0,hCb,hd0,hobs⟩ := conforming_observation_control_uniform (E := ℝ) ρ ω hω.measurableSet
+    Filter.Eventually.of_forall fun x => (interiorCarlemanProfile_bounds c
+        (zero_le_one.trans hl) x).2
+  obtain ⟨Cb,d0,hCb,hd0,hobs⟩ := conforming_observation_control_uniform (E :=
+    ℝ) ρ ω hω.measurableSet
     β qc CCE 1 hβ hqc hCCE.le zero_lt_one hneg
   refine ⟨qc,κ,h0,Δ0,Cb,d0,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,?_⟩
   intro T Mbound hT hMb

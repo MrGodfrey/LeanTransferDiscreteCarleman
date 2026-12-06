@@ -4,15 +4,15 @@ public import Carleman.Control.TimePotentialSlices
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! Original finite-element time averages converge strongly without spatial refinement. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology
 namespace Carleman
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν]
 
 theorem timeAveragedPotential_strong_convergence (T : ℝ) (hTpos : 0 ≤ T)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod ν)) :
     Tendsto (fun n => (fixedTimePotential T (g n) (hT n) b).toL2) atTop (𝓝 b.toL2) := by

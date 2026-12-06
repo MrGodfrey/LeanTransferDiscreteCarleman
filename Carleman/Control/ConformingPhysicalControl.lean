@@ -6,7 +6,8 @@ public import Carleman.Control.RelaxedControl
 
 /-! Actual L2(omega) observation and HUM controls on finite conforming subspaces,
 conditional only on the stated periodic load Carleman supply. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman.Physical
@@ -41,7 +42,8 @@ theorem conforming_observation_control_uniform (ρ : SpatialProfile ν)
               (conformingRegionControl X ω) u y ∧
             controlNorm g.dt u ≤ Real.sqrt C*‖y0‖ ∧
             ‖y (Fin.last g.steps)‖ ≤ Real.sqrt C*Real.exp (-d0*S)*‖y0‖) := by
-  obtain ⟨Cb,d0,hCb,hd0,huniform⟩ := conforming_physical_observation_uniform (E := E) ρ ω hω β qc CCE rstar
+  obtain ⟨Cb,d0,hCb,hd0,huniform⟩ := conforming_physical_observation_uniform (E :=
+    E) ρ ω hω β qc CCE rstar
     hβ hqc hCCE hrstar hneg
   refine ⟨Cb,d0,hCb,hd0,?_⟩
   intro T M hT hM

@@ -5,7 +5,8 @@ public import Carleman.Weights.ConformingConjugation
 
 /-! Actual time-dependent multiplication preserves the weak Sobolev graph
 in Bochner L². Measurability is derived before applying norm domination. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.WeakSobolevJet
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
@@ -48,7 +49,7 @@ theorem memLp_of_weighted_value (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
     (hv : ∀ t, value (v t) = (ρ.multiplier w τ t).map (value (u t)))
     {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ t, parameterNorm (w.q t) BoundedMultiplier.one (v t) ≤
-      C*parameterNorm (w.q t) (ρ.multiplier w τ t) (u t)) :
+      C * parameterNorm (w.q t) (ρ.multiplier w τ t) (u t)) :
     MemLp v 2 g.timeMeasure := by
   have hmu : AEStronglyMeasurable (fun t => value (u t)) g.timeMeasure :=
     valueCLM.continuous.comp_aestronglyMeasurable hu.aestronglyMeasurable

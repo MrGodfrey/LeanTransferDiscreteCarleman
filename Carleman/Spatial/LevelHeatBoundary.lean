@@ -2,8 +2,8 @@ module
 public import Carleman.Spatial.HalfspaceHeatBoundary
 public import Carleman.Geometry.ConvexBoundaryFlux
 /-! Actual heat flux on the curved boundaries of the smooth inner domains. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open Set
 open scoped ContDiff BigOperators
 namespace Carleman
@@ -11,8 +11,8 @@ variable {d : ℕ}
 
 theorem pointwiseHeatFlux_unnormalized_eq (l k p z : (ℝ × SpatialCoordinates d) → ℝ)
     (t : ℝ) (x n : SpatialCoordinates d) (a : ℝ)
-    (hz : z (t,x)=0) (ht : smoothD (1,0) z (t,x)=0)
-    (hg : ∀ i : Fin d, smoothD (spaceTimeSpatialDirection i) z (t,x)=a*(n i)) :
+    (hz : z (t, x) = 0) (ht : smoothD (1, 0) z (t, x) = 0)
+    (hg : ∀ i : Fin d, smoothD (spaceTimeSpatialDirection i) z (t,x) = a * (n i)) :
     (∑ i, pointwiseHeatFlux spaceTimeSpatialDirection (1,0) l k p z i (t,x)*(n i)) =
       2*smoothD (0,n) l (t,x)*a^2*‖n‖^2 := by
   have henergy : directionalEnergy spaceTimeSpatialDirection z (t,x)=a^2*‖n‖^2 := by
@@ -34,7 +34,7 @@ theorem pointwiseHeatFlux_unnormalized_eq (l k p z : (ℝ × SpatialCoordinates 
 theorem spacetime_level_zero_derivatives (g : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ω g) {z : (ℝ × SpatialCoordinates d) → ℝ}
     (hz : ContDiff ℝ ∞ z) (t : ℝ) (x : SpatialCoordinates d)
-    (hr : fderiv ℝ g x ≠ 0) (hzero : ∀ s y, g y=g x → z (s,y)=0) :
+    (hr : fderiv ℝ g x ≠ 0) (hzero : ∀ s y, g y = g x → z (s, y) = 0) :
     z (t,x)=0 ∧ smoothD (1,0) z (t,x)=0 ∧
       ∃ a : ℝ, ∀ i : Fin d, smoothD (spaceTimeSpatialDirection i) z (t,x)=
         a*(graphSlopeVector g x i) := by
@@ -51,11 +51,11 @@ theorem spacetime_level_zero_derivatives (g : SpatialCoordinates d → ℝ)
 theorem gaussian_level_heat_flux_nonpos (g : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ω g) (c x : SpatialCoordinates d)
     (hr : fderiv ℝ g x ≠ 0)
-    (hsupport : inner ℝ (c-x) (graphSlopeVector g x) ≤ 0)
+    (hsupport : inner ℝ (c - x) (graphSlopeVector g x) ≤ 0)
     {l : ℝ} (hl : 0 ≤ l) {q : ℝ → ℝ}
     {L u : (ℝ × SpatialCoordinates d) → ℝ} (hL : ContDiff ℝ ∞ L) (hu : ContDiff ℝ ∞ u)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hzero : ∀ s y, g y=g x → u (s,y)=0)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hzero : ∀ s y, g y = g x → u (s, y) = 0)
     (k p : (ℝ × SpatialCoordinates d) → ℝ) (t : ℝ) (hq : 0 ≤ q t) :
     let z := fun y => Real.exp (L y)*u y
     (∑ i, pointwiseHeatFlux spaceTimeSpatialDirection (1,0) L k p z i (t,x)*
@@ -83,8 +83,8 @@ theorem halfspaceSmoothInner_gaussian_heat_flux_nonpos {ι : Type*} [Fintype ι]
     (c : SpatialCoordinates d) (hc : c ∈ halfspaceSmoothInner ℓ b n)
     {l : ℝ} (hl : 0 ≤ l) {q : ℝ → ℝ}
     {L u : (ℝ × SpatialCoordinates d) → ℝ} (hL : ContDiff ℝ ∞ L) (hu : ContDiff ℝ ∞ u)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hboundary : ∀ s y, y ∈ frontier (halfspaceSmoothInner ℓ b n) → u (s,y)=0)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hboundary : ∀ s y, y ∈ frontier (halfspaceSmoothInner ℓ b n) → u (s, y) = 0)
     (k p : (ℝ × SpatialCoordinates d) → ℝ) (t : ℝ) (hq : 0 ≤ q t)
     (x : SpatialCoordinates d) (hx : x ∈ frontier (halfspaceSmoothInner ℓ b n)) :
     let z := fun y => Real.exp (L y)*u y

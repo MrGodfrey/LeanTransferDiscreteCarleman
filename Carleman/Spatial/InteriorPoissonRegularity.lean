@@ -9,7 +9,8 @@ public import Carleman.Spatial.WeakPoissonRestriction
 /-! Interior H² regularity for the original H¹ weak Poisson solution.
 A fixed cutoff supplies the estimates; actual strong gradient convergence
 and the complete original test family recover its second weak derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Convolution Topology BigOperators
 namespace Carleman
@@ -37,8 +38,10 @@ theorem exists_interior_H2_of_cutoff (hS : IsOpen S) (hT : IsOpen T)
     (((φ n).derivativeTest (EuclideanSpace.basisFun (Fin d) ℝ i)).derivativeLp
       (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ j))
   let C := M*(‖f‖ + 2*(∑ i : Fin d,
-    ‖derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)‖) + ‖WeakSobolevJet.value u‖)
-  apply exists_weakH2_of_gradient_test_limits hT (WeakSobolevJet.restrictSubdomain hTS u) G A (C := C) (by positivity)
+    ‖derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u)‖) +
+      ‖WeakSobolevJet.value u‖)
+  apply exists_weakH2_of_gradient_test_limits hT (WeakSobolevJet.restrictSubdomain hTS u) G A (C :=
+    C) (by positivity)
   · intro i j ψ
     exact (cutoff_mollifier_gradient_tendsto hS hT hTS η hη u i).inner tendsto_const_nhds
   · intro i j ψ

@@ -8,12 +8,14 @@ public import Mathlib.Data.Fintype.Perm
 
 /-! Actual rectangular patches on an anisotropic Cartesian lattice have
 uniform finite overlap, independently of the mesh spacing and extent. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianPatch (o δ : Fin d → ℝ) (r : ℕ) (z : Fin d → ℤ) :
     Set (SpatialCoordinates d) :=
   openCoordinateBox (fun j => o j+((z j:ℝ)-r)*δ j)

@@ -5,7 +5,8 @@ public import Carleman.Periodic.BilinearEnergy
 /-! Section 4's exact weighted time identity for a varying symmetric test
 operator. The permutation formulation covers both original time directions.
 No scalar-weight reduction or commutation of neighboring operators is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {ι E : Type*} [Fintype ι] [AddCommGroup E] [Module ℝ E]

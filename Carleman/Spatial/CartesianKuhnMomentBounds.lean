@@ -5,7 +5,8 @@ public import Carleman.Spatial.RealL2Integral
 
 /-! Local Cauchy--Schwarz estimates for the original normalized moments.
 Only the actual support of the interior hat enters the local L² data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -13,15 +14,16 @@ variable {d : ℕ}
 
 theorem cartesianKuhnMoment_local_integral (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))))
+    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))))
     (a : CartesianInteriorIndex N) (B : Set (SpatialCoordinates d))
-    (hBS : B ⊆ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (hBS : B ⊆ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (hs : Function.support (cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a)) ⊆ B) :
     cartesianKuhnMoment o δ hδ N u a=(∏ j, δ j)⁻¹*
       (∫ x in B, u x*cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a) x) := by
   unfold cartesianKuhnMoment
   congr 1
-  apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero (openCoordinateBox_isOpen _ _).measurableSet hBS
+  apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
+      (openCoordinateBox_isOpen _ _).measurableSet hBS
   intro x hx
   have hz : cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a) x=0 := by
     by_contra hn
@@ -30,16 +32,18 @@ theorem cartesianKuhnMoment_local_integral (o δ : Fin d → ℝ) (hδ : ∀ j, 
 
 theorem cartesianKuhnMoment_local_sq_bound (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))))
+    (u : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))))
     (a : CartesianInteriorIndex N) (B : Set (SpatialCoordinates d))
-    (hBS : B ⊆ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (hBS : B ⊆ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (hs : Function.support (cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a)) ⊆ B) :
     (∏ j, δ j)*(cartesianKuhnMoment o δ hδ N u a)^2 ≤ ∫ x in B, (u x)^2 := by
   let φ := cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a)
   have hφ : MemLp φ 2 (volume.restrict B) :=
-    ((Lp.memLp (cartesianKuhnHatLp o δ hδ N _)).ae_eq (cartesianKuhnHatLp_ae o δ hδ N _)).mono_measure
+    ((Lp.memLp (cartesianKuhnHatLp o δ hδ N _)).ae_eq
+        (cartesianKuhnHatLp_ae o δ hδ N _)).mono_measure
       (Measure.restrict_mono hBS le_rfl)
-  have hφint : Integrable φ volume := cartesianKuhnHat_integrable o δ hδ N _ (cartesianInteriorPoint_mem o δ hδ N a)
+  have hφint : Integrable φ volume :=
+    cartesianKuhnHat_integrable o δ hδ N _ (cartesianInteriorPoint_mem o δ hδ N a)
   have hsq : (∫ x in B, φ x^2) ≤ ∏ j, δ j := by
     calc
       _ ≤ ∫ x in B, φ x := integral_mono hφ.integrable_sq hφint.integrableOn (fun x => by
@@ -64,9 +68,9 @@ theorem cartesianKuhnMoment_local_sq_bound (o δ : Fin d → ℝ) (hδ : ∀ j, 
 
 theorem cartesianKuhnMoment_local_congr (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u v : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))))
+    (u v : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))))
     (a : CartesianInteriorIndex N) (B : Set (SpatialCoordinates d))
-    (hBS : B ⊆ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
+    (hBS : B ⊆ openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))
     (hs : Function.support (cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a)) ⊆ B)
     (he : u =ᵐ[volume.restrict B] v) :
     cartesianKuhnMoment o δ hδ N u a=cartesianKuhnMoment o δ hδ N v a := by

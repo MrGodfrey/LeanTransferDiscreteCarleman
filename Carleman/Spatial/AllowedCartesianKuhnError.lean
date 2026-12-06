@@ -6,11 +6,11 @@ public import Carleman.Spatial.BoxAllowedComparison
 /-! Appendix B.2: the actual moment reconstruction has the full allowed-weight
 h² value/gradient estimate for every original H²∩H¹₀ state. Constants precede
 all grids, time weights, powers, signs, times and states. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
-variable {d : ℕ} {S : Set (SpatialCoordinates (d+1))}
+variable {d : ℕ} {S : Set (SpatialCoordinates (d + 1))}
 
 theorem allowed_weight_cartesianKuhn_h2_error
     (hS : IsOpen S) (hc : Convex ℝ S) (hcompact : IsCompact (closure S))
@@ -49,7 +49,8 @@ theorem allowed_weight_cartesianKuhn_h2_error
     rw [← cartesianClippedPatch_eq_box]
     exact (cartesianClippedPatch_subset_domain o δ N i).trans hTS
   have hwidth (j : Fin (d+1)) : b j-a j ≤ 5*h :=
-    (cartesianClippedPatch_width_bounds o δ hδ N i j).2.trans (mul_le_mul_of_nonneg_left (hupper j) (by norm_num))
+    (cartesianClippedPatch_width_bounds o δ hδ N i j).2.trans (mul_le_mul_of_nonneg_left (hupper j)
+        (by norm_num))
   obtain ⟨y,hy⟩ := openCoordinateBox_nonempty a b hpos
   apply hlocal o δ hδ N i h hh hlower hupper σ (σ.value y)
     (ρ.scaled_multiplier_pos η w τ t y) ?_ u hu
@@ -73,9 +74,11 @@ theorem allowed_weight_cartesianKuhn_approximation
         (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)),
       WeakSobolevJet.value u ∈ dirichletSubspace (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)) →
       let σ := (((ρ.scaled η).multiplier w τ t).onSubdomain hTS)
-      σ.seminorm (WeakSobolevJet.value u-cartesianKuhnProjectionLp o δ hδ N (WeakSobolevJet.value u))+
+      σ.seminorm (WeakSobolevJet.value u-cartesianKuhnProjectionLp o δ hδ N
+          (WeakSobolevJet.value u))+
         h*σ.seminorm (WeakSobolevJet.field ⟨1,by omega⟩ u-
-          WeakSobolevJet.field ⟨1,by omega⟩ (cartesianKuhnProjectionJet o δ hδ N (WeakSobolevJet.value u))) ≤
+          WeakSobolevJet.field ⟨1,by omega⟩
+            (cartesianKuhnProjectionJet o δ hδ N (WeakSobolevJet.value u))) ≤
         C*h^2*σ.seminorm (WeakSobolevJet.field 2 u) := by
   obtain ⟨C,hC,hbound⟩ := allowed_weight_cartesianKuhn_h2_error hS hc hcompact ρ hρ κ hκ
   refine ⟨C,hC,?_⟩
@@ -85,7 +88,8 @@ theorem allowed_weight_cartesianKuhn_approximation
   have hv : WeakSobolevJet.value
       (cartesianKuhnErrorJet o δ hδ N (WeakSobolevJet.truncate (by omega : 1 ≤ 2) u))=
       WeakSobolevJet.value u-cartesianKuhnProjectionLp o δ hδ N (WeakSobolevJet.value u) := by
-    rw [cartesianKuhnErrorJet,map_sub,WeakSobolevJet.truncate_value,cartesianKuhnProjectionJet_value]
+    rw [cartesianKuhnErrorJet,map_sub,WeakSobolevJet.truncate_value,
+        cartesianKuhnProjectionJet_value]
   rw [hv] at he
   exact he
 

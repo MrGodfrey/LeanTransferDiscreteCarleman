@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-! Measurability of the actual closed operator graph. A domain-valued path
 need only be strongly measurable as an H-valued path. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 

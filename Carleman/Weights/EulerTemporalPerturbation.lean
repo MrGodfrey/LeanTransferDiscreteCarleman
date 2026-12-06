@@ -5,7 +5,8 @@ public import Carleman.Spatial.AllowedWeight
 
 /-! The actual nodal weight commutator with either cyclic difference.
 Smallness is measured against the manuscript's nodal shift, uniformly in T. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace TimeWeightRegularity
@@ -14,7 +15,7 @@ include h
 
 theorem weight_oriented_quotient (s : Orientation) (τ r τStar R : ℝ)
     (hτ : |τ| ≤ τStar) (hr : |r| ≤ R)
-    (hm : β*g.dt*w.max^2 ≤ 1/2) (hmw : (4*β*(τStar+R))*g.dt*w.max^2 ≤ 1)
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) (hmw : (4 * β * (τStar + R)) * g.dt * w.max ^ 2 ≤ 1)
     (i : g.Index) :
     |(allowedWeight (w := w) τ r (g.nodeTime i) /
       allowedWeight (w := w) τ r (g.nodeTime (s.neighbor g i)) - 1) / g.dt| ≤
@@ -47,13 +48,13 @@ namespace SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] {ν : Measure Ω} (ρ : SpatialProfile ν)
 
-def nodeMap (g : TimeGrid) (w : TimeWeight) (τ : ℝ) :
+@[expose] def nodeMap (g : TimeGrid) (w : TimeWeight) (τ : ℝ) :
     g.Sequence (Lp E 2 ν) →ₗ[ℝ] g.Sequence (Lp E 2 ν) where
   toFun u i := (ρ.multiplier w τ (g.nodeTime i)).map (u i)
   map_add' u v := funext fun i => (ρ.multiplier w τ (g.nodeTime i)).map_add (u i) (v i)
   map_smul' c u := funext fun i => (ρ.multiplier w τ (g.nodeTime i)).map_smul c (u i)
 
-def eulerTimeCommutator (g : TimeGrid) (s : Orientation) (w : TimeWeight) (τ : ℝ)
+@[expose] def eulerTimeCommutator (g : TimeGrid) (s : Orientation) (w : TimeWeight) (τ : ℝ)
     (u : g.Sequence (Lp E 2 ν)) : g.Sequence (Lp E 2 ν) :=
   s.difference g (ρ.nodeMap g w τ u) - ρ.nodeMap g w τ (s.difference g u)
 
@@ -74,7 +75,7 @@ theorem eulerTimeCommutator_eq (g : TimeGrid) (s : Orientation) (w : TimeWeight)
 theorem eulerTimeCommutator_node_le {w : TimeWeight} {g : TimeGrid} {β : ℝ}
     (h : TimeWeightRegularity w g β) (s : Orientation) (τ τStar : ℝ)
     (hτStar : 0 ≤ τStar) (hτ : |τ| ≤ τStar)
-    (hm : g.dt*w.max^2 ≤ cellThreshold β τStar ρ.bound)
+    (hm : g.dt * w.max ^ 2 ≤ cellThreshold β τStar ρ.bound)
     (u : g.Sequence (Lp E 2 ν)) (i : g.Index) :
     ‖ρ.eulerTimeCommutator g s w τ u i‖ ≤
       (8*β*(τStar+ρ.bound))*w.nodes g (s.neighbor g i)^2 *

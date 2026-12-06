@@ -4,7 +4,8 @@ public import Carleman.Spatial.SpatialTestDerivative
 
 /-! Commutation of two genuine L² weak derivatives, deduced from all
 original smooth tests, without assuming classical derivatives of the state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.IsWeakSpatialDerivative
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

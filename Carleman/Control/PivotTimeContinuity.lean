@@ -3,11 +3,11 @@ module
 public import Carleman.Control.PivotTimeTrace
 public import Carleman.Control.MassRegularizedPaths
 
-/-! The actual mass-derivative graph has an H-continuous representative, by uniform convergence of genuine regularized paths. -/
+/-! The actual mass-derivative graph has an H-continuous representative,
+   by uniform convergence of genuine regularized paths. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -23,10 +23,14 @@ theorem HasWeakTimeDerivative.sub_memLp {g : TimeGrid} {u v du dv : ℝ → V}
   intro φ hs hc hsup
   have hφ := g.memLp_of_continuousOn hs.continuous.continuousOn
   have hdφ := g.memLp_of_continuousOn (hs.continuous_deriv (by simp)).continuousOn
-  have hiu : Integrable (fun t => deriv φ t • u t) g.timeMeasure := memLp_one_iff_integrable.mp (hdφ.smul hu)
-  have hiv : Integrable (fun t => deriv φ t • v t) g.timeMeasure := memLp_one_iff_integrable.mp (hdφ.smul hvm)
-  have hid : Integrable (fun t => φ t • du t) g.timeMeasure := memLp_one_iff_integrable.mp (hφ.smul hd)
-  have hidv : Integrable (fun t => φ t • dv t) g.timeMeasure := memLp_one_iff_integrable.mp (hφ.smul hdv)
+  have hiu : Integrable (fun t => deriv φ t • u t) g.timeMeasure :=
+    memLp_one_iff_integrable.mp (hdφ.smul hu)
+  have hiv : Integrable (fun t => deriv φ t • v t) g.timeMeasure :=
+    memLp_one_iff_integrable.mp (hdφ.smul hvm)
+  have hid : Integrable (fun t => φ t • du t) g.timeMeasure :=
+    memLp_one_iff_integrable.mp (hφ.smul hd)
+  have hidv : Integrable (fun t => φ t • dv t) g.timeMeasure :=
+    memLp_one_iff_integrable.mp (hφ.smul hdv)
   simp_rw [smul_sub]
   rw [integral_sub hiu hiv,integral_sub hid hidv,hw φ hs hc hsup,hv φ hs hc hsup]
   abel
@@ -41,7 +45,8 @@ theorem pivot_path_limit {g : TimeGrid} (E : V →L[ℝ] H)
       (fun t => E.adjoint (E (du n t)))) atTop (𝓝 D)) :
     ∃ p : g.TracePath (H := H), g.pathL2 p=E.compLpL 2 g.timeMeasure Y := by
   let U n := (g.memLp_of_continuousOn (hu n)).toLp (u n)
-  let Z n := ((hd n).continuousLinearMap_comp (E.adjoint.comp E)).toLp (fun t => E.adjoint (E (du n t)))
+  let Z n := ((hd n).continuousLinearMap_comp (E.adjoint.comp E)).toLp (fun t => E.adjoint (E
+      (du n t)))
   let p (n : ℕ) : g.TracePath (H := H) := ⟨fun t => E (u n t),
     E.continuous.comp (continuousOn_iff_continuous_domRestrict.mp (hu n))⟩
   have hpnorm (n m : ℕ) :
@@ -72,9 +77,11 @@ theorem pivot_path_limit {g : TimeGrid} (E : V →L[ℝ] H)
     have heZ : ((hdc.continuousLinearMap_comp E).continuousLinearMap_comp E.adjoint).toLp
         (fun t => E.adjoint (E (du n t-du m t)))=Z n-Z m := by
       apply Lp.ext
-      filter_upwards [((hdc.continuousLinearMap_comp E).continuousLinearMap_comp E.adjoint).coeFn_toLp,
+      filter_upwards [((hdc.continuousLinearMap_comp E).continuousLinearMap_comp
+          E.adjoint).coeFn_toLp,
         ((hd n).continuousLinearMap_comp (E.adjoint.comp E)).coeFn_toLp,
-        ((hd m).continuousLinearMap_comp (E.adjoint.comp E)).coeFn_toLp,Lp.coeFn_sub (Z n) (Z m)] with x he hn hm hs
+        ((hd m).continuousLinearMap_comp (E.adjoint.comp E)).coeFn_toLp,Lp.coeFn_sub (Z n)
+          (Z m)] with x he hn hm hs
       rw [he,hs]
       change E.adjoint (E (du n x-du m x))=Z n x-Z m x
       change Z n x=E.adjoint (E (du n x)) at hn
@@ -98,7 +105,8 @@ theorem pivot_path_limit {g : TimeGrid} (E : V →L[ℝ] H)
         2*‖U nm.1-U nm.2‖*‖Z nm.1-Z nm.2‖)) atTop (𝓝 0) := by
     have h := Real.continuous_sqrt.continuousAt.tendsto.comp
       ((hEd.norm.pow 2 |>.div_const g.period).add ((hUd.norm.const_mul 2).mul hZd.norm))
-    simpa only [Function.comp_def,map_zero,norm_zero,zero_pow (by decide : 2 ≠ 0),zero_div,mul_zero,zero_mul,add_zero,Real.sqrt_zero] using h
+    simpa only [Function.comp_def,map_zero,norm_zero,zero_pow (by decide : 2 ≠
+      0),zero_div,mul_zero,zero_mul,add_zero,Real.sqrt_zero] using h
   have hpc : CauchySeq p := by
     apply cauchySeq_iff_tendsto_dist_atTop_0.mpr
     apply squeeze_zero (fun _ => dist_nonneg) (fun nm => ?_) hbound
@@ -107,7 +115,8 @@ theorem pivot_path_limit {g : TimeGrid} (E : V →L[ℝ] H)
   have hpclass n : g.pathL2 (p n)=E.compLpL 2 g.timeMeasure (U n) := by
     apply Lp.ext
     filter_upwards [g.pathL2_ae (p n),E.coeFn_compLpL (U n),
-      (g.memLp_of_continuousOn (hu n)).coeFn_toLp,ae_restrict_mem measurableSet_Ioo] with t hp he hu ht
+      (g.memLp_of_continuousOn (hu n)).coeFn_toLp,ae_restrict_mem measurableSet_Ioo]
+          with t hp he hu ht
     rw [hp,g.clampPath_on (p n) t ⟨ht.1.le,ht.2.le⟩,he,hu]
     rfl
   refine ⟨q,?_⟩
@@ -118,7 +127,7 @@ theorem pivot_path_limit {g : TimeGrid} (E : V →L[ℝ] H)
   exact tendsto_nhds_unique hqL hYL
 
 theorem exists_pivot_time_representative {g : TimeGrid} {μ : Measure ℝ}
-    (hμ : g.timeMeasure=μ) (E : V →L[ℝ] H) (hE : Function.Injective E)
+    (hμ : g.timeMeasure = μ) (E : V →L[ℝ] H) (hE : Function.Injective E)
     (Y D : Lp V 2 μ)
     (hw : HasWeakTimeDerivative g ((E.adjoint.comp E).compLpL 2 μ Y) D) :
     ∃ q : ℝ → H, ContinuousOn q (Icc 0 g.period) ∧ q =ᵐ[μ] (fun t => E (Y t)) := by

@@ -5,12 +5,14 @@ public import Carleman.Spatial.MultiplierAlgebra
 
 /-! Restriction of the actual multiplier and comparison with a positive local
 anchor, for arbitrary genuine scalar or vector L² fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.BoundedMultiplier
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+@[expose]
 def onSubdomain (hTS : T ⊆ S) (w : BoundedMultiplier (volume.restrict S)) :
     BoundedMultiplier (volume.restrict T) where
   value := w.value
@@ -37,7 +39,7 @@ theorem onSubdomain_seminorm (hTS : T ⊆ S) (w : BoundedMultiplier (volume.rest
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 
 theorem seminorm_le_anchor (w : BoundedMultiplier ν) (W s : ℝ)
-    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W*s) (u : Lp E 2 ν) :
+    (hw : ∀ᵐ x ∂ν, |w.value x| ≤ W * s) (u : Lp E 2 ν) :
     w.seminorm u ≤ W*s*‖u‖ := by
   have h := w.seminorm_le_of_weight_le one (W*s) (by
     filter_upwards [hw] with x hx
@@ -45,7 +47,7 @@ theorem seminorm_le_anchor (w : BoundedMultiplier ν) (W s : ℝ)
   simpa only [one_seminorm] using h
 
 theorem norm_le_seminorm_anchor (w : BoundedMultiplier ν) (W s : ℝ) (hs : 0 < s)
-    (hw : ∀ᵐ x ∂ν, s ≤ W*|w.value x|) (u : Lp E 2 ν) :
+    (hw : ∀ᵐ x ∂ν, s ≤ W * |w.value x|) (u : Lp E 2 ν) :
     ‖u‖ ≤ (W/s)*w.seminorm u := by
   have h := one.seminorm_le_of_weight_le w (W/s) (by
     filter_upwards [hw] with x hx

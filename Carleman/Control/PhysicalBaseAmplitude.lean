@@ -3,9 +3,11 @@ module
 public import Carleman.Control.PhysicalWeightSecond
 
 /-! The original base amplitude, with constants chosen before T and M. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
+@[expose]
 def physicalBaseAmplitude (Cb qc T M : ℝ) : ℝ := Cb*(qc+T⁻¹+M^(2/3:ℝ))
 
 theorem physicalBaseAmplitude_bounds (Cb qc T M : ℝ)
@@ -42,7 +44,7 @@ theorem physicalBaseAmplitude_ge_two (Cb qc T M : ℝ)
 
 theorem physicalBaseAmplitude_derivative_budgets (Cb qc T M β : ℝ)
     (hCb : 0 ≤ Cb) (hqc : 1 ≤ qc) (hT : 0 < T) (hM : 0 ≤ M)
-    (hβ : 0 < β) (hbudget : 2*Real.pi/β ≤ Cb) :
+    (hβ : 0 < β) (hbudget : 2 * Real.pi / β ≤ Cb) :
     Real.pi/(physicalBaseAmplitude Cb qc T M*T) ≤ β ∧
     4*Real.pi^2/(physicalBaseAmplitude Cb qc T M^2*T^2) ≤ β^2 := by
   have hb := (physicalBaseAmplitude_bounds Cb qc T M hCb (by linarith) hT hM).2.1

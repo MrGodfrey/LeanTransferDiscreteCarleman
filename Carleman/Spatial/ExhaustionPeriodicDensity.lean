@@ -2,9 +2,8 @@ module
 public import Carleman.Spatial.HarmonicDomainLimit
 public import Carleman.Continuous.HarmonicStateDensity
 /-! A dense subspace of original periodic states approximable by genuine inner periodic states. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
@@ -13,9 +12,11 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)}
   (T : ℕ → Set (SpatialCoordinates d)) (hT : ∀ n, IsOpen (T n)) (hTS : ∀ n, T n⊆S)
   (g : TimeGrid)
 
+@[expose]
 def dirichletExhaustionApproximable :
     Submodule ℝ ((boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) where
-  carrier p := ∃ P : ∀ n, (boundedDirichletOriginalForm (hT n) hd (hb.subset (hTS n))).model.PeriodicGraph g,
+  carrier p := ∃ P : ∀ n,
+    (boundedDirichletOriginalForm (hT n) hd (hb.subset (hTS n))).model.PeriodicGraph g,
     Tendsto (fun n => subdomainHeatFields S (T n) g
       (dirichletHeatFields (hT n) hd (hb.subset (hTS n)) g (P n))) atTop
       (𝓝 (dirichletHeatFields hS hd hb g p))

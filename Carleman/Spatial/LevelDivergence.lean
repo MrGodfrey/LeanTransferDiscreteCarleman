@@ -2,8 +2,8 @@ module
 public import Carleman.Spatial.ClassicalConvexHessian
 /-! A true divergence sign theorem on compact regular sublevels,
 proved by compact cutoffs and a shrinking boundary layer. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology BigOperators ContDiff
 namespace Carleman
@@ -12,7 +12,7 @@ variable {d : ℕ}
 theorem weighted_level_divergence_identity (η g κ : SpatialCoordinates d → ℝ)
     (F : Fin d → SpatialCoordinates d → ℝ)
     (hη : ContDiff ℝ ∞ η) (hc : HasCompactSupport η) (hF : ∀ i, ContDiff ℝ ∞ (F i))
-    (hchain : ∀ x, fderiv ℝ η x=(-κ x) • fderiv ℝ g x) :
+    (hchain : ∀ x, fderiv ℝ η x = (-κ x) • fderiv ℝ g x) :
     (∫ x, η x*(∑ i, smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) (F i) x))=
       ∫ x, κ x*(∑ i, F i x*graphSlopeVector g x i) := by
   let e := EuclideanSpace.basisFun (Fin d) ℝ
@@ -42,8 +42,8 @@ theorem weighted_level_divergence_identity (η g κ : SpatialCoordinates d → �
 theorem levelLayer_scalar_upper_bound (g F : SpatialCoordinates d → ℝ)
     (hg : ContDiff ℝ ∞ g) (hF : Continuous F) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c≠0)
-    (hflux : ∀ c ∈ frontier {x | g x<a}, F c≤0) {δ : ℝ} (hδ : 0<δ) :
+    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c ≠ 0)
+    (hflux : ∀ c ∈ frontier {x | g x<a}, F c ≤ 0) {δ : ℝ} (hδ : 0 < δ) :
     ∃ r : ℝ, 0<r ∧ ∀ ε : ℝ, 0<ε → ε≤r → ∀ x,
       levelLayerWeight g a ε x*F x ≤ δ*(levelLayerWeight g a ε x*‖graphSlopeVector g x‖^2) := by
   let H := fun x => δ*‖graphSlopeVector g x‖^2-F x
@@ -51,7 +51,8 @@ theorem levelLayer_scalar_upper_bound (g F : SpatialCoordinates d → ℝ)
     (((graphSlopeVector_contDiff g hg).continuous.norm).pow 2)).sub hF
   have hb : ∀ c ∈ frontier {x | g x<a}, 0<H c := by
     intro c hc
-    have hp : 0<‖graphSlopeVector g c‖^2 := sq_pos_of_pos (norm_pos_iff.mpr (graphSlopeVector_ne_zero (hreg c hc)))
+    have hp : 0<‖graphSlopeVector g c‖^2 :=
+      sq_pos_of_pos (norm_pos_iff.mpr (graphSlopeVector_ne_zero (hreg c hc)))
     exact sub_pos.mpr (lt_of_le_of_lt (hflux c hc) (mul_pos hδ hp))
   obtain ⟨r,hr,hnear⟩ := exists_positive_level_layer g H hg.continuous hH a hK hb
   refine ⟨r,hr,?_⟩
@@ -70,9 +71,9 @@ theorem levelCutoff_divergence_upper_bound (g : SpatialCoordinates d → ℝ)
     (F : Fin d → SpatialCoordinates d → ℝ) (hg : ContDiff ℝ ∞ g)
     (hF : ∀ i, ContDiff ℝ ∞ (F i)) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c≠0)
-    (hflux : ∀ c ∈ frontier {x | g x<a}, (∑ i, F i c*graphSlopeVector g c i)≤0)
-    {δ : ℝ} (hδ : 0<δ) :
+    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c ≠ 0)
+    (hflux : ∀ c ∈ frontier {x | g x<a}, (∑ i, F i c * graphSlopeVector g c i) ≤ 0)
+    {δ : ℝ} (hδ : 0 < δ) :
     ∃ r : ℝ, 0<r ∧ ∀ ε : ℝ, 0<ε → ε≤r →
       (∫ x, levelCutoff g a ε x*(∑ i, smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) (F i) x)) ≤
         δ*(∫ x in {x | g x<a}, |spatialLaplacian g x|) := by
@@ -80,7 +81,8 @@ theorem levelCutoff_divergence_upper_bound (g : SpatialCoordinates d → ℝ)
     ContDiff.sum fun i _ => (hF i).mul (by
       simp only [graphSlopeVector_apply]
       exact (hg.fderiv_right (by simp)).clm_apply contDiff_const)
-  obtain ⟨r,hr,hbound⟩ := levelLayer_scalar_upper_bound g _ hg hfluxsmooth.continuous a hK hreg hflux hδ
+  obtain ⟨r,hr,hbound⟩ :=
+    levelLayer_scalar_upper_bound g _ hg hfluxsmooth.continuous a hK hreg hflux hδ
   refine ⟨r,hr,?_⟩
   intro ε hε hεr
   have hm : Integrable (fun x => levelLayerWeight g a ε x*‖graphSlopeVector g x‖^2) volume :=
@@ -99,8 +101,8 @@ theorem level_divergence_nonpos (g : SpatialCoordinates d → ℝ)
     (F : Fin d → SpatialCoordinates d → ℝ) (hg : ContDiff ℝ ∞ g)
     (hF : ∀ i, ContDiff ℝ ∞ (F i)) (a : ℝ)
     (hK : IsCompact (closure {x | g x<a}))
-    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c≠0)
-    (hflux : ∀ c ∈ frontier {x | g x<a}, (∑ i, F i c*graphSlopeVector g c i)≤0) :
+    (hreg : ∀ c ∈ frontier {x | g x<a}, fderiv ℝ g c ≠ 0)
+    (hflux : ∀ c ∈ frontier {x | g x<a}, (∑ i, F i c * graphSlopeVector g c i) ≤ 0) :
     (∫ x in {x | g x<a}, ∑ i, smoothD (EuclideanSpace.basisFun (Fin d) ℝ i) (F i) x)≤0 := by
   let ε := fun n : ℕ => 1/((n:ℝ)+1)
   have hε (n : ℕ) : 0<ε n := by dsimp [ε];positivity

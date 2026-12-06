@@ -3,7 +3,8 @@ module
 public import Carleman.Continuous.WeightedNorm
 
 /-! Exact Section 5 exponents and errors; time and node weights share one q. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 
@@ -21,12 +22,12 @@ namespace CarlemanExponents
 variable (a : CarlemanExponents)
 
 /-- j is stored as j-1, so the actual spatial order is j.val+1. -/
-def energyPower (j : Fin a.m) : ℝ := max 0 (a.c j - 2 * (a.m - (j.val + 1) : ℕ))
+@[expose] def energyPower (j : Fin a.m) : ℝ := max 0 (a.c j - 2 * (a.m - (j.val + 1) : ℕ))
 
-def dStar : ℝ := max 0 (Finset.univ.sup'
+@[expose] def dStar : ℝ := max 0 (Finset.univ.sup'
   ⟨⟨0, a.m_pos⟩, Finset.mem_univ _⟩ (fun j : Fin a.m => a.c j - 2 * (a.m - (j.val + 1) : ℕ)))
 
-def bStar : ℝ := max a.c₀ (max a.o (4 * a.m))
+@[expose] def bStar : ℝ := max a.c₀ (max a.o (4 * a.m))
 
 theorem energyPower_nonneg (j : Fin a.m) : 0 ≤ a.energyPower j := le_max_left _ _
 
@@ -64,20 +65,20 @@ structure ErrorScales where
 
 namespace ErrorScales
 variable (e : ErrorScales) (g : TimeGrid)
-def energy : ℝ := e.aE + e.ηA + Real.sqrt g.dt
-def l2 : ℝ := e.a₀ + e.aE ^ 2 + e.ηA + g.dt
+@[expose] def energy : ℝ := e.aE + e.ηA + Real.sqrt g.dt
+@[expose] def l2 : ℝ := e.a₀ + e.aE ^ 2 + e.ηA + g.dt
 
-def loadDefect (a : CarlemanExponents) (Q : ℝ) : ℝ :=
+@[expose] def loadDefect (a : CarlemanExponents) (Q : ℝ) : ℝ :=
   e.energy g ^ 2 * Q ^ a.dStar + e.l2 g ^ 2 * Q ^ a.bStar
 
-def stateDefect (a : CarlemanExponents) (Q : ℝ) : ℝ :=
+@[expose] def stateDefect (a : CarlemanExponents) (Q : ℝ) : ℝ :=
   e.energy g ^ 2 * max 1 (Q ^ (4 * a.m + a.dStar - a.c₀)) +
   e.l2 g ^ 2 * max 1 (Q ^ (4 * a.m + a.bStar - a.c₀))
 end ErrorScales
 
 namespace TimeGrid
 /-- The representative nodes t_n=n δt of Section 2.4. -/
-def nodeTime (g : TimeGrid) (i : g.Index) : ℝ := (i.val : ℝ) * g.dt
+@[expose] def nodeTime (g : TimeGrid) (i : g.Index) : ℝ := (i.val : ℝ) * g.dt
 end TimeGrid
 
 /-- q is its periodic real-time extension. The bounds hold for that extension. -/
@@ -89,17 +90,17 @@ structure TimeWeight where
 
 namespace TimeWeight
 variable (w : TimeWeight)
-def nodes (g : TimeGrid) : g.Sequence ℝ := fun i => w.q (g.nodeTime i)
+@[expose] def nodes (g : TimeGrid) : g.Sequence ℝ := fun i => w.q (g.nodeTime i)
 theorem nonneg (t : ℝ) : 0 ≤ w.q t := zero_le_one.trans (w.lower t)
 theorem pos (t : ℝ) : 0 < w.q t := zero_lt_one.trans_le (w.lower t)
 theorem max_ge_one : 1 ≤ w.max := (w.lower 0).trans (w.upper 0)
 end TimeWeight
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman
 
-def frozenShift (a : CarlemanExponents) (w : TimeWeight) (g : TimeGrid) (L : ℝ) :
+@[expose] def frozenShift (a : CarlemanExponents) (w : TimeWeight) (g : TimeGrid) (L : ℝ) :
     g.Sequence ℝ := fun i => (L * w.nodes g i) ^ (2 * a.m)
 
 theorem frozenShift_sq (a : CarlemanExponents) (w : TimeWeight) (g : TimeGrid)
@@ -120,7 +121,7 @@ theorem frozenShift_sq_le (a : CarlemanExponents) (w : TimeWeight) (g : TimeGrid
   exact mul_le_mul_of_nonneg_right h (Real.rpow_nonneg (w.nonneg _) _)
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman
 
 theorem frozenShift_pos (a : CarlemanExponents) (w : TimeWeight) (g : TimeGrid)
@@ -137,3 +138,6 @@ theorem nodeTime_lt_period (g : TimeGrid) (i : g.Index) : g.nodeTime i < g.perio
 
 end TimeGrid
 end Carleman
+
+end
+end

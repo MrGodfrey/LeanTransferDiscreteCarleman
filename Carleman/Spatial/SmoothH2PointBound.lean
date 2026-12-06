@@ -6,7 +6,8 @@ public import Carleman.Continuous.BochnerNormAlgebra
 /-! An actual point-evaluation estimate on a compact convex domain in
 dimensions at most three, in the full L² value/gradient/Hessian norm. This
 will control uniform limits of the genuine local smooth approximations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {K : Set (SpatialCoordinates d)}
@@ -23,7 +24,8 @@ theorem compact_integral_norm_le_l2 {E : Type*} [NormedAddCommGroup E]
   let : IsFiniteMeasure (volume.restrict K) := ⟨by simpa using hK.measure_lt_top⟩
   have hm := continuous_memLp_compact hK hF
   have he := integral_mul_sq_le (memLp_const (1:ℝ)) hm.norm
-  simp only [one_mul,one_pow,integral_const,smul_eq_mul,mul_one,measureReal_restrict_apply_univ] at he
+  simp only [one_mul,one_pow,integral_const,smul_eq_mul,mul_one,measureReal_restrict_apply_univ]
+      at he
   rw [integral_sq_eq_bochnerL2Norm_sq hm.norm,bochnerL2Norm_norm _ hm] at he
   apply (sq_le_sq₀ (integral_nonneg fun y => norm_nonneg _)
     (mul_nonneg (Real.sqrt_nonneg _) (bochnerL2Norm_nonneg _))).mp

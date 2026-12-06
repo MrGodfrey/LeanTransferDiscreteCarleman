@@ -6,7 +6,8 @@ public import Carleman.Spatial.WeakH2LocalSmoothing
 /-! A genuine continuous representative of every weak H² state on any
 positive-volume convex compact subset of the original open domain, obtained
 as a uniform limit of the same actual local mollifications. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology Convolution ContDiff
 namespace Carleman
@@ -54,9 +55,11 @@ theorem WeakSobolevJet.exists_local_continuous_representative
     (fun v => (Lp.memLp (b v)).mono_measure hμ) (fun v => (Lp.memLp (c v)).mono_measure hμ)
     hs.2.1 h₁ h₂ hD hdiam
   refine ⟨f,hf,?_,hu⟩
-  filter_upwards [(spatialMollifier_converges (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u))).filter_mono
+  filter_upwards [(spatialMollifier_converges (zeroExtendLp hS.measurableSet
+      (WeakSobolevJet.value u))).filter_mono
     (ae_mono Measure.restrict_le_self),ae_restrict_mem hK.measurableSet,
-    (zeroExtendLp_ae_restrict hS.measurableSet (WeakSobolevJet.value u)).filter_mono (ae_mono hμ)] with x hx hxK hxe
+    (zeroExtendLp_ae_restrict hS.measurableSet (WeakSobolevJet.value u)).filter_mono (ae_mono hμ)]
+        with x hx hxK hxe
   exact (tendsto_nhds_unique (hu.tendsto_at hxK) hx).trans hxe
 
 end Carleman

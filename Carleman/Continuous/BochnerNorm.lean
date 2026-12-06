@@ -5,14 +5,15 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 
 /-! Actual Bochner L² norms and finite Minkowski estimates. Every comparison
 requires MemLp, so totalized extended-real conversion cannot hide infinity. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman
 variable {X E : Type*} [MeasurableSpace X] {μ : Measure X} [NormedAddCommGroup E]
 
 /-- The real-valued Bochner L² seminorm, obtained from the extended norm by ENNReal.toReal. -/
-def bochnerL2Norm (μ : Measure X) (f : X → E) : ℝ := (eLpNorm f 2 μ).toReal
+@[expose] def bochnerL2Norm (μ : Measure X) (f : X → E) : ℝ := (eLpNorm f 2 μ).toReal
 
 theorem bochnerL2Norm_eq (f : X → E) (hf : MemLp f 2 μ) :
     bochnerL2Norm μ f = ‖hf.toLp f‖ := (Lp.norm_toLp f hf).symm

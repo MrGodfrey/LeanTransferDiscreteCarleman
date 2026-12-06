@@ -4,17 +4,25 @@ public import Carleman.Geometry.FiniteCartesianKuhnCover
 
 /-! Concrete open rectangular patches clipped to the physical domain.
 Their widths lie between one and five mesh steps and overlap uniformly. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-def cartesianClippedPatchLower (o δ : Fin d → ℝ) (N : Fin d → ℕ) (i : CartesianCellIndex N) : Fin d → ℝ :=
+@[expose]
+def cartesianClippedPatchLower (o δ : Fin d → ℝ) (N : Fin d → ℕ)
+    (i : CartesianCellIndex N) : Fin d →
+    ℝ :=
   fun j => max (o j) (o j+(((i.1 j).val:ℝ)-2)*δ j)
 
-def cartesianClippedPatchUpper (o δ : Fin d → ℝ) (N : Fin d → ℕ) (i : CartesianCellIndex N) : Fin d → ℝ :=
+@[expose]
+def cartesianClippedPatchUpper (o δ : Fin d → ℝ) (N : Fin d → ℕ)
+    (i : CartesianCellIndex N) : Fin d →
+    ℝ :=
   fun j => min (o j+(N j:ℝ)*δ j) (o j+(((i.1 j).val:ℝ)+3)*δ j)
 
+@[expose]
 def cartesianClippedPatch (o δ : Fin d → ℝ) (N : Fin d → ℕ) (i : CartesianCellIndex N) :
     Set (SpatialCoordinates d) :=
   openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j) ∩
@@ -22,7 +30,8 @@ def cartesianClippedPatch (o δ : Fin d → ℝ) (N : Fin d → ℕ) (i : Cartes
 
 theorem cartesianClippedPatch_eq_box (o δ : Fin d → ℝ) (N : Fin d → ℕ) (i : CartesianCellIndex N) :
     cartesianClippedPatch o δ N i=
-      openCoordinateBox (cartesianClippedPatchLower o δ N i) (cartesianClippedPatchUpper o δ N i) := by
+      openCoordinateBox (cartesianClippedPatchLower o δ N i) (cartesianClippedPatchUpper o δ N i)
+        := by
   ext x
   change ((∀ j, o j < x j ∧ x j < o j+(N j:ℝ)*δ j) ∧
     (∀ j, o j+(((i.1 j).val:ℝ)-2)*δ j < x j ∧ x j < o j+(((i.1 j).val:ℝ)+2+1)*δ j)) ↔
@@ -54,8 +63,10 @@ theorem cartesianClippedPatch_isOpen (o δ : Fin d → ℝ) (N : Fin d → ℕ) 
     IsOpen (cartesianClippedPatch o δ N i) :=
   (openCoordinateBox_isOpen _ _).inter (cartesianPatch_isOpen o δ 2 _)
 
-theorem cartesianClippedPatch_subset_domain (o δ : Fin d → ℝ) (N : Fin d → ℕ) (i : CartesianCellIndex N) :
-    cartesianClippedPatch o δ N i ⊆ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j) := inter_subset_left
+theorem cartesianClippedPatch_subset_domain (o δ : Fin d → ℝ) (N : Fin d →
+    ℕ) (i : CartesianCellIndex N) :
+    cartesianClippedPatch o δ N i ⊆ openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j) :=
+      inter_subset_left
 
 theorem cartesianClippedPatch_contains_cell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (i : CartesianCellIndex N) :

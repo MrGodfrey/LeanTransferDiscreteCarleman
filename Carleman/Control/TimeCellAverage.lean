@@ -5,13 +5,13 @@ public import Carleman.Transfer.Weights
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-! The original backward-Euler time cells and actual time-averaged L∞ potential. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace TimeGrid
 
-def physicalTimeCell (g : TimeGrid) (i : Fin g.steps) : Set ℝ :=
+@[expose] def physicalTimeCell (g : TimeGrid) (i : Fin g.steps) : Set ℝ :=
   Ioc (g.nodeTime i) (g.nodeTime i+g.dt)
 
 instance physicalTimeCell_finite (g : TimeGrid) (i : Fin g.steps) :
@@ -39,7 +39,7 @@ end TimeGrid
 
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [SFinite ν]
 
-def timeCellPotential (g : TimeGrid)
+@[expose] def timeCellPotential (g : TimeGrid)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod ν)) (i : Fin g.steps) :
     BoundedMultiplier ν :=
   (b.ofMeasureLE (Measure.prod_mono (g.physicalTimeCell_restrict_le i) le_rfl)).averageFirst

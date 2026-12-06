@@ -3,7 +3,8 @@ module
 public import Carleman.Transfer.Weights
 
 /-! Section 5, Step 4 for actual weighted auxiliary loads. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.LoadInterface
 variable {H X F : Type*}
   [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -42,7 +43,8 @@ theorem transferLoad_powerSq_le (l : LoadInterface r F) (g : TimeGrid)
       K ^ 2 * (w.max ^ s * g.weightedSq pF f) :=
     hload.trans ((mul_le_mul_of_nonneg_left hload' hKn).trans
       (mul_le_mul_of_nonneg_right hKK
-        (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans w.max_ge_one) s) (g.weightedSq_nonneg pF f))))
+        (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans w.max_ge_one) s)
+          (g.weightedSq_nonneg pF f))))
   have hstate_final : g.powerSq q s pH (fun i => μ i • r.RH (z i)) ≤
       K ^ 2 * (max 1 (w.max ^ (4 * a.m + s - a.c₀)) * g.powerSq q a.c₀ pX z) := by
     have hh := hstate.trans (mul_le_mul_of_nonneg_left hrec hKn)

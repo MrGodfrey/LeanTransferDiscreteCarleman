@@ -5,9 +5,10 @@ public import Carleman.Control.TimeWeakTesting
 public import Mathlib.Analysis.Normed.Operator.Extend
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
-/-! The genuine isometric map from Bochner L² to product L², extended from actual simple representatives. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! The genuine isometric map from Bochner L² to product L²,
+   extended from actual simple representatives. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped BigOperators Topology
 namespace Carleman
@@ -15,7 +16,7 @@ local infixr:25 " →ₛ " => SimpleFunc
 variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
   {μ : Measure α} {ν : Measure β} [IsFiniteMeasure μ] [SFinite ν]
 
-def bochnerL2ProductIsometry : Lp (Lp ℝ 2 ν) 2 μ →ₗᵢ[ℝ] Lp ℝ 2 (μ.prod ν) :=
+@[expose] def bochnerL2ProductIsometry : Lp (Lp ℝ 2 ν) 2 μ →ₗᵢ[ℝ] Lp ℝ 2 (μ.prod ν) :=
   (simpleL2_productLinear (μ := μ) (ν := ν)).extendOfIsometry
     simpleL2_bochnerLinear_dense simpleL2_product_norm
 
@@ -38,7 +39,8 @@ theorem bochnerL2ProductIsometry_indicator_ae {s : Set α} (hs : MeasurableSet s
   have hf : simpleL2_bochnerLinear (μ := μ) f=indicatorConstLp 2 hs (measure_ne_top μ s) v := by
     apply Lp.ext
     filter_upwards [(f.memLp_of_isFiniteMeasure 2 μ).coeFn_toLp,
-      (indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := measure_ne_top μ s) (c := v))] with t ht hi
+      (indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := measure_ne_top μ s) (c :=
+        v))] with t ht hi
     calc
       _ = f t := ht
       _ = s.indicator (fun _ => v) t := by
@@ -59,7 +61,8 @@ theorem bochnerL2ProductIsometry_weak
       (fun n => inner ℝ (bochnerL2ProductIsometry (u n)) w) atTop
       (𝓝 (inner ℝ (bochnerL2ProductIsometry y) w)) := by
   intro w
-  simpa only [ContinuousLinearMap.adjoint_inner_right,LinearIsometry.coe_toContinuousLinearMap] using
+  simpa only [ContinuousLinearMap.adjoint_inner_right,
+      LinearIsometry.coe_toContinuousLinearMap] using
     hu (bochnerL2ProductIsometry.toContinuousLinearMap.adjoint w)
 
 end Carleman
@@ -67,24 +70,26 @@ end Carleman
 namespace Carleman
 theorem bochnerL2ProductIsometry_time_ae {Ω : Type*} [MeasurableSpace Ω]
     {ν : Measure Ω} [SFinite ν] (g : TimeGrid) (u : Fin g.steps → Lp ℝ 2 ν) :
-    bochnerL2ProductIsometry (timeCellReconstruction g u) =ᵐ[(volume.restrict (Ioc 0 g.period)).prod ν]
+    bochnerL2ProductIsometry (timeCellReconstruction g u) =ᵐ[(volume.restrict
+        (Ioc 0 g.period)).prod ν]
       fun z => ∑ i, (Prod.fst ⁻¹' g.physicalTimeCell i).indicator (fun z => (u i) z.2) z := by
   classical
   rw [timeCellReconstruction,_root_.map_sum]
   apply (Lp.coeFn_finsetSum Finset.univ _).trans
   have hh := eventuallyEq_sum (s := Finset.univ) (fun i _ =>
     bochnerL2ProductIsometry_indicator_ae
-      (μ := volume.restrict (Ioc 0 g.period)) (show MeasurableSet (g.physicalTimeCell i) from measurableSet_Ioc) (u i))
+      (μ := volume.restrict (Ioc 0 g.period))
+        (show MeasurableSet (g.physicalTimeCell i) from measurableSet_Ioc) (u i))
   filter_upwards [hh] with z hz
   simpa only [Finset.sum_apply] using hz
 
 theorem bochnerL2ProductIsometry_fixed_time_ae {Ω : Type*} [MeasurableSpace Ω]
-    {ν : Measure Ω} [SFinite ν] (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+    {ν : Measure Ω} [SFinite ν] (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (u : Fin g.steps → Lp ℝ 2 ν) :
-    bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT u) =ᵐ[(volume.restrict (Ioc 0 T)).prod ν]
+    bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT u) =ᵐ[(volume.restrict
+        (Ioc 0 T)).prod ν]
       fun z => ∑ i, (Prod.fst ⁻¹' g.physicalTimeCell i).indicator (fun z => (u i) z.2) z := by
   subst T
   exact bochnerL2ProductIsometry_time_ae g u
 
 end Carleman
-

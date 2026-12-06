@@ -6,14 +6,15 @@ public import Carleman.Weights.InteriorHeatAbsorption
 
 /-! Actual observation absorption on smooth periodic boxes, with all geometric and
 temporal parameters chosen before the period, weight, and state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-theorem box_smooth_gaussian_heat_observation (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_smooth_gaussian_heat_observation (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc A₁ A₀ K : ℝ), c ∈ W ∧ 1 ≤ l ∧
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < A₁ ∧ 0 < A₀ ∧ 0 < K ∧
@@ -43,7 +44,8 @@ theorem box_smooth_gaussian_heat_observation (a b : Fin (d+1) → ℝ) (hpos : �
   let E := fun tx => q tx.1*directionalEnergy spaceTimeSpatialDirection z tx
   let V := fun tx => (q tx.1)^3*(z tx)^2
   let R := fun tx => ((q tx.1)^2+(β+β^2)*(q tx.1)^3)*(z tx)^2
-  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection z tx
+  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection
+      z tx
   let F := fun tx => (q tx.1)^3*l^3*(interiorGaussian c l tx.2)^3*
     ‖gradient (interiorQuadratic c) tx.2‖^2*(l*‖gradient (interiorQuadratic c) tx.2‖^2-6)*(z tx)^2
   let O := (Prod.snd ⁻¹' W).indicator V
@@ -61,7 +63,8 @@ theorem box_smooth_gaussian_heat_observation (a b : Fin (d+1) → ℝ) (hpos : �
     dsimp only [F]
     simp only [interiorQuadratic_gradient_norm_sq]
     fun_prop
-  have hO : Integrable O ((volume.restrict (Icc 0 T)).prod (volume.restrict (openCoordinateBox a b))) :=
+  have hO : Integrable O ((volume.restrict (Icc 0 T)).prod (volume.restrict
+      (openCoordinateBox a b))) :=
     continuous_box_observation_integrable a b T hW.measurableSet hV
   have hAE : Continuous (fun tx => A₁*E tx) := continuous_const.mul hE
   have hMV : Continuous (fun tx => (m/2)*V tx) := continuous_const.mul hV
@@ -92,7 +95,8 @@ theorem box_smooth_gaussian_heat_observation (a b : Fin (d+1) → ℝ) (hpos : �
     boxTimeIntegral_const_mul,boxTimeIntegral_const_mul,boxTimeIntegral_const_mul,
     boxTimeIntegral_add_integrable a b T (continuous_box_time_integrable a b T hGF) hKO,
     boxTimeIntegral_add a b T hG hF,boxTimeIntegral_const_mul] at hi
-  have hcros := hcross T hT q hq hqp β hβ.le (fun t ht => hqc.trans (hqmin t ht)) hq' hq'' u hu hup hub
+  have hcros := hcross T hT q hq hqp β hβ.le (fun t ht => hqc.trans
+      (hqmin t ht)) hq' hq'' u hu hup hub
   change boxTimeIntegral a b T G+boxTimeIntegral a b T F ≤ _ at hcros
   change A₁*boxTimeIntegral a b T E+(m/2)*boxTimeIntegral a b T V ≤ _
   nlinarith

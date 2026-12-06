@@ -3,9 +3,8 @@ module
 public import Carleman.Control.FiniteTensorTestMultiplier
 
 /-! The actual finite smooth product test is the product image of its Bochner tensor. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology BigOperators NNReal
 namespace Carleman
@@ -28,7 +27,8 @@ theorem finiteTensorTestMultiplier_eq_product {S : Set (SpatialCoordinates d)}
     (hη : ∀ l, ContinuousOn (η l) (Icc 0 T)) (hf : ∀ l, ContinuousOn (f l) (Icc 0 T))
     (hd : ∀ l t, t ∈ Icc 0 T → HasDerivWithinAt (η l) (f l t) (Icc 0 T) t) :
     bochnerL2ProductIsometry (∑ l, timeTensor T ((ψ l).toLp (volume.restrict S))
-      ((continuous_time_memLp T (η l) (hη l)).toLp (η l)))=(finiteTensorTestMultiplier T η ψ hη).toL2 := by
+      ((continuous_time_memLp T (η l)
+        (hη l)).toLp (η l)))=(finiteTensorTestMultiplier T η ψ hη).toL2 := by
   obtain ⟨g,hT,htlim⟩ := exists_refining_time_grids T hTpos
   let v l := (ψ l).toLp (volume.restrict S)
   let q n := bochnerL2ProductIsometry (fixedTimeCellReconstruction T (g n) (hT n)
@@ -48,7 +48,8 @@ theorem finiteTensorTestMultiplier_eq_product {S : Set (SpatialCoordinates d)}
       ((volume.restrict (Ioc 0 T)).prod (volume.restrict S))) atTop (𝓝 0)
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ => bot_le) he
     have hz : Tendsto (fun n => ∑ l, ((A l:ℝ)*0+(C l:ℝ)*(g n).dt*(B l:ℝ))) atTop (𝓝 0) := by
-      convert tendsto_finsetSum Finset.univ (fun l _ => (htlim.const_mul (C l:ℝ)).mul_const (B l:ℝ)) using 1 <;> simp
+      convert tendsto_finsetSum Finset.univ (fun l _ => (htlim.const_mul (C l:ℝ)).mul_const (B l:ℝ))
+          using 1 <;> simp
     simpa only [ENNReal.ofReal_zero,ENNReal.bot_eq_zero] using ENNReal.tendsto_ofReal hz
   exact tendsto_nhds_unique hp hq
 

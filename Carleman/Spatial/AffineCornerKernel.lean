@@ -4,17 +4,19 @@ public import Carleman.Spatial.AffineBoxPullback
 
 /-! Two distinct coordinate-normal faces eliminate the entire affine kernel,
 including upper faces and corners. The assertion is pointwise on the whole affine map. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-theorem unitCube_face_tangent_derivative_zero (i : Fin (d+1)) (upper : Bool)
-    (p : AffineCoefficients (d+1))
+theorem unitCube_face_tangent_derivative_zero (i : Fin (d + 1)) (upper : Bool)
+    (p : AffineCoefficients (d + 1))
     (hp : ∀ x ∈ coordinateClosedFace i (fun _ => 0) (fun _ => 1) upper,
-      affineCoefficientPolynomial p x=0) (k : Fin (d+1)) (hki : k ≠ i) :
+      affineCoefficientPolynomial p x = 0) (k : Fin (d + 1)) (hki : k ≠ i) :
     p.2 (EuclideanSpace.basisFun (Fin (d+1)) ℝ k)=0 := by
-  let x : SpatialCoordinates (d+1) := (if upper then 1 else 0) • EuclideanSpace.basisFun (Fin (d+1)) ℝ i
+  let x : SpatialCoordinates (d+1) :=
+    (if upper then 1 else 0) • EuclideanSpace.basisFun (Fin (d+1)) ℝ i
   have hx : x ∈ coordinateClosedFace i (fun _ => 0) (fun _ => 1) upper := by
     constructor
     · intro j
@@ -34,10 +36,12 @@ theorem unitCube_face_tangent_derivative_zero (i : Fin (d+1)) (upper : Bool)
   rw [map_add] at h1
   linarith
 
-theorem unitCube_two_faces_affine_zero (i j : Fin (d+1)) (hij : i ≠ j)
-    (ui uj : Bool) (p : AffineCoefficients (d+1))
-    (hi : ∀ x ∈ coordinateClosedFace i (fun _ => 0) (fun _ => 1) ui, affineCoefficientPolynomial p x=0)
-    (hj : ∀ x ∈ coordinateClosedFace j (fun _ => 0) (fun _ => 1) uj, affineCoefficientPolynomial p x=0) :
+theorem unitCube_two_faces_affine_zero (i j : Fin (d + 1)) (hij : i ≠ j)
+    (ui uj : Bool) (p : AffineCoefficients (d + 1))
+    (hi : ∀ x ∈ coordinateClosedFace i (fun _ => 0) (fun _ => 1) ui,
+      affineCoefficientPolynomial p x = 0)
+    (hj : ∀ x ∈ coordinateClosedFace j (fun _ => 0) (fun _ => 1) uj,
+      affineCoefficientPolynomial p x = 0) :
     p=0 := by
   have hs : ∀ k, p.2 (EuclideanSpace.basisFun (Fin (d+1)) ℝ k)=0 := by
     intro k
@@ -61,11 +65,13 @@ theorem unitCube_two_faces_affine_zero (i j : Fin (d+1)) (hij : i ≠ j)
   change p.1+0=0 at hc
   exact Prod.ext (by simpa using hc) hl
 
-theorem physicalBox_two_faces_affine_zero (i j : Fin (d+1)) (hij : i ≠ j)
-    (a ℓ : Fin (d+1) → ℝ) (hℓ : ∀ k, 0 < ℓ k) (ui uj : Bool)
-    (p : AffineCoefficients (d+1))
-    (hi : ∀ x ∈ coordinateClosedFace i a (fun k => a k+ℓ k) ui, affineCoefficientPolynomial p x=0)
-    (hj : ∀ x ∈ coordinateClosedFace j a (fun k => a k+ℓ k) uj, affineCoefficientPolynomial p x=0) :
+theorem physicalBox_two_faces_affine_zero (i j : Fin (d + 1)) (hij : i ≠ j)
+    (a ℓ : Fin (d + 1) → ℝ) (hℓ : ∀ k, 0 < ℓ k) (ui uj : Bool)
+    (p : AffineCoefficients (d + 1))
+    (hi : ∀ x ∈ coordinateClosedFace i a (fun k => a k + ℓ k) ui,
+      affineCoefficientPolynomial p x = 0)
+    (hj : ∀ x ∈ coordinateClosedFace j a (fun k => a k + ℓ k) uj,
+      affineCoefficientPolynomial p x = 0) :
     p=0 := by
   apply (affineBoxPullback a ℓ hℓ).injective
   rw [map_zero]

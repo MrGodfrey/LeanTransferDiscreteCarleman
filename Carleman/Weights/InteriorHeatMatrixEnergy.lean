@@ -3,7 +3,8 @@ module
 public import Carleman.Weights.InteriorHeatCoefficients
 
 /-! The actual matrix term of the pointwise heat identity after Gaussian specialization. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
@@ -58,7 +59,8 @@ theorem interiorGaussianHeatMatrixEnergy_formula (c : SpatialCoordinates d) (l :
     rw [interiorGaussianHeatPhase_second_spatialD c l hq,EuclideanSpace.inner_basisFun_real,
       EuclideanSpace.inner_basisFun_real,hij]
     ring
-  have hH : directionalHessianForm spaceTimeSpatialDirection (interiorGaussianHeatPhase c l q) z (t,x)=
+  have hH : directionalHessianForm spaceTimeSpatialDirection (interiorGaussianHeatPhase c l q) z (t,
+      x)=
       (4*q t*l^2*interiorGaussian c l x)*
         (∑ i, (x-c) i*smoothD (spaceTimeSpatialDirection i) z (t,x))^2-
       (2*q t*l*interiorGaussian c l x)*directionalEnergy spaceTimeSpatialDirection z (t,x) := by

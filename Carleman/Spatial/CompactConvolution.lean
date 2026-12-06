@@ -6,7 +6,8 @@ public import Mathlib.Topology.MetricSpace.Thickening
 
 /-! Bounds and exact support control for genuine convolution with a
 nonnegative unit-mass smooth compact kernel. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution ContDiff NNReal
 namespace Carleman.SpatialTest
@@ -15,7 +16,8 @@ variable {d : ℕ} (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
 theorem convolution_norm_bound (hκ : ∀ x, 0 ≤ κ.value x) (hunit : ∫ x, κ.value x = 1)
     {f : SpatialCoordinates d → ℝ} {B : ℝ} (hf : ∀ x, ‖f x‖ ≤ B) (x : SpatialCoordinates d) :
     ‖(κ.value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x‖ ≤ B := by
-  have hk : Integrable κ.value volume := κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
+  have hk : Integrable κ.value volume :=
+    κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
   calc
     _ ≤ ∫ y, κ.value y * B := by
       apply norm_integral_le_of_norm_le (hk.mul_const B)
@@ -28,7 +30,8 @@ theorem convolution_norm_bound (hκ : ∀ x, 0 ≤ κ.value x) (hunit : ∫ x, �
 theorem convolution_lipschitz (hκ : ∀ x, 0 ≤ κ.value x) (hunit : ∫ x, κ.value x = 1)
     {f : SpatialCoordinates d → ℝ} {C : ℝ≥0} (hf : LipschitzWith C f) :
     LipschitzWith C (κ.value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) := by
-  have hk : Integrable κ.value volume := κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
+  have hk : Integrable κ.value volume :=
+    κ.smooth.continuous.integrable_of_hasCompactSupport κ.compact
   have hi := κ.compact.convolutionExists_left (μ := volume) (ContinuousLinearMap.lsmul ℝ ℝ)
     κ.smooth.continuous hf.continuous.locallyIntegrable
   apply LipschitzWith.of_dist_le_mul
@@ -55,13 +58,15 @@ theorem convolution_tsupport_subset_thickening {f : SpatialCoordinates d → ℝ
   intro x hx
   obtain ⟨y,hy,z,hz,rfl⟩ := support_convolution_subset (ContinuousLinearMap.lsmul ℝ ℝ) hx
   apply Metric.mem_cthickening_of_dist_le (y+z) z r (tsupport f) (subset_tsupport f hz)
-  simpa only [Metric.mem_closedBall,dist_eq_norm,add_sub_cancel_right,sub_zero] using hκ (subset_tsupport κ.value hy)
+  simpa only [Metric.mem_closedBall,dist_eq_norm,add_sub_cancel_right,sub_zero] using hκ
+      (subset_tsupport κ.value hy)
 
 theorem convolution_smooth {f : SpatialCoordinates d → ℝ} (hf : Continuous f) :
     ContDiff ℝ ∞ (κ.value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) :=
   κ.compact.contDiff_convolution_left (ContinuousLinearMap.lsmul ℝ ℝ) κ.smooth hf.locallyIntegrable
 
 theorem convolution_compact {f : SpatialCoordinates d → ℝ} (hf : HasCompactSupport f) :
-    HasCompactSupport (κ.value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) := κ.compact.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf
+    HasCompactSupport (κ.value ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) :=
+      κ.compact.convolution (ContinuousLinearMap.lsmul ℝ ℝ) hf
 
 end Carleman.SpatialTest

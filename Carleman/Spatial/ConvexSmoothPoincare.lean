@@ -6,7 +6,8 @@ public import Carleman.Spatial.MeanSquareDifference
 
 /-! Mean Poincaré on a compact convex cell for genuine smooth functions,
 with a dimension-only constant and the integral of the actual derivative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {K : Set (SpatialCoordinates d)}
@@ -38,7 +39,7 @@ theorem convex_half_segment_integral_le (hK : IsCompact K) (hc : Convex ℝ K)
 theorem convex_smooth_midpoint_error (hK : IsCompact K) (hc : Convex ℝ K)
     {f : SpatialCoordinates d → ℝ} (hf : ContDiff ℝ 1 f)
     {D : ℝ} (hD : 0 ≤ D) {y : SpatialCoordinates d} (hy : y ∈ K)
-    (hdiam : ∀ x ∈ K, ‖y-x‖ ≤ D) :
+    (hdiam : ∀ x ∈ K, ‖y - x‖ ≤ D) :
     (∫ x in K, (f x-f (x+(1/2:ℝ) • (y-x)))^2) ≤
       (2:ℝ)^d/4*D^2*(∫ x in K, ‖fderiv ℝ f x‖^2) := by
   let g := fun x => ‖fderiv ℝ f x‖^2
@@ -101,7 +102,8 @@ theorem convex_smooth_pairwise_bound (hK : IsCompact K) (hc : Convex ℝ K)
     dsimp only [μ]
     rw [Measure.prod_restrict]
     apply ContinuousOn.integrableOn_compact (hK.prod hK)
-    exact ((hf.continuous.comp continuous_fst).sub (hf.continuous.comp continuous_snd)).pow 2 |>.continuousOn
+    exact ((hf.continuous.comp continuous_fst).sub (hf.continuous.comp continuous_snd)).pow 2
+        |>.continuousOn
   have hpoint (p : SpatialCoordinates d × SpatialCoordinates d) :
       (f p.1-f p.2)^2 ≤ 2*R p+2*R p.swap := by
     have hm : p.2+(1/2:ℝ) • (p.1-p.2)=p.1+(1/2:ℝ) • (p.2-p.1) := by module

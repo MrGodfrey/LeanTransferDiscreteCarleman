@@ -7,7 +7,8 @@ public import Carleman.Continuous.WeightedTemporalDuality
 /-! General-order actual allowed-weight temporal L² error. The single remaining
 geometric premise is the stated original-domain parameter interpolation.
 Continuous and adjoint solutions are constructed on the full periodic weak graph. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -17,17 +18,16 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   (b : CoerciveForm (Lp ℝ 2 ν) W)
   {V : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hD : b.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : b.domain ≤ sobolevSubspace d (2 * m) ν S)
   (a : V → V → ℝ)
   (ρ : SpatialProfile ν) (hρ : SmoothOnClosure ρ.value S)
 
 include hbounded hρ
-set_option maxHeartbeats 800000 in
 theorem interpolated_weighted_temporal_l2_uniform (hm : 0 < m)
     (Cinterp Creg c C Ccomm β τStar : ℝ) (hCi : 1 ≤ Cinterp)
     (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
     (hI : DomainParameterInterpolation hS hν hD Cinterp)
-    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖b.operator v‖) :
+    (hell : ∀ v : b.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖b.operator v‖) :
     ∃ L₀ δ : ℝ, 1 ≤ L₀ ∧ 0 < δ ∧
       ∀ (g : TimeGrid) (s : Orientation) (w : TimeWeight) (h : TimeWeightRegularity w g β)
         (L τ : ℝ), L₀ ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
@@ -41,10 +41,20 @@ theorem interpolated_weighted_temporal_l2_uniform (hm : 0 < m)
           b.evolution g s (s.frozenMultiplier g μ) p = s.extensionLp g f ∧
           ‖ρ.timeMap g w τ h.aestronglyMeasurable (g.pathL2 p.val.1 - s.extensionLp g u)‖ ≤
             2160*g.dt*g.l2Norm (ρ.nodeMap g w τ f) := by
-  obtain ⟨L₁,δ₁,hL₁,hδ₁,hEuler⟩ := b.interpolated_weighted_euler_graph_uniform
+  have hExistsL₁Andδ₁ := b.interpolated_weighted_euler_graph_uniform
     hS hν hD ρ hm Cinterp Creg Ccomm β τStar hCi hCcomm hβ hτStar hI hell
-  obtain ⟨L₂,δ₂,hL₂,hδ₂,hAdj⟩ := b.interpolated_weighted_frozen_graph_uniform
+  let L₁ := hExistsL₁Andδ₁.choose
+  let δ₁ := hExistsL₁Andδ₁.choose_spec.choose
+  have hL₁ := hExistsL₁Andδ₁.choose_spec.choose_spec.1
+  have hδ₁ := hExistsL₁Andδ₁.choose_spec.choose_spec.2.1
+  have hEuler := hExistsL₁Andδ₁.choose_spec.choose_spec.2.2
+  have hExistsL₂Andδ₂ := b.interpolated_weighted_frozen_graph_uniform
     hS hbounded hν hD ρ.neg hρ.neg hm Cinterp Creg Ccomm β τStar hCi hCcomm hβ hτStar hI hell
+  let L₂ := hExistsL₂Andδ₂.choose
+  let δ₂ := hExistsL₂Andδ₂.choose_spec.choose
+  have hL₂ := hExistsL₂Andδ₂.choose_spec.choose_spec.1
+  have hδ₂ := hExistsL₂Andδ₂.choose_spec.choose_spec.2.1
+  have hAdj := hExistsL₂Andδ₂.choose_spec.choose_spec.2.2
   obtain ⟨δ₃,hδ₃,hdual⟩ := b.weighted_temporal_duality_uniform ρ β τStar hβ hτStar
   refine ⟨max L₁ L₂,min δ₁ (min δ₂ δ₃),hL₁.trans (le_max_left _ _),
     lt_min hδ₁ (lt_min hδ₂ hδ₃),?_⟩
@@ -66,11 +76,13 @@ theorem interpolated_weighted_temporal_l2_uniform (hm : 0 < m)
       (b.eulerSolution g s μ hμ f)
     have hr : b.eulerResidual g s μ (b.eulerSolution g s μ hμ f) = f :=
       funext (b.eulerSolution_equation g s μ hμ f)
-    change _ ≤ 12*g.l2Norm (ρ.nodeMap g w τ (b.eulerResidual g s μ (b.eulerSolution g s μ hμ f))) at he
+    change _ ≤ 12*g.l2Norm (ρ.nodeMap g w τ (b.eulerResidual g s μ (b.eulerSolution g s μ hμ f)))
+        at he
     rw [hr] at he
     rw [← ρ.nodeMap_l2Norm g w τ]
     change g.l2Norm (ρ.nodeMap g w τ (s.difference g u)) ≤ 12*fN
-    linarith [g.l2Norm_nonneg (ρ.nodeMap g w τ (fun i => b.operator (b.eulerSolution g s μ hμ f i))),
+    linarith [g.l2Norm_nonneg (ρ.nodeMap g w τ (fun i => b.operator
+        (b.eulerSolution g s μ hμ f i))),
       g.l2Norm_nonneg (fun i => μ i • ρ.nodeMap g w τ u i)]
   have hY : ‖I q.val.2.1‖ ≤ 60*‖M e‖ := by
     have he := hAdj g s.opposite s w h L (-τ) ((le_max_right _ _).trans hL)
@@ -83,10 +95,12 @@ theorem interpolated_weighted_temporal_l2_uniform (hm : 0 < m)
       ‖(s.frozenMultiplier g μ).map (I (g.pathL2 q.val.1))‖ ≤
       60*‖I (b.evolution g s.opposite (s.frozenMultiplier g μ) q)‖ at he
     rw [hcancel] at he
-    linarith [norm_nonneg (I q.val.2.2),norm_nonneg ((s.frozenMultiplier g μ).map (I (g.pathL2 q.val.1)))]
+    linarith [norm_nonneg (I q.val.2.2),norm_nonneg ((s.frozenMultiplier g μ).map (I
+        (g.pathL2 q.val.1)))]
   change ‖M e‖ ≤ 2160*g.dt*fN
   change ‖M e‖^2 ≤ (3*g.dt*g.weightedNorm
-    (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm) (s.difference g u))*‖I q.val.2.1‖ at herror
+    (fun i => (ρ.multiplier w τ (g.nodeTime i)).seminorm)
+      (s.difference g u))*‖I q.val.2.1‖ at herror
   have he : ‖M e‖^2 ≤ (2160*g.dt*fN)*‖M e‖ := by
     apply herror.trans
     have hb := mul_le_mul (mul_le_mul_of_nonneg_left hDu (show 0 ≤ 3*g.dt by positivity [g.dt_pos]))

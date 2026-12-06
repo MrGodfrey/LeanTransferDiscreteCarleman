@@ -5,8 +5,8 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! Exact conjugation of the real heat operator, and the pointwise Carleman
 inequality with the actual time derivative and divergence retained. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -44,9 +44,10 @@ theorem directionalPair_exp_neg (e : ι → E) {f : E → ℝ}
   simp only [directionalPair,smoothD_exp_neg hf,Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-def heatConjugationK (e : ι → E) (t : E) (l p : E → ℝ) (x : E) : ℝ :=
+@[expose] def heatConjugationK (e : ι → E) (t : E) (l p : E → ℝ) (x : E) : ℝ :=
   smoothD t l x+directionalEnergy e l x-directionalLap e l x-p x
 
+@[expose]
 def heatCarlemanA (e : ι → E) (l p : E → ℝ) (x : E) : ℝ :=
   directionalEnergy e l x-directionalLap e l x-p x
 

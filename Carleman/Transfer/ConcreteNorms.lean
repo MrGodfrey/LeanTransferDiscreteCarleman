@@ -5,7 +5,8 @@ public import Carleman.Transfer.Comparison
 
 /-! Direct constructors for the temporal part of ComparisonBridge's B3 fields.
 The remaining nodewise spatial numerical bounds remain explicit. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.TransferGeometry
 variable {H X F Y Ω K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -20,8 +21,8 @@ include hq
 /-- Supplies node_derivative and finite_reconstructionD from a genuine L² field realization. -/
 theorem node_derivative_of_L2 (j : Fin a.m) (J : V →ₗ[ℝ] Lp K 2 ν)
     (τ τStar : ℝ) (hp : p.derivative j = fun t => (ρ.multiplier p.weight τ t).seminorm.comp J)
-    (hτ : |τ+a.c j/2| ≤ τStar) (hm : β*g.dt*p.weight.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*p.weight.max^2 ≤ 1)
+    (hτ : |τ + a.c j / 2| ≤ τStar) (hm : β * g.dt * p.weight.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * p.weight.max ^ 2 ≤ 1)
     (s : Orientation) (z : g.Sequence X) :
     TimeSquareIntegrable g p.weight.q (a.c j) (p.derivative j) (p.reconstruction g r s z) ∧
       g.powerSq (p.weight.nodes g) (a.c j) (p.node g (p.derivative j)) (fun i => r.R (z i)) ≤
@@ -33,10 +34,10 @@ theorem node_derivative_of_L2 (j : Fin a.m) (J : V →ₗ[ℝ] Lp K 2 ν)
 /-- Supplies node_state from the numerical spatial lower bound and proved cell comparison. -/
 theorem node_state_of_L2 (J : H →ₗ[ℝ] Lp K 2 ν) (τ τStar C : ℝ) (hC : 0 ≤ C)
     (hp : p.space = fun t => (ρ.multiplier p.weight τ t).seminorm.comp J)
-    (hτ : |τ+a.c₀/2| ≤ τStar) (hm : β*g.dt*p.weight.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*p.weight.max^2 ≤ 1)
+    (hτ : |τ + a.c₀ / 2| ≤ τStar) (hm : β * g.dt * p.weight.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * p.weight.max ^ 2 ≤ 1)
     (s : Orientation) (z : g.Sequence X)
-    (hn : ∀ i, (p.state (g.nodeTime i) (z i))^2 ≤ C*(p.space (g.nodeTime i) (r.RH (z i)))^2) :
+    (hn : ∀ i, (p.state (g.nodeTime i) (z i)) ^ 2 ≤ C * (p.space (g.nodeTime i) (r.RH (z i))) ^ 2) :
     g.powerSq (p.weight.nodes g) a.c₀ (p.node g p.state) z ≤
       (9*C)*timeSq g p.weight.q a.c₀ p.space (fun t => r.RH (s.extension g z t)) := by
   rw [hp] at hn ⊢
@@ -48,10 +49,10 @@ omit r in
 /-- Supplies lifted_load, preserving an ordinary lift rather than requiring linearity. -/
 theorem lifted_load_of_L2 (J : H →ₗ[ℝ] Lp K 2 ν) (lift : F → H) (τ τStar C : ℝ)
     (hp : p.space = fun t => (ρ.multiplier p.weight τ t).seminorm.comp J)
-    (hτ : |τ| ≤ τStar) (hm : β*g.dt*p.weight.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*p.weight.max^2 ≤ 1)
+    (hτ : |τ| ≤ τStar) (hm : β * g.dt * p.weight.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * p.weight.max ^ 2 ≤ 1)
     (s : Orientation) (f : g.Sequence F)
-    (hn : ∀ i, (p.space (g.nodeTime i) (lift (f i)))^2 ≤ C*(p.load (g.nodeTime i) (f i))^2) :
+    (hn : ∀ i, (p.space (g.nodeTime i) (lift (f i))) ^ 2 ≤ C * (p.load (g.nodeTime i) (f i)) ^ 2) :
     timeSq g p.weight.q 0 p.space (s.extension g (fun i => lift (f i))) ≤ (9*C)*p.loadSq g f := by
   rw [hp] at hn ⊢
   have hc := ρ.lifted_timeSq_le hq (fun x => J (lift x)) s τ 0 τStar (by simpa using hτ)
@@ -62,11 +63,11 @@ theorem lifted_load_of_L2 (J : H →ₗ[ℝ] Lp K 2 ν) (lift : F → H) (τ τS
 /-- Supplies observed_reconstruction from the original nodal observation compatibility. -/
 theorem observed_reconstruction_of_L2 (J : H →ₗ[ℝ] Lp K 2 ν) (Bstar : X →ₗ[ℝ] Y)
     (τ τStar C : ℝ) (hp : p.observation = fun t => (ρ.multiplier p.weight τ t).seminorm.comp J)
-    (hτ : |τ+a.o/2| ≤ τStar) (hm : β*g.dt*p.weight.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*p.weight.max^2 ≤ 1)
+    (hτ : |τ + a.o / 2| ≤ τStar) (hm : β * g.dt * p.weight.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * p.weight.max ^ 2 ≤ 1)
     (s : Orientation) (z : g.Sequence X)
-    (hn : ∀ i, (p.observation (g.nodeTime i) (r.RH (z i)))^2 ≤
-      C*(p.control (g.nodeTime i) (Bstar (z i)))^2) :
+    (hn : ∀ i, (p.observation (g.nodeTime i) (r.RH (z i))) ^ 2 ≤
+      C * (p.control (g.nodeTime i) (Bstar (z i))) ^ 2) :
     timeSq g p.weight.q a.o p.observation (fun t => r.RH (s.extension g z t)) ≤
       (9*C)*p.observationSq g Bstar z := by
   rw [hp] at hn ⊢

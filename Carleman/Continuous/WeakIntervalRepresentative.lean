@@ -6,7 +6,8 @@ public import Carleman.Continuous.WeakTimeSpace
 /-! Every actual Hilbert-valued weak H¹ class on a positive interval has a
 unique continuous representative, including both endpoints. Continuity is
 proved from the weak identity, not assumed for the original L² state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -69,7 +70,8 @@ theorem pathL2_injective : Function.Injective (g.pathL2 (H := H)) := by
 
 theorem exists_tracePath (z : weakTimeSubmodule (H := H) g) :
     ∃ p : g.TracePath (H := H), g.pathL2 p=z.val.1 := by
-  obtain ⟨U,hU,hUae,_⟩ := (IsWeakTimeClass.iff_weakDerivative.mp z.property).exists_continuous_representative
+  obtain ⟨U,hU,hUae,_⟩ :=
+    (IsWeakTimeClass.iff_weakDerivative.mp z.property).exists_continuous_representative
     (Lp.memLp z.val.1) (Lp.memLp z.val.2)
   let p : g.TracePath (H := H) := ⟨(Icc 0 g.period).domRestrict U,
     continuousOn_iff_continuous_domRestrict.mp hU⟩

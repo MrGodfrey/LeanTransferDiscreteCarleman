@@ -5,12 +5,13 @@ public import Carleman.Spatial.ProductFaceTrace
 /-! The actual endpoint integral defines a linear operator on product L²
 data. Integrability is established on almost every interval before splitting
 the Bochner integral. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ]
 
-theorem fiberEndpoint_integrable_slices (g : TimeGrid) (c : Icc (0:ℝ) g.period)
+theorem fiberEndpoint_integrable_slices (g : TimeGrid) (c : Icc (0 : ℝ) g.period)
     (f v : Lp ℝ 2 (μ.prod g.timeMeasure)) :
     ∀ᵐ x ∂μ, Integrable (fun t => f (x,t)+(t-c)*v (x,t)) g.timeMeasure := by
   filter_upwards [(Lp.memLp f).aestronglyMeasurable.prodMk_left,
@@ -24,10 +25,11 @@ theorem fiberEndpoint_integrable_slices (g : TimeGrid) (c : Icc (0:ℝ) g.period
     · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
       have he : |t-c| ≤ g.period := abs_le.mpr ⟨by linarith [c.property.2,ht.1],
         by linarith [c.property.1,ht.2]⟩
-      simpa only [Real.norm_eq_abs,abs_mul] using mul_le_mul_of_nonneg_right he (abs_nonneg (v (x,t)))
+      simpa only [Real.norm_eq_abs,abs_mul] using mul_le_mul_of_nonneg_right he (abs_nonneg (v (x,
+          t)))
   exact (hf.add hw).integrable (by norm_num)
 
-theorem fiberEndpointLp_add (g : TimeGrid) (c : Icc (0:ℝ) g.period)
+theorem fiberEndpointLp_add (g : TimeGrid) (c : Icc (0 : ℝ) g.period)
     (f v f' v' : Lp ℝ 2 (μ.prod g.timeMeasure)) :
     fiberEndpointLp g c (f+f') (v+v')=fiberEndpointLp g c f v+fiberEndpointLp g c f' v' := by
   apply Lp.ext
@@ -47,7 +49,7 @@ theorem fiberEndpointLp_add (g : TimeGrid) (c : Icc (0:ℝ) g.period)
     ring
   rw [he,integral_add hi1 hi2,mul_add]
 
-theorem fiberEndpointLp_smul (g : TimeGrid) (c : Icc (0:ℝ) g.period)
+theorem fiberEndpointLp_smul (g : TimeGrid) (c : Icc (0 : ℝ) g.period)
     (r : ℝ) (f v : Lp ℝ 2 (μ.prod g.timeMeasure)) :
     fiberEndpointLp g c (r • f) (r • v)=r • fiberEndpointLp g c f v := by
   apply Lp.ext
@@ -65,7 +67,8 @@ theorem fiberEndpointLp_smul (g : TimeGrid) (c : Icc (0:ℝ) g.period)
   simp only [smul_eq_mul]
   ring
 
-def fiberEndpointLinearMap (g : TimeGrid) (c : Icc (0:ℝ) g.period) :
+@[expose]
+def fiberEndpointLinearMap (g : TimeGrid) (c : Icc (0 : ℝ) g.period) :
     (Lp ℝ 2 (μ.prod g.timeMeasure) × Lp ℝ 2 (μ.prod g.timeMeasure)) →ₗ[ℝ] Lp ℝ 2 μ where
   toFun p := fiberEndpointLp g c p.1 p.2
   map_add' p q := fiberEndpointLp_add g c p.1 p.2 q.1 q.2

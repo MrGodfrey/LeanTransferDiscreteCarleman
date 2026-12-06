@@ -5,7 +5,8 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-! Actual consistent-mass Galerkin stiffness on every finite conforming L2
 subspace. Symmetry, positivity and the zero stiffness defect are conclusions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set InnerProductSpace
 namespace Carleman.Physical
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -14,6 +15,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   (a : OriginalForm (m := m) hS hν)
   (X : Submodule ℝ (Lp ℝ 2 ν)) [FiniteDimensional ℝ X] (hX : X ≤ a.V)
 
+@[expose]
 def conformingEnergyLift : X →L[ℝ] a.Energy :=
   (a.valueEquiv.symm.toLinearMap.comp (X.inclusion hX)).toContinuousLinearMap
 
@@ -21,6 +23,7 @@ def conformingEnergyLift : X →L[ℝ] a.Energy :=
     a.valueEquiv (conformingEnergyLift a X hX x) = X.inclusion hX x :=
   a.valueEquiv.apply_symm_apply _
 
+@[expose]
 def galerkinStiffness : X →L[ℝ] X :=
   (toDual ℝ X).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
     (a.form.bilinearComp (conformingEnergyLift a X hX) (conformingEnergyLift a X hX))
@@ -61,6 +64,7 @@ theorem galerkinStiffness_defect_zero (x y : X) :
     inner ℝ (galerkinStiffness a X hX x) y =
       a.scalarForm ((conformingReconstruction a.V X hX).R x)
         ((conformingReconstruction a.V X hX).R y)+(0 : X →ₗ[ℝ] X →ₗ[ℝ] ℝ) x y := by
-  simpa only [conformingReconstruction,LinearMap.zero_apply,add_zero] using galerkinStiffness_form a X hX x y
+  simpa only [conformingReconstruction,LinearMap.zero_apply,add_zero]
+      using galerkinStiffness_form a X hX x y
 
 end Carleman.Physical

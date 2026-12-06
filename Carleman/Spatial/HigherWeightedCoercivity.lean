@@ -6,9 +6,8 @@ public import Carleman.Spatial.CoefficientConjugationError
 public import Carleman.Weights.IntrinsicConjugation
 /-! Original coercivity implies the uniform lower bound for the actual
 allowed exponential weights on the full H₀ᵐ space. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BigOperators ContDiff
 namespace Carleman
@@ -18,14 +17,16 @@ theorem higherDirichlet_smoothProduct_exists (hS : IsOpen S)
     (w : BoundedMultiplier (volume.restrict S)) (hw : BoundedSmoothOn w.value S)
     (u : HigherDirichletEnergy S m) :
     ∃ z : HigherDirichletEnergy S m,
-      WeakSobolevJet.value (higherDirichletToJet S m z)=w.map (WeakSobolevJet.value (higherDirichletToJet S m u)) := by
+      WeakSobolevJet.value (higherDirichletToJet S m z)=w.map (WeakSobolevJet.value
+          (higherDirichletToJet S m u)) := by
   have hm := boundedSmooth_map_mem_higherDirichlet hS w hw
     (WeakSobolevJet.value (higherDirichletToJet S m u)) u.property
   have he := (conformingEmbed_range (m := m) (S := S) (higherDirichletSubspace S m)
     (higherDirichletSubspace_sobolev S m)).ge hm
   exact he
 
-variable {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
+variable {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
+  [IsLocallyFiniteMeasure ν]
 
 omit [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν] in
 theorem allowedWeight_inverse_relative_uniform (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
@@ -38,7 +39,11 @@ theorem allowedWeight_inverse_relative_uniform (hS : IsOpen S) (hν : ∀ᵐ x �
           |ξ.value x*wordDerivative l w.value x| ≤ C*q^l.length) ∧
         (∀ l : List (Fin d), l.length ≤ m → ∀ᵐ x ∂ν,
           |w.value x*wordDerivative l ξ.value x| ≤ C*q^l.length) := by
-  obtain ⟨C,hC,hbound⟩ := hρ.allowedWeight_word_uniform hS m
+  have hUniformBound := hρ.allowedWeight_word_uniform hS m
+  let C := hUniformBound.choose
+  have hUniformBoundSpec := hUniformBound.choose_spec
+  have hC := hUniformBoundSpec.1
+  have hbound := hUniformBoundSpec.2
   refine ⟨C,hC,?_⟩
   intro q hq τ eta heta w hw
   have hq0 : 0 < q := zero_lt_one.trans_le hq
@@ -61,7 +66,8 @@ theorem allowedWeight_inverse_relative_uniform (hS : IsOpen S) (hν : ∀ᵐ x �
     have hpos : 0 < ξ.value x := by rw [hξ]; positivity
     rw [abs_mul,abs_of_pos hpos,hw]
     calc
-      _ ≤ ξ.value x*(C*q^l.length*(q^τ*Real.exp (q*(eta*ρ x)))) := mul_le_mul_of_nonneg_left hb hpos.le
+      _ ≤ ξ.value x*(C*q^l.length*(q^τ*Real.exp (q*(eta*ρ x)))) :=
+        mul_le_mul_of_nonneg_left hb hpos.le
       _ = C*q^l.length := by
         rw [←congrFun hw x]
         calc
@@ -73,16 +79,18 @@ theorem allowedWeight_inverse_relative_uniform (hS : IsOpen S) (hν : ∀ᵐ x �
     have hpos : 0 < w.value x := by rw [hw]; positivity
     rw [abs_mul,abs_of_pos hpos,hξ]
     calc
-      _ ≤ w.value x*(C*q^l.length*(q^(-τ)*Real.exp (q*((-eta)*ρ x)))) := mul_le_mul_of_nonneg_left hb hpos.le
+      _ ≤ w.value x*(C*q^l.length*(q^(-τ)*Real.exp (q*((-eta)*ρ x)))) :=
+        mul_le_mul_of_nonneg_left hb hpos.le
       _ = C*q^l.length := by rw [←congrFun hξ x,mul_left_comm,hinv,mul_one]
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-set_option maxHeartbeats 8000000 in
 theorem higherCoefficientForm_allowedWeight_lower
     (hΩ : IsBoundedLipschitzDomain S F) {ρ : SpatialCoordinates d → ℝ}
     (hρ : BoundedSmoothOn ρ S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedMultiplier (volume.restrict S))
-    (hcoer : ∃ c > (0 : ℝ), ∀ u : HigherDirichletEnergy S m, c*‖u‖*‖u‖ ≤ higherCoefficientForm S m a u u) :
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m →
+      BoundedMultiplier (volume.restrict S))
+    (hcoer : ∃ c > (0 : ℝ), ∀ u : HigherDirichletEnergy S m, c * ‖u‖ * ‖u‖ ≤
+      higherCoefficientForm S m a u u) :
     ∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ q : ℝ, 1 ≤ q → ∀ τ eta : ℝ, |eta|=1 →
       ∀ w : BoundedMultiplier (volume.restrict S),
         w.value=(fun x => q^τ*Real.exp (q*(eta*ρ x))) →
@@ -94,10 +102,22 @@ theorem higherCoefficientForm_allowedWeight_lower
           higherCoefficientForm S m a v z := by
   have hS := hΩ.isOpen
   have hν : ∀ᵐ x ∂volume.restrict S, x ∈ S := ae_restrict_mem hS.measurableSet
-  obtain ⟨c₀,hc₀,hcoer⟩ := hcoer
-  obtain ⟨J,hJ,hweights⟩ := allowedWeight_inverse_relative_uniform hS hν hρ m
-  obtain ⟨D,hD,hconjugate⟩ := intrinsic_allowedWeight_parameterNorm_uniform (n := m) hS hν hρ
-  obtain ⟨I,hI,hinterpolate⟩ := WeakSobolevJet.boundedLipschitz_parameter_interpolation hΩ m
+  have horiginal := hcoer
+  let c₀ := horiginal.choose
+  have hc₀ := horiginal.choose_spec.1
+  have hcoer := horiginal.choose_spec.2
+  have hrelative := allowedWeight_inverse_relative_uniform hS hν hρ m
+  let J := hrelative.choose
+  have hJ := hrelative.choose_spec.1
+  have hweights := hrelative.choose_spec.2
+  have huniform := intrinsic_allowedWeight_parameterNorm_uniform (n := m) hS hν hρ
+  let D := huniform.choose
+  have hD := huniform.choose_spec.1
+  have hconjugate := huniform.choose_spec.2
+  have hinterpolation := WeakSobolevJet.boundedLipschitz_parameter_interpolation hΩ m
+  let I := hinterpolation.choose
+  have hI := hinterpolation.choose_spec.1
+  have hinterpolate := hinterpolation.choose_spec.2
   let A := ∑ α, ∑ β, (a α β).bound
   have hA : 0 ≤ A := Finset.sum_nonneg fun α _ => Finset.sum_nonneg fun β _ => (a α β).bound_nonneg
   let K := (2:ℝ)^m*J
@@ -109,7 +129,10 @@ theorem higherCoefficientForm_allowedWeight_lower
   let δ := c₀/(2*B₁)
   have hδ : 0 < δ := div_pos hc₀ (mul_pos (by norm_num) hB₁)
   have hδeq : B₁*δ=c₀/2 := by dsimp [δ]; field_simp
-  obtain ⟨E,hE,hlower⟩ := WeakSobolevJet.boundedLipschitz_lowerParameter_product_small hΩ m hδ
+  have habsorption := WeakSobolevJet.boundedLipschitz_lowerParameter_product_small hΩ m hδ
+  let E := habsorption.choose
+  have hE := habsorption.choose_spec.1
+  have hlower := habsorption.choose_spec.2
   let G := 2*(D*I)^2
   have hG : 0 < G := by dsimp [G]; positivity
   have hcG : 0 < c₀/(2*G) := div_pos hc₀ (mul_pos (by norm_num) hG)
@@ -117,7 +140,9 @@ theorem higherCoefficientForm_allowedWeight_lower
   refine ⟨c₀/(2*G),hcG,B₁*E+c₀/2,by positivity,?_⟩
   intro q hq τ eta heta w hw v z hz
   obtain ⟨hwS,ξ,hξS,hinv,hbw,hbξ⟩ := hweights q hq τ eta heta w hw
-  obtain ⟨u,hu⟩ := higherDirichlet_smoothProduct_exists hS w hwS v
+  have hproduct := higherDirichlet_smoothProduct_exists hS w hwS v
+  let u := hproduct.choose
+  have hu := hproduct.choose_spec
   let ju := higherDirichletToJet S m u
   let jv := higherDirichletToJet S m v
   let jz := higherDirichletToJet S m z
@@ -133,19 +158,22 @@ theorem higherCoefficientForm_allowedWeight_lower
   have hM : 0 ≤ M := mul_nonneg (pow_nonneg hq0 _) (norm_nonneg _)
   have hN : 0 ≤ N := WeakSobolevJet.weightedNorm_nonneg q w jv
   have hn : ‖ju‖ ≤ H := SobolevHilbert.toJet_norm_le u.val
-  have hi : ∀ᵐ x ∂volume.restrict S, ξ.value x*w.value x=1 := hinv.mono fun x hx => by rw [mul_comm]; exact hx
+  have hi : ∀ᵐ x ∂volume.restrict S, ξ.value x*w.value x=1 :=
+    hinv.mono fun x hx => by rw [mul_comm]; exact hx
   have hv : WeakSobolevJet.value jv=ξ.map (WeakSobolevJet.value ju) := by
     rw [hu]
     exact (ξ.map_inverse w hi _).symm
   have hz' : WeakSobolevJet.value jz=w.map (WeakSobolevJet.value ju) := by rw [hu]; exact hz
-  have herr := coefficientJetForm_smooth_conjugation_error hS hν a w ξ hwS hξS hinv hq hJ.le hbw hbξ ju jv jz hv hz'
+  have herr := coefficientJetForm_smooth_conjugation_error hS hν a w ξ hwS hξS hinv hq hJ.le hbw hbξ
+      ju jv jz hv hz'
   have hprod : L*R ≤ δ*H^2+E*M^2 :=
     (hlower q hq ju).trans (add_le_add (mul_le_mul_of_nonneg_left
       ((sq_le_sq₀ (norm_nonneg _) hH).mpr hn) hδ.le) le_rfl)
   have hsmall : B*L*R ≤ c₀/2*H^2+(B₁*E)*M^2 := by
     calc
       _ ≤ B₁*(L*R) := by
-        have hh := mul_le_mul_of_nonneg_right (show B ≤ B₁ by dsimp [B₁]; linarith) (mul_nonneg hL hR)
+        have hh := mul_le_mul_of_nonneg_right (show B ≤
+          B₁ by dsimp [B₁]; linarith) (mul_nonneg hL hR)
         simpa only [mul_assoc] using hh
       _ ≤ B₁*(δ*H^2+E*M^2) := mul_le_mul_of_nonneg_left hprod hB₁.le
       _ = _ := by rw [mul_add,←mul_assoc,hδeq]; ring
@@ -158,7 +186,8 @@ theorem higherCoefficientForm_allowedWeight_lower
     nlinarith only [hcoercive,hh]
   have hIP : R ≤ I*(H+M) := by
     have hh : R ≤ I*(‖ju‖+M) := by
-      simpa only [R,M,WeakSobolevJet.parameterNorm,BoundedMultiplier.one_seminorm] using hinterpolate q hq ju
+      simpa only [R,M,WeakSobolevJet.parameterNorm,BoundedMultiplier.one_seminorm]
+          using hinterpolate q hq ju
     exact hh.trans (mul_le_mul_of_nonneg_left (add_le_add hn le_rfl) (zero_le_one.trans hI))
   have hNP : N ≤ D*R :=
     (WeakSobolevJet.weightedNorm_le_parameterNorm hq0 w jv).trans
@@ -166,7 +195,8 @@ theorem higherCoefficientForm_allowedWeight_lower
   have hNH : N ≤ (D*I)*(H+M) := hNP.trans (by
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hIP hD.le)
   have hN2 : N^2 ≤ G*(H^2+M^2) := by
-    have hh := (sq_le_sq₀ hN (mul_nonneg (mul_nonneg hD.le (zero_le_one.trans hI)) (add_nonneg hH hM))).mpr hNH
+    have hh := (sq_le_sq₀ hN (mul_nonneg (mul_nonneg hD.le (zero_le_one.trans hI))
+        (add_nonneg hH hM))).mpr hNH
     rw [mul_pow] at hh
     have hs : (H+M)^2 ≤ 2*(H^2+M^2) := by nlinarith [sq_nonneg (H-M)]
     exact hh.trans (calc
@@ -186,12 +216,13 @@ theorem higherCoefficientForm_allowedWeight_lower
   nlinarith only [hform,hscaled]
 
 
-set_option maxHeartbeats 8000000 in
 theorem higherCoefficientForm_closure_weighted_coercivity
     (hΩ : IsBoundedLipschitzDomain S F) {ρ : SpatialCoordinates d → ℝ}
     (hρ : SmoothOnClosure ρ S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedMultiplier (volume.restrict S))
-    (hcoer : ∃ c > (0 : ℝ), ∀ u : HigherDirichletEnergy S m, c*‖u‖*‖u‖ ≤ higherCoefficientForm S m a u u) :
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m →
+      BoundedMultiplier (volume.restrict S))
+    (hcoer : ∃ c > (0 : ℝ), ∀ u : HigherDirichletEnergy S m, c * ‖u‖ * ‖u‖ ≤
+      higherCoefficientForm S m a u u) :
     ∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ q : ℝ, 1 ≤ q → ∀ τ eta : ℝ, |eta|=1 →
       ∀ w : BoundedMultiplier (volume.restrict S),
         w.value=(fun x => q^τ*Real.exp (q*(eta*ρ x))) →
@@ -202,12 +233,22 @@ theorem higherCoefficientForm_closure_weighted_coercivity
           C*(q^m*w.seminorm (WeakSobolevJet.value (higherDirichletToJet S m v)))^2 ≤
           higherCoefficientForm S m a v z := by
   have hρb := hρ.boundedSmoothOn hΩ.isBounded
-  obtain ⟨c,hc,C,hC,hbound⟩ := higherCoefficientForm_allowedWeight_lower hΩ hρb a hcoer
+  have hestimate := higherCoefficientForm_allowedWeight_lower hΩ hρb a hcoer
+  let c := hestimate.choose
+  have hc := hestimate.choose_spec.1
+  let C := hestimate.choose_spec.2.choose
+  have hC := hestimate.choose_spec.2.choose_spec.1
+  have hbound := hestimate.choose_spec.2.choose_spec.2
   refine ⟨c,hc,C,hC,?_⟩
   intro q hq τ eta heta w hw v
-  have hwS : BoundedSmoothOn w.value S := by rw [hw]; exact hρb.allowedWeight hΩ.isOpen hq τ eta heta
-  obtain ⟨u,hu⟩ := higherDirichlet_smoothProduct_exists hΩ.isOpen w hwS v
-  obtain ⟨z,hz⟩ := higherDirichlet_smoothProduct_exists hΩ.isOpen w hwS u
+  have hwS : BoundedSmoothOn w.value S := by
+    rw [hw]; exact hρb.allowedWeight hΩ.isOpen hq τ eta heta
+  have hfirst := higherDirichlet_smoothProduct_exists hΩ.isOpen w hwS v
+  let u := hfirst.choose
+  have hu := hfirst.choose_spec
+  have hsecond := higherDirichlet_smoothProduct_exists hΩ.isOpen w hwS u
+  let z := hsecond.choose
+  have hz := hsecond.choose_spec
   have hz' : WeakSobolevJet.value (higherDirichletToJet S m z)=
       w.map (w.map (WeakSobolevJet.value (higherDirichletToJet S m v))) := by rw [hz,hu]
   exact ⟨z,hz',hbound q hq τ eta heta w hw v z hz'⟩

@@ -6,7 +6,8 @@ public import Carleman.Spatial.SimplicialProductResidual
 
 /-! The original diagonal test has the full allowed-weight mass equivalence,
 and its true reconstruction residual is exactly the nodal product residual. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -20,7 +21,8 @@ theorem cartesianSquaredWeightTest_reconstruction (o δ : Fin d → ℝ) (hδ : 
 
 theorem cartesianSquaredWeightTest_residual (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (σ : SpatialCoordinates d → ℝ) (f : CartesianInteriorIndex N → ℝ) :
-    (cartesianKuhnPartition o δ hδ N).nodalProductResidual (fun x => (σ x)^2) (cartesianInteriorData o δ N f)=
+    (cartesianKuhnPartition o δ hδ N).nodalProductResidual (fun x => (σ x)^2)
+      (cartesianInteriorData o δ N f)=
       fun x => (σ x)^2*cartesianKuhnReconstruction o δ hδ N f x-
         cartesianKuhnReconstruction o δ hδ N (cartesianSquaredWeightTest o δ N σ f) x := by
   funext x

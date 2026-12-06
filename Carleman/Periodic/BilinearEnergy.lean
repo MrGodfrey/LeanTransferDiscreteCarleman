@@ -4,7 +4,8 @@ public import Carleman.Periodic.EulerVariational
 
 /-! Exact cyclic energy identities for a symmetric bilinear form and a
 variable scalar shift. The permutation formulation covers both directions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {ι E : Type*} [Fintype ι] [AddCommGroup E] [Module ℝ E]

@@ -4,7 +4,8 @@ public import Carleman.Spatial.SpacetimeHeatIdentity
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-! Linearity of the actual classical derivatives used to identify smooth graph fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -15,7 +16,8 @@ theorem directionalLap_add (e : ι → E) {f g : E → ℝ}
     directionalLap e (fun y => f y+g y) x=directionalLap e f x+directionalLap e g x := by
   have he (i : ι) : smoothD (e i) (fun y => f y+g y)=
       (fun y => smoothD (e i) f y+smoothD (e i) g y) := funext (smoothD_add hf hg (e i))
-  simp only [directionalLap,he,smoothD_add (smoothD_contDiff hf _) (smoothD_contDiff hg _),Finset.sum_add_distrib]
+  simp only [directionalLap,he,smoothD_add (smoothD_contDiff hf _)
+    (smoothD_contDiff hg _),Finset.sum_add_distrib]
 
 theorem directionalLap_const_mul (e : ι → E) {f : E → ℝ}
     (hf : ContDiff ℝ ∞ f) (c : ℝ) (x : E) :

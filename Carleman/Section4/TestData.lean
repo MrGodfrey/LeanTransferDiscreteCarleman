@@ -4,7 +4,8 @@ public import Carleman.Section4.SpatialEnergy
 
 /-! N4's original test-operator data. There is no coercivity, stability,
 Cea or error-estimate field. Those conclusions are proved from these data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section4
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}

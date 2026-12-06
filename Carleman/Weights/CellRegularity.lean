@@ -7,7 +7,8 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! The first-derivative part of the paper's Q class, on the closed time interval.
 No all-time domain regularity of an evolution trajectory is involved. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 
@@ -24,7 +25,7 @@ Second-derivative and derivative-trace matching assumptions are not needed by th
 def TimeWeightRegularity.ofContDiffOn {w : TimeWeight} {g : TimeGrid} {β : ℝ}
     (hβ : 0 < β) (hc : ContDiffOn ℝ 2 w.q (Icc 0 g.period))
     (hb : ∀ t ∈ Icc 0 g.period,
-      |derivWithin w.q (Icc 0 g.period) t| ≤ β*w.q t^2)
+      |derivWithin w.q (Icc 0 g.period) t| ≤ β * w.q t ^ 2)
     (he : w.q 0 = w.q g.period) : TimeWeightRegularity w g β where
   beta_pos := hβ
   derivative := derivWithin w.q (Icc 0 g.period)
@@ -56,7 +57,7 @@ theorem reciprocal_lipschitz {s t : ℝ} (hs : s ∈ Icc 0 g.period)
     Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hb (convex_Icc 0 g.period) hs ht
 
 theorem difference_le {s t : ℝ} (hs : s ∈ Icc 0 g.period)
-    (ht : t ∈ Icc 0 g.period) (hd : |t-s| ≤ g.dt) :
+    (ht : t ∈ Icc 0 g.period) (hd : |t - s| ≤ g.dt) :
     |w.q t - w.q s| ≤ β * g.dt * (w.q t * w.q s) := by
   have hr := (h.reciprocal_lipschitz hs ht).trans (mul_le_mul_of_nonneg_left hd h.beta_pos.le)
   have he : (w.q t)⁻¹ - (w.q s)⁻¹ = (w.q s - w.q t) / (w.q t * w.q s) := by
@@ -64,15 +65,15 @@ theorem difference_le {s t : ℝ} (hs : s ∈ Icc 0 g.period)
   rw [he, abs_div, abs_sub_comm, abs_of_pos (mul_pos (w.pos t) (w.pos s))] at hr
   exact (div_le_iff₀ (mul_pos (w.pos t) (w.pos s))).mp hr
 
-theorem small_node (hm : β * g.dt * w.max ^ 2 ≤ 1/2) (s : ℝ) :
+theorem small_node (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) (s : ℝ) :
     β * g.dt * w.q s ≤ 1/2 := by
   have hq : w.q s ≤ w.max ^ 2 := by nlinarith [w.upper s, w.max_ge_one]
   exact (mul_le_mul_of_nonneg_left hq (mul_nonneg h.beta_pos.le g.dt_pos.le)).trans hm
 
 /-- Uniform cell comparability; the constant 2 is independent of T, qmax and the grid. -/
 theorem comparable {s t : ℝ} (hs : s ∈ Icc 0 g.period)
-    (ht : t ∈ Icc 0 g.period) (hd : |t-s| ≤ g.dt)
-    (hm : β * g.dt * w.max ^ 2 ≤ 1/2) :
+    (ht : t ∈ Icc 0 g.period) (hd : |t - s| ≤ g.dt)
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     w.q t ≤ 2 * w.q s ∧ w.q s ≤ 2 * w.q t := by
   have hb := h.small_node hm s
   have he := h.difference_le hs ht hd
@@ -83,8 +84,8 @@ theorem comparable {s t : ℝ} (hs : s ∈ Icc 0 g.period)
 
 /-- The relative q error in Lemma 3.2(ii), at either endpoint of a cell. -/
 theorem relative_q {s t : ℝ} (hs : s ∈ Icc 0 g.period)
-    (ht : t ∈ Icc 0 g.period) (hd : |t-s| ≤ g.dt)
-    (hm : β * g.dt * w.max ^ 2 ≤ 1/2) :
+    (ht : t ∈ Icc 0 g.period) (hd : |t - s| ≤ g.dt)
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     |w.q t / w.q s - 1| ≤ (2*β) * g.dt * w.q s := by
   have he := h.difference_le hs ht hd
   have hc := (h.comparable hs ht hd hm).1
@@ -97,9 +98,9 @@ theorem relative_q {s t : ℝ} (hs : s ∈ Icc 0 g.period)
 
 
 /-- The log of either allowed weight: take r = rho(x) or r = -rho(x). -/
-def logWeight (τ r t : ℝ) : ℝ := τ * Real.log (w.q t) + r * w.q t
+@[expose] def logWeight (τ r t : ℝ) : ℝ := τ * Real.log (w.q t) + r * w.q t
 
-def allowedWeight (τ r t : ℝ) : ℝ := w.q t ^ τ * Real.exp (r * w.q t)
+@[expose] def allowedWeight (τ r t : ℝ) : ℝ := w.q t ^ τ * Real.exp (r * w.q t)
 
 omit h in
 theorem allowedWeight_pos (τ r t : ℝ) : 0 < allowedWeight (w := w) τ r t :=
@@ -112,11 +113,13 @@ theorem allowedWeight_eq_exp (τ r t : ℝ) :
     mul_comm (Real.log (w.q t)) τ]
 
 omit h in
-theorem cell_distance {s t x : ℝ} (hx : x ∈ uIcc s t) (hd : |t-s| ≤ g.dt) :
+theorem cell_distance {s t x : ℝ} (hx : x ∈ uIcc s t) (hd : |t - s| ≤ g.dt) :
     |x-s| ≤ g.dt := by
   rcases mem_uIcc.mp hx with hx | hx
-  · exact abs_le.mpr ⟨by linarith [hx.1, hx.2, g.dt_pos, (abs_le.mp hd).1], by linarith [hx.1, hx.2, g.dt_pos, (abs_le.mp hd).2]⟩
-  · exact abs_le.mpr ⟨by linarith [hx.1, hx.2, g.dt_pos, (abs_le.mp hd).1], by linarith [hx.1, hx.2, g.dt_pos, (abs_le.mp hd).2]⟩
+  · exact abs_le.mpr ⟨by linarith [hx.1, hx.2, g.dt_pos, (abs_le.mp hd).1], by linarith [hx.1, hx.2,
+    g.dt_pos, (abs_le.mp hd).2]⟩
+  · exact abs_le.mpr ⟨by linarith [hx.1, hx.2, g.dt_pos, (abs_le.mp hd).1], by linarith [hx.1, hx.2,
+    g.dt_pos, (abs_le.mp hd).2]⟩
 
 theorem logWeight_derivative_bound (τ r : ℝ) {t : ℝ} (ht : t ∈ Icc 0 g.period) :
     |τ * (h.derivative t / w.q t) + r * h.derivative t| ≤
@@ -135,7 +138,7 @@ theorem logWeight_derivative_bound (τ r : ℝ) {t : ℝ} (ht : t ∈ Icc 0 g.pe
 /-- The allowed-weight logarithmic estimate, uniform over |tau| <= tauStar and |rho| <= R. -/
 theorem logWeight_difference (τ r τStar R : ℝ) (hτ : |τ| ≤ τStar) (hr : |r| ≤ R)
     {s t : ℝ} (hs : s ∈ Icc 0 g.period) (ht : t ∈ Icc 0 g.period)
-    (hd : |t-s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1/2) :
+    (hd : |t - s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     |logWeight (w := w) τ r t - logWeight (w := w) τ r s| ≤
       (4*β*(τStar+R)) * g.dt * w.q s ^ 2 := by
   have hsub := uIcc_subset_Icc hs ht
@@ -170,8 +173,8 @@ theorem logWeight_difference (τ r τStar R : ℝ) (hτ : |τ| ≤ τStar) (hr :
 /-- Relative allowed-weight error with an explicit common cell threshold. -/
 theorem relative_weight (τ r τStar R : ℝ) (hτ : |τ| ≤ τStar) (hr : |r| ≤ R)
     {s t : ℝ} (hs : s ∈ Icc 0 g.period) (ht : t ∈ Icc 0 g.period)
-    (hd : |t-s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+R)) * g.dt * w.max ^ 2 ≤ 1) :
+    (hd : |t - s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + R)) * g.dt * w.max ^ 2 ≤ 1) :
     |allowedWeight (w := w) τ r t / allowedWeight (w := w) τ r s - 1| ≤
       (8*β*(τStar+R)) * g.dt * w.q s ^ 2 := by
   have he := h.logWeight_difference τ r τStar R hτ hr hs ht hd hm
@@ -182,13 +185,14 @@ theorem relative_weight (τ r τStar R : ℝ) (hτ : |τ| ≤ τStar) (hr : |r| 
   have hb : |logWeight (w := w) τ r t - logWeight (w := w) τ r s| ≤ 1 :=
     he.trans ((mul_le_mul_of_nonneg_left hsq hK).trans hmw)
   rw [allowedWeight_eq_exp, allowedWeight_eq_exp, ← Real.exp_sub]
-  exact (Real.abs_exp_sub_one_le hb).trans ((mul_le_mul_of_nonneg_left he (by norm_num)).trans_eq (by ring))
+  exact (Real.abs_exp_sub_one_le hb).trans ((mul_le_mul_of_nonneg_left he (by norm_num)).trans_eq
+      (by ring))
 
 
 theorem weight_le (τ r τStar R : ℝ) (hτ : |τ| ≤ τStar) (hr : |r| ≤ R)
     {s t : ℝ} (hs : s ∈ Icc 0 g.period) (ht : t ∈ Icc 0 g.period)
-    (hd : |t-s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+R)) * g.dt * w.max ^ 2 ≤ 1) :
+    (hd : |t - s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + R)) * g.dt * w.max ^ 2 ≤ 1) :
     allowedWeight (w := w) τ r t ≤ 3 * allowedWeight (w := w) τ r s := by
   have he := h.relative_weight τ r τStar R hτ hr hs ht hd hm hmw
   have hK : 0 ≤ 4*β*(τStar+R) * g.dt := by
@@ -204,7 +208,7 @@ theorem weight_le (τ r τStar R : ℝ) (hτ : |τ| ≤ τStar) (hr : |r| ≤ R)
 /-- Polynomial shift variation; k=2m gives the manuscript's shift power. -/
 theorem power_difference (k : ℕ) (hk : 1 ≤ k)
     {s t : ℝ} (hs : s ∈ Icc 0 g.period) (ht : t ∈ Icc 0 g.period)
-    (hd : |t-s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1/2) :
+    (hd : |t - s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     |w.q t ^ k - w.q s ^ k| ≤
       (2*(k:ℝ)*2^(k-1)*β) * g.dt * w.q s ^ (k+1) := by
   have hc := (h.comparable hs ht hd hm).1
@@ -233,7 +237,7 @@ theorem power_difference (k : ℕ) (hk : 1 ≤ k)
 /-- L occurs only through the exact factor L^k. No threshold depends on L or T. -/
 theorem shift_difference (L : ℝ) (hL : 0 ≤ L) (k : ℕ) (hk : 1 ≤ k)
     {s t : ℝ} (hs : s ∈ Icc 0 g.period) (ht : t ∈ Icc 0 g.period)
-    (hd : |t-s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1/2) :
+    (hd : |t - s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) :
     |(L*w.q t)^k - (L*w.q s)^k| ≤
       (2*(k:ℝ)*2^(k-1)*β) * L^k * g.dt * w.q s ^ (k+1) := by
   rw [mul_pow, mul_pow, ← mul_sub, abs_mul, abs_of_nonneg (pow_nonneg hL k)]

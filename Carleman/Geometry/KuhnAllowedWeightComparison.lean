@@ -5,14 +5,16 @@ public import Carleman.Spatial.BoxAllowedComparison
 
 /-! The actual Cartesian cell geometry supplies a uniform comparison
 of the original allowed weights under hq ≤ 1, including boundary vertices. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem closedCoordinateBox_diameter_bound (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j)
-    (L : ℝ) (hL : 0 ≤ L) (hupper : ∀ j, b j-a j ≤ L)
-    {x y : SpatialCoordinates d} (hx : x ∈ closedCoordinateBox a b) (hy : y ∈ closedCoordinateBox a b) :
+    (L : ℝ) (hL : 0 ≤ L) (hupper : ∀ j, b j - a j ≤ L)
+    {x y : SpatialCoordinates d} (hx : x ∈ closedCoordinateBox a b)
+      (hy : y ∈ closedCoordinateBox a b) :
     dist x y ≤ (d:ℝ)*L := by
   rw [← closure_openCoordinateBox a b hpos] at hx hy
   have hb (z : SpatialCoordinates d) (hz : z ∈ openCoordinateBox a b) :
@@ -37,12 +39,12 @@ theorem cartesianKuhnSimplex_dist_le (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ
 
 theorem cartesianKuhn_allowedWeight_comparison (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) {S : Set (SpatialCoordinates d)}
-    (hTS : openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j) ⊆ S)
+    (hTS : openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j) ⊆ S)
     (ρ : SpatialProfile (volume.restrict S))
     (L : ℝ) (hL : 0 ≤ L)
-    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x-ρ.value y| ≤ L*dist x y)
+    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
     (h : ℝ) (hh : 0 < h) (hstep : ∀ j, δ j ≤ h)
-    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) (hm : h*w.q t ≤ 1)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1) (hm : h * w.q t ≤ 1)
     (i : CartesianCellIndex N) {x y : SpatialCoordinates d}
     (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)
     (hy : y ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points) :

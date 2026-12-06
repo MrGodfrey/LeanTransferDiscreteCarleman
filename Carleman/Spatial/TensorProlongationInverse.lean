@@ -5,14 +5,15 @@ public import Carleman.Geometry.CartesianAxisSum
 
 /-! The original coefficient twelve for the tensor prolongation, with the
 actual fine nodal mass and coordinate difference quotients. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
 theorem tensorLinearProlongation_line_inverse (m K : Fin d → ℕ)
     (hm : ∀ r, 0 < m r) (u : CartesianInteriorIndex K → ℝ) (r : Fin d)
-    (w : ∀ j : {j // j ≠ r}, Fin (m j*K j)) {h : ℝ} (hh : 0 < h) :
+    (w : ∀ j : {j // j ≠ r}, Fin (m j * K j)) {h : ℝ} (hh : 0 < h) :
     (∑ k ∈ Finset.range (m r*K r),
       ((tensorLinearProlongation m K u (cartesianAxisFill (fun j => m j*K j) r w (k+1))-
         tensorLinearProlongation m K u (cartesianAxisFill (fun j => m j*K j) r w k))/h)^2) ≤

@@ -5,15 +5,16 @@ public import Carleman.Weights.SpatialComparison
 
 /-! Cell-normalized derivative data for the actual allowed weight squared.
 Constants are chosen before the cell, q, exponent, sign, and state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped NNReal
 namespace Carleman
 variable {d : ℕ}
 
 theorem allowedSquaredWeight_cell_le (ρ : SpatialCoordinates d → ℝ)
-    {q D h τ η : ℝ} (hq : 0 < q) (hD : 0 ≤ D) (hη : |η|=1) (hsmall : h*q ≤ 1)
-    {x a : SpatialCoordinates d} (hd : |ρ x-ρ a| ≤ D*h) :
+    {q D h τ η : ℝ} (hq : 0 < q) (hD : 0 ≤ D) (hη : |η| = 1) (hsmall : h * q ≤ 1)
+    {x a : SpatialCoordinates d} (hd : |ρ x - ρ a| ≤ D * h) :
     allowedSquaredWeight ρ q τ η x ≤ Real.exp (2*D)*allowedSquaredWeight ρ q τ η a := by
   have hd' : η*(ρ x-ρ a) ≤ D*h :=
     (le_abs_self _).trans (by simpa only [abs_mul,hη,one_mul] using hd)
@@ -51,7 +52,8 @@ theorem allowedSquaredWeight_local_derivative_data
   have hcell (x : SpatialCoordinates d) (hx : x ∈ simplicialCell T.points) :
       allowedSquaredWeight ρ q τ η x ≤ Real.exp (2*D)*allowedSquaredWeight ρ q τ η (T.points 0) :=
     allowedSquaredWeight_cell_le ρ hqpos (zero_le_one.trans hD) hη hsmall
-      ((hLip x (hT hx) _ (hT ha)).trans (mul_le_mul_of_nonneg_left (hdiam x hx _ ha) (zero_le_one.trans hD)))
+      ((hLip x (hT hx) _ (hT ha)).trans (mul_le_mul_of_nonneg_left (hdiam x hx _ ha)
+          (zero_le_one.trans hD)))
   have h1 (x : SpatialCoordinates d) (hx : x ∈ simplicialCell T.points) :
       ‖fderivWithin ℝ (allowedSquaredWeight ρ q τ η) (closure S) x‖ ≤
         (C*Real.exp (2*D))*q*allowedSquaredWeight ρ q τ η (T.points 0) := by
@@ -68,7 +70,9 @@ theorem allowedSquaredWeight_local_derivative_data
   rw [Real.coe_toNNReal _ (show 0 ≤ C * Real.exp (2*D) * q^2 *
     allowedSquaredWeight ρ q τ η (T.points 0) by
       dsimp only [allowedSquaredWeight]; positivity)]
-  change ‖fderivWithin ℝ (fderivWithin ℝ (allowedSquaredWeight ρ q τ η) (closure S)) (closure S) x‖ ≤ _
+  change ‖fderivWithin ℝ (fderivWithin ℝ (allowedSquaredWeight ρ q τ η) (closure S))
+      (closure S) x‖ ≤
+    _
   calc
     _ ≤ C*q^2*allowedSquaredWeight ρ q τ η x := (hbound q hq τ η hη x (hT hx)).2
     _ ≤ C*q^2*(Real.exp (2*D)*allowedSquaredWeight ρ q τ η (T.points 0)) :=

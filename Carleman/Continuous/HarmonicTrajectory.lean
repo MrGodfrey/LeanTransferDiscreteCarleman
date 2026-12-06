@@ -7,13 +7,14 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-! Construct actual H-valued periodic weak trajectories for every harmonic
 load, in both time directions, from the solved frequency equations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 namespace Carleman
 
 namespace TimeGrid
 
-def angularFrequency (g : TimeGrid) (n : ℤ) : ℝ := n * (2 * Real.pi) / g.period
+@[expose] def angularFrequency (g : TimeGrid) (n : ℤ) : ℝ := n * (2 * Real.pi) / g.period
 
 theorem angularFrequency_period (g : TimeGrid) (n : ℤ) :
     g.angularFrequency n * g.period = n * (2 * Real.pi) :=
@@ -22,10 +23,10 @@ end TimeGrid
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-def harmonicValue (ω : ℝ) (x y : H) (t : ℝ) : H :=
+@[expose] def harmonicValue (ω : ℝ) (x y : H) (t : ℝ) : H :=
   Real.cos (ω*t) • x + Real.sin (ω*t) • y
 
-def harmonicDerivative (ω : ℝ) (x y : H) (t : ℝ) : H :=
+@[expose] def harmonicDerivative (ω : ℝ) (x y : H) (t : ℝ) : H :=
   (-ω * Real.sin (ω*t)) • x + (ω * Real.cos (ω*t)) • y
 
 theorem harmonic_hasDerivAt (ω : ℝ) (x y : H) (t : ℝ) :
@@ -46,7 +47,8 @@ theorem harmonicDerivative_continuous (ω : ℝ) (x y : H) :
   fun_prop
 
 theorem harmonic_periodic_trace (g : TimeGrid) (n : ℤ) (x y : H) :
-    harmonicValue (g.angularFrequency n) x y 0 = harmonicValue (g.angularFrequency n) x y g.period := by
+    harmonicValue (g.angularFrequency n) x y 0 =
+      harmonicValue (g.angularFrequency n) x y g.period := by
   have hs : Real.sin ((n : ℝ) * (2 * Real.pi)) = 0 := by
     rw [show (n : ℝ) * (2 * Real.pi) = 2 * (n * Real.pi) by ring,
       Real.sin_two_mul, Real.sin_int_mul_pi]
@@ -58,7 +60,7 @@ namespace CoerciveForm
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   (b : CoerciveForm H V)
 
-def harmonicDomain (ω : ℝ) (x y : b.domain) (t : ℝ) : b.domain :=
+@[expose] def harmonicDomain (ω : ℝ) (x y : b.domain) (t : ℝ) : b.domain :=
   Real.cos (ω*t) • x + Real.sin (ω*t) • y
 
 theorem harmonicDomain_value (ω : ℝ) (x y : b.domain) (t : ℝ) :
@@ -69,7 +71,8 @@ theorem harmonicDomain_operator (ω : ℝ) (x y : b.domain) (t : ℝ) :
   simp only [harmonicDomain, harmonicValue, map_add, map_smul]
 
 theorem harmonicDomain_representative (ω : ℝ) (x y : b.domain) (t : ℝ) :
-    domainRepresentative b.domain (harmonicValue ω (x : H) (y : H)) t = b.harmonicDomain ω x y t := by
+    domainRepresentative b.domain (harmonicValue ω (x : H) (y : H)) t =
+      b.harmonicDomain ω x y t := by
   apply Subtype.ext
   have hd : harmonicValue ω (x : H) (y : H) t ∈ b.domain := (b.harmonicDomain ω x y t).property
   simp only [domainRepresentative, dite_eq_left hd]
@@ -77,6 +80,7 @@ theorem harmonicDomain_representative (ω : ℝ) (x y : b.domain) (t : ℝ) :
 
 variable [CompleteSpace H]
 
+@[expose]
 def harmonicTrajectory (g : TimeGrid) (n : ℤ) (x y : b.domain) :
     PeriodicWeakTrajectory g b.domain b.operator where
   value := harmonicValue (g.angularFrequency n) (x : H) (y : H)
@@ -95,6 +99,7 @@ def harmonicTrajectory (g : TimeGrid) (n : ℤ) (x y : b.domain) :
 
 variable [CompleteSpace V]
 
+@[expose]
 def frequencyTrajectory (g : TimeGrid) (s : Orientation) (r : ℝ) (hr : 0 ≤ r)
     (n : ℤ) (f k : H) : PeriodicWeakTrajectory g b.domain b.operator :=
   b.harmonicTrajectory g n (b.frequencyCos r hr (s.sign*g.angularFrequency n) f k)

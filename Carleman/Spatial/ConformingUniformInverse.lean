@@ -6,7 +6,8 @@ public import Carleman.Spatial.MultiplierAlgebra
 
 /-! The unweighted P1 inverse estimate at the genuine maximum coarse
 cell diameter, with a constant uniform over all coarse meshes and states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 

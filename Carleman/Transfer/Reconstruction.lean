@@ -17,7 +17,8 @@ real Hilbert `X_h`. Injectivity of `R` is used only where explicitly stated
 (the injectivity clause of (N1)). No projection or identity is postulated.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman
 
@@ -37,16 +38,16 @@ namespace Reconstruction
 variable {V : Submodule ℝ H} (r : Reconstruction V X)
 
 /-- Reconstruction followed by the conforming inclusion into `H`. -/
-def RH : X →ₗ[ℝ] H := V.subtype.comp r.R
+@[expose] def RH : X →ₗ[ℝ] H := V.subtype.comp r.R
 
 /-- The paper's `Q = R J`, with values still in the conforming space. -/
-def Q : H →ₗ[ℝ] V := r.R.comp r.J
+@[expose] def Q : H →ₗ[ℝ] V := r.R.comp r.J
 
 /-- `Q` viewed in the ambient continuous space, for inner products and errors. -/
-def QH : H →ₗ[ℝ] H := V.subtype.comp r.Q
+@[expose] def QH : H →ₗ[ℝ] H := V.subtype.comp r.Q
 
 /-- The paper's induced mass `G = J R`, with the inclusion made explicit. -/
-def G : X →ₗ[ℝ] X := r.J.comp r.RH
+@[expose] def G : X →ₗ[ℝ] X := r.J.comp r.RH
 
 @[simp] theorem RH_apply (z : X) : r.RH z = (r.R z : H) := rfl
 @[simp] theorem Q_apply (v : H) : r.Q v = r.R (r.J v) := rfl

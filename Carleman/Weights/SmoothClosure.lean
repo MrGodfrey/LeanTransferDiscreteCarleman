@@ -6,13 +6,16 @@ public import Carleman.Weights.CoordinateDerivatives
 derivative bounds. This explicitly uses the smooth-neighborhood representation
 of C∞(closure Ω); it does not infer that representation from an arbitrary
 ContDiffOn assertion on a closed set. No boundary geometry is used here. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff BigOperators
 namespace Carleman
 
+@[expose]
 def wordVector {d : ℕ} (l : List (Fin d)) : List.Vector (Fin d) l.length := ⟨l, rfl⟩
 
+@[expose]
 def wordDerivative {d : ℕ} (l : List (Fin d)) (f : SpatialCoordinates d → ℝ) :
     SpatialCoordinates d → ℝ := coordinateDerivative (wordVector l).get f
 
@@ -29,7 +32,8 @@ theorem wordVector_cons_get {d : ℕ} (l : List (Fin d)) (i : Fin d) :
 
 theorem wordDerivative_cons {d : ℕ} (l : List (Fin d)) (i : Fin d)
     {f : SpatialCoordinates d → ℝ} {x : SpatialCoordinates d} (hf : ContDiffAt ℝ ∞ f x) :
-    wordDerivative (i::l) f x = fderiv ℝ (wordDerivative l f) x (EuclideanSpace.basisFun (Fin d) ℝ i) := by
+    wordDerivative (i::l) f x =
+      fderiv ℝ (wordDerivative l f) x (EuclideanSpace.basisFun (Fin d) ℝ i) := by
   unfold wordDerivative
   rw [wordVector_cons_get]
   exact coordinateDerivative_cons _ _ (hf.of_le (by simp))
@@ -48,7 +52,8 @@ theorem exists_profile_actual_bound {d : ℕ} {U K : Set (SpatialCoordinates d)}
     ∃ M : ℝ, 1 ≤ M ∧ ∀ j, j ≤ n → ∀ x ∈ K, ‖iteratedFDeriv ℝ j ρ x‖ ≤ M := by
   have hc (j : Fin (n+1)) : ContinuousOn (iteratedFDeriv ℝ j.val ρ) K := by
     intro x hx
-    exact ((hρ.contDiffAt (hU.mem_nhds (hKU hx))).continuousAt_iteratedFDeriv (by simp)).continuousWithinAt
+    exact ((hρ.contDiffAt (hU.mem_nhds (hKU hx))).continuousAt_iteratedFDeriv
+        (by simp)).continuousWithinAt
   choose C hC using fun j : Fin (n+1) => hK.exists_bound_of_continuousOn (hc j)
   refine ⟨1 + ∑ j, max 0 (C j), ?_, ?_⟩
   · exact le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => le_max_left _ _)

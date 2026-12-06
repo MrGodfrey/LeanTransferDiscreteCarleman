@@ -6,18 +6,21 @@ public import Carleman.Spatial.SimplicialPartition
 
 /-! The actual global weak gradient restricts to the polynomial gradient
 on every cell, including its null boundary. No nodal representation is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem simplexCell_ae_interior (U : Affine.Simplex ℝ (SpatialCoordinates d) d) :
     simplicialCell U.points =ᵐ[volume] interior (simplicialCell U.points) := by
-  have hnull : ∀ᵐ x ∂(volume : Measure (SpatialCoordinates d)), x ∉ frontier (simplicialCell U.points) := by
+  have hnull : ∀ᵐ x ∂(volume : Measure (SpatialCoordinates d)),
+    x ∉ frontier (simplicialCell U.points) := by
     apply ae_iff.mpr
     simpa only [not_not,Set.ofPred_mem_eq] using simplicialCell_frontier_null U.points
   filter_upwards [hnull] with x hx
-  exact propext ⟨fun hk => (mem_interior_iff_notMem_frontier hk).mpr hx,fun hi => interior_subset hi⟩
+  exact ⟨fun hk => (mem_interior_iff_notMem_frontier hk).mpr hx,fun hi
+      => interior_subset hi⟩
 
 instance simplexInterior_finiteMeasure (U : Affine.Simplex ℝ (SpatialCoordinates d) d) :
     IsFiniteMeasure (volume.restrict (interior (simplicialCell U.points))) := by
@@ -27,7 +30,8 @@ instance simplexInterior_finiteMeasure (U : Affine.Simplex ℝ (SpatialCoordinat
 namespace SimplicialPartition
 variable {ι : Type*} {S : Set (SpatialCoordinates d)} (M : SimplicialPartition S ι)
 
-theorem cell_interior_subset (hS : IsOpen S) (hc : Convex ℝ S) (i : ι) : interior (M.cell i) ⊆ S := by
+theorem cell_interior_subset (hS : IsOpen S) (hc : Convex ℝ S) (i : ι)
+    : interior (M.cell i) ⊆ S := by
   by_cases hs : S.Nonempty
   · have he := hc.interior_closure_eq_interior_of_nonempty_interior (hS.interior_eq.symm ▸ hs)
     have hi := interior_mono (M.inside i)
@@ -45,7 +49,7 @@ theorem cell_measure_le_domain (hS : IsOpen S) (hc : Convex ℝ S) (i : ι) :
 theorem gradient_on_cell (hS : IsOpen S) (hc : Convex ℝ S)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (i : ι)
     (p : SpatialCoordinates d →ᵃ[ℝ] ℝ)
-    (hu : ∀ᵐ x ∂volume.restrict S, x ∈ M.cell i → WeakSobolevJet.value u x=p x) :
+    (hu : ∀ᵐ x ∂volume.restrict S, x ∈ M.cell i → WeakSobolevJet.value u x = p x) :
     WeakSobolevJet.field 1 u =ᵐ[volume.restrict (M.cell i)]
       (fun x => derivativeOneFiber (fderiv ℝ p x)) := by
   let hIS := M.cell_interior_subset hS hc i

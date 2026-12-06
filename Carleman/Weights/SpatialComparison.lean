@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Calculus.TangentCone.Real
 
 /-! Actual spatial comparisons for both signs of the allowed exponential.
 The fixed profile supplies the Lipschitz constant; the power q^tau cancels. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -15,7 +16,8 @@ theorem uniqueDiffOn_closure_open_convex {S : Set E} (hS : IsOpen S) (hc : Conve
     UniqueDiffOn ℝ (closure S) := by
   by_cases hn : S.Nonempty
   · apply uniqueDiffOn_convex hc.closure
-    exact hn.mono (by simpa only [hS.interior_eq] using interior_mono (subset_closure : S ⊆ closure S))
+    apply hn.mono
+    simpa only [hS.interior_eq] using (interior_mono (subset_closure : S ⊆ closure S))
   · rw [Set.not_nonempty_iff_eq_empty.mp hn,closure_empty]
     exact fun _ hx => False.elim hx
 
@@ -32,7 +34,8 @@ theorem smooth_profile_lipschitz {S : Set E} {ρ : E → ℝ}
     intro z hz
     simpa only [norm_iteratedFDerivWithin_one ρ (hu z hz)] using hb 1 le_rfl z hz
   simpa only [Real.norm_eq_abs,dist_eq_norm] using
-    hc.closure.norm_image_sub_le_of_norm_fderivWithin_le (hρ.differentiableOn (by norm_num)) hd hy hx
+    hc.closure.norm_image_sub_le_of_norm_fderivWithin_le (hρ.differentiableOn
+        (by norm_num)) hd hy hx
 
 theorem allowedWeight_spatial_ratio (q τ η a b : ℝ) (hq : 0 < q) :
     (q^τ*Real.exp (η*a*q))/(q^τ*Real.exp (η*b*q)) = Real.exp (η*(a-b)*q) := by
@@ -41,7 +44,7 @@ theorem allowedWeight_spatial_ratio (q τ η a b : ℝ) (hq : 0 < q) :
   ring
 
 theorem allowedWeight_spatial_comparison {q η a b D : ℝ} (hq : 0 < q)
-    (hη : |η|=1) (hab : |a-b| ≤ D) (τ : ℝ) :
+    (hη : |η| = 1) (hab : |a - b| ≤ D) (τ : ℝ) :
     Real.exp (-D*q) ≤ (q^τ*Real.exp (η*a*q))/(q^τ*Real.exp (η*b*q)) ∧
       (q^τ*Real.exp (η*a*q))/(q^τ*Real.exp (η*b*q)) ≤ Real.exp (D*q) := by
   rw [allowedWeight_spatial_ratio q τ η a b hq]
@@ -55,7 +58,7 @@ end Carleman
 namespace Carleman.SpatialProfile
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
 
-def scaled (ρ : SpatialProfile ν) (η : ℝ) : SpatialProfile ν where
+@[expose] def scaled (ρ : SpatialProfile ν) (η : ℝ) : SpatialProfile ν where
   value x := η*ρ.value x
   measurable := ρ.measurable.const_mul η
   bound := |η| * ρ.bound
@@ -79,8 +82,8 @@ theorem scaled_multiplier_pos (ρ : SpatialProfile ν) (η : ℝ) (w : TimeWeigh
     0 < ((ρ.scaled η).multiplier w τ t).value x :=
   mul_pos (Real.rpow_pos_of_pos (w.pos t) τ) (Real.exp_pos _)
 
-theorem scaled_multiplier_spatial_le (ρ : SpatialProfile ν) (η : ℝ) (hη : |η|=1)
-    (w : TimeWeight) (τ t : ℝ) {x y : Ω} {D : ℝ} (hxy : |ρ.value x-ρ.value y| ≤ D) :
+theorem scaled_multiplier_spatial_le (ρ : SpatialProfile ν) (η : ℝ) (hη : |η| = 1)
+    (w : TimeWeight) (τ t : ℝ) {x y : Ω} {D : ℝ} (hxy : |ρ.value x - ρ.value y| ≤ D) :
     ((ρ.scaled η).multiplier w τ t).value x ≤
       Real.exp (D*w.q t)*((ρ.scaled η).multiplier w τ t).value y := by
   have hh := (allowedWeight_spatial_comparison (w.pos t) hη hxy τ).2

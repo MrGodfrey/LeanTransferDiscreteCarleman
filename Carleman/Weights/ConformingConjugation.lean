@@ -5,7 +5,8 @@ public import Carleman.Spatial.ShiftedFormBounds
 
 /-! A2's actual domain multiplication realizes the two-sided spatial estimates.
 One constant handles all times, time weights, exponents, signs and states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -17,7 +18,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   {D : Submodule ℝ (Lp ℝ 2 ν)} (hD : D ≤ sobolevSubspace d n ν S)
 
 /-- The actual R norm on the original domain, with its unique weak derivatives. -/
-def conformingParameterNorm (q : ℝ) (w : BoundedMultiplier ν) (u : D) : ℝ :=
+@[expose] def conformingParameterNorm (q : ℝ) (w : BoundedMultiplier ν) (u : D) : ℝ :=
   WeakSobolevJet.parameterNorm q w (domainSobolevJet hS hνS hD u)
 
 include hU hK hKU hSU hνK
@@ -31,11 +32,13 @@ theorem conforming_conjugation_uniform (ρ : SpatialProfile ν) (hρ : ContDiffO
         conformingParameterNorm hS hνS hD (w.q t) BoundedMultiplier.one (conformingWeight σ hw u) ≤
           C*conformingParameterNorm hS hνS hD (w.q t) σ u ∧
         conformingParameterNorm hS hνS hD (w.q t) σ u ≤
-          C*conformingParameterNorm hS hνS hD (w.q t) BoundedMultiplier.one (conformingWeight σ hw u) ∧
+          C*conformingParameterNorm hS hνS hD (w.q t) BoundedMultiplier.one
+              (conformingWeight σ hw u) ∧
         conformingWeightedNorm hS hνS hD (w.q t) BoundedMultiplier.one (conformingWeight σ hw u) ≤
           C*conformingWeightedNorm hS hνS hD (w.q t) σ u ∧
         conformingWeightedNorm hS hνS hD (w.q t) σ u ≤
-          C*conformingWeightedNorm hS hνS hD (w.q t) BoundedMultiplier.one (conformingWeight σ hw u) := by
+          C*conformingWeightedNorm hS hνS hD (w.q t) BoundedMultiplier.one (conformingWeight σ hw u)
+            := by
   obtain ⟨C₁, hC₁, hR⟩ := allowedWeight_parameterNorm_uniform (n := n) hS hU hK hKU hSU hνS hνK hρ
   obtain ⟨C₂, hC₂, hN⟩ := allowedWeight_weightedNorm_uniform (n := n) hS hU hK hKU hSU hνS hνK hρ
   refine ⟨max C₁ C₂, hC₁.trans_le (le_max_left _ _), ?_⟩

@@ -3,14 +3,15 @@ module
 public import Carleman.Control.PhysicalEquations
 
 /-! The actual implicit state equation controls the full accumulated stiffness energy. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.Physical
 variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] {N : ℕ}
 
 theorem forward_energy_increment (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X)
-    (f : Fin N → X) (y : Fin (N+1) → X) (hy : Forward dt L f y) (i : Fin N) :
+    (f : Fin N → X) (y : Fin (N + 1) → X) (hy : Forward dt L f y) (i : Fin N) :
     ‖y i.succ‖^2-‖y i.castSucc‖^2+‖y i.succ-y i.castSucc‖^2+
       2*dt*inner ℝ (L i (y i.succ)) (y i.succ)=2*dt*inner ℝ (f i) (y i.succ) := by
   have he := congrArg (fun x => inner ℝ x (y i.succ)) (hy i)
@@ -19,7 +20,7 @@ theorem forward_energy_increment (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X)
   linarith only [he]
 
 theorem forward_energy_balance (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X)
-    (f : Fin N → X) (y : Fin (N+1) → X) (hy : Forward dt L f y) :
+    (f : Fin N → X) (y : Fin (N + 1) → X) (hy : Forward dt L f y) :
     ‖y (Fin.last N)‖^2-‖y 0‖^2+(∑ i : Fin N, ‖y i.succ-y i.castSucc‖^2)+
       2*dt*(∑ i : Fin N, inner ℝ (L i (y i.succ)) (y i.succ))=
         2*dt*∑ i : Fin N, inner ℝ (f i) (y i.succ) := by
@@ -33,9 +34,9 @@ theorem forward_energy_balance (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X)
 theorem forward_stiffness_budget_of_state_bound
     (dt M Y : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hY : 0 ≤ Y)
     (A : X →ₗ[ℝ] X) (V : Fin N → X →ₗ[ℝ] X)
-    (hV : ∀ i x, ‖V i x‖ ≤ M*‖x‖)
-    (B : U →L[ℝ] X) (hB : ‖B‖ ≤ 1) (u : Fin N → U) (y : Fin (N+1) → X)
-    (hy : Forward dt (fun i => A+V i) (fun i => B (u i)) y)
+    (hV : ∀ i x, ‖V i x‖ ≤ M * ‖x‖)
+    (B : U →L[ℝ] X) (hB : ‖B‖ ≤ 1) (u : Fin N → U) (y : Fin (N + 1) → X)
+    (hy : Forward dt (fun i => A + V i) (fun i => B (u i)) y)
     (hb : ∀ n, ‖y n‖ ≤ Y) :
     2*dt*(∑ i : Fin N, inner ℝ (A (y i.succ)) (y i.succ)) ≤
       ‖y 0‖^2+(controlNorm dt u)^2+(1+2*M)*((N:ℝ)*dt)*Y^2 := by
@@ -50,7 +51,8 @@ theorem forward_stiffness_budget_of_state_bound
     have hs := (sq_le_sq₀ (norm_nonneg (y i.succ)) hY).mpr (hb i.succ)
     have hms := mul_le_mul_of_nonneg_left hs (show 0 ≤ 1+2*M by positivity)
     nlinarith [sq_nonneg (‖u i‖-‖y i.succ‖)]
-  have hsum := mul_le_mul_of_nonneg_left (Finset.sum_le_sum (s := Finset.univ) (fun i _ => hpoint i)) hdt
+  have hsum := mul_le_mul_of_nonneg_left (Finset.sum_le_sum (s :=
+    Finset.univ) (fun i _ => hpoint i)) hdt
   simp only [Finset.sum_sub_distrib,← Finset.mul_sum,Finset.sum_add_distrib,
     Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at hsum
   have he := forward_energy_balance dt (fun i => A+V i) (fun i => B (u i)) y hy
@@ -61,11 +63,11 @@ theorem forward_stiffness_budget_of_state_bound
   rw [hu]
   nlinarith [sq_nonneg ‖y (Fin.last N)‖]
 
-theorem forward_stiffness_budget (dt M : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hsmall : dt*M ≤ 1/2)
+theorem forward_stiffness_budget (dt M : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hsmall : dt * M ≤ 1 / 2)
     (A : X →ₗ[ℝ] X) (hA : ∀ x, 0 ≤ inner ℝ (A x) x)
-    (V : Fin N → X →ₗ[ℝ] X) (hV : ∀ i x, ‖V i x‖ ≤ M*‖x‖)
-    (B : U →L[ℝ] X) (hB : ‖B‖ ≤ 1) (u : Fin N → U) (y : Fin (N+1) → X)
-    (hy : Forward dt (fun i => A+V i) (fun i => B (u i)) y) :
+    (V : Fin N → X →ₗ[ℝ] X) (hV : ∀ i x, ‖V i x‖ ≤ M * ‖x‖)
+    (B : U →L[ℝ] X) (hB : ‖B‖ ≤ 1) (u : Fin N → U) (y : Fin (N + 1) → X)
+    (hy : Forward dt (fun i => A + V i) (fun i => B (u i)) y) :
     2*dt*(∑ i : Fin N, inner ℝ (A (y i.succ)) (y i.succ)) ≤
       ‖y 0‖^2+(controlNorm dt u)^2+(1+2*M)*((N:ℝ)*dt)*
         (energyConstant ((N:ℝ)*dt) M*(‖y 0‖+controlNorm dt u))^2 := by

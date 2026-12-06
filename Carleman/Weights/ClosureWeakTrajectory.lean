@@ -5,7 +5,8 @@ public import Carleman.Weights.ClosureSpacetime
 
 /-! Multiplication by an actual allowed weight preserves the original
 periodic weak graph space, including the a.e. operator-domain representative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman.PeriodicWeakTrajectory
@@ -26,9 +27,9 @@ include hbounded hA hρ
 actual smooth coefficient, and the given weak graph trajectory. No weighted
 operator L² or weighted weak-product premise is left to a caller. -/
 theorem exists_closure_weighted_trajectory {C Creg : ℝ} (hC : 0 ≤ C)
-    (hell : ∀ v : D, ‖domainSobolevJet hS hνS hD v‖ ≤ Creg*‖A v‖)
+    (hell : ∀ v : D, ‖domainSobolevJet hS hνS hD v‖ ≤ Creg * ‖A v‖)
     (hA2 : ∀ t (v : D), ‖allowedCommutatorPath A ρ w τ hw hξ (fun _ => v) t‖ ≤
-      C*∑ k : Fin n, w.q t^(n-k.val)*
+      C*∑ k : Fin n, w.q t ^ (n-k.val)*
         ‖WeakSobolevJet.field k.castSucc (domainSobolevJet hS hνS hD v)‖)
     (u : PeriodicWeakTrajectory g D A) :
     ∃ v : PeriodicWeakTrajectory g D A,
@@ -63,6 +64,7 @@ theorem exists_closure_weighted_trajectory {C Creg : ℝ} (hC : 0 ≤ C)
     derivative_L2 := ρ.weightedTimeDerivative_L2 h τ u.value_L2 u.derivative_L2
     domain_ae := hyD
     operator_L2 := hAyd
-    weak_derivative := ρ.hasWeakTimeDerivative_map h τ u.weak_derivative u.continuous u.derivative_L2 }
+    weak_derivative :=
+      ρ.hasWeakTimeDerivative_map h τ u.weak_derivative u.continuous u.derivative_L2 }
   exact ⟨v, rfl, rfl, hd⟩
 end Carleman.PeriodicWeakTrajectory

@@ -4,7 +4,8 @@ public import Carleman.Spatial.DirichletDistribution
 
 /-! The actual distributional Laplacian survives weak gradient limits.
 Its L² right side is uniquely determined by all original smooth tests. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman.IsWeakNegativeLaplacian

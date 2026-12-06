@@ -4,20 +4,21 @@ public import Carleman.Control.PhysicalHUM
 
 /-! Conditional Theorem 7.3 bridge at the original operator level.
 The genuine relaxed observation estimate remains an explicit obligation. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.Physical
 variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
 theorem relaxed_control_of_observation (g : TimeGrid) (M d S C : ℝ)
-    (hsmall : g.dt*M ≤ 1/2) (hC : 0 ≤ C)
+    (hsmall : g.dt * M ≤ 1 / 2) (hC : 0 ≤ C)
     (A : X →L[ℝ] X) (hAs : A.IsSymmetric) (hA : ∀ x, 0 ≤ inner ℝ (A x) x)
     (V : Fin g.steps → X →L[ℝ] X) (hVs : ∀ i, (V i).IsSymmetric) (hV : ∀ i, ‖V i‖ ≤ M)
     (B : U →L[ℝ] X)
-    (hobs : ∀ p : Fin (g.steps+1) → X, AdjointEquation g.dt (fun i => A+V i) p →
-      ‖p 0‖^2 ≤ C*(g.dt*(∑ i : Fin g.steps, ‖B.adjoint (p i.castSucc)‖^2)+
-        Real.exp (-2*d*S)*‖p (Fin.last g.steps)‖^2)) :
+    (hobs : ∀ p : Fin (g.steps + 1) → X, AdjointEquation g.dt (fun i => A + V i) p →
+      ‖p 0‖ ^ 2 ≤ C * (g.dt * (∑ i : Fin g.steps, ‖B.adjoint (p i.castSucc)‖ ^ 2)+
+        Real.exp (-2 * d * S) * ‖p (Fin.last g.steps)‖ ^ 2)) :
     ∀ y0 : X, ∃ u : Fin g.steps → U, ∃ y : Fin (g.steps+1) → X,
       y 0 = y0 ∧ ForwardEquation g.dt (fun i => A+V i) B u y ∧
       controlNorm g.dt u ≤ Real.sqrt C*‖y0‖ ∧

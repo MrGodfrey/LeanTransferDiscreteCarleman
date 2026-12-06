@@ -6,20 +6,23 @@ public import Carleman.Continuous.TimeTraceBound
 
 /-! A classical dense approximation core in the actual associated operator
 graph. Timewise domain regularity belongs only to this approximation core. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V)
 
+@[expose]
 def graphH : b.operatorGraph →L[ℝ] H :=
   (ContinuousLinearMap.fst ℝ H H).comp b.operatorGraph.subtypeL
 
+@[expose]
 def graphA : b.operatorGraph →L[ℝ] H :=
   (ContinuousLinearMap.snd ℝ H H).comp b.operatorGraph.subtypeL
 
-def graphDomain (z : b.operatorGraph) : b.domain :=
+@[expose] def graphDomain (z : b.operatorGraph) : b.domain :=
   ⟨z.val.1, by
     obtain ⟨v, hv, _⟩ := (b.operatorGraph_mem _ _).mp z.property
     exact hv ▸ v.property⟩
@@ -47,16 +50,19 @@ theorem graph_symmetric (x y : b.operatorGraph) :
   rw [b.graphDomain_operator, b.graphDomain_operator] at he
   exact he
 
+@[expose]
 def graphOfDomain (x : b.domain) : b.operatorGraph :=
   ⟨((x : H), b.operator x), (b.operatorGraph_mem _ _).mpr ⟨x, rfl, rfl⟩⟩
 
+@[expose]
 def IsRegularTimeCore (g : TimeGrid) (p : b.PeriodicGraph g) : Prop :=
   ∃ U dU : ℝ → b.operatorGraph, Continuous U ∧ Continuous dU ∧
     (∀ t, HasDerivAt U (dU t) t) ∧
     ∀ t : Icc 0 g.period, p.val.1 t = b.graphH (U t)
 
+@[expose]
 def regularTimeCore (g : TimeGrid) : Submodule ℝ (b.PeriodicGraph g) where
-  carrier := b.IsRegularTimeCore g
+  carrier := {p | b.IsRegularTimeCore g p}
   zero_mem' := ⟨fun _ => 0, fun _ => 0, continuous_const, continuous_const,
     fun t => hasDerivAt_const t 0, fun _ => by simp⟩
   add_mem' := by
@@ -111,7 +117,8 @@ theorem regularTimeCore_fields {g : TimeGrid} (p : b.PeriodicGraph g)
       (fun t _ => b.graphH.hasFDerivAt.comp_hasDerivAt t (hder t))
       (b.graphH.continuous.comp hdU).continuousOn.intervalIntegrable
   have hclass : IsWeakTimeClass g (g.pathL2 p.val.1) (hdLp.toLp (fun t => b.graphH (dU t))) :=
-    IsWeakTimeClass.iff_weakDerivative.mpr ((hw.congr hu.symm).congr_derivative hdLp.coeFn_toLp.symm)
+    IsWeakTimeClass.iff_weakDerivative.mpr ((hw.congr hu.symm).congr_derivative
+        hdLp.coeFn_toLp.symm)
   have he := ((b.periodicGraph_mem g p.val).mp p.property).1.unique hclass
   refine ⟨hu, ?_, ?_⟩
   · rw [he]

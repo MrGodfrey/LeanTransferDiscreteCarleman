@@ -11,7 +11,8 @@ of an equivalence class is asserted: every representative identity is a.e.
 The observation multiplier may vanish; a.e. nonvanishing makes the weighted
 seminorm a genuine norm. This supports scalar and vector derivative fields.
 -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {Ω E : Type*} [MeasurableSpace Ω]
@@ -34,7 +35,7 @@ theorem memLp_smul (u : Lp E 2 ν) : MemLp (fun x => w.value x • u x) 2 ν := 
   simpa only [norm_smul, Real.norm_eq_abs] using mul_le_mul_of_nonneg_right hx (norm_nonneg (u x))
 
 /-- Multiplication by the actual spatial function w on L² equivalence classes. -/
-def map (u : Lp E 2 ν) : Lp E 2 ν := (w.memLp_smul u).toLp (fun x => w.value x • u x)
+@[expose] def map (u : Lp E 2 ν) : Lp E 2 ν := (w.memLp_smul u).toLp (fun x => w.value x • u x)
 
 theorem map_ae (u : Lp E 2 ν) : w.map u =ᵐ[ν] (fun x => w.value x • u x) :=
   (w.memLp_smul u).coeFn_toLp
@@ -53,12 +54,12 @@ theorem map_smul (c : ℝ) (u : Lp E 2 ν) : w.map (c • u) = c • w.map u := 
   simp only [Pi.smul_apply] at h3 h4
   rw [h1, h4, h2, h3, smul_comm]
 
-def linearMap : Lp E 2 ν →ₗ[ℝ] Lp E 2 ν where
+@[expose] def linearMap : Lp E 2 ν →ₗ[ℝ] Lp E 2 ν where
   toFun := w.map
   map_add' := w.map_add
   map_smul' := w.map_smul
 
-def seminorm : Seminorm ℝ (Lp E 2 ν) := (normSeminorm ℝ (Lp E 2 ν)).comp w.linearMap
+@[expose] def seminorm : Seminorm ℝ (Lp E 2 ν) := (normSeminorm ℝ (Lp E 2 ν)).comp w.linearMap
 
 theorem seminorm_apply (u : Lp E 2 ν) : w.seminorm u = ‖w.map u‖ := rfl
 
@@ -94,7 +95,7 @@ theorem seminorm_eq_zero_iff (h : ∀ᵐ x ∂ν, w.value x ≠ 0) (u : Lp E 2 �
 end BoundedMultiplier
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory
 namespace Carleman.BoundedMultiplier
 variable {Ω H : Type*} [MeasurableSpace Ω] [NormedAddCommGroup H]
@@ -110,7 +111,10 @@ theorem seminorm_sq_integral (u : Lp H 2 ν) :
 
 theorem integrable_density (u : Lp H 2 ν) :
     Integrable (fun x => |w.value x| ^ 2 * ‖u x‖ ^ 2) ν := by
-  have h := (memLp_two_iff_integrable_sq_norm (w.measurable.smul (Lp.aestronglyMeasurable u))).mp (w.memLp_smul u)
+  have h := (memLp_two_iff_integrable_sq_norm (w.measurable.smul (Lp.aestronglyMeasurable u))).mp
+      (w.memLp_smul u)
   change Integrable (fun x => ‖w.value x • u x‖ ^ 2) ν at h
   simpa only [norm_smul, Real.norm_eq_abs, mul_pow] using h
 end Carleman.BoundedMultiplier
+
+end

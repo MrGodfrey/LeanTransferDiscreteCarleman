@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-! Square summation over actual measurable patches. The upper bound uses
 pointwise multiplicity, never the total number of mesh cells. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -14,7 +15,7 @@ variable {X E ι : Type*} [MeasurableSpace X] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [Fintype ι] {μ : Measure X}
 
 omit [MeasurableSpace X] in
-def finiteCoverMultiplicity (A : ι → Set X) (x : X) : ℕ := by
+@[expose] def finiteCoverMultiplicity (A : ι → Set X) (x : X) : ℕ := by
   classical
   exact (Finset.univ.filter (fun i => x ∈ A i)).card
 
@@ -29,7 +30,7 @@ theorem sum_indicator_eq_multiplicity (A : ι → Set X) (g : X → ℝ) (x : X)
 
 theorem bochnerL2Norm_sq_finite_overlap {f : X → E} (hf : MemLp f 2 μ)
     (A : ι → Set X) (hA : ∀ i, MeasurableSet (A i)) (M : ℝ)
-    (hoverlap : ∀ᵐ x ∂μ, (finiteCoverMultiplicity A x:ℝ) ≤ M) :
+    (hoverlap : ∀ᵐ x ∂μ, (finiteCoverMultiplicity A x : ℝ) ≤ M) :
     (∑ i, (bochnerL2Norm (μ.restrict (A i)) f)^2) ≤ M*(bochnerL2Norm μ f)^2 := by
   have hi : Integrable (fun x => ‖f x‖^2) μ :=
     (memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).mp hf
@@ -61,7 +62,8 @@ theorem bochnerL2Norm_sq_finite_cover {f : X → E} (hf : MemLp f 2 μ)
   change ‖f x‖^2 ≤ ∑ j : ι, (A j).indicator (fun x => ‖f x‖^2) x
   calc
     _ = (A i).indicator (fun x => ‖f x‖^2) x := by rw [indicator_of_mem hi]
-    _ ≤ _ := Finset.single_le_sum (f := fun j : ι => (A j).indicator (fun x => ‖f x‖^2) x) (fun j _ => by
+    _ ≤ _ := Finset.single_le_sum (f :=
+      fun j : ι => (A j).indicator (fun x => ‖f x‖^2) x) (fun j _ => by
       by_cases hxj : x ∈ A j
       · simp only [indicator_of_mem hxj]; positivity
       · simp only [indicator_of_notMem hxj]; exact le_rfl) (Finset.mem_univ i)
@@ -76,7 +78,7 @@ theorem subdomainLp_norm_eq_bochner (hTS : T ⊆ S) (u : Lp E 2 (volume.restrict
 
 theorem subdomainLp_sq_finite_overlap (A : ι → Set (SpatialCoordinates d))
     (hA : ∀ i, MeasurableSet (A i)) (hAS : ∀ i, A i ⊆ S) (M : ℝ)
-    (hoverlap : ∀ᵐ x ∂volume.restrict S, (finiteCoverMultiplicity A x:ℝ) ≤ M)
+    (hoverlap : ∀ᵐ x ∂volume.restrict S, (finiteCoverMultiplicity A x : ℝ) ≤ M)
     (u : Lp E 2 (volume.restrict S)) :
     (∑ i, ‖subdomainLp (hAS i) u‖^2) ≤ M*‖u‖^2 := by
   have hb := bochnerL2Norm_sq_finite_overlap (Lp.memLp u) A hA M hoverlap

@@ -4,7 +4,8 @@ public import Carleman.Spatial.DirichletZeroExtension
 
 /-! The actual H¹ zero extension is continuous on the original H¹₀
 space, and agrees with the original global function for every smooth test. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -35,8 +36,10 @@ theorem WeakSobolevJet.zeroExtendDirichlet_tendsto (hT : IsOpen T)
   change Tendsto (fun n => zeroExtendLp hT.measurableSet (field k (U n))) atTop
     (𝓝 (zeroExtendLp hT.measurableSet (field k u)))
   have hf := ((fieldCLM k).continuous.tendsto u).comp ht
-  have he := ((Physical.restrictRegionCLM (ν := volume) (E := DerivativeFiber d k.val) T).adjoint.continuous.tendsto
+  have he := ((Physical.restrictRegionCLM (ν := volume) (E :=
+    DerivativeFiber d k.val) T).adjoint.continuous.tendsto
     (field k u)).comp hf
-  simpa only [Function.comp_def,fieldCLM_apply,Physical.restrictRegion_adjoint T hT.measurableSet] using he
+  simpa only [Function.comp_def,fieldCLM_apply,Physical.restrictRegion_adjoint T hT.measurableSet]
+      using he
 
 end Carleman

@@ -5,12 +5,14 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-! The original regularized sine weight used in physical observability. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
-def physicalWeightDenom (δ T t : ℝ) : ℝ :=
+@[expose] def physicalWeightDenom (δ T t : ℝ) : ℝ :=
   Real.sqrt (Real.sin (Real.pi*t/T)^2+δ^2)
 
+@[expose]
 def physicalWeight (qb δ T t : ℝ) : ℝ := qb/physicalWeightDenom δ T t
 
 theorem physicalWeightDenom_pos (δ T t : ℝ) (hδ : 0 < δ) :
@@ -58,9 +60,10 @@ theorem physicalWeightDenom_hasDerivAt (δ T t : ℝ) (hδ : 0 < δ) :
   have hp : 0 < Real.sin (Real.pi*t/T)^2+δ^2 :=
     add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hδ)
   change HasDerivAt (fun s => Real.sqrt (Real.sin (Real.pi*s/T)^2+δ^2)) _ _
-  simpa only [physicalWeightDenom,Nat.cast_ofNat,Nat.reduceSub,pow_one,Pi.pow_apply] using hs.sqrt (ne_of_gt hp)
+  simpa only [physicalWeightDenom,Nat.cast_ofNat,Nat.reduceSub,pow_one,Pi.pow_apply] using hs.sqrt
+      (ne_of_gt hp)
 
-def physicalWeightDerivative (qb δ T t : ℝ) : ℝ :=
+@[expose] def physicalWeightDerivative (qb δ T t : ℝ) : ℝ :=
   -(qb*(Real.sin (Real.pi*t/T)*Real.cos (Real.pi*t/T)*(Real.pi/T)))/physicalWeightDenom δ T t^3
 
 theorem physicalWeight_hasDerivAt (qb δ T t : ℝ) (hδ : 0 < δ) :
@@ -98,7 +101,8 @@ theorem physicalWeight_derivative_bound (qb δ T t : ℝ) (hqb : 0 < qb) (hδ : 
       _ ≤ physicalWeightDenom δ T t := by simpa only [mul_one] using hsin
   have hratio : 0 < Real.pi/T := div_pos Real.pi_pos hT
   have he : |physicalWeightDerivative qb δ T t| =
-      qb*(Real.pi/T)*|Real.sin (Real.pi*t/T)*Real.cos (Real.pi*t/T)|/physicalWeightDenom δ T t^3 := by
+      qb*(Real.pi/T)*|Real.sin (Real.pi*t/T)*Real.cos (Real.pi*t/T)|/physicalWeightDenom δ T t^3 :=
+          by
     simp only [physicalWeightDerivative,abs_div,abs_neg,abs_mul,abs_pow,
       abs_of_pos hqb,abs_of_pos hratio,abs_of_pos hD]
     ring
@@ -111,7 +115,9 @@ theorem physicalWeight_derivative_bound (qb δ T t : ℝ) (hqb : 0 < qb) (hδ : 
       dsimp only [physicalWeight]
       field_simp
 
-def physicalTimeWeight (qb δ T : ℝ) (hqb : Real.sqrt (1+δ^2) ≤ qb) (hδ : 0 < δ) : TimeWeight where
+@[expose]
+def physicalTimeWeight (qb δ T : ℝ) (hqb : Real.sqrt (1 + δ ^ 2) ≤ qb) (hδ : 0 < δ) :
+    TimeWeight where
   q := physicalWeight qb δ T
   max := qb/δ
   lower t := by
@@ -121,8 +127,8 @@ def physicalTimeWeight (qb δ T : ℝ) (hqb : Real.sqrt (1+δ^2) ≤ qb) (hδ : 
   upper t := (physicalWeight_bounds qb δ T t ((Real.sqrt_nonneg _).trans hqb) hδ).2
 
 def physicalTimeWeightRegularity (g : TimeGrid) (qb δ β : ℝ)
-    (hqb : Real.sqrt (1+δ^2) ≤ qb) (hδ : 0 < δ) (hβ : 0 < β)
-    (hbudget : Real.pi/(qb*g.period) ≤ β) :
+    (hqb : Real.sqrt (1 + δ ^ 2) ≤ qb) (hδ : 0 < δ) (hβ : 0 < β)
+    (hbudget : Real.pi / (qb * g.period) ≤ β) :
     TimeWeightRegularity (physicalTimeWeight qb δ g.period hqb hδ) g β where
   beta_pos := hβ
   derivative := physicalWeightDerivative qb δ g.period
@@ -133,6 +139,7 @@ def physicalTimeWeightRegularity (g : TimeGrid) (qb δ β : ℝ)
       (mul_le_mul_of_nonneg_right hbudget (sq_nonneg _))
   endpoint := by
     change physicalWeight qb δ g.period 0 = physicalWeight qb δ g.period g.period
-    simpa only [zero_add] using (physicalWeight_periodic qb δ g.period (ne_of_gt g.period_pos) 0).symm
+    simpa only [zero_add] using (physicalWeight_periodic qb δ g.period
+        (ne_of_gt g.period_pos) 0).symm
 
 end Carleman.Physical

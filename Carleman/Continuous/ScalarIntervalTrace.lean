@@ -5,7 +5,8 @@ public import Carleman.Continuous.WeakTimeEnergy
 
 /-! Explicit endpoint trace formulas for arbitrary scalar weak H¹ classes.
 These integral formulas will define measurable face traces on product domains. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.TimeGrid
 variable (g : TimeGrid)

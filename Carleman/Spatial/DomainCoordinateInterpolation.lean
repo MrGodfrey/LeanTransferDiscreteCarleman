@@ -7,7 +7,8 @@ public import Carleman.Geometry.LocalLipschitzCharts
 /-! Finite-cover assembly of the actual coordinate interpolation estimate.
 The positive constants are chosen from domain geometry before any state or
 small scale is supplied. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -58,7 +59,8 @@ theorem finite_cones_coordinate_interpolation (hS : IsOpen S)
   have hlocal (p : P) : bochnerL2Norm ((volume.restrict S).restrict p.val.region) (v i) ≤
       (4+coneCoordinateConstant p.val)*(‖u‖/t+t*B) := by
     rw [Measure.restrict_restrict p.val.open_region.measurableSet]
-    have hb' := weak_cone_coordinate_interpolation hS p.val ht (htd.trans (hheight p.val p.property)) hf hs hB hb i
+    have hb' := weak_cone_coordinate_interpolation hS p.val ht (htd.trans
+        (hheight p.val p.property)) hf hs hB hb i
     have hn := norm_nonneg u
     have hC := coneCoordinateConstant_nonneg p.val
     have hlow : 0 ≤ ‖u‖/t := div_nonneg hn ht.le

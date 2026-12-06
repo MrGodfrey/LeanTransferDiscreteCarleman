@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeightedOperatorEnergy
 /-! A3 gives the actual allowed-weight space-time N estimate on the original
 operator graph. The shift threshold is uniform, and all weighted integrability
 is derived from unweighted graph regularity. Either profile sign is permitted. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -37,7 +38,8 @@ theorem allowed_spacetime_operator_energy_uniform (hm : 0 < m) (C : ℝ) :
   refine ⟨L₀, hL₀, ?_⟩
   intro L hL g ρ w τ c hq hw ha u hJ hA
   have hu : MemLp (fun t => (u t : Lp ℝ 2 ν)) 2 g.timeMeasure := by
-    simpa only [WeakSobolevJet.valueCLM_apply, domainSobolevJet_value, Submodule.coe_inclusion] using
+    simpa only [WeakSobolevJet.valueCLM_apply, domainSobolevJet_value,
+      Submodule.coe_inclusion] using
       hJ.continuousLinearMap_comp WeakSobolevJet.valueCLM
   have hμu : MemLp (fun t => (L*w.q t)^(2*m) • (u t : Lp ℝ 2 ν)) 2 g.timeMeasure := by
     apply hu.of_le_mul (c := (|L| * w.max)^(2*m))

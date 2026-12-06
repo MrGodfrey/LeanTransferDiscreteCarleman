@@ -6,12 +6,14 @@ public import Carleman.Spatial.LipschitzWeakDerivative
 /-! The concrete nodal interpolant has the actual piecewise constant gradient
 as its distributional derivative in every direction. Boundary-zero data
 allow the global Lipschitz zero extension used in the proof. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι) [IsFiniteMeasure (volume.restrict S)]
 
+@[expose]
 def nodalDirectionalLp (f : SpatialCoordinates d → ℝ) (e : SpatialCoordinates d) :
     Lp ℝ 2 (volume.restrict S) :=
   (OperatorMultiplier.const (ContinuousLinearMap.apply ℝ ℝ e)).map (M.nodalDerivativeLp f)
@@ -30,7 +32,8 @@ theorem nodalLp_weakDerivative (hS : IsOpen S) (hM : M.FaceMatching) (hB : M.Bou
       (M.nodalLp hS.measurableSet hM f) (M.nodalDirectionalLp f e) := by
   apply weakSpatialDerivative_of_lipschitz (M.nodalFunction_lipschitzWith hS hM hB f hf) e
     _ _ (M.nodalLp_ae hS.measurableSet hM f)
-  filter_upwards [M.nodalDirectionalLp_ae f e,M.nodalFunction_hasFDerivAt_ae hS.measurableSet hM f] with x hv hx
+  filter_upwards [M.nodalDirectionalLp_ae f e,M.nodalFunction_hasFDerivAt_ae hS.measurableSet hM f]
+      with x hv hx
   exact hv.trans (hx.hasLineDerivAt e).lineDeriv.symm
 
 end Carleman.SimplicialPartition

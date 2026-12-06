@@ -3,12 +3,14 @@ module
 public import Carleman.Spatial.NodalWeightedNorm
 
 /-! An actual bounded reciprocal multiplier for each of the four original weights. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
+@[expose]
 def gradedReciprocalWeight (inverseSize : Bool) (ℓ : ι → ℝ)
     (ρ : SpatialProfile (volume.restrict S)) (w : TimeWeight) (τ t η : ℝ) :
     BoundedMultiplier (volume.restrict S) :=
@@ -42,7 +44,7 @@ theorem gradedReciprocalWeight_cell_bound (hS : IsOpen S) (hc : Convex ℝ S)
     (inverseSize : Bool) (ℓ : ι → ℝ) (hℓ : ∀ i, 0 < ℓ i)
     (ρ : SpatialProfile (volume.restrict S)) (w : TimeWeight) (τ t η : ℝ)
     {a θ : ℝ} (ha : 0 < a) (i : ι)
-    (hb : ∀ᵐ x ∂volume.restrict (M.cell i), a ≤ θ*
+    (hb : ∀ᵐ x ∂volume.restrict (M.cell i), a ≤ θ *
       |(M.gradedWeight inverseSize ℓ ((ρ.scaled η).multiplier w τ t)).value x|) :
     ∀ᵐ x ∂volume.restrict (M.cell i),
       |(M.gradedReciprocalWeight inverseSize ℓ ρ w τ t η).value x| ≤ θ/a := by

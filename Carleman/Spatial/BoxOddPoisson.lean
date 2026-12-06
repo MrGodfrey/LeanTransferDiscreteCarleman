@@ -5,8 +5,8 @@ public import Carleman.Geometry.LowerReflectedBox
 
 /-! The original weak Dirichlet Poisson solution really extends across a
 box face, with the original equation and no assumed reflected test condition. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -34,7 +34,8 @@ theorem lower_box_odd_poisson (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j)
         (oddExtendLp (openCoordinateBox_isOpen a b).measurableSet f r (a r))) :=
   oddExtend_isWeakNegativeLaplacian (openCoordinateBox_isOpen a b) (openCoordinateBox_isOpen _ _)
     (openCoordinateBox_convex a b) (openCoordinateBox_isBounded a b)
-    (openCoordinateBox_nonempty a b hpos) u hu f hf r (a r) (lowerReflectedBox_test_boundary a b hpos r)
+    (openCoordinateBox_nonempty a b hpos) u hu f hf r (a r)
+      (lowerReflectedBox_test_boundary a b hpos r)
 
 theorem oddExtend_restrict_original {S : Set (SpatialCoordinates d)} (hS : IsOpen S)
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S)
@@ -50,8 +51,10 @@ theorem oddExtend_restrict_original {S : Set (SpatialCoordinates d)} (hS : IsOpe
     zeroExtendLp_ae_restrict hS.measurableSet
     (WeakSobolevJet.value u),
     (Lp.coeFn_sub (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u))
-      (coordinateReflectionLp r c (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u)))).filter_mono ae_restrict_le,
-    (coordinateReflectionLp_ae r c (zeroExtendLp hS.measurableSet (WeakSobolevJet.value u))).filter_mono ae_restrict_le,
+      (coordinateReflectionLp r c (zeroExtendLp hS.measurableSet
+          (WeakSobolevJet.value u)))).filter_mono ae_restrict_le,
+    (coordinateReflectionLp_ae r c (zeroExtendLp hS.measurableSet
+        (WeakSobolevJet.value u))).filter_mono ae_restrict_le,
     ((coordinateReflection_measurePreserving r c).quasiMeasurePreserving.ae
       (zeroExtendLp_ae hS.measurableSet (WeakSobolevJet.value u))).filter_mono ae_restrict_le,
     ae_restrict_mem hS.measurableSet] with x h1 h2 h3 h4 h5 hx
@@ -71,7 +74,8 @@ theorem lower_box_odd_dirichlet (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j)
     WeakSobolevJet.restrictDomain (lowerReflectedBox a b r)
       (WeakSobolevJet.oddExtend (openCoordinateBox_isOpen a b) u hu r (a r)) ∈
         dirichletJetSpace (lowerReflectedBox a b r) :=
-  WeakSobolevJet.oddExtend_mem (openCoordinateBox_isOpen a b) (openCoordinateBox_isOpen _ _) u hu r (a r)
+  WeakSobolevJet.oddExtend_mem (openCoordinateBox_isOpen a b)
+    (openCoordinateBox_isOpen _ _) u hu r (a r)
     (lowerReflectedBox_contains_original a b hpos r) (lowerReflectedBox_contains_reflection a b r)
 
 end Carleman

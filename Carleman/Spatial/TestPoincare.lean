@@ -4,11 +4,13 @@ public import Carleman.Spatial.SpatialTestSobolev
 
 /-! Poincare's inequality for actual compactly supported smooth functions
 in a slab. The estimate follows from the exact weak integration identity. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialTest
 variable {d : ℕ} {S : Set (SpatialCoordinates d)} (φ : SpatialTest S)
 
+@[expose]
 def linearMul (L : SpatialCoordinates d →L[ℝ] ℝ) : SpatialTest S where
   value x := L x * φ.value x
   smooth := L.contDiff.mul φ.smooth

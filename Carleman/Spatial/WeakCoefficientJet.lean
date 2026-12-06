@@ -4,9 +4,8 @@ public import Carleman.Spatial.WeakCoefficientProduct
 public import Carleman.Spatial.HigherWeakProduct
 /-! Full finite-order Leibniz multiplication for actual bounded weak
 coefficients, with all original weak Sobolev fields constructed internally. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology
 namespace Carleman
@@ -32,25 +31,29 @@ variable {d n : ℕ} {S : Set (SpatialCoordinates d)}
 
 include hS in
 theorem weakCoefficient_leibnizField_weak
-    (u : WeakSobolevJet d n (volume.restrict S) S) (l : List (Fin d)) (i : Fin d) (hl : l.length < n) :
+    (u : WeakSobolevJet d n (volume.restrict S) S) (l : List (Fin d)) (i : Fin d)
+      (hl : l.length < n) :
     IsWeakSpatialDerivative (volume.restrict S) S (EuclideanSpace.basisFun (Fin d) ℝ i)
       (leibnizField a.derivative u l) (leibnizField a.derivative u (i::l)) := by
   have hh := IsWeakSpatialDerivative.list_sum (derivativeSplits l)
     (fun p => (a.derivative p.1).map (wordField u p.2))
-    (fun p => (a.derivative p.1).map (wordField u (i::p.2)) + (a.derivative (i::p.1)).map (wordField u p.2)) (by
+    (fun p => (a.derivative p.1).map (wordField u (i::p.2)) +
+      (a.derivative (i::p.1)).map (wordField u p.2)) (by
       intro p hp
       have hlen := derivativeSplits_lengths l p hp
-      exact (wordField_weak u p.2 i (by omega)).mul_weakCoefficient hS (a.derivative p.1) (a.derivative (i::p.1))
+      exact (wordField_weak u p.2 i (by omega)).mul_weakCoefficient hS (a.derivative p.1)
+        (a.derivative (i::p.1))
         (a.weak_derivative p.1 i (by omega)))
   change IsWeakSpatialDerivative (volume.restrict S) S _ (leibnizField a.derivative u l) _ at hh
   convert hh using 1
-  simp only [leibnizField,derivativeSplits,List.map_append,List.map_map,List.sum_append,List.sum_map_add]
+  simp only [leibnizField,derivativeSplits,List.map_append,List.map_map,List.sum_append,
+      List.sum_map_add]
   exact add_comm _ _
 
 include hS in
 theorem weakCoefficient_wordField_mul
     (u v : WeakSobolevJet d n (volume.restrict S) S)
-    (hv : value v=(a.derivative []).map (value u)) (l : List (Fin d)) (hl : l.length ≤ n) :
+    (hv : value v = (a.derivative []).map (value u)) (l : List (Fin d)) (hl : l.length ≤ n) :
     wordField v l=leibnizField a.derivative u l := by
   induction l with
   | nil => simpa only [wordField_nil,leibnizField_nil] using hv
@@ -84,6 +87,7 @@ theorem weakCoefficient_leibnizField_perm (u : WeakSobolevJet d n (volume.restri
   | @trans l r t hp hq ih₁ ih₂ =>
     exact (ih₁ hl).trans (ih₂ (by rw [←hp.length_eq]; exact hl))
 
+@[expose]
 def weakCoefficientProductJet (u : WeakSobolevJet d n (volume.restrict S) S) :
     WeakSobolevJet d n (volume.restrict S) S := by
   refine ⟨fun k => derivativeFieldAssembly (fun α : Sym (Fin d) k.val =>

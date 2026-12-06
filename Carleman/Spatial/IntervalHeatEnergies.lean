@@ -3,10 +3,10 @@ module
 public import Carleman.Spatial.DirichletHeatContinuity
 public import Carleman.Weights.IntervalTimeWeight
 
-/-! The actual heat energies for an arbitrary original interval function q, independent of its extension. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+/-! The actual heat energies for an arbitrary original interval function q,
+   independent of its extension. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -37,11 +37,14 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0 < d)
   (hb : Bornology.IsBounded S) (g : TimeGrid) (ρ : SpatialProfile (volume.restrict S))
   (q : ℝ → ℝ)
 
+@[expose]
 def dirichletIntervalHeatLeft
     (p : (boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) : ℝ :=
   timeSq g q 3 (fun t => (ρ.expMultiplier (q t)).seminorm) (g.pathL2 p.val.1)+
-    timeSq g q 1 (fun t => (ρ.expMultiplier (q t)).seminorm) (dirichletPeriodicGradient hS hd hb g p)
+    timeSq g q 1 (fun t => (ρ.expMultiplier (q t)).seminorm)
+      (dirichletPeriodicGradient hS hd hb g p)
 
+@[expose]
 def dirichletIntervalHeatRight (ε : ℝ) (W : Set (SpatialCoordinates d)) (hW : MeasurableSet W)
     (p : (boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) : ℝ :=
   timeSq g q 0 (fun t => (ρ.expMultiplier (q t)).seminorm) (ε • p.val.2.1+p.val.2.2)+

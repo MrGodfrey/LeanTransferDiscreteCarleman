@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeightedOperatorEnergy
 /-! A3 energy for any shift with the required lower bound. In particular the
 coefficient need not equal the smooth (Lq)^(2m); this applies directly to the
 actual frozen coefficient without a shift-difference perturbation. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -15,10 +16,10 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
 
 /-- The prescribed form margin is retained under a lower bound on μ. -/
 theorem shiftedForm_coercive_of_lower (a : V → V → ℝ) {q μ c C B : ℝ}
-    (hm : 0 < m) (hq : 1 ≤ q) (hB : 0 ≤ B) (hμ : (C+B)*q^(2*m) ≤ μ)
+    (hm : 0 < m) (hq : 1 ≤ q) (hB : 0 ≤ B) (hμ : (C + B) * q ^ (2 * m) ≤ μ)
     (w : BoundedMultiplier ν) (hw : ∀ v : V, w.map (v : Lp ℝ 2 ν) ∈ V)
-    (ha : ∀ v, c*(conformingWeightedNorm hS hν hV q w v)^2 -
-      C*(q^m*w.seminorm (v : Lp ℝ 2 ν))^2 ≤
+    (ha : ∀ v, c * (conformingWeightedNorm hS hν hV q w v) ^ 2 -
+      C * (q ^ m * w.seminorm (v : Lp ℝ 2 ν)) ^ 2 ≤
         a v (conformingWeight w hw (conformingWeight w hw v))) (v : V) :
     c*(conformingWeightedNorm hS hν hV q w v)^2 + B*(q*w.seminorm (v : Lp ℝ 2 ν))^2 ≤
       shiftedForm a μ v (conformingWeight w hw (conformingWeight w hw v)) := by
@@ -38,10 +39,10 @@ variable (hDV : D ≤ V) (a : V → V → ℝ) (A : D →ₗ[ℝ] Lp ℝ 2 ν)
 
 include htest
 theorem shiftedOperator_weighted_energy_of_lower {q μ c C : ℝ} (hm : 0 < m) (hq : 1 ≤ q)
-    (hμ : C*q^(2*m) ≤ μ) (w : BoundedMultiplier ν)
+    (hμ : C * q ^ (2 * m) ≤ μ) (w : BoundedMultiplier ν)
     (hw : ∀ v : V, w.map (v : Lp ℝ 2 ν) ∈ V)
-    (ha : ∀ v : V, c*(conformingWeightedNorm hS hν hV q w v)^2 -
-      C*(q^m*w.seminorm (v : Lp ℝ 2 ν))^2 ≤
+    (ha : ∀ v : V, c * (conformingWeightedNorm hS hν hV q w v) ^ 2 -
+      C * (q ^ m * w.seminorm (v : Lp ℝ 2 ν)) ^ 2 ≤
         a v (conformingWeight w hw (conformingWeight w hw v))) (u : D) :
     c*(conformingWeightedNorm hS hν hV q w (D.inclusion hDV u))^2 ≤
       w.seminorm (A u + μ • (u : Lp ℝ 2 ν))*w.seminorm (u : Lp ℝ 2 ν) := by
@@ -54,10 +55,10 @@ theorem shiftedOperator_weighted_energy_of_lower {q μ c C : ℝ} (hm : 0 < m) (
 /-- Only the a.e. lower bound enters; no derivative or continuity of μ is used. -/
 theorem shiftedOperator_spacetime_energy_of_lower (g : TimeGrid) (w : TimeWeight)
     (σ : ℝ → BoundedMultiplier ν) (μ : ℝ → ℝ) {c C : ℝ} (hm : 0 < m)
-    (hμ : ∀ᵐ t ∂g.timeMeasure, C*w.q t^(2*m) ≤ μ t)
+    (hμ : ∀ᵐ t ∂g.timeMeasure, C * w.q t ^ (2 * m) ≤ μ t)
     (hw : ∀ t (v : V), (σ t).map (v : Lp ℝ 2 ν) ∈ V)
-    (ha : ∀ t (v : V), c*(conformingWeightedNorm hS hν hV (w.q t) (σ t) v)^2 -
-      C*(w.q t^m*(σ t).seminorm (v : Lp ℝ 2 ν))^2 ≤
+    (ha : ∀ t (v : V), c * (conformingWeightedNorm hS hν hV (w.q t) (σ t) v) ^ 2 -
+      C * (w.q t ^ m * (σ t).seminorm (v : Lp ℝ 2 ν)) ^ 2 ≤
         a v (conformingWeight (σ t) (hw t) (conformingWeight (σ t) (hw t) v)))
     (u : ℝ → D)
     (hfields : ∀ k, MemLp (WeakSobolevJet.parameterTimeField w.q σ
@@ -91,7 +92,8 @@ theorem shiftedOperator_spacetime_energy_of_lower (g : TimeGrid) (w : TimeWeight
     rw [shiftedOperator_weighted_pair hDV a A htest] at hh
     simpa only [conformingWeightedNorm, WeakSobolevJet.weightedNorm_sq] using hh
   apply he.trans
-  change inner ℝ (hAu.toLp f) (hu.toLp z) ≤ bochnerL2Norm g.timeMeasure f*bochnerL2Norm g.timeMeasure z
+  change inner ℝ (hAu.toLp f) (hu.toLp z) ≤
+    bochnerL2Norm g.timeMeasure f*bochnerL2Norm g.timeMeasure z
   rw [bochnerL2Norm_eq f hAu, bochnerL2Norm_eq z hu]
   exact real_inner_le_norm _ _
 end Carleman

@@ -4,7 +4,8 @@ public import Carleman.Spatial.ConformingLocalPolynomial
 
 /-! Exact integration over a genuine finite simplicial partition. Shared
 cell boundaries have zero volume and no term is counted twice. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SimplicialPartition
@@ -34,10 +35,12 @@ theorem integral_eq_sum_cells (hS : IsOpen S) (hc : Convex ℝ S)
   calc
     _ = ∫ x in S, ∑ i, (M.cell i).indicator f x := integral_congr_ae he
     _ = ∑ i, ∫ x in S, (M.cell i).indicator f x :=
-      integral_finsetSum _ (fun i _ => hf.indicator (simplicialCell_measurable (M.simplex i).points))
+      integral_finsetSum _ (fun i _ => hf.indicator (simplicialCell_measurable
+          (M.simplex i).points))
     _ = ∑ i, ∫ x in M.cell i, f x := by
       apply Finset.sum_congr rfl
       intro i _
-      rw [integral_indicator (simplicialCell_measurable (M.simplex i).points),M.cell_restrict_domain hS hc i]
+      rw [integral_indicator (simplicialCell_measurable (M.simplex i).points),
+          M.cell_restrict_domain hS hc i]
 
 end Carleman.SimplicialPartition

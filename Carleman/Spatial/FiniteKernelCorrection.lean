@@ -6,7 +6,8 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-! Correct a finite-dimensional vector into the kernel of an actual linear
 map, with a bound by its image. A finite family admits one uniform constant. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 variable {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   [NormedAddCommGroup W] [NormedSpace ℝ W]
@@ -27,9 +28,10 @@ theorem finiteDimensional_kernel_correction (L : V →ₗ[ℝ] W) :
   · change ‖r‖ ≤ C*‖L p‖ at hn
     simpa only [sub_sub_cancel] using hn
 
-theorem finiteFamily_kernel_correction {ι : Type*} [Fintype ι] (L : ι → V →ₗ[ℝ] W) :
+theorem finiteFamily_kernel_correction {ι : Type*} [Finite ι] (L : ι → V →ₗ[ℝ] W) :
     ∃ C > 0, ∀ j : ι, ∀ p : V, ∃ q : V, L j q=0 ∧ ‖p-q‖ ≤ C*‖L j p‖ := by
   classical
+  let := Fintype.ofFinite ι
   choose c hc hcorr using fun j => finiteDimensional_kernel_correction (L j)
   have hsum : 0 ≤ ∑ j, c j := Finset.sum_nonneg fun j _ => (hc j).le
   refine ⟨1+∑ j, c j,by linarith,?_⟩

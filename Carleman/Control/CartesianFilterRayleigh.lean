@@ -5,11 +5,13 @@ public import Carleman.Control.FilterRayleighBound
 
 /-! Proposition 7.8: the actual tensor-product coarse-grid range has Rayleigh
 quotient at most twelve times the sum of the inverse coarse step squares. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.Physical
 variable {d : ℕ}
 
+@[expose]
 def cartesianCoarseFilter (h : Fin d → ℝ) (hh : ∀ r, 0 < h r) (m K : Fin d → ℕ) :
     Submodule ℝ (CartesianPhysicalState h hh (fun r => m r*K r)) :=
   (cartesianCoarseProlongation h hh m K).range

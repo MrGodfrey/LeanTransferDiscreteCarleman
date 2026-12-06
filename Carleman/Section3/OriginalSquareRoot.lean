@@ -3,8 +3,8 @@ module
 public import Carleman.Continuous.FormSquareRoot
 public import Carleman.Section3.OriginalForm
 /-! The complete square-root representation in the original conforming value space. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2000000
+public noncomputable section
+
 open Set MeasureTheory
 namespace Carleman.OriginalForm
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}

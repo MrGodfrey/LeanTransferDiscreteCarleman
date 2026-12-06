@@ -7,7 +7,8 @@ public import Carleman.Spatial.AllowedWeight
 /-! Lemma 3.1's shifted form estimates on the original conforming states.
 Inputs are exactly A2 preservation and the unshifted A3 inequalities on the
 actual weak Sobolev norms. The shift and every prescribed margin are proved. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -16,12 +17,12 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   {V : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
 
 /-- Multiplication inside the original V, using exactly A2 preservation. -/
-def conformingWeight (w : BoundedMultiplier ν)
+@[expose] def conformingWeight (w : BoundedMultiplier ν)
     (hw : ∀ v : V, w.map (v : Lp ℝ 2 ν) ∈ V) : V →ₗ[ℝ] V :=
   (w.linearMap.comp V.subtype).codRestrict V hw
 
 /-- Original N_sigma, with actual unique weak derivative fields. -/
-def conformingWeightedNorm (q : ℝ) (w : BoundedMultiplier ν) (v : V) : ℝ :=
+@[expose] def conformingWeightedNorm (q : ℝ) (w : BoundedMultiplier ν) (v : V) : ℝ :=
   WeakSobolevJet.weightedNorm q w (domainSobolevJet hS hν hV v)
 
 theorem conformingWeightedNorm_nonneg (q : ℝ) (w : BoundedMultiplier ν) (v : V) :
@@ -33,7 +34,7 @@ theorem conformingWeightedNorm_value {q : ℝ} (hq : 0 ≤ q) (w : BoundedMultip
   rwa [domainSobolevJet_value] at hh
 
 /-- The manuscript's a_mu, with the actual scalar L² pairing. -/
-def shiftedForm (a : V → V → ℝ) (μ : ℝ) (v z : V) : ℝ :=
+@[expose] def shiftedForm (a : V → V → ℝ) (μ : ℝ) (v z : V) : ℝ :=
   a v z + μ * inner ℝ (v : Lp ℝ 2 ν) (z : Lp ℝ 2 ν)
 
 theorem weighted_pairing_le {q : ℝ} (hq : 0 ≤ q) (w ξ : BoundedMultiplier ν)
@@ -59,7 +60,8 @@ theorem shiftedForm_bound (a : V → V → ℝ) {q L C : ℝ} (hq : 0 ≤ q) (hL
     (ha : ∀ v z, |a v z| ≤ C * conformingWeightedNorm hS hν hV q w v *
       conformingWeightedNorm hS hν hV q ξ z) (v z : V) :
     |shiftedForm a ((L*q)^(2*m)) v z| ≤
-      (C+L^(2*m))*conformingWeightedNorm hS hν hV q w v * conformingWeightedNorm hS hν hV q ξ z := by
+      (C+L^(2*m))*conformingWeightedNorm hS hν hV q w v * conformingWeightedNorm hS hν hV q ξ z :=
+          by
   have hp := mul_le_mul_of_nonneg_left (weighted_pairing_le hS hν hV hq w ξ hinv v z)
     (pow_nonneg hL (2*m))
   have hh := abs_add_le (a v z) ((L*q)^(2*m) * inner ℝ (v : Lp ℝ 2 ν) (z : Lp ℝ 2 ν))
@@ -80,10 +82,10 @@ theorem shiftedForm_weighted (a : V → V → ℝ) (μ : ℝ) (w : BoundedMultip
 
 /-- A3 yields the original shifted coercivity, with no margin sacrificed. -/
 theorem shiftedForm_coercive (a : V → V → ℝ) {q L c C B : ℝ}
-    (hm : 0 < m) (hq : 1 ≤ q) (hB : 0 ≤ B) (hmargin : C+B ≤ L^(2*m))
+    (hm : 0 < m) (hq : 1 ≤ q) (hB : 0 ≤ B) (hmargin : C + B ≤ L ^ (2 * m))
     (w : BoundedMultiplier ν) (hw : ∀ v : V, w.map (v : Lp ℝ 2 ν) ∈ V)
-    (ha : ∀ v, c*(conformingWeightedNorm hS hν hV q w v)^2 -
-      C*(q^m*w.seminorm (v : Lp ℝ 2 ν))^2 ≤
+    (ha : ∀ v, c * (conformingWeightedNorm hS hν hV q w v) ^ 2 -
+      C * (q ^ m * w.seminorm (v : Lp ℝ 2 ν)) ^ 2 ≤
         a v (conformingWeight w hw (conformingWeight w hw v))) (v : V) :
     c*(conformingWeightedNorm hS hν hV q w v)^2 + B*(q*w.seminorm (v : Lp ℝ 2 ν))^2 ≤
       shiftedForm a ((L*q)^(2*m)) v (conformingWeight w hw (conformingWeight w hw v)) := by
@@ -99,7 +101,8 @@ theorem shiftedForm_coercive (a : V → V → ℝ) {q L c C B : ℝ}
     (mul_le_mul_of_nonneg_right hqpow (sq_nonneg (w.seminorm (v : Lp ℝ 2 ν)))) hB
   nlinarith
 
-/-- The original prescribed margin is obtained by a threshold chosen before q, weights and states. -/
+/-- The original prescribed margin is obtained by a threshold chosen before q,
+   weights and states. -/
 theorem shiftedForm_margin_threshold (m : ℕ) (hm : 0 < m) (C B : ℝ) :
     ∃ L₀ : ℝ, 1 ≤ L₀ ∧ ∀ L : ℝ, L₀ ≤ L → C+B ≤ L^(2*m) := by
   refine ⟨max 1 (C+B), le_max_left _ _, ?_⟩

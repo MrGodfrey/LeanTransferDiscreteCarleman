@@ -5,15 +5,17 @@ public import Carleman.Geometry.CartesianInteriorNodes
 
 /-! The actual tensor product of the one-dimensional nodal interpolation
 bases, on all zero-boundary coarse nodal data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def linearRefinementBasis (m a k : ℕ) : ℝ :=
   uniformLinearProlongation m (fun n => if n=a then 1 else 0) k
 
-def tensorLinearProlongation (m K : Fin d → ℕ) (u : CartesianInteriorIndex K → ℝ)
+@[expose] def tensorLinearProlongation (m K : Fin d → ℕ) (u : CartesianInteriorIndex K → ℝ)
     (z : Fin d → ℕ) : ℝ :=
   ∑ a, u a * ∏ r, linearRefinementBasis (m r) ((a r).val+1) (z r)
 
@@ -35,7 +37,7 @@ theorem uniformLinearProlongation_const_mul (m : ℕ) (c : ℝ) (v : ℕ → ℝ
 
 theorem tensorLinearProlongation_zero_face (m K : Fin d → ℕ) (hm : ∀ r, 0 < m r)
     (u : CartesianInteriorIndex K → ℝ) (z : Fin d → ℕ) (r : Fin d)
-    (hz : z r=0 ∨ z r=m r*K r) : tensorLinearProlongation m K u z=0 := by
+    (hz : z r = 0 ∨ z r = m r * K r) : tensorLinearProlongation m K u z=0 := by
   classical
   apply Finset.sum_eq_zero
   intro a _

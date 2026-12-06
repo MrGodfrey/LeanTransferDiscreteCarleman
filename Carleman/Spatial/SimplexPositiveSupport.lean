@@ -4,15 +4,16 @@ public import Carleman.Spatial.SimplexNodalInterpolation
 
 /-! Positive barycentric support and integral affine inequalities of width one.
 These give a direct common-face criterion for actual lattice simplices. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 
 theorem integer_weighted_le_of_pos {ι : Type*} [Fintype ι] (w : ι → ℝ) (g : ι → ℤ)
-    (hw : ∀ i, 0 ≤ w i) (hs : ∑ i, w i=1)
-    (hwidth : ∀ i j, g i ≤ g j+1) (c : ℤ)
-    (hm : ∑ i, w i*(g i:ℝ) ≤ (c:ℝ)) (k : ι) (hk : 0 < w k) : g k ≤ c := by
+    (hw : ∀ i, 0 ≤ w i) (hs : ∑ i, w i = 1)
+    (hwidth : ∀ i j, g i ≤ g j + 1) (c : ℤ)
+    (hm : ∑ i, w i * (g i : ℝ) ≤ (c : ℝ)) (k : ι) (hk : 0 < w k) : g k ≤ c := by
   classical
   by_contra hn
   have hg : c+1 ≤ g k := by omega
@@ -60,10 +61,10 @@ theorem simplex_mem_convexHull_positive_support (T : Affine.Simplex ℝ (Spatial
     (by rw [hs]; norm_num) (fun i hi => hA i (Finset.mem_filter.mp hi).2)
 
 theorem simplex_integer_affine_le_of_pos (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
-    (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) (g : Fin (d+1) → ℤ)
-    (hg : ∀ i, p (T.points i)=(g i:ℝ)) (hwidth : ∀ i j, g i ≤ g j+1)
+    (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) (g : Fin (d + 1) → ℤ)
+    (hg : ∀ i, p (T.points i) = (g i : ℝ)) (hwidth : ∀ i j, g i ≤ g j + 1)
     (c : ℤ) {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points)
-    (hp : p x ≤ (c:ℝ)) (k : Fin (d+1)) (hk : 0 < simplexBarycentric T k x) :
+    (hp : p x ≤ (c : ℝ)) (k : Fin (d + 1)) (hk : 0 < simplexBarycentric T k x) :
     g k ≤ c := by
   have he := congrArg (fun f : SpatialCoordinates d →ᵃ[ℝ] ℝ => f x)
     (simplexNodalInterpolant_reproduces T p)

@@ -7,8 +7,8 @@ public import Carleman.Spatial.AllowedCartesianDiagonalTest
 /-! The original Cartesian test superapproximation, for every discrete state.
 The fixed physical domain determines the constants before any mesh or weight
 is chosen. The residual has exactly the sign in eq:testsuper. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -81,7 +81,8 @@ theorem allowed_weight_cartesian_test_superapproximation
       _ ≤ C*M.maxDiameter*w.max*WeakSobolevJet.weightedNorm (w.q t) σ u := hnorm
       _ ≤ C*((d+1:ℝ)*h)*w.max*WeakSobolevJet.weightedNorm (w.q t) σ u := by
         apply mul_le_mul_of_nonneg_right _ (WeakSobolevJet.weightedNorm_nonneg _ _ _)
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hD hC.le) ((w.nonneg t).trans (w.upper t))
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hD hC.le)
+          ((w.nonneg t).trans (w.upper t))
       _ = _ := by ring
 
 end Carleman

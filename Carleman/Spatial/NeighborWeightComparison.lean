@@ -6,7 +6,8 @@ public import Carleman.Spatial.CellwiseInverseWeight
 
 /-! Actual neighbor comparison for sigma and the elementwise inverse-scale
 weight. Both signs and all real powers cover the four weights in Section 6. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialProfile
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
@@ -26,15 +27,15 @@ variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
 
 omit [Fintype ι] in
 theorem scale_grading_from_ratios (ℓ : ι → ℝ) (hℓ : ∀ i, 0 < ℓ i) (γ : ℝ)
-    (hg : ∀ i j, M.VertexNeighbors i j → γ⁻¹ ≤ ℓ i/ℓ j ∧ ℓ i/ℓ j ≤ γ) :
+    (hg : ∀ i j, M.VertexNeighbors i j → γ⁻¹ ≤ ℓ i / ℓ j ∧ ℓ i / ℓ j ≤ γ) :
     ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ*ℓ i := by
   intro i j hij
   exact (div_le_iff₀ (hℓ i)).mp ((hg j i (hij.symm M)).2)
 
 theorem allowedWeight_neighbor_le (ρ : SpatialProfile (volume.restrict S)) {L : ℝ}
     (hL : 0 ≤ L)
-    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x-ρ.value y| ≤ L*dist x y)
-    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) {i j : ι} (hij : M.VertexNeighbors i j)
+    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1) {i j : ι} (hij : M.VertexNeighbors i j)
     {x y : SpatialCoordinates d} (hx : x ∈ M.cell i) (hy : y ∈ M.cell j) :
     ((ρ.scaled η).multiplier w τ t).value x ≤
       Real.exp (2*L*M.maxDiameter*w.q t)*((ρ.scaled η).multiplier w τ t).value y := by
@@ -44,13 +45,15 @@ theorem allowedWeight_neighbor_le (ρ : SpatialProfile (volume.restrict S)) {L :
     nlinarith
   exact ρ.scaled_multiplier_spatial_le η hη w τ t hb
 
+@[expose]
 def gradedWeight (inverseSize : Bool) (ℓ : ι → ℝ) (w : BoundedMultiplier (volume.restrict S)) :
     BoundedMultiplier (volume.restrict S) := if inverseSize then M.inverseWeight ℓ w else w
 
 theorem gradedWeight_on_cell (hS : IsOpen S) (hc : Convex ℝ S) (inverseSize : Bool)
     (ℓ : ι → ℝ) (w : BoundedMultiplier (volume.restrict S)) (i : ι) :
     ∀ᵐ x ∂volume.restrict (M.cell i),
-      (M.gradedWeight inverseSize ℓ w).value x = (if inverseSize then (ℓ i)⁻¹ else 1)*w.value x := by
+      (M.gradedWeight inverseSize ℓ w).value x =
+        (if inverseSize then (ℓ i)⁻¹ else 1)*w.value x := by
   cases inverseSize
   · exact Filter.Eventually.of_forall (fun _ => (one_mul _).symm)
   · filter_upwards [(M.inverseWeight_on_cell hS.measurableSet ℓ w i).filter_mono
@@ -60,10 +63,10 @@ theorem gradedWeight_on_cell (hS : IsOpen S) (hc : Convex ℝ S) (inverseSize : 
 
 theorem gradedWeight_neighbor_le (hS : IsOpen S) (hc : Convex ℝ S)
     (ρ : SpatialProfile (volume.restrict S)) {L γ : ℝ} (hL : 0 ≤ L) (hγ : 1 ≤ γ)
-    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x-ρ.value y| ≤ L*dist x y)
+    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
     (ℓ : ι → ℝ) (hℓ : ∀ i, 0 < ℓ i)
-    (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ*ℓ i)
-    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) (inverseSize : Bool)
+    (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ * ℓ i)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1) (inverseSize : Bool)
     {i j : ι} (hij : M.VertexNeighbors i j) :
     ∀ᵐ x ∂volume.restrict (M.cell i), ∀ᵐ y ∂volume.restrict (M.cell j),
       |(M.gradedWeight inverseSize ℓ ((ρ.scaled η).multiplier w τ t)).value x| ≤
@@ -92,7 +95,8 @@ theorem gradedWeight_neighbor_le (hS : IsOpen S) (hc : Convex ℝ S)
     _ ≤ a i*(Real.exp (2*L*M.maxDiameter*w.q t)*σ.value y) :=
       mul_le_mul_of_nonneg_left hb (ha i).le
     _ ≤ (γ*a j)*(Real.exp (2*L*M.maxDiameter*w.q t)*σ.value y) :=
-      mul_le_mul_of_nonneg_right hag (mul_nonneg (Real.exp_pos _).le (ρ.scaled_multiplier_pos η w τ t y).le)
+      mul_le_mul_of_nonneg_right hag (mul_nonneg (Real.exp_pos _).le
+          (ρ.scaled_multiplier_pos η w τ t y).le)
     _ = _ := by ring
 
 end Carleman.SimplicialPartition

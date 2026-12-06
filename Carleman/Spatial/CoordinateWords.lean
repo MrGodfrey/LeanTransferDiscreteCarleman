@@ -7,11 +7,13 @@ public import Carleman.Weights.CoordinateDerivatives
 /-! Ordered coordinate words access the existing symmetric weak derivative
 collections. Ordering is used only to perform induction; no new derivative
 norm or restriction on states is introduced. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
 
+@[expose]
 def wordIndex {d : ℕ} (l : List (Fin d)) : Sym (Fin d) l.length :=
   ⟨(l : Multiset (Fin d)), rfl⟩
 
@@ -22,7 +24,7 @@ namespace WeakSobolevJet
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
-def wordField (u : WeakSobolevJet d n ν S) (l : List (Fin d)) : Lp ℝ 2 ν :=
+@[expose] def wordField (u : WeakSobolevJet d n ν S) (l : List (Fin d)) : Lp ℝ 2 ν :=
   if h : l.length ≤ n then derivativeComponent (wordIndex l) (field ⟨l.length, by omega⟩ u) else 0
 
 theorem wordField_nil (u : WeakSobolevJet d n ν S) : wordField u [] = value u := by
@@ -33,7 +35,8 @@ theorem wordField_weak (u : WeakSobolevJet d n ν S) (l : List (Fin d)) (i : Fin
     (hl : l.length < n) :
     IsWeakSpatialDerivative ν S (EuclideanSpace.basisFun (Fin d) ℝ i)
       (wordField u l) (wordField u (i::l)) := by
-  simp only [wordField, List.length_cons, dite_eq_left (Nat.le_of_lt hl), dite_eq_left (by omega : l.length+1 ≤ n), wordIndex_cons]
+  simp only [wordField, List.length_cons, dite_eq_left (Nat.le_of_lt hl),
+    dite_eq_left (by omega : l.length+1 ≤ n), wordIndex_cons]
   exact u.property ⟨l.length, hl⟩ (wordIndex l) i
 
 theorem wordField_norm_le (u : WeakSobolevJet d n ν S) (l : List (Fin d)) (hl : l.length ≤ n) :
@@ -61,7 +64,7 @@ end IsWeakSpatialDerivative
 
 /-- Each derivative chooses the multiplier or the state factor; multiplicities
 are retained, so this is the genuine Leibniz expansion. -/
-def derivativeSplits {ι : Type*} : List ι → List (List ι × List ι)
+@[expose] def derivativeSplits {ι : Type*} : List ι → List (List ι × List ι)
   | [] => [([], [])]
   | i::l => (derivativeSplits l).map (fun p => (i::p.1, p.2)) ++
       (derivativeSplits l).map (fun p => (p.1, i::p.2))
@@ -79,7 +82,8 @@ theorem derivativeSplits_lengths {ι : Type*} (l : List ι) (p : List ι × List
       have hh := ih q hq
       omega : _)
 
-theorem derivativeSplits_length {ι : Type*} (l : List ι) : (derivativeSplits l).length = 2^l.length := by
+theorem derivativeSplits_length {ι : Type*} (l : List ι) : (derivativeSplits l).length =
+    2^l.length := by
   induction l with
   | nil => simp [derivativeSplits]
   | cons i l ih => simp [derivativeSplits, ih, pow_succ, Nat.mul_comm, two_mul]

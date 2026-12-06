@@ -6,13 +6,15 @@ public import Mathlib.Topology.MetricSpace.Contracting
 /-! Arbitrary nonnegative bounded measurable coefficients, including
 frozen nodal coefficients: existence follows from the constructed constant
 solver and a strict L² contraction. The coefficient is not assumed smooth. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped NNReal
 namespace Carleman
 namespace BoundedMultiplier
 variable {ν : Measure ℝ} (μ : BoundedMultiplier ν)
 
+@[expose]
 def positiveComplement (hμ : ∀ᵐ t ∂ν, 0 ≤ μ.value t) : BoundedMultiplier ν where
   value t := μ.bound - μ.value t
   measurable := aestronglyMeasurable_const.sub μ.measurable
@@ -107,7 +109,8 @@ theorem exists_variable_weak_periodic (μ : BoundedMultiplier g.timeMeasure)
 theorem exists_frozen_weak_periodic (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i)
     (f : Lp H 2 g.timeMeasure) :
     ∃ u : PeriodicWeakTrajectory g b.domain b.operator, ∀ᵐ t ∂g.timeMeasure,
-      s.sign • u.derivative t + b.operator (u.domainValue t) + s.extension g μ t • u.value t = f t := by
+      s.sign • u.derivative t + b.operator (u.domainValue t) + s.extension g μ t • u.value t =
+        f t := by
   apply b.exists_variable_weak_periodic g s (s.frozenMultiplier g μ) _ f
   apply Filter.Eventually.of_forall
   intro t

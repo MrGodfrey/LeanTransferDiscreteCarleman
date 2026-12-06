@@ -8,7 +8,8 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-! Actual second-order Taylor remainders and the exact Jacobian bound on
 contracting segments. These estimates prepare the full H² nodal interpolation
 argument; no weak Sobolev class is evaluated at a point in this module. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -147,7 +148,7 @@ theorem smooth_first_taylor_contracted {f : SpatialCoordinates d → ℝ}
 
 theorem smooth_taylor_remainder_norm_bound {f : SpatialCoordinates d → ℝ}
     (hf : ContDiff ℝ 2 f) (x y : SpatialCoordinates d)
-    {D : ℝ} (hD : 0 ≤ D) (hxy : ‖x-y‖ ≤ D) :
+    {D : ℝ} (hD : 0 ≤ D) (hxy : ‖x - y‖ ≤ D) :
     |f x-f y-fderiv ℝ f y (x-y)| ≤
       D^2*(∫ r in Icc (0:ℝ) 1, r*‖iteratedFDeriv ℝ 2 f (r • y+(1-r) • x)‖) := by
   have hF : Continuous (iteratedFDeriv ℝ 2 f) := hf.continuous_iteratedFDeriv (by simp)
@@ -209,7 +210,8 @@ theorem convex_smooth_averaged_taylor_error
         fun_prop
       · exact (hJ.const_mul (D^2)).continuousOn.integrableOn_compact hK
       · filter_upwards [ae_restrict_mem hK.measurableSet] with y hy
-        exact smooth_taylor_remainder_norm_bound hf x y hD (by simpa only [dist_eq_norm] using hdiam y hy)
+        exact smooth_taylor_remainder_norm_bound hf x y hD (by
+          simpa only [dist_eq_norm] using hdiam y hy)
     _ = D^2*(∫ r in Ioc (0:ℝ) 1, r*(∫ y in K, ‖F (r • y+(1-r) • x)‖)) := by
       rw [integral_const_mul,integral_integral_swap hi,integral_Icc_eq_integral_Ioc]
       congr 1

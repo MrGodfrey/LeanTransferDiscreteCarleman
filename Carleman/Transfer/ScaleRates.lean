@@ -4,11 +4,13 @@ public import Carleman.Transfer.ScalePowers
 
 /-! Original approximation rates imply the two squared error budgets without
 changing their spatial or temporal orders. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 namespace ErrorScales
 variable (e : ErrorScales) (g : TimeGrid) (m : ℕ) (C h : ℝ)
 
+@[expose]
 def approximationConstant : ℝ := 8*C^2+2*(C+C^2)^2+2
 
 theorem approximationConstant_pos : 0 < approximationConstant C := by
@@ -16,7 +18,7 @@ theorem approximationConstant_pos : 0 < approximationConstant C := by
   positivity
 
 theorem approximation_rates (hC : 0 ≤ C) (hh : 0 ≤ h) (hh1 : h ≤ 1)
-    (hE : e.aE ≤ C*h^m) (h0 : e.a₀+e.ηA ≤ C*h^(2*m)) :
+    (hE : e.aE ≤ C * h ^ m) (h0 : e.a₀ + e.ηA ≤ C * h ^ (2 * m)) :
     (e.energy g)^2 ≤ approximationConstant C*(h^(2*m)+g.dt) ∧
     (e.l2 g)^2 ≤ approximationConstant C*(h^(4*m)+g.dt^2) := by
   have hdt := g.dt_pos.le
@@ -39,15 +41,19 @@ theorem approximation_rates (hC : 0 ≤ C) (hh : 0 ≤ h) (hh1 : h ≤ 1)
     have hh := (sq_le_sq₀ e.aE_nonneg (mul_nonneg hC hp)).mpr hE
     simpa only [mul_pow,hp2] using hh
   have h0n : 0 ≤ e.l2 g := by
-    dsimp [l2]; exact add_nonneg (add_nonneg (add_nonneg e.a₀_nonneg (sq_nonneg _)) e.ηA_nonneg) g.dt_pos.le
+    dsimp [l2]; exact add_nonneg (add_nonneg (add_nonneg e.a₀_nonneg
+        (sq_nonneg _)) e.ηA_nonneg) g.dt_pos.le
   have h0b : e.l2 g ≤ (C+C^2)*h^(2*m)+g.dt := by dsimp [l2]; nlinarith only [h0,haEsq]
   have hs0 : (e.l2 g)^2 ≤ 2*(C+C^2)^2*h^(4*m)+2*g.dt^2 := by
     rw [hp4]
     have hs := (sq_le_sq₀ h0n (by positivity)).mpr h0b
     nlinarith only [hs,sq_nonneg ((C+C^2)*h^(2*m)-g.dt)]
-  have hME : 8*C^2 ≤ approximationConstant C := by dsimp [approximationConstant]; nlinarith [sq_nonneg C,sq_nonneg (C+C^2)]
-  have hM0 : 2*(C+C^2)^2 ≤ approximationConstant C := by dsimp [approximationConstant]; nlinarith [sq_nonneg C,sq_nonneg (C+C^2)]
-  have hM2 : 2 ≤ approximationConstant C := by dsimp [approximationConstant]; nlinarith [sq_nonneg C,sq_nonneg (C+C^2)]
+  have hME : 8*C^2 ≤ approximationConstant C := by
+    dsimp [approximationConstant]; nlinarith [sq_nonneg C,sq_nonneg (C+C^2)]
+  have hM0 : 2*(C+C^2)^2 ≤ approximationConstant C := by
+    dsimp [approximationConstant]; nlinarith [sq_nonneg C,sq_nonneg (C+C^2)]
+  have hM2 : 2 ≤ approximationConstant C := by
+    dsimp [approximationConstant]; nlinarith [sq_nonneg C,sq_nonneg (C+C^2)]
   constructor
   · exact hsE.trans (by
       have h1 := mul_le_mul_of_nonneg_right hME (pow_nonneg hh (2*m))

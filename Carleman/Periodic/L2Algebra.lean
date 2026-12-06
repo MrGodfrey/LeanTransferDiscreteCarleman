@@ -3,7 +3,8 @@ module
 public import Carleman.Continuous.EulerTimeEmbedding
 
 /-! Algebra of the actual dt-weighted sequence L² norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.TimeGrid
 variable (g : TimeGrid) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]

@@ -2,10 +2,10 @@ module
 
 public import Carleman.Control.CartesianStateTimeEnergy
 
-/-! Original controlled states have a common weakly convergent subsequence in the actual energy space. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option synthInstance.maxHeartbeats 5000
+/-! Original controlled states have a common weakly convergent subsequence in the actual energy
+   space. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
@@ -15,15 +15,15 @@ attribute [local instance] Classical.propDecidable
 theorem cartesian_controlled_states_weak_subsequence
     (T M Y U : ℝ) (hM : 0 ≤ M) (hY : 0 ≤ Y) (hU : 0 ≤ U)
     (lo hi : Fin d → ℝ) (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j)
-    (N : ℕ → Fin d → ℕ) (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
+    (N : ℕ → Fin d → ℕ) (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
     (h : ℕ → ℝ) (hh : ∀ n, 0 ≤ h n) (hstep : ∀ n j, δ n j ≤ h n)
-    (hlim : Tendsto h atTop (𝓝 0)) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (hlim : Tendsto h atTop (𝓝 0)) (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (ω : Set (SpatialCoordinates d))
     (b : ∀ n, BoundedMultiplier ((volume.restrict (Ioc 0 (g n).period)).prod
-      (volume.restrict (openCoordinateBox lo (fun j => lo j+(N n j:ℝ)*δ n j)))))
-    (hb : ∀ n, (b n).bound ≤ M) (hsmall : ∀ n, (g n).dt*M ≤ 1/2)
+      (volume.restrict (openCoordinateBox lo (fun j => lo j + (N n j:ℝ) * δ n j)))))
+    (hb : ∀ n, (b n).bound ≤ M) (hsmall : ∀ n, (g n).dt * M ≤ 1/2)
     (u : ∀ n, Fin (g n).steps → CartesianPhysicalControl lo (δ n) (hδ n) (N n) ω)
-    (y : ∀ n, Fin ((g n).steps+1) → CartesianPhysicalState (δ n) (hδ n) (N n))
+    (y : ∀ n, Fin ((g n).steps + 1) → CartesianPhysicalState (δ n) (hδ n) (N n))
     (hy : ∀ n, Physical.ForwardEquation (g n).dt
       (fun i => cartesianPhysicalLaplacian lo (δ n) (hδ n) (N n)+
         PhysicalFiniteSpace.multiplier (cartesianAveragedPotential lo (δ n) (N n) (g n) (b n) i))

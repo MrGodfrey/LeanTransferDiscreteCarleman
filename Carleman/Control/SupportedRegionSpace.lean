@@ -3,12 +3,13 @@ module
 public import Carleman.Control.ObservedRegionLp
 
 /-! Actual a.e. spatial support as a closed Hilbert subspace, and recovery by zero extension. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} (ω : Set Ω)
 
+@[expose]
 def supportedRegionSpace : Submodule ℝ (Lp ℝ 2 ν) := (restrictRegionCLM (ν := ν) ωᶜ).ker
 
 theorem supportedRegionSpace_closed : IsClosed (supportedRegionSpace (ν := ν) ω : Set (Lp ℝ 2 ν)) :=

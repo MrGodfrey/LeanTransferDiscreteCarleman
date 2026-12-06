@@ -5,7 +5,8 @@ public import Carleman.Transfer.SpatialDuality
 
 /-! The three terms of the complete spatial duality identity, estimated
 in the actual positive/inverse Sobolev norms. No error rate is an input. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Section4
@@ -13,7 +14,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V D : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hD : D ≤ sobolevSubspace d (2*m) ν S) (hDV : D ≤ V)
+  (hD : D ≤ sobolevSubspace d (2 * m) ν S) (hDV : D ≤ V)
   {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   (r : Reconstruction V X) (g : TimeGrid) (s : Orientation)
   (ρ : SpatialProfile ν) (w : TimeWeight) (τ : ℝ)
@@ -40,24 +41,31 @@ Y is an arbitrary actual domain sequence; its dual graph estimate is next. -/
 theorem spatial_duality_bound
     (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (ha : ∀ v z, a v z = a z v)
     (A : X →ₗ[ℝ] X) (b : X →ₗ[ℝ] X →ₗ[ℝ] ℝ)
-    (hA : ∀ z v, inner ℝ (A z) v = a (r.R z) (r.R v)+b z v)
+    (hA : ∀ z v, inner ℝ (A z) v = a (r.R z) (r.R v) + b z v)
     (μ : g.Sequence ℝ) {Cf aE a0 ηA : ℝ}
     (hCf : 0 ≤ Cf) (haE : 0 ≤ aE) (ha0 : 0 ≤ a0) (hη : 0 ≤ ηA)
     (happ : WeightedApproximation hS hν hV hD hDV r g ρ.neg w (-τ) aE a0)
     (hform : ∀ i v z, |Reconstruction.spatialForm a (μ i) v z| ≤
-      Cf*conformingWeightedNorm hS hν hV (w.q (g.nodeTime i)) (ρ.multiplier w τ (g.nodeTime i)) v*
-        conformingWeightedNorm hS hν hV (w.q (g.nodeTime i)) (ρ.neg.multiplier w (-τ) (g.nodeTime i)) z)
+      Cf * conformingWeightedNorm hS hν hV (w.q (g.nodeTime i))
+        (ρ.multiplier w τ (g.nodeTime i)) v *
+        conformingWeightedNorm hS hν hV (w.q (g.nodeTime i))
+          (ρ.neg.multiplier w (-τ) (g.nodeTime i)) z)
     (hdef : ∀ i z v, |b z v| ≤
-      ηA*conformingWeightedNorm hS hν hV (w.q (g.nodeTime i)) (ρ.multiplier w τ (g.nodeTime i)) (r.R z)*
-        conformingWeightedNorm hS hν hV (w.q (g.nodeTime i)) (ρ.neg.multiplier w (-τ) (g.nodeTime i)) (r.R v))
+      ηA * conformingWeightedNorm hS hν hV (w.q (g.nodeTime i)) (ρ.multiplier w τ (g.nodeTime i))
+        (r.R z) *
+        conformingWeightedNorm hS hν hV (w.q (g.nodeTime i))
+          (ρ.neg.multiplier w (-τ) (g.nodeTime i)) (r.R v))
     (f : g.Sequence (Lp ℝ 2 ν)) (u Y : g.Sequence D) (z : g.Sequence X)
-    (hu : ∀ (i : g.Index) (v : V), inner ℝ (s.difference g (fun j => (u j : Lp ℝ 2 ν)) i) (v : Lp ℝ 2 ν)+
-      Reconstruction.spatialForm a (μ i) (Submodule.inclusion hDV (u i)) v = inner ℝ (f i) (v : Lp ℝ 2 ν))
-    (hz : ∀ i, s.difference g z i+A (z i)+μ i • r.G (z i) = r.J (f i))
-    (hY : ∀ (i : g.Index) (v : V), inner ℝ (s.opposite.difference g (fun j => (Y j : Lp ℝ 2 ν)) i) (v : Lp ℝ 2 ν)+
+    (hu : ∀ (i : g.Index) (v : V),
+      inner ℝ (s.difference g (fun j => (u j : Lp ℝ 2 ν)) i) (v : Lp ℝ 2 ν) +
+      Reconstruction.spatialForm a (μ i) (Submodule.inclusion hDV (u i)) v =
+        inner ℝ (f i) (v : Lp ℝ 2 ν))
+    (hz : ∀ i, s.difference g z i + A (z i) + μ i • r.G (z i) = r.J (f i))
+    (hY : ∀ (i : g.Index) (v : V),
+      inner ℝ (s.opposite.difference g (fun j => (Y j : Lp ℝ 2 ν)) i) (v : Lp ℝ 2 ν) +
       Reconstruction.spatialForm a (μ i) (Submodule.inclusion hDV (Y i)) v =
         inner ℝ ((ρ.multiplier w τ (g.nodeTime i)).map
-          ((ρ.multiplier w τ (g.nodeTime i)).map ((u i : Lp ℝ 2 ν)-r.RH (z i)))) (v : Lp ℝ 2 ν)) :
+          ((ρ.multiplier w τ (g.nodeTime i)).map ((u i : Lp ℝ 2 ν) - r.RH (z i)))) (v : Lp ℝ 2 ν)) :
     (g.l2Norm (ρ.nodeMap g w τ (fun i => (u i : Lp ℝ 2 ν)-r.RH (z i))))^2 ≤
       (a0*g.l2Norm (ρ.nodeMap g w τ (s.difference g (fun i => (u i : Lp ℝ 2 ν))))+
         Cf*aE*energyNorm hS hν hV g ρ w τ (fun i => Submodule.inclusion hDV (u i)-r.R (z i))+
@@ -72,7 +80,8 @@ theorem spatial_duality_bound
   have hp (i : g.Index) (v : V) : p i v = conformingWeightedNorm hS hν hV (w.q (g.nodeTime i))
       (ρ.multiplier w τ (g.nodeTime i)) v := conformingWeightedSeminorm_apply _ _ _ (w.nonneg _) _ _
   have hq (i : g.Index) (v : V) : q i v = conformingWeightedNorm hS hν hV (w.q (g.nodeTime i))
-      (ρ.neg.multiplier w (-τ) (g.nodeTime i)) v := conformingWeightedSeminorm_apply _ _ _ (w.nonneg _) _ _
+      (ρ.neg.multiplier w (-τ) (g.nodeTime i)) v :=
+        conformingWeightedSeminorm_apply _ _ _ (w.nonneg _) _ _
   have hid := r.spatial_weighted_duality g s a ha A b hA μ f uV YV z
     (fun i => (ρ.multiplier w τ (g.nodeTime i)).linearMap)
     (fun i v z => ((ρ.multiplier w τ (g.nodeTime i)).inner_map_left v z).symm) hu hz hY
@@ -101,7 +110,9 @@ theorem spatial_duality_bound
       energyNorm hS hν hV g ρ w τ (fun i => r.R (z i)) := rfl
   rw [heq,hzq] at hsum
   rw [g.l2Norm_sq]
-  change g.dt*(∑ i, ‖(ρ.multiplier w τ (g.nodeTime i)).linearMap ((uV i : Lp ℝ 2 ν)-r.RH (z i))‖^2) ≤ _
+  change g.dt*(∑ i, ‖(ρ.multiplier w τ (g.nodeTime i)).linearMap ((uV i : Lp ℝ 2 ν)-r.RH
+      (z i))‖^2) ≤
+    _
   rw [hid]
   simp only [Finset.sum_add_distrib,mul_add] at ⊢
   exact hsum.trans_eq (by ring)

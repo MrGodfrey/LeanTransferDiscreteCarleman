@@ -2,9 +2,8 @@ module
 public import Carleman.Spatial.WeakTrajectoryHeatEnergies
 public import Carleman.Continuous.HarmonicGraphFields
 /-! The four actual Bochner fields of a harmonic original Dirichlet graph. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0<d)
@@ -56,7 +55,8 @@ theorem dirichlet_harmonic_gradient_Lp :
   let a := Real.cos (g.angularFrequency j*t)
   let b := Real.sin (g.angularFrequency j*t)
   have hj : dirichletDomainJet hS hd hb
-      (B.harmonicDomain (g.angularFrequency j) (B.graphDomain x) (B.graphDomain y) t)=a • X+b • Y := by
+      (B.harmonicDomain (g.angularFrequency j) (B.graphDomain x)
+        (B.graphDomain y) t)=a • X+b • Y := by
     apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
     rw [dirichletDomainJet_value]
     change harmonicValue (g.angularFrequency j) (B.graphH x) (B.graphH y) t=
@@ -69,7 +69,8 @@ theorem dirichlet_harmonic_gradient_Lp :
   rw [hgrad,hfield]
   change WeakSobolevJet.field 1 (dirichletDomainJet hS hd hb
     (domainRepresentative B.domain (harmonicValue (g.angularFrequency j)
-      (B.graphDomain x : Lp ℝ 2 (volume.restrict S)) (B.graphDomain y : Lp ℝ 2 (volume.restrict S))) t))=_
+      (B.graphDomain x : Lp ℝ 2 (volume.restrict S))
+        (B.graphDomain y : Lp ℝ 2 (volume.restrict S))) t))=_
   rw [B.harmonicDomain_representative,hj]
   change (WeakSobolevJet.fieldCLM 1) (a • X+b • Y)=_
   simp only [map_add,map_smul]

@@ -4,8 +4,8 @@ public import Carleman.Spatial.WeakDerivativeStrongLimit
 public import Carleman.Spatial.WeakH2BoundedTest
 public import Carleman.Spatial.FullSpaceTestPairing
 public import Mathlib.Analysis.Calculus.Deriv.Slope
-set_option backward.isDefEq.respectTransparency false
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
@@ -18,7 +18,8 @@ theorem spatialDifferenceQuotient_ae (z : SpatialCoordinates d) (h : ℝ)
   have hs := (measurePreserving_add_right volume (h • z)).quasiMeasurePreserving.ae_eq_comp hu
   rw [spatialDifferenceQuotient_apply]
   filter_upwards [Lp.coeFn_smul h⁻¹ (spatialTranslationLp (h • z) u-u),
-    Lp.coeFn_sub (spatialTranslationLp (h • z) u) u,spatialTranslationLp_ae (h • z) u,hs,hu] with x h1 h2 h3 h4 h5
+    Lp.coeFn_sub (spatialTranslationLp (h • z) u) u,spatialTranslationLp_ae (h • z) u,hs,hu]
+        with x h1 h2 h3 h4 h5
   simp only [Pi.smul_apply,smul_eq_mul,Pi.sub_apply,Function.comp_apply] at *
   rw [h1,h2,h3,h4,h5]
 
@@ -41,7 +42,8 @@ theorem spatialDifferenceQuotient_tendsto_of_contDiff
       hc.tendsto_slope_zero.comp hne
   have hae : ∀ᵐ x ∂volume,
       Tendsto (fun n => spatialDifferenceQuotient z (h n) u x) atTop (𝓝 (v x)) := by
-    filter_upwards [ae_all_iff.mpr (fun n => spatialDifferenceQuotient_ae z (h n) hu),hv] with x hx hxv
+    filter_upwards [ae_all_iff.mpr (fun n => spatialDifferenceQuotient_ae z (h n) hu),hv]
+        with x hx hxv
     simpa only [hx,hxv] using hp x
   have hw := weakSpatialDerivative_of_contDiff hf z u v hu hv
   have hs := l2_square_tendsto_zero_of_ae_of_energy_le (Lp.memLp v)
@@ -88,7 +90,8 @@ theorem SpatialTest.full_derivativeLp_inner {S : Set (SpatialCoordinates d)}
 theorem differenceQuotient_test_bound {S : Set (SpatialCoordinates d)} (hS : IsOpen S)
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) (z : SpatialCoordinates d)
     {h : ℕ → ℝ} (hh : ∀ n, h n ≠ 0) (ht : Tendsto h atTop (𝓝 0))
-    {C : ℝ} (hb : ∀ᶠ n in atTop, ‖Physical.restrictRegionLp S (spatialDifferenceQuotient z (h n) u)‖ ≤ C)
+    {C : ℝ} (hb : ∀ᶠ n in atTop,
+      ‖Physical.restrictRegionLp S (spatialDifferenceQuotient z (h n) u)‖ ≤ C)
     (φ : SpatialTest S) :
     |inner ℝ (Physical.restrictRegionLp S u) (φ.derivativeLp (volume.restrict S) z)| ≤
       C*‖φ.toLp (volume.restrict S)‖ := by
@@ -123,7 +126,7 @@ theorem exists_weakH2_of_differenceQuotient_bounds
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S)
     (u : WeakSobolevJet d 1 (volume.restrict S) S)
     (G : Fin d → Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
-    (hG : ∀ i, Physical.restrictRegionLp S (G i)=
+    (hG : ∀ i, Physical.restrictRegionLp S (G i) =
       derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u))
     {h : ℕ → ℝ} (hh : ∀ n, h n ≠ 0) (ht : Tendsto h atTop (𝓝 0))
     {C : ℝ} (hC : 0 ≤ C)

@@ -5,7 +5,8 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! Strong L² convergence under actual bounded scalar multipliers. These
 limits are used to pass a smooth scalar chain rule to weak derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman
@@ -37,16 +38,18 @@ theorem l2_bounded_multiplier_zero_tendsto {a : ℕ → Ω → ℝ} {g : Ω → 
     Tendsto (fun n => bochnerL2Norm ν (fun x => a n x*g x)) atTop (𝓝 0) := by
   have hm (n : ℕ) := memLp_mul_of_ae_bound (ha n) hg hM (hb n)
   have he : Tendsto (fun n => ∫ x, (a n x*g x)^2 ∂ν) atTop (𝓝 0) := by
-    have h := tendsto_integral_of_dominated_convergence (F := fun n x => (a n x*g x)^2) (f := fun _ => (0:ℝ)) (fun x => M^2*(g x)^2)
+    have h := tendsto_integral_of_dominated_convergence (F := fun n x => (a n x*g x)^2) (f :=
+      fun _ => (0:ℝ)) (fun x => M^2*(g x)^2)
       (fun n => (hm n).aestronglyMeasurable.pow 2) (hg.integrable_sq.const_mul (M^2))
       (fun n => (hb n).mono fun x hx => ?_) (ht.mono fun x hx => ?_)
     · simpa only [integral_zero] using h
     · rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),mul_pow]
-      exact mul_le_mul_of_nonneg_right (by simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg _) hM).mpr hx)
-        (sq_nonneg (g x))
+      apply mul_le_mul_of_nonneg_right _ (sq_nonneg (g x))
+      simpa only [sq_abs] using (sq_le_sq₀ (abs_nonneg _) hM).mpr hx
     · simpa only [zero_mul,zero_pow (by decide : 2 ≠ 0)] using (hx.mul_const (g x)).pow 2
   have hs := he.sqrt
-  simpa only [integral_sq_eq_bochnerL2Norm_sq (hm _),Real.sqrt_sq (bochnerL2Norm_nonneg _),Real.sqrt_zero] using hs
+  simpa only [integral_sq_eq_bochnerL2Norm_sq (hm _),Real.sqrt_sq (bochnerL2Norm_nonneg _),
+      Real.sqrt_zero] using hs
 
 theorem l2_bounded_multiplier_strong_tendsto {a : ℕ → Ω → ℝ} {b g : Ω → ℝ}
     {G : ℕ → Ω → ℝ} (ha : ∀ n, AEStronglyMeasurable (a n) ν)
@@ -54,7 +57,7 @@ theorem l2_bounded_multiplier_strong_tendsto {a : ℕ → Ω → ℝ} {b g : Ω 
     {M : ℝ} (hM : 0 ≤ M) (hbound : ∀ n, ∀ᵐ x ∂ν, |a n x| ≤ M)
     (hboundb : ∀ᵐ x ∂ν, |b x| ≤ M)
     (ht : ∀ᵐ x ∂ν, Tendsto (fun n => a n x) atTop (𝓝 (b x)))
-    (hstrong : Tendsto (fun n => bochnerL2Norm ν (fun x => G n x-g x)) atTop (𝓝 0)) :
+    (hstrong : Tendsto (fun n => bochnerL2Norm ν (fun x => G n x - g x)) atTop (𝓝 0)) :
     Tendsto (fun n => bochnerL2Norm ν (fun x => a n x*G n x-b x*g x)) atTop (𝓝 0) := by
   have hdiff (n : ℕ) : ∀ᵐ x ∂ν, |a n x-b x| ≤ 2*M := by
     filter_upwards [hbound n,hboundb] with x hx hy
@@ -64,7 +67,8 @@ theorem l2_bounded_multiplier_strong_tendsto {a : ℕ → Ω → ℝ} {b g : Ω 
   have hle (n : ℕ) : bochnerL2Norm ν (fun x => a n x*G n x-b x*g x) ≤
       M*bochnerL2Norm ν (fun x => G n x-g x)+bochnerL2Norm ν (fun x => (a n x-b x)*g x) := by
     have hid : (fun x => a n x*G n x-b x*g x) =
-        (fun x => a n x*(G n x-g x))+(fun x => (a n x-b x)*g x) := by funext x; simp only [Pi.add_apply]; ring
+        (fun x => a n x*(G n x-g x))+(fun x => (a n x-b x)*g x) := by
+          funext x; simp only [Pi.add_apply]; ring
     rw [hid]
     exact (bochnerL2Norm_add (memLp_mul_of_ae_bound (ha n) ((hG n).sub hg) hM (hbound n))
       (memLp_mul_of_ae_bound ((ha n).sub hb) hg (by positivity) (hdiff n))).trans

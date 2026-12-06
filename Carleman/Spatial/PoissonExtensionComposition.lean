@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.BoxPoissonExtension
 
 /-! Exact composition of actual weak Dirichlet Poisson extensions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T U : Set (SpatialCoordinates d)}
@@ -25,7 +26,9 @@ theorem IsPoissonExtension.trans {hST : S ⊆ T} {hTU : T ⊆ U} {C D : ℝ} (hD
   refine ⟨hw0,hwp,?_,?_,?_,?_⟩
   · rw [← WeakSobolevJet.restrictSubdomain_trans hST hTU,hwv,hvu]
   · exact hwf.trans ((mul_le_mul_of_nonneg_left hvf hD).trans_eq (mul_assoc D C ‖f‖).symm)
-  · exact hwvv.trans ((mul_le_mul_of_nonneg_left hvv hD).trans_eq (mul_assoc D C ‖WeakSobolevJet.value u‖).symm)
-  · exact hwg.trans ((mul_le_mul_of_nonneg_left hvg hD).trans_eq (mul_assoc D C ‖WeakSobolevJet.field 1 u‖).symm)
+  · exact hwvv.trans ((mul_le_mul_of_nonneg_left hvv hD).trans_eq
+      (mul_assoc D C ‖WeakSobolevJet.value u‖).symm)
+  · exact hwg.trans ((mul_le_mul_of_nonneg_left hvg hD).trans_eq
+      (mul_assoc D C ‖WeakSobolevJet.field 1 u‖).symm)
 
 end Carleman

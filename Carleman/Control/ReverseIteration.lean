@@ -4,13 +4,13 @@ public import Carleman.Control.PositiveResolvent
 
 /-! Time iteration for the original reverse estimate, with no invariant
 subspace assumption on the stiffness or the time-dependent potential. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 namespace Carleman.Physical
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   {N : ℕ}
 
-theorem adjoint_nonzero (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X) (p : Fin (N+1) → X)
+theorem adjoint_nonzero (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X) (p : Fin (N + 1) → X)
     (hp : Adjoint dt L p) (hT : p (Fin.last N) ≠ 0) : ∀ i, p i ≠ 0 := by
   intro i
   induction i using Fin.reverseInduction with
@@ -21,8 +21,8 @@ theorem adjoint_nonzero (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X) (p : Fin (N+1
     rw [hz,map_zero] at hh
     exact ih hh.symm
 
-theorem exponential_recurrence (a F : Fin (N+1) → ℝ) (hF0 : F 0 = 0)
-    (hstep : ∀ i : Fin N, a i.succ ≤ Real.exp (F i.succ-F i.castSucc)*a i.castSucc) :
+theorem exponential_recurrence (a F : Fin (N + 1) → ℝ) (hF0 : F 0 = 0)
+    (hstep : ∀ i : Fin N, a i.succ ≤ Real.exp (F i.succ-F i.castSucc) * a i.castSucc) :
     ∀ n, a n ≤ Real.exp (F n)*a 0 := by
   intro n
   induction n using Fin.induction with
@@ -33,11 +33,11 @@ theorem exponential_recurrence (a F : Fin (N+1) → ℝ) (hF0 : F 0 = 0)
       rw [← Real.exp_add,sub_add_cancel]
     simpa only [← mul_assoc,he] using hh
 
-theorem adjoint_rayleigh_bound (dt M : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hsmall : dt*M ≤ 1/2)
+theorem adjoint_rayleigh_bound (dt M : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hsmall : dt * M ≤ 1 / 2)
     (A : X →ₗ[ℝ] X) (hAs : A.IsSymmetric) (hA : ∀ x, 0 ≤ inner ℝ (A x) x)
-    (V : Fin N → X →ₗ[ℝ] X) (hV : ∀ i x, ‖V i x‖ ≤ M*‖x‖)
-    (p : Fin (N+1) → X) (hp : Adjoint dt (fun i => A+V i) p)
-    (hT : p (Fin.last N) ≠ 0) (n : Fin (N+1)) :
+    (V : Fin N → X →ₗ[ℝ] X) (hV : ∀ i x, ‖V i x‖ ≤ M * ‖x‖)
+    (p : Fin (N + 1) → X) (hp : Adjoint dt (fun i => A + V i) p)
+    (hT : p (Fin.last N) ≠ 0) (n : Fin (N + 1)) :
     rayleigh A (p n) ≤ rayleigh A (p (Fin.last N))+((N:ℝ)-n.val)*dt*M^2 := by
   have hn := adjoint_nonzero dt (fun i => A+V i) p hp hT
   have hmono : Monotone (fun n : Fin (N+1) => rayleigh A (p n)+(n.val:ℝ)*dt*M^2) := by
@@ -53,10 +53,10 @@ theorem adjoint_rayleigh_bound (dt M : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hsm
 
 /-- The exact terminal Rayleigh quotient controls the full norm ratio. -/
 theorem adjoint_reverse_rayleigh [FiniteDimensional ℝ X]
-    (dt M : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hsmall : dt*M ≤ 1/2)
+    (dt M : ℝ) (hdt : 0 ≤ dt) (hM : 0 ≤ M) (hsmall : dt * M ≤ 1 / 2)
     (A : X →ₗ[ℝ] X) (hAs : A.IsSymmetric) (hA : ∀ x, 0 ≤ inner ℝ (A x) x)
-    (V : Fin N → X →ₗ[ℝ] X) (hV : ∀ i x, ‖V i x‖ ≤ M*‖x‖)
-    (p : Fin (N+1) → X) (hp : Adjoint dt (fun i => A+V i) p) :
+    (V : Fin N → X →ₗ[ℝ] X) (hV : ∀ i x, ‖V i x‖ ≤ M * ‖x‖)
+    (p : Fin (N + 1) → X) (hp : Adjoint dt (fun i => A + V i) p) :
     ‖p (Fin.last N)‖ ≤ Real.exp (((N:ℝ)*dt)*rayleigh A (p (Fin.last N))+
       M*((N:ℝ)*dt)+M^2*((N:ℝ)*dt)^2/2)*‖p 0‖ := by
   by_cases hT : p (Fin.last N) = 0
@@ -77,14 +77,16 @@ theorem adjoint_reverse_rayleigh [FiniteDimensional ℝ X]
     have hm : 1+dt*M ≤ Real.exp (dt*M) := by simpa only [add_comm] using Real.add_one_le_exp (dt*M)
     have he : 1+dt*rayleigh A (p i.succ) ≤ Real.exp (dt*rayleigh A (p i.succ)) := by
       simpa only [add_comm] using Real.add_one_le_exp (dt*rayleigh A (p i.succ))
-    have hprod := mul_le_mul hm he (by positivity : 0 ≤ 1+dt*rayleigh A (p i.succ)) (Real.exp_pos _).le
+    have hprod := mul_le_mul hm he (by positivity : 0 ≤
+      1+dt*rayleigh A (p i.succ)) (Real.exp_pos _).le
     have h1 := hh.trans (mul_le_mul_of_nonneg_right hprod (norm_nonneg _))
     rw [← Real.exp_add] at h1
     have hq := adjoint_rayleigh_bound dt M hdt hM hsmall A hAs hA V hV p hp hT i.succ
     have he2 : dt*M+dt*rayleigh A (p i.succ) ≤ F i.succ-F i.castSucc := by
       rw [hFstep]
       have hm := mul_le_mul_of_nonneg_left hq hdt
-      change dt*M+dt*rayleigh A (p i.succ) ≤ dt*M+dt*(rayleigh A (p (Fin.last N))+((N:ℝ)-i.succ.val)*dt*M^2)
+      change dt*M+dt*rayleigh A (p i.succ) ≤
+        dt*M+dt*(rayleigh A (p (Fin.last N))+((N:ℝ)-i.succ.val)*dt*M^2)
       linarith only [hm]
     exact h1.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr he2) (norm_nonneg _))
   have hh := exponential_recurrence (fun n => ‖p n‖) F hF0 hs (Fin.last N)

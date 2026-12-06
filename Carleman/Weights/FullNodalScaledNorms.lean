@@ -4,12 +4,12 @@ public import Carleman.Weights.ScaledNodalResidual
 
 /-! All three original nodal residual estimates hold for the same genuine
 weak residual and nodal test, including the inverse mesh-size weight. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-set_option maxHeartbeats 800000 in
 theorem allowed_full_nodal_scaled_norms
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))
@@ -34,12 +34,27 @@ theorem allowed_full_nodal_scaled_norms
       (ξ.seminorm (WeakSobolevJet.value e))^2 ≤ C*M.maxDiameter^4*energy ∧
       (ξ.seminorm (WeakSobolevJet.field 1 e))^2 ≤ C*M.maxDiameter^2*energy ∧
       ((M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e))^2 ≤ C*M.maxDiameter^2*energy := by
-  obtain ⟨C₁,hC₁,hbound⟩ := allowedSquaredWeight_full_weak_residual hS hc hcompact hρ hκ
-  obtain ⟨C₂,hC₂,hscaled⟩ := allowed_scaled_nodal_residual hS hc hcompact ρ hρ hκ hcpos
+  have hExistsC₁ := allowedSquaredWeight_full_weak_residual hS hc hcompact hρ hκ
+  let C₁ := hExistsC₁.choose
+  have hC₁ := hExistsC₁.choose_spec.1
+  have hResidualBound := allowed_scaled_nodal_residual hS hc hcompact ρ hρ hκ hcpos
+  let C₂ := hResidualBound.choose
+  have hResidualBoundSpec := hResidualBound.choose_spec
+  have hC₂ := hResidualBoundSpec.1
   refine ⟨C₁+C₂,by positivity,?_⟩
   intro ι _ M hM hB w τ t η hq hη hsmall a r ℓ hr hball hshape hℓ hscale u hu
-  obtain ⟨f,e,hf,hval,he,hI,hvalue,hgradient⟩ :=
-    hbound M hM hB (w.q t) hq τ η hη hsmall a r hr hball hshape u hu
+  have hNodalWitness :=
+    hExistsC₁.choose_spec.2 M hM hB (w.q t) hq τ η hη hsmall a r hr hball hshape u hu
+  let f := hNodalWitness.choose
+  have hNodalWitnessSpec := hNodalWitness.choose_spec
+  let e := hNodalWitnessSpec.choose
+  have hNodalWitnessSpecSpec := hNodalWitnessSpec.choose_spec
+  have hf := hNodalWitnessSpecSpec.1
+  have hval := hNodalWitnessSpecSpec.2.1
+  have he := hNodalWitnessSpecSpec.2.2.1
+  have hI := hNodalWitnessSpecSpec.2.2.2.1
+  have hvalue := hNodalWitnessSpecSpec.2.2.2.2.1
+  have hgradient := hNodalWitnessSpecSpec.2.2.2.2.2
   let σ := (ρ.scaled η).multiplier w τ t
   let ξ := (ρ.scaled (-η)).multiplier w (-τ) t
   let I := M.nodalLp hS.measurableSet hM (fun x => allowedSquaredWeight ρ.value (w.q t) τ η x*f x)
@@ -64,8 +79,10 @@ theorem allowed_full_nodal_scaled_norms
     dsimp only [ξ,energy,σ]
     rw [allowed_inverse_weight_sq_integral,allowed_weight_sq_integral,allowed_weight_sq_integral]
     simpa only [Real.norm_eq_abs,sq_abs] using hgradient
-  have hmesh : ((M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e))^2 ≤ C₂*M.maxDiameter^2*energy := by
-    have hb := hscaled M hM w τ t η hq hη hsmall a r ℓ hr hball hshape hℓ hscale f (WeakSobolevJet.value e) he
+  have hmesh : ((M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e))^2 ≤
+    C₂*M.maxDiameter^2*energy := by
+    have hb := hResidualBoundSpec.2 M hM w τ t η hq hη hsmall a r ℓ hr hball hshape hℓ hscale f
+        (WeakSobolevJet.value e) he
     have hv : (∫ x in S, allowedSquaredWeight ρ.value (w.q t) τ η x*(M.nodalFunction f x)^2) =
         (σ.seminorm (WeakSobolevJet.value u))^2 := by
       rw [allowed_weight_sq_integral,hval]
@@ -84,7 +101,8 @@ theorem allowed_full_nodal_scaled_norms
     exact hb
   refine ⟨I,e,hI,hmap,?_,?_,?_⟩
   · exact hzero.trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hC₂.le) (pow_nonneg M.maxDiameter_nonneg 4)) henergy)
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hC₂.le)
+        (pow_nonneg M.maxDiameter_nonneg 4)) henergy)
   · exact hfirst.trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hC₂.le) (sq_nonneg _)) henergy)
   · exact hmesh.trans (mul_le_mul_of_nonneg_right

@@ -6,12 +6,12 @@ public import Carleman.Weights.FullNodalSuperapproximation
 
 /-! The original projected weighted test superapproximation on the full
 Dirichlet P1 space, with the original grading threshold and uniform constants. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-set_option maxHeartbeats 1200000 in
 theorem allowed_full_projected_superapproximation
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))
@@ -36,7 +36,8 @@ theorem allowed_full_projected_superapproximation
       let ξ := (ρ.scaled (-η)).multiplier w (-τ) t
       let X := M.conformingSpace (dirichletSubspace S)
       WeakSobolevJet.value e=
-        (X.orthogonalProjectionOnto ((σ.mul σ).map (WeakSobolevJet.value u)) : Lp ℝ 2 (volume.restrict S))-
+        (X.orthogonalProjectionOnto ((σ.mul σ).map (WeakSobolevJet.value u))
+          : Lp ℝ 2 (volume.restrict S))-
           (σ.mul σ).map (WeakSobolevJet.value u) ∧
       WeakSobolevJet.weightedNorm (w.q t) ξ e ≤
         C*M.maxDiameter*w.max*WeakSobolevJet.weightedNorm (w.q t) σ u := by
@@ -76,7 +77,8 @@ theorem allowed_full_projected_superapproximation
     have hN : 0 ≤ N := WeakSobolevJet.weightedNorm_nonneg _ _ _
     have hmeshpos : 0 ≤ (M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e) := apply_nonneg _ _
     have hgradpos : 0 ≤ ξ.seminorm (WeakSobolevJet.field 1 e) := apply_nonneg _ _
-    have hfirst : ξ.seminorm (WeakSobolevJet.field 1 e)+CI*Cp*(M.inverseWeight ℓ ξ).seminorm (WeakSobolevJet.value e) ≤
+    have hfirst : ξ.seminorm (WeakSobolevJet.field 1 e)+CI*Cp*(M.inverseWeight ℓ ξ).seminorm
+        (WeakSobolevJet.value e) ≤
         (1+CI*Cp)*(CE*M.maxDiameter*w.max*N) := by
       have hh := mul_le_mul_of_nonneg_left hgrad (show 0 ≤ 1+CI*Cp by positivity)
       nlinarith [mul_nonneg (mul_nonneg hCI.le hCp.le) hgradpos]
@@ -91,7 +93,8 @@ theorem allowed_full_projected_superapproximation
     have hlast := mul_le_mul_of_nonneg_left hzerolinear (show 0 ≤ 1+Cp by positivity)
     apply hbound.trans
     calc
-      _ ≤ (1+CI*Cp)*(CE*M.maxDiameter*w.max*N)+(1+Cp)*(CE*M.maxDiameter*w.max*N) := add_le_add hfirst hlast
+      _ ≤ (1+CI*Cp)*(CE*M.maxDiameter*w.max*N)+(1+Cp)*(CE*M.maxDiameter*w.max*N) :=
+        add_le_add hfirst hlast
       _ = _ := by ring
 
 end Carleman

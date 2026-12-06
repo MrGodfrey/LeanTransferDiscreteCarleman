@@ -4,8 +4,8 @@ public import Carleman.Transfer.CombinedNorms
 
 /-! Fill the substantive B4 fields from Theorem 4.2, for the exact Section 5
 load and every one of its required weights. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -18,18 +18,20 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   [∀ j, InnerProductSpace ℝ (Z j)]
   (w : TimeWeight) (ρ : SpatialProfile ν)
   (P : ∀ j : Fin α.m, DifferentialExpression ν
-      (fun k : Fin (α.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (α.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (state : ℝ → Seminorm ℝ X) (load : ℝ → Seminorm ℝ F) (control : ℝ → Seminorm ℝ Y)
   (hstate : ∀ t v, state t v = 0 → v = 0)
   (hload : ∀ t v, load t v = 0 → v = 0)
   (hcontrol : ∀ t v, control t v = 0 → v = 0)
 
-local notation "p" => sobolevGeometry hS hν a.sobolev w ρ P obs hobs state load control hstate hload hcontrol
+local notation "p" => sobolevGeometry hS hν a.sobolev w ρ P obs hobs state load control hstate hload
+    hcontrol
 
 variable {g : TimeGrid} {β : ℝ} (hq : TimeWeightRegularity w g β)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*α.m) ν S)
-  (Creg : ℝ) (hell : ∀ v : a.model.domain, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖a.model.operator v‖)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * α.m) ν S)
+  (Creg : ℝ) (hell : ∀ v : a.model.domain, ‖domainSobolevJet hS hν hD v‖ ≤
+    Creg * ‖a.model.operator v‖)
   (r : Reconstruction a.V X) (l : LoadInterface r F) (A : X →ₗ[ℝ] X)
   (s : Orientation) (f : g.Sequence F) (z : g.Sequence X) (U : a.model.PeriodicGraph g)
   (L τStar Kc K : ℝ) (errors : ErrorScales)
@@ -38,8 +40,8 @@ include hq hD Creg hell in
 /-- This is a constructor, not an additional error hypothesis in the final
 transfer: its combined estimates are supplied by the uniform Section 4 theorem. -/
 theorem sobolevGeometry_errorBridge_of_combined
-    (hL : 0 ≤ L) (hm : β*g.dt*w.max^2 ≤ 1/2) (hKc : 0 ≤ Kc)
-    (hKD : differentialFamilyBound P ≤ K) (hKL : (2*L)^(4*α.m) ≤ K) (hKcK : Kc^2 ≤ K)
+    (hL : 0 ≤ L) (hm : β * g.dt * w.max ^ 2 ≤ 1/2) (hKc : 0 ≤ Kc)
+    (hKD : differentialFamilyBound P ≤ K) (hKL : (2 * L) ^ (4 * α.m) ≤ K) (hKcK : Kc ^ 2 ≤ K)
     (hc : ∀ τ, |τ| ≤ τStar → Section4.CombinedEstimate a r g s A ρ w L τ
       errors.aE errors.a₀ errors.ηA Kc)
     (hU : a.model.evolution g s (s.frozenMultiplier g (frozenShift α w g L)) U =
@@ -61,7 +63,8 @@ theorem sobolevGeometry_errorBridge_of_combined
         r.J (l.transferLoad g (frozenShift α w g L) f z i) := by
       intro i
       have hh := congrArg (fun v => v i) hz
-      change s.difference g z i+(A (z i)+(L*w.nodes g i)^(2*α.m) • r.G (z i)) = r.J (l.transferLoad g (frozenShift α w g L) f z i) at hh
+      change s.difference g z i+(A (z i)+(L*w.nodes g i)^(2*α.m) • r.G (z i)) =
+        r.J (l.transferLoad g (frozenShift α w g L) f z i) at hh
       simpa only [add_assoc] using hh
     obtain ⟨_,hJ,hE⟩ := hc (b/2) hτ _ z U hz' hU
     have hfn := g.l2Norm_nonneg (ρ.nodeMap g w (b/2) (l.transferLoad g (frozenShift α w g L) f z))
@@ -90,7 +93,8 @@ theorem sobolevGeometry_errorBridge_of_combined
         r.J (l.transferLoad g (frozenShift α w g L) f z i) := by
       intro i
       have hh := congrArg (fun v => v i) hz
-      change s.difference g z i+(A (z i)+(L*w.nodes g i)^(2*α.m) • r.G (z i)) = r.J (l.transferLoad g (frozenShift α w g L) f z i) at hh
+      change s.difference g z i+(A (z i)+(L*w.nodes g i)^(2*α.m) • r.G (z i)) =
+        r.J (l.transferLoad g (frozenShift α w g L) f z i) at hh
       simpa only [add_assoc] using hh
     obtain ⟨h0,hJ,_⟩ := hc (b/2) hτ' _ z U hz' hU
     have hvalue := conforming_value_L2 hS hν a.sobolev hJ

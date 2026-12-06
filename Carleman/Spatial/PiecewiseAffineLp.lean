@@ -5,30 +5,32 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-! Concrete finite affine-coordinate generators in L² on measurable cells.
 No Sobolev or boundary assertion is inferred from piecewise affinity alone. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasure ν]
 
 /-- Constant coordinate followed by the actual Euclidean coordinates. -/
-def affineCoordinate (k : Fin (d+1)) (x : SpatialCoordinates d) : ℝ :=
+@[expose] def affineCoordinate (k : Fin (d + 1)) (x : SpatialCoordinates d) : ℝ :=
   Fin.cases 1 (fun j => x j) k
 
-theorem affineCoordinate_continuous (k : Fin (d+1)) : Continuous (affineCoordinate k) := by
+theorem affineCoordinate_continuous (k : Fin (d + 1)) : Continuous (affineCoordinate k) := by
   refine Fin.cases ?_ (fun j => ?_) k
   · exact continuous_const
   · exact PiLp.continuous_apply 2 (fun _ : Fin d => ℝ) j
 
-theorem affineCoordinate_bound (k : Fin (d+1)) (x : SpatialCoordinates d) :
+theorem affineCoordinate_bound (k : Fin (d + 1)) (x : SpatialCoordinates d) :
     |affineCoordinate k x| ≤ max 1 ‖x‖ := by
   refine Fin.cases ?_ (fun j => ?_) k
   · exact (by norm_num [affineCoordinate])
   · exact (PiLp.norm_apply_le x j).trans (le_max_right _ _)
 
 /-- A genuine L² generator, with its specified polynomial on the cell. -/
+@[expose]
 def affineCellGenerator (K : Set (SpatialCoordinates d)) (hK : MeasurableSet K)
-    (R : ℝ) (hR : ∀ᵐ x ∂ν, x ∈ K → ‖x‖ ≤ R) (k : Fin (d+1)) : Lp ℝ 2 ν :=
+    (R : ℝ) (hR : ∀ᵐ x ∂ν, x ∈ K → ‖x‖ ≤ R) (k : Fin (d + 1)) : Lp ℝ 2 ν :=
   (MemLp.of_bound ((affineCoordinate_continuous k).aestronglyMeasurable.indicator hK)
     (max 1 R) (by
       filter_upwards [hR] with x hx
@@ -39,7 +41,7 @@ def affineCellGenerator (K : Set (SpatialCoordinates d)) (hK : MeasurableSet K)
         exact le_trans zero_le_one (le_max_left _ _))).toLp (K.indicator (affineCoordinate k))
 
 theorem affineCellGenerator_ae (K : Set (SpatialCoordinates d)) (hK : MeasurableSet K)
-    (R : ℝ) (hR : ∀ᵐ x ∂ν, x ∈ K → ‖x‖ ≤ R) (k : Fin (d+1)) :
+    (R : ℝ) (hR : ∀ᵐ x ∂ν, x ∈ K → ‖x‖ ≤ R) (k : Fin (d + 1)) :
     affineCellGenerator K hK R hR k =ᵐ[ν] K.indicator (affineCoordinate k) :=
   MemLp.coeFn_toLp _
 
@@ -48,13 +50,14 @@ variable {ι : Type*} [Fintype ι]
   (R : ℝ) (hR : ∀ i, ∀ᵐ x ∂ν, x ∈ K i → ‖x‖ ≤ R)
 
 /-- Finite cellwise affine reconstruction on actual L² equivalence classes. -/
+@[expose]
 def piecewiseAffineMap : (ι → Fin (d+1) → ℝ) →ₗ[ℝ] Lp ℝ 2 ν where
   toFun c := ∑ i, ∑ k, c i k • affineCellGenerator (K i) (hK i) R (hR i) k
   map_add' c e := by simp only [Pi.add_apply,add_smul,Finset.sum_add_distrib]
   map_smul' r c := by simp only [Pi.smul_apply,smul_eq_mul,mul_smul,Finset.smul_sum]; rfl
 
 /-- The representative formula is asserted a.e., as required for L². -/
-theorem piecewiseAffineMap_ae (c : ι → Fin (d+1) → ℝ) :
+theorem piecewiseAffineMap_ae (c : ι → Fin (d + 1) → ℝ) :
     piecewiseAffineMap K hK R hR c =ᵐ[ν]
       (fun x => ∑ i, ∑ k, c i k * (K i).indicator (affineCoordinate k) x) := by
   have hi (i : ι) : (fun x => (∑ k, c i k • affineCellGenerator (K i) (hK i) R (hR i) k) x) =ᵐ[ν]
@@ -71,6 +74,7 @@ theorem piecewiseAffineMap_ae (c : ι → Fin (d+1) → ℝ) :
   filter_upwards [hh] with x hx
   simpa only [Finset.sum_apply] using hx
 
+@[expose]
 def piecewiseAffineSpace : Submodule ℝ (Lp ℝ 2 ν) := (piecewiseAffineMap K hK R hR).range
 
 theorem mem_piecewiseAffineSpace_iff (u : Lp ℝ 2 ν) :
@@ -98,6 +102,7 @@ instance piecewiseAffineSpace_finiteDimensional :
 
 /-- Intersecting with the actual variational space imposes conformity and
 boundary conditions separately, while preserving finite dimensionality. -/
+@[expose]
 def conformingPiecewiseAffineSpace (V : Submodule ℝ (Lp ℝ 2 ν)) : Submodule ℝ (Lp ℝ 2 ν) :=
   piecewiseAffineSpace K hK R hR ⊓ V
 

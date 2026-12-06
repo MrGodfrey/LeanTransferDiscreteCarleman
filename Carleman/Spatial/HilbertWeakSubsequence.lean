@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Normed.Module.WeakDual
 
 /-! Actual weak subsequences of bounded sequences in a separable Hilbert
 space, with their uniform norm bound retained. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Filter Set
 open scoped Topology
 namespace Carleman
@@ -42,7 +43,8 @@ theorem exists_hilbert_weak_subsequence_in_subspace
   obtain ⟨v,hv,φ,hφ,ht⟩ := exists_hilbert_weak_subsequence (fun n => (⟨u n,hu n⟩ : K)) hb
   refine ⟨v,v.property,hv,φ,hφ,?_⟩
   intro z
-  simpa only [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left] using ht (K.orthogonalProjectionOnto z)
+  simpa only [Submodule.inner_orthogonalProjectionOnto_eq_of_mem_left] using ht
+      (K.orthogonalProjectionOnto z)
 
 theorem hilbert_weak_tendsto_map
     {H G : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]

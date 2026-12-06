@@ -3,17 +3,17 @@ module
 public import Carleman.Spatial.DirichletHeatIntegral
 public import Carleman.Spatial.BoxIntervalC2HeatEstimate
 
-/-! The actual two-sign weighted heat estimate on the full weak periodic Dirichlet graph of a box. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+/-! The actual two-sign weighted heat estimate on the full weak periodic Dirichlet graph of a box.
+   -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-theorem box_weak_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_weak_C2_gaussian_heat_both_signs (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc C : ℝ), c ∈ W ∧ ∃ hl : 1 ≤ l,
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
@@ -28,7 +28,8 @@ theorem box_weak_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : �
       (∀ t ∈ Icc 0 g.period,
         |derivWithin (derivWithin w.q (Icc 0 g.period)) (Icc 0 g.period) t| ≤ β^2*(w.q t)^3) →
       ∀ ε : ℝ, (ε=1 ∨ ε=-1) →
-      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox a b)) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox a b)) c
+          (zero_le_one.trans hl)
       ∀ p : (boundedDirichletOriginalForm (openCoordinateBox_isOpen a b) (Nat.zero_lt_succ d)
           (openCoordinateBox_isBounded a b)).model.PeriodicGraph g,
         dirichletHeatLeft (openCoordinateBox_isOpen a b) (Nat.zero_lt_succ d)
@@ -50,9 +51,11 @@ theorem box_weak_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : �
   have hleft := dirichletHeatLeft_eq_boxIntegral a b (Nat.zero_lt_succ d) g ρ w
     hq.continuousOn (interiorCarlemanProfile_contDiff c l).continuous p hF hFt
   have hright := dirichletHeatRight_eq_boxIntegral a b (Nat.zero_lt_succ d) g ρ w
-    hq.continuousOn (interiorCarlemanProfile_contDiff c l).continuous p hF hFt ε W hW.measurableSet hFd
+    hq.continuousOn (interiorCarlemanProfile_contDiff c l).continuous p hF hFt ε W hW.measurableSet
+        hFd
   rw [hleft,hright]
   have hh := hsmooth g.period g.period_pos w.q hq he0 he1 he2 hqmin hq1 hq2 ε hε F hF hFp hFb
-  simpa only [ρ,interiorSpatialProfile,interiorGaussianHeatPhase,separableHeatPhase,mul_comm] using hh
+  simpa only [ρ,interiorSpatialProfile,interiorGaussianHeatPhase,separableHeatPhase,mul_comm]
+      using hh
 
 end Carleman

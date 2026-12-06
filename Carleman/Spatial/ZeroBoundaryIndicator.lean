@@ -5,14 +5,15 @@ public import Mathlib.Analysis.Convex.Measure
 
 /-! The true zero extension of a smooth boundary-zero function is Lipschitz
 and C1 away from the actual boundary, which is null on a convex domain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Topology NNReal
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
 theorem zeroBoundary_indicator_lipschitz {f : SpatialCoordinates d → ℝ} {C : ℝ≥0}
-    (hC : LipschitzWith C f) (hzero : ∀ x ∈ frontier S, f x=0) :
+    (hC : LipschitzWith C f) (hzero : ∀ x ∈ frontier S, f x = 0) :
     LipschitzWith C (S.indicator f) := by
   classical
   have hc (x y : SpatialCoordinates d) (hx : x ∈ S) (hy : y ∉ S) :
@@ -57,7 +58,7 @@ theorem indicator_contDiffAt_off_frontier (hS : IsOpen S) {f : SpatialCoordinate
   · have hn : x ∉ closure S := by
       intro hc
       exact hx ⟨hc,by simpa only [hS.interior_eq] using hs⟩
-    apply contDiffAt_const.congr_of_eventuallyEq
+    apply (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
     filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hn] with y hy
     exact indicator_of_notMem (fun h => hy (subset_closure h)) f
 
@@ -66,7 +67,8 @@ theorem indicator_contDiffAt_ae (hS : IsOpen S) (hconv : Convex ℝ S)
     ∀ᵐ x ∂volume, ContDiffAt ℝ 1 (S.indicator f) x := by
   have hn : ∀ᵐ x ∂volume, x ∉ frontier S := by
     apply ae_iff.mpr
-    simpa only [not_not,Set.ofPred_mem_eq] using hconv.addHaar_frontier (volume : Measure (SpatialCoordinates d))
+    simpa only [not_not,Set.ofPred_mem_eq] using hconv.addHaar_frontier (volume : Measure
+        (SpatialCoordinates d))
   exact hn.mono fun _ hx => indicator_contDiffAt_off_frontier hS hf hx
 
 end Carleman

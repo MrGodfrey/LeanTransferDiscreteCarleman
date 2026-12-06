@@ -7,8 +7,8 @@ public import Mathlib.Data.Finset.Lattice.Fold
 /-! Actual boundary graph charts for finite strict halfspace intersections
 with a strict interior point. Active faces produce a finite maximum of linear
 functions; inactive faces stay strict on a genuine neighborhood. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open Set Metric
 open scoped NNReal
 namespace Carleman
@@ -26,10 +26,11 @@ theorem finite_linear_max_lipschitz {F ι : Type*} [NormedAddCommGroup F] [Norme
   have hlip := ((g i).lipschitzWith.weaken hK).le_add_mul x y
   exact hlip.trans (add_le_add (Finset.le_sup' (fun j => g j y) hi) le_rfl)
 
-theorem finite_halfspace_graph_charts {d : ℕ} {ι : Type*} [Fintype ι]
-    (ℓ : ι → SpatialCoordinates (d+1) →L[ℝ] ℝ) (b : ι → ℝ)
-    (x₀ : SpatialCoordinates (d+1)) (hx₀ : ∀ i, b i < ℓ i x₀) :
+theorem finite_halfspace_graph_charts {d : ℕ} {ι : Type*} [Finite ι]
+    (ℓ : ι → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (b : ι → ℝ)
+    (x₀ : SpatialCoordinates (d + 1)) (hx₀ : ∀ i, b i < ℓ i x₀) :
     HasLipschitzGraphCharts {x | ∀ i, b i < ℓ i x} (SpatialCoordinates d) := by
+  let := Fintype.ofFinite ι
   classical
   let S : Set (SpatialCoordinates (d+1)) := {x | ∀ i, b i < ℓ i x}
   have hS : IsOpen S := by
@@ -111,11 +112,12 @@ theorem finite_halfspace_graph_charts {d : ℕ} {ι : Type*} [Fintype ι]
       exact (hactive i his).mpr (h i his)
     · exact hball hx i hi
 
-theorem finite_halfspace_bounded_lipschitz {d : ℕ} {ι : Type*} [Fintype ι]
-    (ℓ : ι → SpatialCoordinates (d+1) →L[ℝ] ℝ) (b : ι → ℝ)
-    (x₀ : SpatialCoordinates (d+1)) (hx₀ : ∀ i, b i < ℓ i x₀)
+theorem finite_halfspace_bounded_lipschitz {d : ℕ} {ι : Type*} [Finite ι]
+    (ℓ : ι → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (b : ι → ℝ)
+    (x₀ : SpatialCoordinates (d + 1)) (hx₀ : ∀ i, b i < ℓ i x₀)
     (hb : Bornology.IsBounded {x | ∀ i, b i < ℓ i x}) :
     IsBoundedLipschitzDomain {x | ∀ i, b i < ℓ i x} (SpatialCoordinates d) := by
+  let := Fintype.ofFinite ι
   apply boundedLipschitz_iff_global_graph_charts.mpr
   refine ⟨?_,hb,finite_halfspace_graph_charts ℓ b x₀ hx₀⟩
   have he : {x | ∀ i, b i < ℓ i x}=⋂ i, {x | b i < ℓ i x} := by ext x; simp

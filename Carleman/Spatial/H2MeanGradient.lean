@@ -6,11 +6,13 @@ public import Carleman.Spatial.ConvexWeakPoincare
 /-! Subtract the actual mean of each weak first derivative of an H² state.
 Poincaré and genuine Hessian component contractions give the homogeneous
 first-derivative error, without differentiability of any representative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def weakGradientMean (u : WeakSobolevJet d 2 (volume.restrict S) S) (i : Fin d) : ℝ :=
   (∫ x in S, derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field 1 u) x)/volume.real S
 

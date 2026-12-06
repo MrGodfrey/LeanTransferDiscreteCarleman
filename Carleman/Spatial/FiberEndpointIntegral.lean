@@ -7,12 +7,13 @@ public import Carleman.Continuous.BochnerNormAlgebra
 /-! Actual endpoint integral operators on product L² data. Their measurable
 face values and scaled L² bounds are established before identifying spatial
 weak derivatives with the one-dimensional weak slices. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ]
 
-def fiberEndpointIntegral (g : TimeGrid) (c : ℝ) (f v : X × ℝ → ℝ) (x : X) : ℝ :=
+@[expose] def fiberEndpointIntegral (g : TimeGrid) (c : ℝ) (f v : X × ℝ → ℝ) (x : X) : ℝ :=
   g.period⁻¹*(∫ t, (f (x,t)+(t-c)*v (x,t)) ∂g.timeMeasure)
 
 omit [SFinite μ] in
@@ -34,7 +35,8 @@ theorem fiberEndpointIntegral_memLp_bound (g : TimeGrid) {c : ℝ}
           2*g.period*(bochnerL2Norm (μ.prod g.timeMeasure) v)^2 := by
   let w : X × ℝ → ℝ := fun p => (p.2-c)*v p
   have hcoeff : ∀ᵐ p ∂μ.prod g.timeMeasure, |p.2-c| ≤ g.period := by
-    filter_upwards [Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem measurableSet_Ioo)] with p hp
+    filter_upwards [Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem measurableSet_Ioo)]
+        with p hp
     exact abs_le.mpr ⟨by linarith [hc.2,hp.1],by linarith [hc.1,hp.2]⟩
   have hw : MemLp w 2 (μ.prod g.timeMeasure) := by
     apply hv.of_le_mul (c := g.period)

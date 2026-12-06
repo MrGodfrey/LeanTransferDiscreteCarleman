@@ -3,10 +3,11 @@ module
 public import Carleman.Control.PhysicalWeight
 
 /-! The original weight's second derivative with a T-uniform ratio bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
-def physicalWeightSecondDerivative (qb δ T t : ℝ) : ℝ :=
+@[expose] def physicalWeightSecondDerivative (qb δ T t : ℝ) : ℝ :=
   qb*(Real.pi/T)^2*(3*(Real.sin (Real.pi*t/T)*Real.cos (Real.pi*t/T))^2-
     (Real.cos (Real.pi*t/T)^2-Real.sin (Real.pi*t/T)^2)*physicalWeightDenom δ T t^2)/
     physicalWeightDenom δ T t^5

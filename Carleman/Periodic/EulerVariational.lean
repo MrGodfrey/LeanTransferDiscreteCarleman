@@ -7,13 +7,14 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 /-! Solve the entire periodic backward Euler system by Lax–Milgram on the
 finite Hilbert product of the original infinite-dimensional energy space.
 No spectral basis, finite-dimensional restriction or solution input is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set InnerProductSpace
 open scoped BigOperators
 namespace Carleman
 namespace Orientation
 
-def neighbor (s : Orientation) (g : TimeGrid) : g.Index ≃ g.Index :=
+@[expose] def neighbor (s : Orientation) (g : TimeGrid) : g.Index ≃ g.Index :=
   match s with | plus => g.prev | minus => g.next
 
 theorem difference_neighbor (s : Orientation) (g : TimeGrid) {E : Type*}
@@ -35,6 +36,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 abbrev EulerSpace := PiLp 2 (fun _ : g.Index => V)
 
+@[expose]
 def eulerForm (μ : g.Sequence ℝ) : EulerSpace (V := V) g →L[ℝ] EulerSpace (V := V) g →L[ℝ] ℝ :=
   ∑ i : g.Index,
     (b.form.bilinearComp (PiLp.proj 2 (fun _ : g.Index => V) i)
@@ -75,6 +77,7 @@ theorem eulerForm_coercive (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) :
   rw [he]
   linarith
 
+@[expose]
 def eulerLoad (f : g.Sequence H) : EulerSpace (V := V) g →L[ℝ] ℝ :=
   ∑ i : g.Index, (b.loadFunctional (f i)).comp (PiLp.proj 2 (fun _ : g.Index => V) i)
 
@@ -85,7 +88,8 @@ theorem eulerLoad_apply (f : g.Sequence H) (v : EulerSpace (V := V) g) :
 
 variable [CompleteSpace V]
 
-def eulerEnergy (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f : g.Sequence H) : EulerSpace (V := V) g :=
+@[expose] def eulerEnergy (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f : g.Sequence H) :
+    EulerSpace (V := V) g :=
   variationalSolve (b.eulerForm g s μ) (b.eulerForm_coercive g s μ hμ) (b.eulerLoad g f)
 
 /-- Testing at a single node yields the actual nodewise variational equation. -/
@@ -96,10 +100,12 @@ theorem eulerEnergy_test (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f : g.
         μ i • b.embed ((b.eulerEnergy g s μ hμ f).ofLp i)) (b.embed w) := by
   have he := variationalSolve_spec (b.eulerForm g s μ) (b.eulerForm_coercive g s μ hμ)
     (b.eulerLoad g f) (PiLp.single 2 i w : EulerSpace (V := V) g)
-  change b.eulerForm g s μ (b.eulerEnergy g s μ hμ f) (PiLp.single 2 i w : EulerSpace (V := V) g) = _ at he
+  change b.eulerForm g s μ (b.eulerEnergy g s μ hμ f) (PiLp.single 2 i w : EulerSpace (V :=
+    V) g) = _ at he
   rw [b.eulerForm_apply, b.eulerLoad_apply] at he
   have hsum : ∀ j : g.Index,
-      b.form ((b.eulerEnergy g s μ hμ f).ofLp j) ((PiLp.single 2 i w : EulerSpace (V := V) g).ofLp j) +
+      b.form ((b.eulerEnergy g s μ hμ f).ofLp j) ((PiLp.single 2 i w : EulerSpace (V :=
+        V) g).ofLp j) +
         inner ℝ (s.difference g (fun k => b.embed ((b.eulerEnergy g s μ hμ f).ofLp k)) j +
           μ j • b.embed ((b.eulerEnergy g s μ hμ f).ofLp j))
           (b.embed ((PiLp.single 2 i w : EulerSpace (V := V) g).ofLp j)) =
@@ -112,9 +118,11 @@ theorem eulerEnergy_test (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f : g.
     · simp only [PiLp.single_apply, hj, ite_false, map_zero, inner_zero_right, add_zero]
   simp_rw [hsum] at he
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true] at he
-  have hr : (∑ j : g.Index, inner ℝ (f j) (b.embed ((PiLp.single 2 i w : EulerSpace (V := V) g).ofLp j))) =
+  have hr : (∑ j : g.Index, inner ℝ (f j) (b.embed ((PiLp.single 2 i w : EulerSpace (V :=
+    V) g).ofLp j))) =
       inner ℝ (f i) (b.embed w) := by
-    have hh : ∀ j : g.Index, inner ℝ (f j) (b.embed ((PiLp.single 2 i w : EulerSpace (V := V) g).ofLp j)) =
+    have hh : ∀ j : g.Index, inner ℝ (f j) (b.embed ((PiLp.single 2 i w : EulerSpace (V :=
+      V) g).ofLp j)) =
         if j = i then inner ℝ (f i) (b.embed w) else 0 := by
       intro j
       by_cases hj : j = i

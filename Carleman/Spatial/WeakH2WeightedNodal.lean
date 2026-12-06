@@ -8,7 +8,8 @@ public import Carleman.Spatial.SimplicialDiameter
 /-! Uniform weighted nodal approximation for every original weak H²∩H¹₀
 state. One interpolant and one genuine error jet work for all locally
 comparable weights; the right sides retain the actual local mesh size. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -34,7 +35,8 @@ theorem weak_h2_weighted_nodal_approximation (d : ℕ) (hd : d ≤ 3)
       (∀ i, ∀ᵐ x ∂volume.restrict (M.cell i), |w.value x| ≤ W*s i ∧ s i ≤ W*|w.value x|) →
       w.seminorm (WeakSobolevJet.value e) ≤
         C*(M.cellWeight (fun i => (ℓ i)^2) w).seminorm (WeakSobolevJet.field 2 u) ∧
-      w.seminorm (WeakSobolevJet.field 1 e)+(M.inverseWeight ℓ w).seminorm (WeakSobolevJet.value e) ≤
+      w.seminorm (WeakSobolevJet.field 1 e)+(M.inverseWeight ℓ w).seminorm
+          (WeakSobolevJet.value e) ≤
         C*(M.cellWeight ℓ w).seminorm (WeakSobolevJet.field 2 u) := by
   let A₀ := W^4*16*(tensorCoordinateBound d 2)^2*(d:ℝ)^2*B^4
   let A₁ := W^4*((2:ℝ)^d*(d:ℝ)+128*κ^2*‖derivativeOneFiber (d := d)‖^2)*
@@ -69,7 +71,8 @@ theorem weak_h2_weighted_nodal_approximation (d : ℕ) (hd : d ≤ 3)
     dsimp only [A₀]
     calc
       _ = (W^4*16*(tensorCoordinateBound d 2)^2*(d:ℝ)^2)*
-          (M.cellDiameter i)^4*(∫ x in M.cell i, |w.value x|^2*‖WeakSobolevJet.field 2 u x‖^2) := by ring
+          (M.cellDiameter i)^4*(∫ x in M.cell i, |w.value x|^2*‖WeakSobolevJet.field 2 u x‖^2) := by
+            ring
       _ ≤ (W^4*16*(tensorCoordinateBound d 2)^2*(d:ℝ)^2)*
           (B*ℓ i)^4*(∫ x in M.cell i, |w.value x|^2*‖WeakSobolevJet.field 2 u x‖^2) := by gcongr
       _ = _ := by ring
@@ -81,7 +84,8 @@ theorem weak_h2_weighted_nodal_approximation (d : ℕ) (hd : d ≤ 3)
         (M.cellDiameter i)^2*(tensorCoordinateBound d 2)^2*(d:ℝ)^2)
       hW.le (hs i) (by positivity)
       (hw i) ((Lp.memLp (WeakSobolevJet.field 1 e)).mono_measure (M.cell_measure_le_domain hS hc i))
-      ((Lp.memLp (WeakSobolevJet.field 2 u)).mono_measure (M.cell_measure_le_domain hS hc i)) (hcell i).2
+      ((Lp.memLp (WeakSobolevJet.field 2 u)).mono_measure (M.cell_measure_le_domain hS hc i))
+        (hcell i).2
     change (∫ x in M.cell i, |w.value x|^2*‖WeakSobolevJet.field 1 e x‖^2) ≤ _ at ht
     dsimp only [wi,BoundedMultiplier.restrictMeasure] at ht
     apply ht.trans
@@ -99,8 +103,10 @@ theorem weak_h2_weighted_nodal_approximation (d : ℕ) (hd : d ≤ 3)
       _ = _ := by ring
   have hv := M.weighted_cell_errors_sum hS hc w (WeakSobolevJet.value e) (WeakSobolevJet.field 2 u)
     (fun i => (ℓ i)^2) hA₀ (fun i => by simpa only [← pow_mul] using hvalue i)
-  have hg := M.weighted_cell_errors_sum hS hc w (WeakSobolevJet.field 1 e) (WeakSobolevJet.field 2 u) ℓ hA₁ hgrad
-  have hi := M.weighted_cell_inverse_errors_sum hS hc w (WeakSobolevJet.value e) (WeakSobolevJet.field 2 u) ℓ hA₀ hvalue
+  have hg := M.weighted_cell_errors_sum hS hc w (WeakSobolevJet.field 1 e)
+    (WeakSobolevJet.field 2 u) ℓ hA₁ hgrad
+  have hi := M.weighted_cell_inverse_errors_sum hS hc w (WeakSobolevJet.value e)
+    (WeakSobolevJet.field 2 u) ℓ hA₀ hvalue
   constructor
   · apply hv.trans
     apply mul_le_mul_of_nonneg_right _ (apply_nonneg _ _)
@@ -108,7 +114,8 @@ theorem weak_h2_weighted_nodal_approximation (d : ℕ) (hd : d ≤ 3)
     linarith [Real.sqrt_nonneg A₁]
   · have hadd := add_le_add hg hi
     calc
-      _ ≤ (Real.sqrt A₀+Real.sqrt A₁)*(M.cellWeight ℓ w).seminorm (WeakSobolevJet.field 2 u) := by linarith
+      _ ≤ (Real.sqrt A₀+Real.sqrt A₁)*(M.cellWeight ℓ w).seminorm (WeakSobolevJet.field 2 u) := by
+        linarith
       _ ≤ _ := mul_le_mul_of_nonneg_right (by dsimp only [C]; linarith) (apply_nonneg _ _)
 
 end Carleman

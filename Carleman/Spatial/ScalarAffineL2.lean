@@ -6,7 +6,8 @@ public import Carleman.Spatial.ContractionSequence
 
 /-! Actual scalar affine pullbacks preserve L², with the genuine volume
 Jacobian. The inward sequence has a dimension-only operator bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -38,7 +39,7 @@ theorem scalarAffine_L2_sq {f : SpatialCoordinates d → ℝ} (hf : MemLp f 2 vo
     ← integral_sq_eq_bochnerL2Norm_sq hf]
   exact integral_scalarAffine_univ (fun x => (f x)^2) hr b
 
-def inwardPullback (a : SpatialCoordinates d) (n : ℕ) (f : SpatialCoordinates d → ℝ) :
+@[expose] def inwardPullback (a : SpatialCoordinates d) (n : ℕ) (f : SpatialCoordinates d → ℝ) :
     SpatialCoordinates d → ℝ := fun x => f (inwardRatio n • x+(1-inwardRatio n) • a)
 
 theorem inwardPullback_memLp (a : SpatialCoordinates d) (n : ℕ)
@@ -53,7 +54,8 @@ theorem inwardPullback_L2_le (a : SpatialCoordinates d) (n : ℕ)
     rw [← inv_pow]
     exact pow_le_pow_left₀ (inv_nonneg.mpr (inwardRatio_pos n).le) (inwardRatio_inv_le_two n) d
   have hC : (1:ℝ) ≤ (2:ℝ)^d := one_le_pow₀ (by norm_num)
-  apply (sq_le_sq₀ (bochnerL2Norm_nonneg _) (mul_nonneg (by positivity) (bochnerL2Norm_nonneg _))).mp
+  apply (sq_le_sq₀ (bochnerL2Norm_nonneg _)
+    (mul_nonneg (by positivity) (bochnerL2Norm_nonneg _))).mp
   change (bochnerL2Norm volume (fun x => f (inwardRatio n • x+(1-inwardRatio n) • a)))^2 ≤ _
   rw [scalarAffine_L2_sq hf (inwardRatio_pos n),mul_pow]
   have ht : ((inwardRatio n)^d)⁻¹ ≤ ((2:ℝ)^d)^2 := by nlinarith

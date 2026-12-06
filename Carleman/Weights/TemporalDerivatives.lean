@@ -5,7 +5,8 @@ public import Carleman.Spatial.AllowedWeight
 /-! True time derivatives of the allowed weights, on the closed time interval.
 The L² logarithmic multiplier bound is the temporal perturbation in Lemma 3.1.
 It uses no derivative of an evolution trajectory and no time mesh restriction. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 namespace Carleman.TimeWeightRegularity
 variable {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
@@ -44,7 +45,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} (ρ : SpatialProfil
   {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
 
 /-- Multiplication by the actual derivative ∂t log(q^tau exp(q rho)). -/
-def logDerivative (τ : ℝ) {t : ℝ} (ht : t ∈ Icc 0 g.period) : BoundedMultiplier ν where
+@[expose] def logDerivative (τ : ℝ) {t : ℝ} (ht : t ∈ Icc 0 g.period) : BoundedMultiplier ν where
   value := fun x => τ * (h.derivative t / w.q t) + ρ.value x * h.derivative t
   measurable := aestronglyMeasurable_const.add (ρ.measurable.mul_const _)
   bound := β * (|τ| + ρ.bound) * w.q t ^ 2
@@ -91,7 +92,7 @@ theorem logDerivative_shift_le {m : ℕ} (hm : 1 ≤ m) {L : ℝ} (hL : 0 < L)
   field_simp
 end Carleman.SpatialProfile
 
-@[expose] public noncomputable section
+public noncomputable section
 open Set
 namespace Carleman.TimeWeightRegularity
 variable {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
@@ -128,7 +129,7 @@ theorem shifted_power_derivative_ratio (k : ℕ) {L qc : ℝ} (hL : 0 < L)
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hqc.le (hlower t) k) (pow_nonneg hL.le _))
 end Carleman.TimeWeightRegularity
 
-@[expose] public noncomputable section
+public noncomputable section
 open Set
 namespace Carleman.TimeWeightRegularity
 variable {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
@@ -145,3 +146,6 @@ theorem shift_derivative_ratio {m : ℕ} (hm : 0 < m) {L qc : ℝ} (hL : 0 < L)
   have hr : ((2*m-1 : ℕ) : ℝ)+1 = 2*m := by exact_mod_cast he
   simpa only [he, hr] using hh
 end Carleman.TimeWeightRegularity
+
+end
+end

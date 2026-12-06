@@ -4,9 +4,10 @@ public import Carleman.Spatial.P1InitialDataApproximation
 public import Carleman.Spatial.SimplexTaylorInterpolation
 public import Carleman.Control.DirichletTimeWeakCompactness
 
-/-! The original smooth test and its actual nodal interpolant in H¹₀, with a derivative error bound. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! The original smooth test and its actual nodal interpolant in H¹₀,
+   with a derivative error bound. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology NNReal BigOperators ContDiff
 namespace Carleman
@@ -20,7 +21,7 @@ theorem nodal_lipschitz_derivative_error (f : SpatialCoordinates d → ℝ)
     (hf : Differentiable ℝ f) {L : ℝ≥0} (hL : LipschitzWith L (fderiv ℝ f))
     {κ : ℝ} (hκ : 0 ≤ κ) (a : ι → SpatialCoordinates d) (r : ι → ℝ)
     (hr : ∀ i, 0 < r i) (hball : ∀ i, Metric.ball (a i) (r i) ⊆ M.cell i)
-    (hshape : ∀ i, M.cellDiameter i ≤ κ*r i)
+    (hshape : ∀ i, M.cellDiameter i ≤ κ * r i)
     (i : ι) {x : SpatialCoordinates d} (hx : x ∈ M.cell i) :
     ‖fderiv ℝ f x-M.localNodalDerivative f i‖ ≤ (1+4*κ)*L*M.maxDiameter := by
   have hh := simplexNodal_gradient_error_of_lipschitz_derivative (M.simplex i) f
@@ -33,7 +34,7 @@ theorem test_nodal_derivative_L2_error (hS : IsOpen S)
     (φ : SpatialTest S) {L : ℝ≥0} (hL : LipschitzWith L (fderiv ℝ φ.value))
     {κ : ℝ} (hκ : 0 ≤ κ) (a : ι → SpatialCoordinates d) (r : ι → ℝ)
     (hr : ∀ i, 0 < r i) (hball : ∀ i, Metric.ball (a i) (r i) ⊆ M.cell i)
-    (hshape : ∀ i, M.cellDiameter i ≤ κ*r i) :
+    (hshape : ∀ i, M.cellDiameter i ≤ κ * r i) :
     ‖φ.fderivLp-M.nodalDerivativeLp φ.value‖ ≤
       (measureUnivNNReal (volume.restrict S) : ℝ)^((2:ENNReal).toReal⁻¹)*
         ((1+4*κ)*L*M.maxDiameter) := by
@@ -55,16 +56,19 @@ theorem test_nodal_zero_boundary (hS : IsOpen S) (φ : SpatialTest S) :
   intro hx
   exact hk.2 (hS.interior_eq.symm ▸ φ.support hx)
 
+@[expose]
 def testDirichletState (hS : IsOpen S) (hc : Convex ℝ S)
     (hM : M.FaceMatching) (hB : M.BoundaryFitted) (φ : SpatialTest S) : DirichletEnergyState S :=
   ⟨SobolevHilbert.ofJet (M.nodalSobolevJet hS hM hB φ.value (M.test_nodal_zero_boundary hS φ)), by
-    change WeakSobolevJet.value (M.nodalSobolevJet hS hM hB φ.value (M.test_nodal_zero_boundary hS φ)) ∈ dirichletSubspace S
+    change WeakSobolevJet.value (M.nodalSobolevJet hS hM hB φ.value
+        (M.test_nodal_zero_boundary hS φ)) ∈ dirichletSubspace S
     rw [M.nodalSobolevJet_value]
     exact M.nodalLp_mem_dirichletSubspace hS hc hM hB φ.value (M.test_nodal_zero_boundary hS φ)⟩
 
 theorem testDirichletState_value (hS : IsOpen S) (hc : Convex ℝ S)
     (hM : M.FaceMatching) (hB : M.BoundaryFitted) (φ : SpatialTest S) :
-    dirichletStateValue S (M.testDirichletState hS hc hM hB φ)=M.nodalLp hS.measurableSet hM φ.value :=
+    dirichletStateValue S (M.testDirichletState hS hc hM hB φ)=M.nodalLp hS.measurableSet hM φ.value
+        :=
   M.nodalSobolevJet_value hS hM hB φ.value (M.test_nodal_zero_boundary hS φ)
 
 theorem testDirichletState_gradient (hS : IsOpen S) (hc : Convex ℝ S)
@@ -76,7 +80,7 @@ end SimplicialPartition
 
 namespace SpatialTest
 
-def dirichletState (φ : SpatialTest S) : DirichletEnergyState S :=
+@[expose] def dirichletState (φ : SpatialTest S) : DirichletEnergyState S :=
   ⟨SobolevHilbert.ofJet φ.sobolevJet,by
     change WeakSobolevJet.value φ.sobolevJet ∈ dirichletSubspace S
     rw [φ.sobolevJet_value]
@@ -88,7 +92,8 @@ theorem dirichletState_value (φ : SpatialTest S) :
 
 omit [IsFiniteMeasure (volume.restrict S)] in
 theorem dirichletState_gradient (φ : SpatialTest S) :
-    dirichletStateGradient S φ.dirichletState=(OperatorMultiplier.const derivativeOneFiber).map φ.fderivLp := rfl
+    dirichletStateGradient S φ.dirichletState=(OperatorMultiplier.const derivativeOneFiber).map
+        φ.fderivLp := rfl
 
 end SpatialTest
 

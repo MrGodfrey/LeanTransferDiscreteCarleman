@@ -3,10 +3,10 @@ module
 public import Carleman.Control.MassRegularizerStrong
 public import Carleman.Control.DirichletTimeLoad
 
-/-! The true Dirichlet pivot mass has contractive regularizers converging in the full energy and Bochner norms. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+/-! The true Dirichlet pivot mass has contractive regularizers converging in the full energy and
+   Bochner norms. -/
+public noncomputable section
+
 open MeasureTheory Set Filter InnerProductSpace
 open scoped Topology
 namespace Carleman
@@ -24,7 +24,7 @@ theorem dirichletTimeMass_dense (hS : IsOpen S) : DenseRange (dirichletTimeMass 
   apply adjoint_mass_denseRange (dirichletStateValue S)
   exact conformingEmbed_injective (dirichletSubspace S) hS (ae_restrict_mem hS.measurableSet)
 
-def dirichletMassRegularizer (S : Set (SpatialCoordinates d)) (hS : IsOpen S)
+@[expose] def dirichletMassRegularizer (S : Set (SpatialCoordinates d)) (hS : IsOpen S)
     (ε : ℝ) (hε : 0 < ε) : DirichletEnergyState S →L[ℝ] DirichletEnergyState S := by
   letI := dirichletEnergyState_complete hS
   exact positiveMassRegularizer (dirichletTimeMass S hS) (dirichletTimeMass_nonneg hS) ε hε

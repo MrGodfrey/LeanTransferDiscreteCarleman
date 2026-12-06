@@ -3,11 +3,13 @@ module
 public import Carleman.Spatial.CartesianLatticeDifferences
 
 /-! Exact zero-boundary finite summation by parts on the actual integer grid. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianLatticePredecessor (z : Fin d → ℤ) (r : Fin d) : Fin d → ℤ :=
   fun j => z j-if j=r then 1 else 0
 
@@ -18,7 +20,7 @@ theorem cartesianLatticePredecessor_successor (z : Fin d → ℤ) (r : Fin d) :
 
 theorem cartesian_sum_axis_shift (N : Fin d → ℕ) (r : Fin d)
     (F : (Fin d → ℤ) → ℝ)
-    (hF : ∀ z, z r=0 ∨ z r=(N r:ℤ) → F z=0) :
+    (hF : ∀ z, z r = 0 ∨ z r = (N r : ℤ) → F z = 0) :
     (∑ z : ∀ j, Fin (N j), F (cartesianLatticeSuccessor (fun j => ((z j).val:ℤ)) r))=
       ∑ z : ∀ j, Fin (N j), F (fun j => ((z j).val:ℤ)) := by
   classical
@@ -32,7 +34,7 @@ theorem cartesian_sum_axis_shift (N : Fin d → ℕ) (r : Fin d)
 
 theorem cartesian_sum_axis_by_parts (N : Fin d → ℕ) (r : Fin d)
     (F G : (Fin d → ℤ) → ℝ)
-    (hG : ∀ z, z r=0 ∨ z r=(N r:ℤ) → G z=0) :
+    (hG : ∀ z, z r = 0 ∨ z r = (N r : ℤ) → G z = 0) :
     (∑ z : ∀ j, Fin (N j),
       (F (cartesianLatticeSuccessor (fun j => ((z j).val:ℤ)) r)-F (fun j => ((z j).val:ℤ)))*
       (G (cartesianLatticeSuccessor (fun j => ((z j).val:ℤ)) r)-G (fun j => ((z j).val:ℤ))))=

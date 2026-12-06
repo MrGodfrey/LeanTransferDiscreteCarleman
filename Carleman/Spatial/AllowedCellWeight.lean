@@ -4,12 +4,14 @@ public import Carleman.Spatial.UniformNeighborGrading
 public import Carleman.Spatial.NodalWeightMinimum
 
 /-! Actual cell samples of the four allowed weights, before their nodal minimum. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
+@[expose]
 def gradedCellWeight (inverseSize : Bool) (ℓ : ι → ℝ)
     (w : BoundedMultiplier (volume.restrict S)) (i : ι) : ℝ :=
   (if inverseSize then (ℓ i)⁻¹ else 1)*w.value ((M.simplex i).points 0)
@@ -23,10 +25,10 @@ theorem gradedCellWeight_pos (inverseSize : Bool) (ℓ : ι → ℝ) (hℓ : ∀
 
 theorem allowedWeight_scaled_neighbor_le (ρ : SpatialProfile (volume.restrict S)) {L γ : ℝ}
     (hL : 0 ≤ L)
-    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x-ρ.value y| ≤ L*dist x y)
+    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
     (a : ι → ℝ) (ha : ∀ i, 0 < a i)
-    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ γ*a j)
-    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) {i j : ι} (hij : M.VertexNeighbors i j)
+    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ γ * a j)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1) {i j : ι} (hij : M.VertexNeighbors i j)
     {x y : SpatialCoordinates d} (hx : x ∈ M.cell i) (hy : y ∈ M.cell j) :
     a i*((ρ.scaled η).multiplier w τ t).value x ≤
       (γ*Real.exp (2*L*M.maxDiameter*w.q t))*(a j*((ρ.scaled η).multiplier w τ t).value y) := by
@@ -41,7 +43,7 @@ theorem allowedWeight_scaled_neighbor_le (ρ : SpatialProfile (volume.restrict S
 
 omit [Fintype ι] in
 theorem sizeWeightFactor_grading (inverseSize : Bool) (ℓ : ι → ℝ) (hℓ : ∀ i, 0 < ℓ i)
-    {γ : ℝ} (hγ : 1 ≤ γ) (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ*ℓ i) :
+    {γ : ℝ} (hγ : 1 ≤ γ) (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ * ℓ i) :
     ∀ i j, M.VertexNeighbors i j →
       (if inverseSize then (ℓ i)⁻¹ else 1) ≤ γ*(if inverseSize then (ℓ j)⁻¹ else 1) := by
   intro i j hij
@@ -53,10 +55,10 @@ theorem sizeWeightFactor_grading (inverseSize : Bool) (ℓ : ι → ℝ) (hℓ :
 
 theorem gradedCellWeight_neighbor_le (ρ : SpatialProfile (volume.restrict S)) {L γ : ℝ}
     (hL : 0 ≤ L) (hγ : 1 ≤ γ)
-    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x-ρ.value y| ≤ L*dist x y)
+    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
     (inverseSize : Bool) (ℓ : ι → ℝ) (hℓ : ∀ i, 0 < ℓ i)
-    (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ*ℓ i)
-    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) {i j : ι} (hij : M.VertexNeighbors i j) :
+    (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ * ℓ i)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1) {i j : ι} (hij : M.VertexNeighbors i j) :
     M.gradedCellWeight inverseSize ℓ ((ρ.scaled η).multiplier w τ t) i ≤
       (γ*Real.exp (2*L*M.maxDiameter*w.q t))*
         M.gradedCellWeight inverseSize ℓ ((ρ.scaled η).multiplier w τ t) j := by
@@ -69,10 +71,10 @@ theorem gradedCellWeight_neighbor_le (ρ : SpatialProfile (volume.restrict S)) {
 
 theorem gradedCellWeight_compare (hS : IsOpen S) (hc : Convex ℝ S)
     (ρ : SpatialProfile (volume.restrict S)) {L γ : ℝ} (hL : 0 ≤ L) (hγ : 1 ≤ γ)
-    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x-ρ.value y| ≤ L*dist x y)
+    (hρ : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
     (inverseSize : Bool) (ℓ : ι → ℝ) (hℓ : ∀ i, 0 < ℓ i)
-    (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ*ℓ i)
-    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) (i : ι) :
+    (hg : ∀ i j, M.VertexNeighbors i j → ℓ j ≤ γ * ℓ i)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η| = 1) (i : ι) :
     ∀ᵐ x ∂volume.restrict (M.cell i),
       |(M.gradedWeight inverseSize ℓ ((ρ.scaled η).multiplier w τ t)).value x| ≤
         (γ*Real.exp (2*L*M.maxDiameter*w.q t))*

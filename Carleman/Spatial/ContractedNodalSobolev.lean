@@ -5,7 +5,8 @@ public import Carleman.Spatial.CompactLipschitzSobolev
 
 /-! Actual inward contractions of boundary-zero nodal functions are
 compactly supported strictly inside the convex domain and remain genuine H¹. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal
 namespace Carleman
@@ -27,6 +28,7 @@ theorem contractedFunction_lipschitz (a : SpatialCoordinates d) (r : ℝ) (hr : 
     LipschitzWith (C*‖r⁻¹‖₊) (contractedFunction a r hr f) :=
   hf.comp (centeredDilation_lipschitz a r⁻¹ (inv_ne_zero hr))
 
+@[expose]
 def contractedSobolevJet (a : SpatialCoordinates d) (r : ℝ) (hr : r ≠ 0)
     {f : SpatialCoordinates d → ℝ} {C : ℝ≥0} (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
     WeakSobolevJet d 1 volume Set.univ :=
@@ -35,7 +37,8 @@ def contractedSobolevJet (a : SpatialCoordinates d) (r : ℝ) (hr : r ≠ 0)
 
 theorem contractedSobolevJet_value_ae (a : SpatialCoordinates d) (r : ℝ) (hr : r ≠ 0)
     {f : SpatialCoordinates d → ℝ} {C : ℝ≥0} (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
-    WeakSobolevJet.value (contractedSobolevJet a r hr hC hf) =ᵐ[volume] contractedFunction a r hr f := by
+    WeakSobolevJet.value (contractedSobolevJet a r hr hC hf)
+        =ᵐ[volume] contractedFunction a r hr f := by
   rw [contractedSobolevJet,compactLipschitzSobolevJet_value]
   exact compactLipschitzLp_ae _ _
 
@@ -50,14 +53,17 @@ theorem nodalFunction_tsupport_subset (f : SpatialCoordinates d → ℝ) :
   by_contra hn
   exact hx (M.nodalFunction_zero_outside f hn)
 
-theorem nodal_contraction_buffer (hS : IsOpen S) (hconv : Convex ℝ S)
+omit [Fintype ι] in
+theorem nodal_contraction_buffer [Finite ι] (hS : IsOpen S) (hconv : Convex ℝ S)
     {a : SpatialCoordinates d} (ha : a ∈ S) {r : ℝ} (hr : 0 < r) (hr1 : r < 1)
     (f : SpatialCoordinates d → ℝ) :
     ∃ δ > (0 : ℝ), Metric.cthickening δ
-      (tsupport (contractedFunction a r hr.ne' (M.nodalFunction f))) ⊆ S :=
-  contractedFunction_buffer hS hconv ha hr hr1
+      (tsupport (contractedFunction a r hr.ne' (M.nodalFunction f))) ⊆ S := by
+  let := Fintype.ofFinite ι
+  exact contractedFunction_buffer hS hconv ha hr hr1
     (M.nodalFunction_hasCompactSupport f) (M.nodalFunction_tsupport_subset f)
 
+@[expose]
 def nodalContractedSobolevJet (hS : IsOpen S) (hM : M.FaceMatching) (hB : M.BoundaryFitted)
     (f : SpatialCoordinates d → ℝ)
     (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k) = 0)
@@ -65,7 +71,8 @@ def nodalContractedSobolevJet (hS : IsOpen S) (hM : M.FaceMatching) (hB : M.Boun
   contractedSobolevJet a r hr (M.nodalFunction_lipschitzWith hS hM hB f hf)
     (M.nodalFunction_hasCompactSupport f)
 
-theorem nodalContractedSobolevJet_value_ae (hS : IsOpen S) (hM : M.FaceMatching) (hB : M.BoundaryFitted)
+theorem nodalContractedSobolevJet_value_ae (hS : IsOpen S) (hM : M.FaceMatching)
+    (hB : M.BoundaryFitted)
     (f : SpatialCoordinates d → ℝ)
     (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k) = 0)
     (a : SpatialCoordinates d) (r : ℝ) (hr : r ≠ 0) :

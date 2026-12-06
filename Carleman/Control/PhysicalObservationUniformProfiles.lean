@@ -3,12 +3,14 @@ module
 public import Carleman.Control.PhysicalObservationUniform
 
 /-! Observation constants chosen before all varying spatial measures and profiles. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 universe u v x
 namespace Carleman.Physical
-theorem physical_observation_uniform_profiles (Rbound β qc CI CCE Cmass rstar : ℝ) (hβ : 0 < β) (hqc : 1 ≤ qc)
+theorem physical_observation_uniform_profiles (Rbound β qc CI CCE Cmass rstar : ℝ) (hβ : 0 < β)
+    (hqc : 1 ≤ qc)
     (hCI : 0 ≤ CI) (hCCE : 0 ≤ CCE) (hC : 0 < Cmass) (hrstar : 0 < rstar) :
     ∃ Cb d0 : ℝ, 0 < Cb ∧ 0 < d0 ∧ ∀ (T M : ℝ), 0 < T → 0 ≤ M →
       ∃ C : ℝ, 0 < C ∧
@@ -47,7 +49,8 @@ theorem physical_observation_uniform_profiles (Rbound β qc CI CCE Cmass rstar :
   refine ⟨physicalObservationConstant Rbound T M qb Cmass CI CCE rstar,
     physicalObservationConstant_pos Rbound T M qb Cmass CI CCE rstar hT
       (by linarith only [hq2]) hC hCCE hrstar,?_⟩
-  intro Ω _ ν E _ _ ρ hR hneg X _ _ _ g hg S hS hmesh hsmall hdt A hAs hA V hVs hV R I Bstar Γ b hb hpot hI hRu hRl hce p hp
+  intro Ω _ ν E _ _ ρ hR hneg X _ _ _ g hg S hS hmesh hsmall hdt A hAs hA V hVs hV R I Bstar Γ b hb
+      hpot hI hRu hRl hce p hp
   subst T
   obtain ⟨w,hw,hwmax,hwclass,_⟩ := hweights g M S hM hS hmesh
   obtain ⟨hIw,hCE⟩ := hce w hwclass hwmax.le

@@ -6,7 +6,8 @@ public import Carleman.Weights.ConformingConjugation
 
 /-! A3 absorbs the actual lower half of the spatial parameter graph for every
 order. Derivatives above m are not included and are not claimed controlled. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}

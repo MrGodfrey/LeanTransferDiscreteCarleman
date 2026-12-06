@@ -4,7 +4,8 @@ public import Carleman.Spatial.ConvexWeakPoincare
 
 /-! On an actual bounded open convex domain, vanishing full weak gradient
 forces a scalar L² state to equal one constant almost everywhere. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}

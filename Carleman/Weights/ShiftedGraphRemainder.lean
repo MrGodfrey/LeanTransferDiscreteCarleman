@@ -6,7 +6,8 @@ public import Carleman.Continuous.ShiftedContinuousGraph
 /-! The nonfrozen coefficient (L q(t))^(2m). The following estimates have no
 mesh restriction: the grid parameter is used only to carry the period and its
 Lebesgue measure. Every lower bound is chosen before that period. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -55,7 +56,13 @@ variable {Ω E V : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm (Lp E 2 ν) V) (ρ : SpatialProfile ν)
 
-set_option maxHeartbeats 800000 in
+private theorem shifted_sum_of_squares_bound {x y z r : ℝ} (hr : 0 ≤ r)
+    (h : x ^ 2 + y ^ 2 + z ^ 2 ≤ 2 * r ^ 2) : x + y + z ≤ 12 * r := by
+  have hsum : (x + y + z) ^ 2 ≤ 6 * r ^ 2 := by
+    nlinarith only [h, sq_nonneg (x-y), sq_nonneg (y-z), sq_nonneg (x-z)]
+  by_contra! hn
+  nlinarith only [hsum, hr, hn, mul_pos (sub_pos.mpr hn) (show 0 < x + y + z + 12 * r by linarith)]
+
 theorem weighted_shift_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
     (β τStar : ℝ) (hβ : 0 < β) (hτStar : 0 ≤ τStar) :
     ∃ L₀ : ℝ, 1 ≤ L₀ ∧
@@ -69,9 +76,15 @@ theorem weighted_shift_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
         g.pathL2 q.val.1 = M (g.pathL2 p.val.1) → q.val.2.1 = B + M p.val.2.1 →
           ‖M p.val.2.1‖ + ‖M p.val.2.2‖ + ‖μ.map (M (g.pathL2 p.val.1))‖ ≤
             30*(‖M (b.evolution g s μ p)‖ + ‖q.val.2.2 - M p.val.2.2‖) := by
-  obtain ⟨L₁,hL₁,hpow⟩ := continuous_shift_margin_uniform m hm (4*m*β)
-  obtain ⟨L₂,hL₂,hsmall⟩ := ρ.logDerivative_shift_small_uniform
+  have hshift := continuous_shift_margin_uniform m hm (4*m*β)
+  let L₁ := hshift.choose
+  have hL₁ := hshift.choose_spec.1
+  have hpow := hshift.choose_spec.2
+  have hsmallness := ρ.logDerivative_shift_small_uniform
     (E := E) m hm β τStar (1/24) hβ hτStar (by norm_num)
+  let L₂ := hsmallness.choose
+  have hL₂ := hsmallness.choose_spec.1
+  have hsmall := hsmallness.choose_spec.2
   refine ⟨max L₁ L₂,hL₁.trans (le_max_left _ _),?_⟩
   intro g s w h L τ hLpos hL hτ p q M μ B hv hd
   let R := q.val.2.2 - M p.val.2.2
@@ -100,14 +113,7 @@ theorem weighted_shift_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
     nlinarith [mul_le_mul_of_nonneg_right hratio (sq_nonneg ‖μ.map (g.pathL2 q.val.1)‖),
       sq_nonneg ‖q.val.2.1‖,sq_nonneg ‖q.val.2.2‖]
   have hG : ‖q.val.2.1‖ + ‖q.val.2.2‖ + ‖μ.map (g.pathL2 q.val.1)‖ ≤
-      12*‖b.evolution g s μ q‖ := by
-    have h1 : ‖q.val.2.1‖ ≤ 4*‖b.evolution g s μ q‖ := by
-      nlinarith [hr,sq_nonneg ‖q.val.2.2‖,sq_nonneg ‖μ.map (g.pathL2 q.val.1)‖,norm_nonneg (b.evolution g s μ q)]
-    have h2 : ‖q.val.2.2‖ ≤ 4*‖b.evolution g s μ q‖ := by
-      nlinarith [hr,sq_nonneg ‖q.val.2.1‖,sq_nonneg ‖μ.map (g.pathL2 q.val.1)‖,norm_nonneg (b.evolution g s μ q)]
-    have h3 : ‖μ.map (g.pathL2 q.val.1)‖ ≤ 4*‖b.evolution g s μ q‖ := by
-      nlinarith [hr,sq_nonneg ‖q.val.2.1‖,sq_nonneg ‖q.val.2.2‖,norm_nonneg (b.evolution g s μ q)]
-    linarith
+      12*‖b.evolution g s μ q‖ := shifted_sum_of_squares_bound (norm_nonneg _) hr
   have hD : ‖M p.val.2.1‖ ≤ ‖q.val.2.1‖ + ‖B‖ := by
     have hid : M p.val.2.1 = q.val.2.1 - B := by rw [hd]; abel
     rw [hid]

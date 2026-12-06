@@ -7,7 +7,8 @@ public import Carleman.Periodic.CellAnchor
 /-! The genuine periodic affine interpolant of every H-valued grid state.
 It is constructed as a Bochner primitive. Cell formulas, endpoint traces and
 its H-valued weak derivative are proved; no operator-domain regularity is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 open Fin.NatCast
@@ -15,16 +16,18 @@ namespace Carleman.TimeGrid
 variable (g : TimeGrid) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [CompleteSpace H]
 
+@[expose]
 def forwardSlope (u : g.Sequence H) : g.Sequence H :=
   fun i => g.dt⁻¹ • (u (g.next i) - u i)
 
+@[expose]
 def affineReconstruction (u : g.Sequence H) (t : ℝ) : H :=
   u 0 + ∫ x in 0..t, g.extensionMinus (g.forwardSlope u) x
 
 omit [InnerProductSpace ℝ H] [CompleteSpace H] in
 theorem intervalIntegrable_extensionMinus_vector_cell (v : g.Sequence H) (n : ℕ) :
     IntervalIntegrable (g.extensionMinus v) volume (g.cellTime n) (g.cellTime (n+1)) := by
-  apply intervalIntegrable_const.congr_uIoo
+  apply (intervalIntegrable_const (c := v (n : g.Index))).congr_uIoo
   rw [uIoo_of_le (g.cellTime_lt_succ n).le]
   intro t ht
   exact (g.extensionMinus_on_open_cell v n ht).symm
@@ -55,7 +58,7 @@ theorem affineReconstruction_node (u : g.Sequence H) (n : ℕ) :
     abel
 
 theorem affineReconstruction_cell (u : g.Sequence H) (n : ℕ) {t : ℝ}
-    (ht : t ∈ Icc (g.cellTime n) (g.cellTime (n+1))) :
+    (ht : t ∈ Icc (g.cellTime n) (g.cellTime (n + 1))) :
     g.affineReconstruction u t = u (n : g.Index) +
       (t-g.cellTime n) • g.forwardSlope u (n : g.Index) := by
   have hi := IntervalIntegrable.trans_iterate (n := n)
@@ -80,7 +83,8 @@ theorem affineReconstruction_cell (u : g.Sequence H) (n : ℕ) {t : ℝ}
 omit [CompleteSpace H] in
 theorem affineReconstruction_continuousOn (u : g.Sequence H) :
     ContinuousOn (g.affineReconstruction u) (Icc 0 g.period) :=
-  continuousOn_const.add (TimeGrid.primitive_continuousOn (Orientation.minus.memLp_extension g (g.forwardSlope u)))
+  continuousOn_const.add (TimeGrid.primitive_continuousOn (Orientation.minus.memLp_extension g
+      (g.forwardSlope u)))
 
 theorem affineReconstruction_periodic_trace (u : g.Sequence H) :
     g.affineReconstruction u 0 = g.affineReconstruction u g.period := by
@@ -103,7 +107,8 @@ theorem affineReconstruction_weakDerivative (u : g.Sequence H) :
   have hi2 := memLp_one_iff_integrable.mp (hφm.smul (g.memLp_of_continuousOn
     (TimeGrid.primitive_continuousOn hm)))
   change Integrable (fun t => deriv φ t • u 0) g.timeMeasure at hi1
-  change Integrable (fun t => deriv φ t • ∫ x in 0..t, g.extensionMinus (g.forwardSlope u) x) g.timeMeasure at hi2
+  change Integrable (fun t => deriv φ t • ∫ x in 0..t,
+    g.extensionMinus (g.forwardSlope u) x) g.timeMeasure at hi2
   simp only [Orientation.extension] at hp
   simp only [affineReconstruction, smul_add]
   rw [integral_add hi1 hi2, hc φ hφ hcompact hsupp, hp φ hφ hcompact hsupp]
@@ -115,7 +120,8 @@ theorem ae_open_cell : ∀ᵐ t ∂g.timeMeasure, ∃ n : ℕ, n < g.steps ∧
     t ∈ Ioo (g.cellTime n) (g.cellTime (n+1)) := by
   have hz : ∀ᵐ t ∂volume, t ∉ Set.range g.cellTime := by
     rw [ae_iff]
-    simpa only [not_not, Set.ofPred_mem_eq] using (Set.countable_range g.cellTime).measure_zero volume
+    simpa only [not_not,
+      Set.ofPred_mem_eq] using (Set.countable_range g.cellTime).measure_zero volume
   filter_upwards [ae_restrict_of_ae hz, ae_restrict_mem measurableSet_Ioo] with t ht hm
   let n := ⌊t/g.dt⌋₊
   have hnon := div_nonneg hm.1.le g.dt_pos.le
@@ -141,7 +147,7 @@ variable (s : Orientation) (g : TimeGrid) {H : Type*} [NormedAddCommGroup H]
 
 omit [CompleteSpace H] in
 theorem signed_difference_on_open_cell (u : g.Sequence H) (n : ℕ) {t : ℝ}
-    (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n+1))) :
+    (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n + 1))) :
     s.sign • s.extension g (s.difference g u) t = g.forwardSlope u (n : g.Index) := by
   cases s
   · change (1:ℝ) • g.extensionPlus (g.dPlus u) t = _
@@ -162,12 +168,13 @@ theorem signed_difference_ae (u : g.Sequence H) :
   rw [s.signed_difference_on_open_cell g u n hn, g.extensionMinus_on_open_cell _ n hn]
 
 theorem affine_defect_on_open_cell (u : g.Sequence H) (n : ℕ) {t : ℝ}
-    (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n+1))) :
+    (ht : t ∈ Ioo (g.cellTime n) (g.cellTime (n + 1))) :
     ‖g.affineReconstruction u t - s.extension g u t‖ ≤
       g.dt * ‖s.extension g (s.difference g u) t‖ := by
   have hnorm : ‖s.extension g (s.difference g u) t‖ = ‖g.forwardSlope u (n : g.Index)‖ := by
     have he := congrArg norm (s.signed_difference_on_open_cell g u n ht)
-    simpa only [norm_smul, Real.norm_eq_abs, show |s.sign|=1 by cases s <;> norm_num [sign], one_mul] using he
+    simpa only [norm_smul, Real.norm_eq_abs, show |s.sign|=1 by cases s <;> norm_num [sign],
+      one_mul] using he
   rw [hnorm, g.affineReconstruction_cell u n ⟨ht.1.le,ht.2.le⟩]
   cases s
   · rw [extension, g.extensionPlus_on_open_cell u n ht, g.forwardSlope_step u n]

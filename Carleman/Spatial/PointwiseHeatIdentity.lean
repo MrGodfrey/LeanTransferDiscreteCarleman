@@ -4,28 +4,28 @@ public import Carleman.Spatial.SmoothDirectionalEnergy
 
 /-! The real heat Carleman pointwise identity for genuine constant-direction
 derivatives. The nonnegative second square is retained before taking the inequality. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2400000
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {ι : Type*} [Fintype ι]
 
-def pointwiseHeatFlux (e : ι → E) (t : E) (l k p z : E → ℝ) (i : ι) (x : E) : ℝ :=
+@[expose] def pointwiseHeatFlux (e : ι → E) (t : E) (l k p z : E → ℝ) (i : ι) (x : E) : ℝ :=
   2*(smoothD t z x*smoothD (e i) z x)+
     4*(directionalPair e l z x*smoothD (e i) z x)-
     2*(directionalEnergy e z x*smoothD (e i) l x)-
     2*(p x*z x*smoothD (e i) z x)+
     2*(k x*(z x)^2*smoothD (e i) l x)
 
-def pointwiseHeatTimeFlux (e : ι → E) (k z : E → ℝ) (x : E) : ℝ :=
+@[expose] def pointwiseHeatTimeFlux (e : ι → E) (k z : E → ℝ) (x : E) : ℝ :=
   k x*(z x)^2-directionalEnergy e z x
 
-def pointwiseHeatB (e : ι → E) (t : E) (l k p : E → ℝ) (x : E) : ℝ :=
+@[expose] def pointwiseHeatB (e : ι → E) (t : E) (l k p : E → ℝ) (x : E) : ℝ :=
   smoothD t k x+2*(∑ i, smoothD (e i) (fun y => k y*smoothD (e i) l y) x)+
     2*k x*p x
 
-def pointwiseHeatMatrixEnergy (e : ι → E) (l p z : E → ℝ) (x : E) : ℝ :=
+@[expose] def pointwiseHeatMatrixEnergy (e : ι → E) (l p z : E → ℝ) (x : E) : ℝ :=
   2*directionalHessianForm e l z x-(directionalLap e l x+p x)*directionalEnergy e z x
 
 theorem pointwiseHeatFlux_divergence (e : ι → E) (t : E) {l k p z : E → ℝ}
@@ -53,7 +53,8 @@ theorem pointwiseHeatFlux_divergence (e : ι → E) (t : E) {l k p z : E → ℝ
       2*smoothD (e i) (fun y => p y*z y*smoothD (e i) z y) x+
       2*smoothD (e i) (fun y => k y*(z y)^2*smoothD (e i) l y) x := by
     unfold pointwiseHeatFlux
-    rw [smoothD_add (((hc (h1 i) 2).add (hc (h2 i) 4)).sub (hc (h3 i) 2) |>.sub (hc (h4 i) 2)) (hc (h5 i) 2),
+    rw [smoothD_add (((hc (h1 i) 2).add (hc (h2 i) 4)).sub (hc (h3 i) 2) |>.sub (hc (h4 i) 2))
+      (hc (h5 i) 2),
       smoothD_sub (((hc (h1 i) 2).add (hc (h2 i) 4)).sub (hc (h3 i) 2)) (hc (h4 i) 2),
       smoothD_sub ((hc (h1 i) 2).add (hc (h2 i) 4)) (hc (h3 i) 2),
       smoothD_add (hc (h1 i) 2) (hc (h2 i) 4)]

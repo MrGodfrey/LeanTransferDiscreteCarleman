@@ -4,16 +4,16 @@ public import Carleman.Control.BoxCartesianFilteredObservation
 public import Carleman.Control.FilterPenaltyBound
 
 /-! Actual filtered Cartesian control, with one mesh-uniform observation and terminal constant. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_cartesian_filtered_control (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {W ω : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_cartesian_filtered_control (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {W ω : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox lo hi) (hω : IsOpen ω) (hinc : closure W ⊆ ω)
     (ratio : ℝ) (hratio : 1 ≤ ratio) :
     ∃ qc κ h0 Δ0 Cb d0 : ℝ, 1 ≤ qc ∧ 0 < κ ∧ 0 < h0 ∧ h0 ≤ 1 ∧
@@ -58,7 +58,8 @@ theorem box_cartesian_filtered_control (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i
       ‖z 0‖^2 ≤ C0*((g.dt*∑ i : Fin g.steps,
         ‖(cartesianPhysicalControlExtension o δ hδ N ω).adjoint (z i.castSucc)‖^2)+
         Real.exp (-2*d0*Smax)*‖z (Fin.last g.steps)‖^2) := by
-    apply (hdata o δ hδ N hdom h hh hh0' hlower hupper g hg hdt hS hmesh hsmall hdtT b hb z hz).trans
+    apply (hdata o δ hδ N hdom h hh hh0' hlower hupper g hg hdt hS hmesh hsmall hdtT b hb z
+        hz).trans
     apply mul_le_mul_of_nonneg_right hCC0
     exact add_nonneg (mul_nonneg g.dt_pos.le (Finset.sum_nonneg (fun _ _ => sq_nonneg _)))
       (mul_nonneg (Real.exp_pos _).le (sq_nonneg _))

@@ -6,7 +6,8 @@ public import Mathlib.Topology.UniformSpace.UniformApproximation
 /-! Strong convergence of the finitely many actual H² components yields a
 uniformly Cauchy sequence and a continuous limit on the same convex compact
 set. No pointwise convergence assumption is added. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -14,7 +15,8 @@ variable {d : ℕ} {K : Set (SpatialCoordinates d)}
 
 theorem coordinateDerivative_sub {k : ℕ} (v : Fin k → Fin d)
     {f g : SpatialCoordinates d → ℝ} (hf : ContDiff ℝ k f) (hg : ContDiff ℝ k g) :
-    coordinateDerivative v (f-g) = fun x => coordinateDerivative v f x-coordinateDerivative v g x := by
+    coordinateDerivative v (f-g) =
+      fun x => coordinateDerivative v f x-coordinateDerivative v g x := by
   funext x
   unfold coordinateDerivative
   rw [iteratedFDeriv_sub_apply hf.contDiffAt hg.contDiffAt,map_sub]
@@ -26,7 +28,6 @@ theorem bochnerL2Norm_sub_le_errors {X : Type*} [MeasurableSpace X] {μ : Measur
   rw [he]
   exact bochnerL2Norm_sub (hf.sub ha) (hg.sub ha)
 
-set_option maxHeartbeats 1200000 in
 theorem convex_smooth_h2_uniform_limit
     (hK : IsCompact K) (hc : Convex ℝ K) (hvol : 0 < volume.real K) (hd : d ≤ 3)
     {F : ℕ → SpatialCoordinates d → ℝ} (hF : ∀ n, ContDiff ℝ 2 (F n))
@@ -34,9 +35,11 @@ theorem convex_smooth_h2_uniform_limit
     {c : (Fin 2 → Fin d) → SpatialCoordinates d → ℝ}
     (ha : MemLp a 2 (volume.restrict K)) (hb : ∀ v, MemLp (b v) 2 (volume.restrict K))
     (hc₂ : ∀ v, MemLp (c v) 2 (volume.restrict K))
-    (ht₀ : Tendsto (fun n => bochnerL2Norm (volume.restrict K) (F n-a)) atTop (𝓝 0))
-    (ht₁ : ∀ v, Tendsto (fun n => bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F n)-b v)) atTop (𝓝 0))
-    (ht₂ : ∀ v, Tendsto (fun n => bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F n)-c v)) atTop (𝓝 0))
+    (ht₀ : Tendsto (fun n => bochnerL2Norm (volume.restrict K) (F n - a)) atTop (𝓝 0))
+    (ht₁ : ∀ v, Tendsto (fun n => bochnerL2Norm (volume.restrict K) (coordinateDerivative v
+        (F n) - b v)) atTop (𝓝 0))
+    (ht₂ : ∀ v, Tendsto (fun n => bochnerL2Norm (volume.restrict K) (coordinateDerivative v
+        (F n) - c v)) atTop (𝓝 0))
     {D : ℝ} (hD : 0 ≤ D) (hdiam : ∀ x ∈ K, ∀ y ∈ K, dist x y ≤ D) :
     ∃ f : SpatialCoordinates d → ℝ, ContinuousOn f K ∧ TendstoUniformlyOn F f atTop K := by
   let B := Real.sqrt (volume.real K)/volume.real K
@@ -61,23 +64,29 @@ theorem convex_smooth_h2_uniform_limit
       |F m x-F n x| ≤ B*(E m+E n) := by
     have hp := convex_smooth_h2_coordinate_point_bound hK hc hvol hd ((hF m).sub (hF n)) hD hdiam hx
     change |F m x-F n x| ≤ B*(bochnerL2Norm (volume.restrict K) (F m-F n)+
-      C₁*(∑ v : Fin 1 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n)))+
-      C₂*(∑ v : Fin 2 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n)))) at hp
+      C₁*(∑ v : Fin 1 →
+        Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n)))+
+      C₂*(∑ v : Fin 2 →
+        Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n)))) at hp
     apply hp.trans
     apply mul_le_mul_of_nonneg_left _ hB
     have h₀ := bochnerL2Norm_sub_le_errors (continuous_memLp_compact hK (hF m).continuous)
       (continuous_memLp_compact hK (hF n).continuous) ha
-    have hs₁ : (∑ v : Fin 1 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n))) ≤
+    have hs₁ : (∑ v : Fin 1 →
+      Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n))) ≤
         (∑ v : Fin 1 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m)-b v))+
-        (∑ v : Fin 1 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F n)-b v)) := by
+        (∑ v : Fin 1 →
+          Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F n)-b v)) := by
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_le_sum
       intro v _
       rw [coordinateDerivative_sub v ((hF m).of_le (by norm_num)) ((hF n).of_le (by norm_num))]
       exact bochnerL2Norm_sub_le_errors (hcm 1 (by omega) v m) (hcm 1 (by omega) v n) (hb v)
-    have hs₂ : (∑ v : Fin 2 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n))) ≤
+    have hs₂ : (∑ v : Fin 2 →
+      Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m-F n))) ≤
         (∑ v : Fin 2 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F m)-c v))+
-        (∑ v : Fin 2 → Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F n)-c v)) := by
+        (∑ v : Fin 2 →
+          Fin d, bochnerL2Norm (volume.restrict K) (coordinateDerivative v (F n)-c v)) := by
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_le_sum
       intro v _

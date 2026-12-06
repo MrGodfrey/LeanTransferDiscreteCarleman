@@ -6,7 +6,8 @@ public import Carleman.Spatial.AllowedWeight
 /-! N4's actual qσ reconstruction-mass derivative bound controls the negative
 part of the periodic test pairing. The constant 18 C is uniform in T and qmax;
 the final cell uses endpoint compatibility, for both time directions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 open scoped BigOperators
 namespace Carleman.SpatialProfile
@@ -14,14 +15,14 @@ variable {Ω X : Type*} [MeasurableSpace Ω] {ν : Measure Ω}
   [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   (ρ : SpatialProfile ν) {w : TimeWeight} {g : TimeGrid} {β : ℝ}
   (h : TimeWeightRegularity w g β) (τ τStar : ℝ) (hτ : |τ| ≤ τStar)
-  (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-  (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
+  (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+  (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
 
 include h hτ hm hmw
 
 /-- Cell comparison of the precise mass norm in N4 and the A3 margin. -/
 theorem test_mass_cell_le {s t : ℝ} (hs : s ∈ Icc 0 g.period)
-    (ht : t ∈ Icc 0 g.period) (hd : |t-s| ≤ g.dt) (v : Lp ℝ 2 ν) :
+    (ht : t ∈ Icc 0 g.period) (hd : |t - s| ≤ g.dt) (v : Lp ℝ 2 ν) :
     w.q t * (ρ.multiplier w τ t).seminorm v ≤
       6 * (w.q s * (ρ.multiplier w τ s).seminorm v) := by
   have hc := mul_le_mul (h.comparable hs ht hd hm).1
@@ -34,9 +35,9 @@ theorem test_mass_cell_le {s t : ℝ} (hs : s ∈ Icc 0 g.period)
 theorem test_derivative_cell_bound (R : X →ₗ[ℝ] Lp ℝ 2 ν)
     (T' : ℝ → X →ₗ[ℝ] X) {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ z t, t ∈ Icc 0 g.period →
-      |inner ℝ z (T' t z)| ≤ C*(w.q t*(ρ.multiplier w τ t).seminorm (R z))^2)
+      |inner ℝ z (T' t z)| ≤ C * (w.q t * (ρ.multiplier w τ t).seminorm (R z)) ^ 2)
     {s t : ℝ} (hs : s ∈ Icc 0 g.period) (ht : t ∈ Icc 0 g.period)
-    (hd : |t-s| ≤ g.dt) (z : X) :
+    (hd : |t - s| ≤ g.dt) (z : X) :
     |inner ℝ z (T' t z)| ≤ 36*C*(w.q s*(ρ.multiplier w τ s).seminorm (R z))^2 := by
   have hc := ρ.test_mass_cell_le h τ τStar hτ hm hmw hs ht hd (R z)
   have hn : 0 ≤ w.q t*(ρ.multiplier w τ t).seminorm (R z) :=
@@ -57,7 +58,7 @@ theorem pairing_test_dPlus_lower (R : X →ₗ[ℝ] Lp ℝ 2 ν)
     (hpos : ∀ i z, 0 ≤ inner ℝ z (T (g.nodeTime i) z))
     {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ z t, t ∈ Icc 0 g.period →
-      |inner ℝ z (T' t z)| ≤ C*(w.q t*(ρ.multiplier w τ t).seminorm (R z))^2)
+      |inner ℝ z (T' t z)| ≤ C * (w.q t * (ρ.multiplier w τ t).seminorm (R z)) ^ 2)
     (u : g.Sequence X) :
     -(18*C)*(g.dt*∑ i, (w.q (g.nodeTime i)*
       (ρ.multiplier w τ (g.nodeTime i)).seminorm (R (u i)))^2) ≤
@@ -91,7 +92,7 @@ theorem pairing_test_dMinus_lower (R : X →ₗ[ℝ] Lp ℝ 2 ν)
     (hpos : ∀ i z, 0 ≤ inner ℝ z (T (g.nodeTime i) z))
     {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ z t, t ∈ Icc 0 g.period →
-      |inner ℝ z (T' t z)| ≤ C*(w.q t*(ρ.multiplier w τ t).seminorm (R z))^2)
+      |inner ℝ z (T' t z)| ≤ C * (w.q t * (ρ.multiplier w τ t).seminorm (R z)) ^ 2)
     (u : g.Sequence X) :
     -(18*C)*(g.dt*∑ i, (w.q (g.nodeTime i)*
       (ρ.multiplier w τ (g.nodeTime i)).seminorm (R (u i)))^2) ≤

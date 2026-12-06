@@ -6,7 +6,8 @@ public import Carleman.Weights.WeightedGraphCommutator
 /-! A3 closes the actual m=1 frozen weighted operator graph. All a.e. domain
 representatives and the weighted graph are constructed by the existing B1/A2
 interfaces. No neighborhood smoothness or graph estimate is a premise. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -23,7 +24,6 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   (ρ : SpatialProfile ν) (hρ : SmoothOnClosure ρ.value S)
 
 include hbounded hρ htest
-set_option maxHeartbeats 800000 in
 theorem secondOrder_weighted_frozen_graph_uniform (c C Ccomm β τStar : ℝ)
     (hc : 0 < c) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar) :
     ∃ L₀ δ : ℝ, 1 ≤ L₀ ∧ 0 < δ ∧
@@ -45,11 +45,23 @@ theorem secondOrder_weighted_frozen_graph_uniform (c C Ccomm β τStar : ℝ)
         let μ := extension.frozenMultiplier g (fun i => (L*w.nodes g i)^2)
         ‖M p.val.2.1‖ + ‖M p.val.2.2‖ + ‖μ.map (M (g.pathL2 p.val.1))‖ ≤
           60*‖M (b.evolution g s μ p)‖ := by
-  obtain ⟨H,_,hsmall⟩ := secondOrder_commutator_small_shift hS hν hV hDV hD a b.operator
+  have hExistsH := secondOrder_commutator_small_shift hS hν hV hDV hD a b.operator
     htest hbounded ρ hρ c C Ccomm (1/60) hc hCcomm (by norm_num)
-  obtain ⟨L₁,δ₁,hL₁,hδ₁,hshift⟩ := frozen_shift_margin_uniform 1 (by decide) β hβ H
-  obtain ⟨L₂,δ₂,hL₂,hδ₂,hgraph⟩ := b.exists_weighted_frozen_graph_remainder_uniform
+  let H := hExistsH.choose
+  have hsmall := hExistsH.choose_spec.2
+  have hExistsL₁Andδ₁ := frozen_shift_margin_uniform 1 (by decide) β hβ H
+  let L₁ := hExistsL₁Andδ₁.choose
+  let δ₁ := hExistsL₁Andδ₁.choose_spec.choose
+  have hL₁ := hExistsL₁Andδ₁.choose_spec.choose_spec.1
+  have hδ₁ := hExistsL₁Andδ₁.choose_spec.choose_spec.2.1
+  have hshift := hExistsL₁Andδ₁.choose_spec.choose_spec.2.2
+  have hExistsL₂Andδ₂ := b.exists_weighted_frozen_graph_remainder_uniform
     hS hbounded hν hD ρ hρ 1 (by decide) β τStar hβ hτStar
+  let L₂ := hExistsL₂Andδ₂.choose
+  let δ₂ := hExistsL₂Andδ₂.choose_spec.choose
+  have hL₂ := hExistsL₂Andδ₂.choose_spec.choose_spec.1
+  have hδ₂ := hExistsL₂Andδ₂.choose_spec.choose_spec.2.1
+  have hgraph := hExistsL₂Andδ₂.choose_spec.choose_spec.2.2
   refine ⟨max L₁ L₂,min δ₁ δ₂,hL₁.trans (le_max_left _ _),lt_min hδ₁ hδ₂,?_⟩
   intro g s extension w h L τ hL hmesh hτ hwV hw hξ ha hA2 Creg hell p M μ
   obtain ⟨q,hv,hg⟩ := hgraph g s extension w h L τ ((le_max_right _ _).trans hL)

@@ -4,7 +4,8 @@ public import Carleman.Spatial.SimplicialNodalLp
 
 /-! Exact global nodal interpolation as a linear map on pointwise functions.
 There is no evaluation map on L² classes and no Sobolev claim. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman.SimplicialPartition
@@ -64,10 +65,12 @@ theorem nodalFunction_idempotent (hM : M.FaceMatching) (f : SpatialCoordinates d
 
 variable [Fintype ι]
 
+omit [Fintype ι] in
 /-- The stability constant is exactly one on the closed domain. -/
-theorem nodalFunction_abs_le (hM : M.FaceMatching) (f : SpatialCoordinates d → ℝ) (C : ℝ)
+theorem nodalFunction_abs_le [Finite ι] (hM : M.FaceMatching) (f : SpatialCoordinates d → ℝ) (C : ℝ)
     (hc : ∀ i k, |f ((M.simplex i).points k)| ≤ C)
     {x : SpatialCoordinates d} (hx : x ∈ closure S) : |M.nodalFunction f x| ≤ C := by
+  let := Fintype.ofFinite ι
   rw [← M.cells_union] at hx
   obtain ⟨i,hi⟩ := mem_iUnion.mp hx
   rw [M.nodalFunction_on_cell hM f i hi]
@@ -101,6 +104,7 @@ theorem nodalLp_smul (hS : MeasurableSet S) (hM : M.FaceMatching)
   rw [hcf,hc,Pi.smul_apply,hf,M.nodalFunction_smul]
   rfl
 
+@[expose]
 def nodalLpLinearMap (hS : MeasurableSet S) (hM : M.FaceMatching) :
     (SpatialCoordinates d → ℝ) →ₗ[ℝ] Lp ℝ 2 (volume.restrict S) where
   toFun := M.nodalLp hS hM

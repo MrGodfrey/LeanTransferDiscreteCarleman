@@ -6,12 +6,14 @@ public import Carleman.Spatial.JetDirections
 /-! Coordinate derivatives are recovered from two actual inward directions.
 This turns the cone estimate into a local bound for every coordinate, with
 one geometric constant and arbitrary weak states. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def coneCoordinateConstant (p : InwardConePatch S) : ℝ :=
   coordinateSize p.direction^2+
     ∑ i : Fin d, coordinateSize (p.direction+EuclideanSpace.basisFun (Fin d) ℝ i)^2

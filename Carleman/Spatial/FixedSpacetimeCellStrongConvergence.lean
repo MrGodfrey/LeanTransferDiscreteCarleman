@@ -4,23 +4,23 @@ public import Carleman.Spatial.FixedSpacetimeCellReconstruction
 public import Carleman.Spatial.FiniteCellStrongConvergence
 
 /-! Actual spacetime averages converge in L² under independent space and time refinement. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BigOperators Topology
 namespace Carleman
 variable {d : ℕ}
 
-set_option maxHeartbeats 1200000 in
 theorem fixedSpacetimeCell_average_strong_convergence (T : ℝ) (hTpos : 0 ≤ T) (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (h : ℕ → ℝ) (hh : ∀ n, 0 ≤ h n) (hstep : ∀ n j, δ n j ≤ h n)
     (hlim : Tendsto h atTop (𝓝 0)) (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (u : Lp ℝ 2 ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi)))) :
     Tendsto (fun n => fixedSpacetimeCellIsometry T lo hi (δ n) (hδ n) (N n) (hbox n) (g n) (hT n)
-      ((fixedSpacetimeCellIsometry T lo hi (δ n) (hδ n) (N n) (hbox n) (g n) (hT n)).toContinuousLinearMap.adjoint u))
+      ((fixedSpacetimeCellIsometry T lo hi (δ n) (hδ n) (N n) (hbox n) (g n)
+        (hT n)).toContinuousLinearMap.adjoint u))
       atTop (𝓝 u) := by
   let μ := (volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi))
   let K n := cartesianSpacetimeCell lo (δ n) (N n) (g n)
@@ -72,7 +72,8 @@ theorem fixedSpacetimeCell_average_strong_convergence (T : ℝ) (hTpos : 0 ≤ T
   have hδlim j : Tendsto (fun n => δ n j) atTop (𝓝 0) :=
     squeeze_zero (fun n => (hδ n j).le) (fun n => hstep n j) hlim
   have hstrip := fixedSpacetime_uncovered_volume_tendsto T hTpos lo hi δ hδ N hN hbox g hT hδlim
-  exact finiteCell_average_strong_convergence K (fun n => cartesianSpacetimeCell_measurable lo (δ n) (N n) (g n))
+  exact finiteCell_average_strong_convergence K (fun n => cartesianSpacetimeCell_measurable lo (δ n)
+      (N n) (g n))
     mass hm (fun n => cartesianSpacetimeCell_disjoint lo (δ n) (hδ n) (N n) (g n)) hvol
     A hA p hp hinc r hr hdist hstrip u
 

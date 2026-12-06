@@ -11,7 +11,8 @@ public import Mathlib.Tactic.Ring
 
 /-! Genuine inward balls in Lipschitz graph charts. Only Lipschitz regularity
 of the graph is used; no high-order reflection or Sobolev extension is asserted. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Metric
 open scoped NNReal
 namespace Carleman
@@ -45,9 +46,10 @@ theorem lipschitz_graph_inward_ball {K : ℝ≥0} {f : F → ℝ} (hf : Lipschit
 
 /-- A local Lipschitz graph through a bounded linear coordinate isomorphism
 produces an inward cone on the smaller chart. No smoothness of f is required. -/
+@[expose]
 def InwardConePatch.ofGraph (S : Set E) (c : E) (R : ℝ) (hR : 0 < R)
     (e : E ≃L[ℝ] F × ℝ) {K : ℝ≥0} (f : F → ℝ) (hf : LipschitzWith K f)
-    (hgraph : ∀ x ∈ ball c R, x ∈ S ↔ f (e (x-c)).1 < (e (x-c)).2) : InwardConePatch S := by
+    (hgraph : ∀ x ∈ ball c R, x ∈ S ↔ f (e (x - c)).1 < (e (x - c)).2) : InwardConePatch S := by
   let A := max 1 ‖e.toContinuousLinearMap‖
   let v := e.symm (0,(K+2)*A)
   have hA : 0 < A := zero_lt_one.trans_le (le_max_left _ _)
@@ -80,11 +82,13 @@ def InwardConePatch.ofGraph (S : Set E) (c : E) (R : ℝ) (hR : 0 < R)
     rw [show (z-c)-((x+t • v)-c)=z-(x+t • v) by abel]
     calc
       _ ≤ ‖e.toContinuousLinearMap‖*‖z-(x+t • v)‖ := e.toContinuousLinearMap.le_opNorm _
-      _ ≤ A*t := mul_le_mul (le_max_right _ _) (by simpa only [mem_closedBall,dist_eq_norm] using hz)
+      _ ≤ A*t := mul_le_mul (le_max_right _ _)
+        (by simpa only [mem_closedBall,dist_eq_norm] using hz)
         (norm_nonneg _) hA.le
   exact (hgraph z hzR).mpr (lipschitz_graph_inward_ball hf hp (mul_pos hA ht) hball)
 
 /-- Interior balls give patches with zero inward direction. -/
+@[expose]
 def InwardConePatch.ofInterior (S : Set E) (c : E) (R : ℝ) (hR : 0 < R)
     (hball : ball c R ⊆ S) : InwardConePatch S := by
   refine ⟨ball c (R/2),isOpen_ball,0,R/2,by positivity,?_⟩
@@ -97,7 +101,7 @@ def InwardConePatch.ofInterior (S : Set E) (c : E) (R : ℝ) (hR : 0 < R)
 
 /-- Explicit Lipschitz graph charts. The graph has only Lipschitz regularity;
 this condition does not postulate any Sobolev extension or interpolation. -/
-def HasLipschitzGraphCharts (S : Set E) (F : Type*) [NormedAddCommGroup F]
+@[expose] def HasLipschitzGraphCharts (S : Set E) (F : Type*) [NormedAddCommGroup F]
     [NormedSpace ℝ F] : Prop :=
   ∀ c ∈ frontier S, ∃ R : ℝ, 0 < R ∧ ∃ e : E ≃L[ℝ] F × ℝ,
     ∃ K : ℝ≥0, ∃ f : F → ℝ, LipschitzWith K f ∧

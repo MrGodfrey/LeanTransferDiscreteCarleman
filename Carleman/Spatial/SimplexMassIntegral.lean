@@ -4,12 +4,13 @@ public import Carleman.Spatial.SimplexPermutationIntegral
 public import Carleman.Spatial.P1CoefficientCoercivity
 
 /-! The exact consistent P1 mass integral on every genuine simplex. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
 
-theorem integral_simplexBarycentric_mul_offdiag (i j : Fin (d+1)) (hij : i ≠ j) :
+theorem integral_simplexBarycentric_mul_offdiag (i j : Fin (d + 1)) (hij : i ≠ j) :
     (∫ x in simplicialCell T.points, simplexBarycentric T i x * simplexBarycentric T j x) =
       volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2)) := by
   let I (k : Fin (d+1)) := ∫ x in simplicialCell T.points,
@@ -51,25 +52,27 @@ theorem integral_simplexBarycentric_mul_offdiag (i j : Fin (d+1)) (hij : i ≠ j
   field_simp at hs ⊢
   nlinarith
 
-theorem integral_simplexBarycentric_mul (i j : Fin (d+1)) :
+theorem integral_simplexBarycentric_mul (i j : Fin (d + 1)) :
     (∫ x in simplicialCell T.points, simplexBarycentric T i x * simplexBarycentric T j x) =
       (1+(if i=j then 1 else 0))*volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2)) := by
   by_cases h : i=j
   · subst j
     convert integral_simplexBarycentric_sq T i using 1 <;> norm_num [← sq]
-  · simpa only [ite_eq_right h,add_zero,one_mul] using integral_simplexBarycentric_mul_offdiag T i j h
+  · simpa only [ite_eq_right h,add_zero,one_mul] using integral_simplexBarycentric_mul_offdiag T i j
+      h
 
 
 omit T in
-theorem p1CoefficientForm_sum (c e : Fin (d+1) → ℝ) :
+theorem p1CoefficientForm_sum (c e : Fin (d + 1) → ℝ) :
     (∑ i, ∑ j, c i*e j*(1+(if i=j then 1 else 0))) = p1CoefficientForm c e := by
   simp only [mul_add,mul_one,mul_ite,mul_zero,Finset.sum_add_distrib,
     Finset.sum_ite_eq,Finset.mem_univ,ite_true,← Finset.mul_sum,← Finset.sum_mul,
     p1CoefficientForm]
   ring
 
-theorem integral_simplexNodalInterpolant_mul (c e : Fin (d+1) → ℝ) :
-    (∫ x in simplicialCell T.points, simplexNodalInterpolant T c x * simplexNodalInterpolant T e x) =
+theorem integral_simplexNodalInterpolant_mul (c e : Fin (d + 1) → ℝ) :
+    (∫ x in simplicialCell T.points,
+      simplexNodalInterpolant T c x * simplexNodalInterpolant T e x) =
       volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2)) * p1CoefficientForm c e := by
   have hm (i j : Fin (d+1)) : Integrable
       (fun x => (c i*e j)*(simplexBarycentric T i x*simplexBarycentric T j x))
@@ -107,7 +110,7 @@ theorem simplex_mass_factor_pos :
       (simplicialCell_interior_nonempty T)).ne' (simplicialCell_compact _).measure_ne_top
   exact div_pos hv (by positivity)
 
-theorem integral_simplexNodalInterpolant_sq_bounds (c : Fin (d+1) → ℝ) :
+theorem integral_simplexNodalInterpolant_sq_bounds (c : Fin (d + 1) → ℝ) :
     volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*(∑ i, (c i)^2) ≤
         (∫ x in simplicialCell T.points, (simplexNodalInterpolant T c x)^2) ∧
     (∫ x in simplicialCell T.points, (simplexNodalInterpolant T c x)^2) ≤
@@ -127,9 +130,9 @@ theorem integral_simplexNodalInterpolant_sq_bounds (c : Fin (d+1) → ℝ) :
       nlinarith
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hh hv
 
-theorem weighted_simplex_mass_coercive (c ω : Fin (d+1) → ℝ)
+theorem weighted_simplex_mass_coercive (c ω : Fin (d + 1) → ℝ)
     {γ a : ℝ} (hγ : 1 ≤ γ) (ha : 0 < a)
-    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ*a) :
+    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ * a) :
     volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*
       p1MassMargin d γ*(∑ i, (ω i*c i)^2) ≤
     ∫ x in simplicialCell T.points, simplexNodalInterpolant T c x *
@@ -138,9 +141,9 @@ theorem weighted_simplex_mass_coercive (c ω : Fin (d+1) → ℝ)
   simpa only [mul_assoc] using mul_le_mul_of_nonneg_left
     (weighted_p1_coefficient_coercive_scaled d c ω hγ ha hω hωγ) (simplex_mass_factor_pos T).le
 
-theorem weighted_simplex_mass_pos (c ω : Fin (d+1) → ℝ)
+theorem weighted_simplex_mass_pos (c ω : Fin (d + 1) → ℝ)
     {γ a : ℝ} (hγ : 1 ≤ γ) (hg : γ < p1GradingLimit d) (ha : 0 < a)
-    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ*a) (hc : c ≠ 0) :
+    (hω : ∀ i, a ≤ ω i) (hωγ : ∀ i, ω i ≤ γ * a) (hc : c ≠ 0) :
     0 < ∫ x in simplicialCell T.points, simplexNodalInterpolant T c x *
       simplexNodalInterpolant T (fun i => (ω i)^2*c i) x := by
   rw [integral_simplexNodalInterpolant_mul]

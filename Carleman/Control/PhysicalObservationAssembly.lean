@@ -4,25 +4,31 @@ public import Carleman.Control.PhysicalLoadCarleman
 
 /-! Physical relaxed observation from an explicit actual periodic load estimate.
 The constant is independent of the grid once T, M and qb are fixed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman.Physical
 
+@[expose]
 def physicalEndpointRate (rstar : ℝ) : ℝ := 2*rstar/Real.sqrt (1+9*Real.pi^2)
 
-theorem physicalEndpointRate_pos (rstar : ℝ) (hrstar : 0 < rstar) : 0 < physicalEndpointRate rstar :=
+theorem physicalEndpointRate_pos (rstar : ℝ) (hrstar : 0 < rstar)
+    : 0 < physicalEndpointRate rstar :=
   div_pos (mul_pos (by norm_num) hrstar) (Real.sqrt_pos.mpr (by positivity))
 
+@[expose]
 def physicalInitialFactor (R T M qb : ℝ) : ℝ := Real.exp (-4*R*qb)*(T/6)*Real.exp (-4*M*T)
 
 theorem physicalInitialFactor_pos (R T M qb : ℝ) (hT : 0 < T) :
     0 < physicalInitialFactor R T M qb := by
   exact mul_pos (mul_pos (Real.exp_pos _) (div_pos hT (by norm_num))) (Real.exp_pos _)
 
+@[expose]
 def physicalRemainderFactor (T M qb Cmass rstar : ℝ) : ℝ :=
   (10*Cmass/(physicalEndpointRate rstar*qb*T))*Real.exp (4*M*T)
 
+@[expose]
 def physicalObservationConstant (R T M qb Cmass CI CCE rstar : ℝ) : ℝ :=
   (Cmass/physicalInitialFactor R T M qb)*
     (4*CCE*CI^2*physicalRemainderFactor T M qb Cmass rstar+2*CCE*(6/rstar^3)+1)
@@ -43,22 +49,22 @@ variable {Ω E X : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpa
   [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X] {ν : Measure Ω}
 
 theorem physical_observation_of_load_carleman (ρ : SpatialProfile ν) (w : TimeWeight) (g : TimeGrid)
-    (qb S M CI CCE Cmass rstar : ℝ) (hqb : 2 ≤ qb) (hS : 16*qb ≤ S)
-    (hmesh : S ≤ qb*g.period/(4*g.dt)) (hM : 0 ≤ M) (hsmall : g.dt*M ≤ 1/2)
-    (hdt : g.dt ≤ g.period/12) (hCI : 0 ≤ CI) (hCCE : 0 ≤ CCE) (hC : 0 < Cmass)
+    (qb S M CI CCE Cmass rstar : ℝ) (hqb : 2 ≤ qb) (hS : 16 * qb ≤ S)
+    (hmesh : S ≤ qb * g.period / (4 * g.dt)) (hM : 0 ≤ M) (hsmall : g.dt * M ≤ 1 / 2)
+    (hdt : g.dt ≤ g.period / 12) (hCI : 0 ≤ CI) (hCCE : 0 ≤ CCE) (hC : 0 < Cmass)
     (hrstar : 0 < rstar) (hneg : ∀ᵐ x ∂ν, ρ.value x ≤ -rstar)
-    (hw : w.q = physicalWeight qb (qb/S) g.period)
-    (habs : ∀ i : Fin g.steps, 2*CCE*M^2 ≤ w.q (g.nodeTime i)^3/2)
-    (A : X →L[ℝ] X) (V : Fin g.steps → X →L[ℝ] X) (hSym : ∀ i, (A+V i).IsSymmetric)
-    (hL : ∀ i x, -M*‖x‖^2 ≤ inner ℝ ((A+V i) x) x)
+    (hw : w.q = physicalWeight qb (qb / S) g.period)
+    (habs : ∀ i : Fin g.steps, 2 * CCE * M ^ 2 ≤ w.q (g.nodeTime i) ^ 3/2)
+    (A : X →L[ℝ] X) (V : Fin g.steps → X →L[ℝ] X) (hSym : ∀ i, (A + V i).IsSymmetric)
+    (hL : ∀ i x, -M * ‖x‖ ^ 2 ≤ inner ℝ ((A + V i) x) x)
     (R I Bstar : X →ₗ[ℝ] Lp E 2 ν) (Γ : Lp E 2 ν →ₗ[ℝ] X)
     (b : Fin g.steps → BoundedMultiplier ν) (hb : ∀ i, (b i).bound ≤ M)
     (hpot : ∀ i x, Γ ((b i).map (R x)) = V i x) (hI : ∀ x, Γ (I x) = x)
     (hIw : ∀ i x, (ρ.multiplier w 0 (g.nodeTime i)).seminorm (I x) ≤
-      CI*(ρ.multiplier w 0 (g.nodeTime i)).seminorm (R x))
-    (hRu : ∀ x, ‖R x‖^2 ≤ Cmass*‖x‖^2) (hRl : ∀ x, ‖x‖^2 ≤ Cmass*‖R x‖^2)
+      CI * (ρ.multiplier w 0 (g.nodeTime i)).seminorm (R x))
+    (hRu : ∀ x, ‖R x‖ ^ 2 ≤ Cmass * ‖x‖ ^ 2) (hRl : ∀ x, ‖x‖ ^ 2 ≤ Cmass * ‖R x‖ ^ 2)
     (hce : PhysicalLoadCarleman ρ w g A R Bstar Γ CCE)
-    (p : Fin (g.steps+1) → X) (hp : AdjointEquation g.dt (fun i => A+V i) p) :
+    (p : Fin (g.steps + 1) → X) (hp : AdjointEquation g.dt (fun i => A + V i) p) :
     ‖p 0‖^2 ≤ physicalObservationConstant ρ.bound g.period M qb Cmass CI CCE rstar*
       ((g.dt*∑ i : Fin g.steps, ‖Bstar (p i.castSucc)‖^2)+
         Real.exp (-(physicalEndpointRate rstar/2)*S)*‖p (Fin.last g.steps)‖^2) := by
@@ -86,7 +92,8 @@ theorem physical_observation_of_load_carleman (ρ : SpatialProfile ν) (w : Time
     have hq : 0 < qb := by linarith only [hqb]
     have hr0 : 0 ≤ physicalRemainderFactor g.period M qb Cmass rstar :=
       mul_nonneg (div_nonneg (by positivity)
-        (mul_pos (mul_pos (physicalEndpointRate_pos rstar hrstar) hq) g.period_pos).le) (Real.exp_pos _).le
+        (mul_pos (mul_pos (physicalEndpointRate_pos rstar hrstar) hq) g.period_pos).le)
+          (Real.exp_pos _).le
     dsimp only [a]
     positivity
   have hb0 : 0 ≤ bcoef := by dsimp only [bcoef]; positivity

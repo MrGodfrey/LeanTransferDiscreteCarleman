@@ -4,12 +4,13 @@ public import Carleman.Control.PenalizedHUM
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-! Actual complementary orthogonal penalty: the retained terminal component vanishes exactly. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 namespace Carleman.Physical
 variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
+@[expose]
 def complementaryHumOperator (O : X →L[ℝ] U) (F : Submodule ℝ X) (η : ℝ) : X →L[ℝ] X :=
   O.adjoint.comp O+η^2 • Fᗮ.starProjection
 
@@ -25,7 +26,7 @@ theorem complementaryHumOperator_pairing (O : X →L[ℝ] U) (F : Submodule ℝ 
 
 theorem complementaryHumOperator_bijective (R : X →L[ℝ] X) (O : X →L[ℝ] U)
     (F : Submodule ℝ X) (η C : ℝ) (hR : Function.Injective R)
-    (hobs : ∀ z, ‖R z‖^2 ≤ C*(‖O z‖^2+η^2*‖Fᗮ.starProjection z‖^2)) :
+    (hobs : ∀ z, ‖R z‖ ^ 2 ≤ C * (‖O z‖ ^ 2 + η ^ 2 * ‖Fᗮ.starProjection z‖ ^ 2)) :
     Function.Bijective (complementaryHumOperator O F η) := by
   have hi : Function.Injective (complementaryHumOperator O F η).toLinearMap := by
     apply LinearMap.ker_eq_bot.mp
@@ -42,7 +43,7 @@ theorem complementaryHumOperator_bijective (R : X →L[ℝ] X) (O : X →L[ℝ] 
 
 theorem complementary_hum_optimality (R : X →L[ℝ] X) (O : X →L[ℝ] U)
     (F : Submodule ℝ X) (η C : ℝ) (hR : Function.Injective R)
-    (hobs : ∀ z, ‖R z‖^2 ≤ C*(‖O z‖^2+η^2*‖Fᗮ.starProjection z‖^2)) (y : X) :
+    (hobs : ∀ z, ‖R z‖ ^ 2 ≤ C * (‖O z‖ ^ 2 + η ^ 2 * ‖Fᗮ.starProjection z‖ ^ 2)) (y : X) :
     ∃! z : X, ∀ v : X,
       inner ℝ (O z) (O v)+η^2*inner ℝ (Fᗮ.starProjection z) (Fᗮ.starProjection v) =
         inner ℝ y (R v) := by
@@ -61,7 +62,7 @@ theorem complementary_hum_optimality (R : X →L[ℝ] X) (O : X →L[ℝ] U)
 
 theorem complementary_hum_control (R : X →L[ℝ] X) (O : X →L[ℝ] U) (F : Submodule ℝ X) (ε C : ℝ)
     (hε : 0 < ε) (hC : 0 ≤ C) (hR : Function.Injective R)
-    (hobs : ∀ z, ‖R z‖^2 ≤ C*(‖O z‖^2+ε^2*‖Fᗮ.starProjection z‖^2)) (y : X) :
+    (hobs : ∀ z, ‖R z‖ ^ 2 ≤ C * (‖O z‖ ^ 2 + ε ^ 2 * ‖Fᗮ.starProjection z‖ ^ 2)) (y : X) :
     ∃ u : U, ‖u‖ ≤ Real.sqrt C*‖y‖ ∧
       F.starProjection (R.adjoint y+O.adjoint u) = 0 ∧
       ‖R.adjoint y+O.adjoint u‖ ≤ ε*Real.sqrt C*‖y‖ := by
@@ -71,7 +72,8 @@ theorem complementary_hum_control (R : X →L[ℝ] X) (O : X →L[ℝ] U) (F : S
   have hpair : Q = inner ℝ y (R z) := by
     simpa only [real_inner_self_eq_norm_sq] using hz z
   have hle : Q ≤ ‖y‖*‖R z‖ := hpair.le.trans (real_inner_le_norm y (R z))
-  have hs : Q^2 ≤ (‖y‖*‖R z‖)^2 := (sq_le_sq₀ hQ (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mpr hle
+  have hs : Q^2 ≤ (‖y‖*‖R z‖)^2 :=
+    (sq_le_sq₀ hQ (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mpr hle
   have ho := mul_le_mul_of_nonneg_left (hobs z) (sq_nonneg ‖y‖)
   have henergy : Q ≤ C*‖y‖^2 := by
     change ‖y‖^2*‖R z‖^2 ≤ ‖y‖^2*(C*Q) at ho
@@ -95,7 +97,8 @@ theorem complementary_hum_control (R : X →L[ℝ] X) (O : X →L[ℝ] U) (F : S
   have heq : R.adjoint y+O.adjoint (-O z) = ε^2 • Fᗮ.starProjection z := by
     apply ext_inner_right ℝ
     intro v
-    rw [inner_add_left,map_neg,inner_neg_left,R.adjoint_inner_left,O.adjoint_inner_left,real_inner_smul_left]
+    rw [inner_add_left,map_neg,inner_neg_left,R.adjoint_inner_left,O.adjoint_inner_left,
+        real_inner_smul_left]
     have hid : Fᗮ.starProjection (Fᗮ.starProjection z) = Fᗮ.starProjection z :=
       Submodule.starProjection_eq_self_iff.mpr (Fᗮ.starProjection_apply_mem z)
     have he := Fᗮ.inner_starProjection_left_eq_right (Fᗮ.starProjection z) v

@@ -4,20 +4,21 @@ public import Carleman.Periodic.WeightedNorm
 public import Carleman.Continuous.WeakSolution
 
 /-! Actual time integrals of squared, spatially weighted seminorms. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 
 namespace Carleman
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-def timeDensity (q : ℝ → ℝ) (s : ℝ) (p : ℝ → Seminorm ℝ E) (u : ℝ → E) (t : ℝ) : ℝ :=
+@[expose] def timeDensity (q : ℝ → ℝ) (s : ℝ) (p : ℝ → Seminorm ℝ E) (u : ℝ → E) (t : ℝ) : ℝ :=
   q t ^ s * (p t (u t)) ^ 2
 
-def timeSq (g : TimeGrid) (q : ℝ → ℝ) (s : ℝ) (p : ℝ → Seminorm ℝ E)
+@[expose] def timeSq (g : TimeGrid) (q : ℝ → ℝ) (s : ℝ) (p : ℝ → Seminorm ℝ E)
     (u : ℝ → E) : ℝ := ∫ t, timeDensity q s p u t ∂g.timeMeasure
 
 /-- Finiteness is retained explicitly whenever these integrals serve as L² norms. -/
-def TimeSquareIntegrable (g : TimeGrid) (q : ℝ → ℝ) (s : ℝ)
+@[expose] def TimeSquareIntegrable (g : TimeGrid) (q : ℝ → ℝ) (s : ℝ)
     (p : ℝ → Seminorm ℝ E) (u : ℝ → E) : Prop :=
   Integrable (timeDensity q s p u) g.timeMeasure
 
@@ -60,7 +61,7 @@ theorem timeSq_sub_le (g : TimeGrid) (q : ℝ → ℝ) (hq : ∀ t, 0 ≤ q t)
 
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman
 open MeasureTheory
 variable {E F : Type*} [AddCommGroup E] [Module ℝ E]
@@ -84,12 +85,12 @@ theorem timeSq_le (g : TimeGrid) (q : ℝ → ℝ) (hq : ∀ t, 0 ≤ q t)
 
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- On `TimeSquareIntegrable` trajectories, the actual weighted L² norm. -/
-def timeNorm (g : TimeGrid) (q : ℝ → ℝ) (s : ℝ) (p : ℝ → Seminorm ℝ E)
+@[expose] def timeNorm (g : TimeGrid) (q : ℝ → ℝ) (s : ℝ) (p : ℝ → Seminorm ℝ E)
     (u : ℝ → E) : ℝ := Real.sqrt (timeSq g q s p u)
 
 theorem timeNorm_sq (g : TimeGrid) (q : ℝ → ℝ) (hq : ∀ t, 0 ≤ q t)
@@ -97,3 +98,6 @@ theorem timeNorm_sq (g : TimeGrid) (q : ℝ → ℝ) (hq : ∀ t, 0 ≤ q t)
     timeNorm g q s p u ^ 2 = timeSq g q s p u :=
   Real.sq_sqrt (timeSq_nonneg g q hq s p u)
 end Carleman
+
+end
+end

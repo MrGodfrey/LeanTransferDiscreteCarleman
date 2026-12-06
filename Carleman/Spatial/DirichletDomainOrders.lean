@@ -5,13 +5,15 @@ public import Carleman.Spatial.SobolevTruncation
 
 /-! Relate the actual H¹ Dirichlet commutator fields to the original A2
 H²-domain notation. H² membership remains an explicit A1 premise. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
 theorem dirichlet_domain_lower_sum (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.IsBounded S)
-    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain ≤ sobolevSubspace d 2 (volume.restrict S) S)
+    (hD : (boundedDirichletOriginalForm hS hd hb).model.domain ≤
+      sobolevSubspace d 2 (volume.restrict S) S)
     (q : ℝ) (z : (boundedDirichletOriginalForm hS hd hb).model.domain) :
     (∑ k : Fin 2, q^(2-k.val)*‖WeakSobolevJet.field k.castSucc
       (domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z)‖)=

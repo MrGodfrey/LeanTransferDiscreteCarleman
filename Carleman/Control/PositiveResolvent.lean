@@ -5,8 +5,8 @@ public import Mathlib.Algebra.QuadraticDiscriminant
 
 /-! The spectral lower bound needed for Lemma 7.4, proved directly from
 the positive quadratic form, without choosing an eigenbasis. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 namespace Carleman.Physical
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
@@ -53,7 +53,7 @@ theorem positive_resolvent_lower (dt : ℝ) (hdt : 0 ≤ dt)
 theorem perturbed_resolvent_lower [FiniteDimensional ℝ X]
     (dt M : ℝ) (hdt : 0 ≤ dt) (_hM : 0 ≤ M)
     (A V : X →ₗ[ℝ] X) (hAs : A.IsSymmetric) (hA : ∀ x, 0 ≤ inner ℝ (A x) x)
-    (hV : ∀ x, ‖V x‖ ≤ M*‖x‖) (x z : X) (hx : x ≠ 0) (hz : step dt (A+V) z = x) :
+    (hV : ∀ x, ‖V x‖ ≤ M * ‖x‖) (x z : X) (hx : x ≠ 0) (hz : step dt (A + V) z = x) :
     ‖x‖ ≤ (1+dt*M)*(1+dt*rayleigh A x)*‖z‖ := by
   have hA0 (v : X) : -(0:ℝ)*‖v‖^2 ≤ inner ℝ (A v) v := by simpa only [neg_zero,zero_mul] using hA v
   let E := LinearEquiv.ofBijective (step dt A) (step_bijective dt 0 hdt (by simp) A hA0)
@@ -75,7 +75,8 @@ theorem perturbed_resolvent_lower [FiniteDimensional ℝ X]
   have hwybound : ‖y‖ ≤ (1+dt*M)*‖z‖ := by
     have hh := mul_le_mul_of_nonneg_left (hSw.trans (hV z)) hdt
     nlinarith only [hn,hh]
-  have hr : 0 ≤ 1+dt*rayleigh A x := add_nonneg zero_le_one (mul_nonneg hdt (rayleigh_nonneg A hA x))
+  have hr : 0 ≤ 1+dt*rayleigh A x :=
+    add_nonneg zero_le_one (mul_nonneg hdt (rayleigh_nonneg A hA x))
   have hh := (positive_resolvent_lower dt hdt A hAs hA x y hx hy).trans
     (mul_le_mul_of_nonneg_left hwybound hr)
   nlinarith only [hh]

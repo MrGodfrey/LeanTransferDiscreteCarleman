@@ -4,7 +4,8 @@ public import Carleman.Continuous.TimeGraphEnergy
 
 /-! State estimates uniform in T, and the separate period-dependent
 complete-graph norm bound needed to construct limits. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -12,7 +13,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   (b : CoerciveForm H V)
 
 theorem time_state_bound {g : TimeGrid} (s : Orientation) (r α : ℝ)
-    (hα : ∀ x : b.domain, α * ‖(x : H)‖^2 ≤ inner ℝ (x : H) (b.operator x))
+    (hα : ∀ x : b.domain, α * ‖(x : H)‖ ^ 2 ≤ inner ℝ (x : H) (b.operator x))
     (p : b.PeriodicGraph g) :
     (α+r) * ‖g.pathL2 p.val.1‖ ≤ ‖b.evolution g s (g.constantMultiplier r) p‖ := by
   let v := g.pathL2 p.val.1

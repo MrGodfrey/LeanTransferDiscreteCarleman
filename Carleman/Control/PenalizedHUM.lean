@@ -4,13 +4,15 @@ public import Carleman.Control.PhysicalFlow
 
 /-! Finite-dimensional penalized HUM from a relaxed observation estimate.
 This is an auxiliary conditional implication; it does not supply Theorem 7.2. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 namespace Carleman.Physical
 variable {X U : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
   [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
 
-def humOperator (O : X →L[ℝ] U) (ε : ℝ) : X →L[ℝ] X := O.adjoint.comp O+ε^2 • ContinuousLinearMap.id ℝ X
+@[expose]
+def humOperator (O : X →L[ℝ] U) (ε : ℝ) : X →L[ℝ] X :=
+    O.adjoint.comp O+ε^2 • ContinuousLinearMap.id ℝ X
 
 theorem humOperator_pairing (O : X →L[ℝ] U) (ε : ℝ) (x y : X) :
     inner ℝ (humOperator O ε x) y = inner ℝ (O x) (O y)+ε^2*inner ℝ x y := by
@@ -52,7 +54,7 @@ theorem hum_optimality (R : X →L[ℝ] X) (O : X →L[ℝ] U) (ε : ℝ) (hε :
 
 theorem penalized_hum_control (R : X →L[ℝ] X) (O : X →L[ℝ] U) (ε C : ℝ)
     (hε : 0 < ε) (hC : 0 ≤ C)
-    (hobs : ∀ z, ‖R z‖^2 ≤ C*(‖O z‖^2+ε^2*‖z‖^2)) (y : X) :
+    (hobs : ∀ z, ‖R z‖ ^ 2 ≤ C * (‖O z‖ ^ 2 + ε ^ 2 * ‖z‖ ^ 2)) (y : X) :
     ∃ u : U, ‖u‖ ≤ Real.sqrt C*‖y‖ ∧
       ‖R.adjoint y+O.adjoint u‖ ≤ ε*Real.sqrt C*‖y‖ := by
   obtain ⟨z,hz,_⟩ := hum_optimality R O ε hε y
@@ -61,7 +63,8 @@ theorem penalized_hum_control (R : X →L[ℝ] X) (O : X →L[ℝ] U) (ε C : �
   have hpair : Q = inner ℝ y (R z) := by
     simpa only [real_inner_self_eq_norm_sq] using hz z
   have hle : Q ≤ ‖y‖*‖R z‖ := hpair.le.trans (real_inner_le_norm y (R z))
-  have hs : Q^2 ≤ (‖y‖*‖R z‖)^2 := (sq_le_sq₀ hQ (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mpr hle
+  have hs : Q^2 ≤ (‖y‖*‖R z‖)^2 :=
+    (sq_le_sq₀ hQ (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mpr hle
   have ho := mul_le_mul_of_nonneg_left (hobs z) (sq_nonneg ‖y‖)
   have henergy : Q ≤ C*‖y‖^2 := by
     change ‖y‖^2*‖R z‖^2 ≤ ‖y‖^2*(C*Q) at ho
@@ -85,7 +88,8 @@ theorem penalized_hum_control (R : X →L[ℝ] X) (O : X →L[ℝ] U) (ε C : �
   have heq : R.adjoint y+O.adjoint (-O z) = ε^2 • z := by
     apply ext_inner_right ℝ
     intro v
-    rw [inner_add_left,map_neg,inner_neg_left,R.adjoint_inner_left,O.adjoint_inner_left,real_inner_smul_left]
+    rw [inner_add_left,map_neg,inner_neg_left,R.adjoint_inner_left,O.adjoint_inner_left,
+        real_inner_smul_left]
     linarith only [hz v]
   refine ⟨-O z,by simpa only [norm_neg] using hqO,?_⟩
   rw [heq,norm_smul,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg ε)]

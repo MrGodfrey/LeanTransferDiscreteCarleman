@@ -4,7 +4,8 @@ public import Carleman.Weights.SquaredNodalIntegrability
 public import Carleman.Spatial.SimplicialDiameter
 
 /-! The local squared-weight estimate for the actual global nodal residual. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -25,13 +26,15 @@ theorem allowedSquaredWeight_nodal_cell_integrals
       let energy := q^4*(∫ x in M.cell i, w x*(u x)^2)+
         q^2*(∫ x in M.cell i, w x*‖derivativeOneFiber (fderiv ℝ u x)‖^2)
       (∫ x in M.cell i, (e x)^2/w x) ≤ C*(M.cellDiameter i)^4*energy ∧
-      (∫ x in M.cell i, ‖derivativeOneFiber (fderiv ℝ e x)‖^2/w x) ≤ C*(M.cellDiameter i)^2*energy := by
+      (∫ x in M.cell i, ‖derivativeOneFiber (fderiv ℝ e x)‖^2/w x) ≤
+        C*(M.cellDiameter i)^2*energy := by
   obtain ⟨C,hC,hbound⟩ := allowedSquaredWeight_local_residual_integrals hS hc hcompact hρ hκ
   refine ⟨C,hC,?_⟩
   intro ι _ M hM q hq τ η hη hsmall a r hr hball hshape f i
   let w := allowedSquaredWeight ρ q τ η
   let p := M.localNodal f i
-  let I := simplexNodalInterpolant (M.simplex i) (fun k => w ((M.simplex i).points k)*p ((M.simplex i).points k))
+  let I := simplexNodalInterpolant (M.simplex i)
+    (fun k => w ((M.simplex i).points k)*p ((M.simplex i).points k))
   let e := fun x => w x*p x-I x
   have hlocal := hbound (M.simplex i) (M.inside i) q hq τ η hη (M.cellDiameter i)
     (fun _ hx _ hy => M.dist_le_cellDiameter i hx hy)
@@ -42,7 +45,8 @@ theorem allowedSquaredWeight_nodal_cell_integrals
     apply integral_congr_ae
     filter_upwards [ae_restrict_mem (simplicialCell_measurable _)] with x hx
     rw [M.nodalProductResidual_on_cell hM w f i hx]
-  have hg : (∫ x in M.cell i, ‖derivativeOneFiber (fderiv ℝ (M.nodalProductResidual w f) x)‖^2/w x) =
+  have hg : (∫ x in M.cell i,
+    ‖derivativeOneFiber (fderiv ℝ (M.nodalProductResidual w f) x)‖^2/w x) =
       ∫ x in M.cell i, ‖derivativeOneFiber (fderiv ℝ e x)‖^2/w x := by
     apply integral_congr_ae
     filter_upwards [M.nodalProductResidual_fderiv_ae hM w f i] with x hx

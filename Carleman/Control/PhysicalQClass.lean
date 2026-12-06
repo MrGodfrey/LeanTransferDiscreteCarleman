@@ -4,7 +4,8 @@ public import Carleman.Control.PhysicalBaseAmplitude
 public import Carleman.Control.PhysicalParameterChoice
 
 /-! Full original two-derivative weight conditions and a uniform base choice. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
 theorem physicalWeightSecondDerivative_periodic (qb δ T : ℝ) (hT : T ≠ 0) :
@@ -35,7 +36,7 @@ def PhysicalQClass.toRegularity {w : TimeWeight} {g : TimeGrid} {β qc : ℝ}
   endpoint := h.endpoint
 
 theorem physicalWeight_lower_qc (qb δ T qc t : ℝ) (hqc : 1 ≤ qc)
-    (hqb : 2*qc ≤ qb) (hδ : 0 < δ) (hδsmall : δ ≤ 1/16) :
+    (hqb : 2 * qc ≤ qb) (hδ : 0 < δ) (hδsmall : δ ≤ 1 / 16) :
     qc ≤ physicalWeight qb δ T t := by
   have hq : 0 ≤ qc := by linarith
   have hd : 0 < Real.sqrt (1+δ^2) := Real.sqrt_pos.mpr (by positivity)
@@ -48,9 +49,9 @@ theorem physicalWeight_lower_qc (qb δ T qc t : ℝ) (hqc : 1 ≤ qc)
   exact hl.trans (physicalWeight_bounds qb δ T t (by linarith) hδ).1
 
 theorem physicalTimeWeight_qclass (qb δ T β qc : ℝ)
-    (hqc : 1 ≤ qc) (hqb : 2*qc ≤ qb) (hδ : 0 < δ) (hδsmall : δ ≤ 1/16)
-    (hT : 0 < T) (hβ : 0 < β) (hroot : Real.sqrt (1+δ^2) ≤ qb)
-    (hfirst : Real.pi/(qb*T) ≤ β) (hsecond : 4*Real.pi^2/(qb^2*T^2) ≤ β^2) :
+    (hqc : 1 ≤ qc) (hqb : 2 * qc ≤ qb) (hδ : 0 < δ) (hδsmall : δ ≤ 1 / 16)
+    (hT : 0 < T) (hβ : 0 < β) (hroot : Real.sqrt (1 + δ ^ 2) ≤ qb)
+    (hfirst : Real.pi / (qb * T) ≤ β) (hsecond : 4 * Real.pi ^ 2 / (qb ^ 2 * T ^ 2) ≤ β ^ 2) :
     PhysicalQClass (physicalTimeWeight qb δ T hroot hδ) T β qc := by
   have hq : 0 < qb := by linarith
   refine ⟨hβ,hqc,physicalWeight_smooth qb δ T hδ,
@@ -73,7 +74,8 @@ theorem physicalTimeWeight_qclass (qb δ T β qc : ℝ)
     simpa only [zero_add] using (physicalWeightDerivative_periodic qb δ T (ne_of_gt hT) 0).symm
   · change deriv (deriv (physicalWeight qb δ T)) 0 = deriv (deriv (physicalWeight qb δ T)) T
     rw [physicalWeight_second_deriv qb δ T hδ]
-    simpa only [zero_add] using (physicalWeightSecondDerivative_periodic qb δ T (ne_of_gt hT) 0).symm
+    simpa only [zero_add] using (physicalWeightSecondDerivative_periodic qb δ T
+        (ne_of_gt hT) 0).symm
 
 /-- Cb may exceed any fixed requested lower bound, and is chosen before T, M,
 the physical grid and S. The returned weight has exactly the original qmax=S. -/

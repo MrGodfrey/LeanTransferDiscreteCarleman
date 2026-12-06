@@ -7,8 +7,8 @@ public import Carleman.Section4.ApproximationData
 
 /-! The original full H² Cartesian estimate supplies the actual N3 interface,
 with a_E = C h and a_0 = C h² on every H² Dirichlet domain subspace. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -16,9 +16,9 @@ theorem cartesian_heat_error_from_b2 {d : ℕ} {S : Set (SpatialCoordinates d)}
     {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
     (e : WeakSobolevJet d 1 ν S) (u : WeakSobolevJet d 2 ν S)
     (σ : BoundedMultiplier ν) (q h C : ℝ) (hq : 0 ≤ q) (hh : 0 < h) (hC : 0 ≤ C)
-    (hsmall : h*q ≤ 1)
-    (hb : σ.seminorm (WeakSobolevJet.value e)+h*σ.seminorm (WeakSobolevJet.field 1 e) ≤
-      C*h^2*σ.seminorm (WeakSobolevJet.field 2 u)) :
+    (hsmall : h * q ≤ 1)
+    (hb : σ.seminorm (WeakSobolevJet.value e) + h * σ.seminorm (WeakSobolevJet.field 1 e) ≤
+      C * h ^ 2 * σ.seminorm (WeakSobolevJet.field 2 u)) :
     WeakSobolevJet.weightedNorm q σ e ≤ (C*h)*WeakSobolevJet.parameterNorm q σ u ∧
       σ.seminorm (WeakSobolevJet.value e) ≤ (C*h^2)*WeakSobolevJet.parameterNorm q σ u := by
   have htop : σ.seminorm (WeakSobolevJet.field 2 u) ≤ WeakSobolevJet.parameterNorm q σ u := by
@@ -41,14 +41,15 @@ theorem cartesian_heat_error_from_b2 {d : ℕ} {S : Set (SpatialCoordinates d)}
             h*(q*σ.seminorm (WeakSobolevJet.value e)+σ.seminorm (WeakSobolevJet.field 1 e)) :=
           mul_le_mul_of_nonneg_left henergy hh.le
         _ ≤ σ.seminorm (WeakSobolevJet.value e)+h*σ.seminorm (WeakSobolevJet.field 1 e) := by
-          have hp := mul_le_mul_of_nonneg_right hsmall (apply_nonneg σ.seminorm (WeakSobolevJet.value e))
+          have hp := mul_le_mul_of_nonneg_right hsmall (apply_nonneg σ.seminorm
+              (WeakSobolevJet.value e))
           nlinarith only [hp]
         _ ≤ C*h^2*WeakSobolevJet.parameterNorm q σ u := hb'
         _ = _ := by ring
     · exact hh
   · exact (le_add_of_nonneg_right (mul_nonneg hh.le (apply_nonneg _ _))).trans hb'
 
-theorem cartesian_weightedApproximation_interface {d : ℕ} {S : Set (SpatialCoordinates (d+1))}
+theorem cartesian_weightedApproximation_interface {d : ℕ} {S : Set (SpatialCoordinates (d + 1))}
     (hS : IsOpen S) (hc : Convex ℝ S) (hcompact : IsCompact (closure S))
     (ρ : SpatialProfile (volume.restrict S)) (hρ : ContDiffOn ℝ 1 ρ.value (closure S))
     (κ : ℝ) (hκ : 1 ≤ κ) :

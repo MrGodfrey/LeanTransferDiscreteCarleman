@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Measurable
 
 /-! Every actual compactly supported Lipschitz function has a full-space
 H¹ jet with its genuine a.e. Frechet derivative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal
 namespace Carleman
@@ -25,6 +26,7 @@ theorem compactLipschitz_fderiv_memLp (hC : LipschitzWith C f) (hf : HasCompactS
   · rw [indicator_of_notMem hx,fderiv_of_notMem_tsupport ℝ hx]
     simp
 
+@[expose]
 def compactLipschitzDerivativeLp (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
     Lp (SpatialCoordinates d →L[ℝ] ℝ) 2 (volume : Measure (SpatialCoordinates d)) :=
   (compactLipschitz_fderiv_memLp hC hf).toLp (fderiv ℝ f)
@@ -32,6 +34,7 @@ def compactLipschitzDerivativeLp (hC : LipschitzWith C f) (hf : HasCompactSuppor
 theorem compactLipschitzDerivativeLp_ae (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
     compactLipschitzDerivativeLp hC hf =ᵐ[volume] fderiv ℝ f := MemLp.coeFn_toLp _
 
+@[expose]
 def compactLipschitzLp (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
     Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
   (hC.continuous.memLp_of_hasCompactSupport hf).toLp f
@@ -39,11 +42,12 @@ def compactLipschitzLp (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
 theorem compactLipschitzLp_ae (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
     compactLipschitzLp hC hf =ᵐ[volume] f := MemLp.coeFn_toLp _
 
-def compactLipschitzSobolevJet (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
+@[expose] def compactLipschitzSobolevJet (hC : LipschitzWith C f) (hf : HasCompactSupport f) :
     WeakSobolevJet d 1 volume Set.univ := by
   apply lipschitzGlobalJet hC (compactLipschitzLp hC hf) (compactLipschitzDerivativeLp hC hf)
     (compactLipschitzLp_ae hC hf)
-  filter_upwards [compactLipschitzDerivativeLp_ae hC hf,hC.ae_differentiableAt (μ := volume)] with x hx hd
+  filter_upwards [compactLipschitzDerivativeLp_ae hC hf,hC.ae_differentiableAt (μ :=
+    volume)] with x hx hd
   rw [hx]
   exact hd.hasFDerivAt
 

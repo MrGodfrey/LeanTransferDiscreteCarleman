@@ -5,7 +5,8 @@ public import Carleman.Weights.SquaredWeightNorm
 
 /-! Genuine allowed-multiplier norms for a weak residual of the full original
 conforming state, with an actual nodal test in the same Dirichlet space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}

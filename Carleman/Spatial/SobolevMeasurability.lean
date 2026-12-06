@@ -5,7 +5,8 @@ public import Carleman.Continuous.SobolevGraph
 
 /-! Genuine graph measurability of the full weak Sobolev jet, inferred from
 its scalar L² value. This does not assume a bounded inverse in the L² norm. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 instance spatialLp_secondCountable {d : ℕ} {E : Type*} [NormedAddCommGroup E]

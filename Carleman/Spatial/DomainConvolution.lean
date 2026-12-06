@@ -6,7 +6,8 @@ public import Carleman.Spatial.ZeroExtensionLp
 /-! Local convolution of actual domain L² classes. The reflected kernel is
 an admissible test only when its whole support stays in the domain. The zero
 extension is never asserted to have a global weak Sobolev derivative. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution ContDiff
 namespace Carleman
@@ -25,8 +26,9 @@ theorem IsWeakSpatialDerivative.zeroExtend (hS : MeasurableSet S)
 namespace SpatialTest
 variable (κ : SpatialTest (univ : Set (SpatialCoordinates d)))
 
+@[expose]
 def reflectedWithin (x : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) : SpatialTest S where
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) : SpatialTest S where
   value := (κ.reflected x).value
   smooth := (κ.reflected x).smooth
   compact := (κ.reflected x).compact
@@ -65,7 +67,7 @@ variable {e : SpatialCoordinates d}
 
 include h
 theorem convolution_exchange_local (x : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
       (fun y => fderiv ℝ κ.value y e)) x =
       (v ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x := by
@@ -77,7 +79,7 @@ theorem convolution_exchange_local (x : SpatialCoordinates d)
     SpatialTest.reflected,mul_comm] using neg_injective hh
 
 theorem fderiv_convolution_local (x : SpatialCoordinates d)
-    (hinside : ∀ y ∈ tsupport κ.value, x-y ∈ S) :
+    (hinside : ∀ y ∈ tsupport κ.value, x - y ∈ S) :
     fderiv ℝ (u ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x e =
       (v ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] κ.value) x := by
   rw [κ.fderiv_convolution_integral]

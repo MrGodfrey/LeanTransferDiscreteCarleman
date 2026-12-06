@@ -4,7 +4,8 @@ public import Carleman.Control.GalerkinStiffness
 
 /-! The actual Galerkin construction discharges N1/N2/N5 and the stiffness
 defect. Only the original weighted approximation and test estimates remain. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -35,14 +36,14 @@ theorem conforming_weighted_observation [CompleteSpace E]
 
 end Carleman.Physical
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} {hS : IsOpen S} {hν : ∀ᵐ x ∂ν, x ∈ S}
   (a : OriginalForm (m := m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
   (X : Submodule ℝ (Lp ℝ 2 ν)) [FiniteDimensional ℝ X] (hX : X ≤ a.V)
   (ρ : SpatialProfile ν) (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (g : TimeGrid) (w : TimeWeight) (τStar Ctime Csuper mesh : ℝ) (errors : ErrorScales)
@@ -79,3 +80,5 @@ def galerkinNumericalData
     exact le_rfl
 
 end Carleman.Physical
+
+end

@@ -5,15 +5,17 @@ public import Carleman.Spatial.SmoothLaplacianProduct
 
 /-! The genuine Hessian and Laplacian in the spatial matrix of the heat
 Carleman identity, specialized to the manuscript's Gaussian profile. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def interiorHeatPsi (c : SpatialCoordinates d) (l q : ℝ) (x : SpatialCoordinates d) : ℝ :=
+@[expose] def interiorHeatPsi (c : SpatialCoordinates d) (l q : ℝ) (x : SpatialCoordinates d) : ℝ :=
   -spatialLaplacian (fun y => q*interiorCarlemanProfile c l y) x-
     8*q*l*interiorGaussian c l x
 
+@[expose]
 def interiorHeatMatrix (c : SpatialCoordinates d) (l q : ℝ)
     (x u v : SpatialCoordinates d) : ℝ :=
   2*(fderiv ℝ (fun y => fderiv ℝ (fun z => q*interiorCarlemanProfile c l z) y u) x v)-
@@ -32,7 +34,8 @@ theorem interiorCarlemanProfile_scaled_hessian (c : SpatialCoordinates d) (l q :
     rw [fderiv_const_mul (hd y) q]
     rfl
   rw [he]
-  have hd' : ContDiff ℝ ∞ (fun y => fderiv ℝ (interiorCarlemanProfile c l) y u) := ((interiorCarlemanProfile_contDiff c l).fderiv_right (by simp)).clm_apply
+  have hd' : ContDiff ℝ ∞ (fun y => fderiv ℝ (interiorCarlemanProfile c l) y u) :=
+    ((interiorCarlemanProfile_contDiff c l).fderiv_right (by simp)).clm_apply
     (contDiff_const (c := u))
   rw [fderiv_const_mul (hd'.differentiable (by simp) x) q]
   change q*(fderiv ℝ (fun y => fderiv ℝ (interiorCarlemanProfile c l) y u) x v) = _

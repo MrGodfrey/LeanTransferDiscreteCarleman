@@ -7,7 +7,8 @@ public import Carleman.Spatial.WeightedEnergySeminorm
 /-! The actual σ² test has a uniform bound from Nσ to Nσ⁻¹.
 Two conjugation inequalities suffice, so no enlarged allowed exponent range
 or new smoothness assumption is needed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}

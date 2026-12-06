@@ -7,8 +7,8 @@ public import Carleman.Spatial.CartesianPhysicalStiffness
 
 /-! The complete original finite-difference equation tested against arbitrary physical states,
 with every term identified in the actual Bochner reconstruction spaces. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -29,9 +29,9 @@ theorem cartesian_forward_reconstructed_weak_identity
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) (g : TimeGrid)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod
-      (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
+      (volume.restrict (openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j)))))
     (u : Fin g.steps → CartesianPhysicalControl o δ hδ N ω)
-    (y φ : Fin (g.steps+1) → CartesianPhysicalState δ hδ N)
+    (y φ : Fin (g.steps + 1) → CartesianPhysicalState δ hδ N)
     (hy : Physical.ForwardEquation g.dt
       (fun i => cartesianPhysicalLaplacian o δ hδ N+
         PhysicalFiniteSpace.multiplier (cartesianAveragedPotential o δ N g b i))

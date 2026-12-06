@@ -6,7 +6,8 @@ public import Carleman.Spatial.AllowedReciprocalWeight
 
 /-! Exact identities between actual squared-weight integrals and the original
 allowed multiplier seminorms, including the reciprocal weight. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}

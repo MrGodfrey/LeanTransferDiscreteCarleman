@@ -5,7 +5,8 @@ public import Carleman.Spatial.WeakDerivativeBoundedTest
 /-! Uniform L² derivative bounds survive distributional limits. The
 integration-by-parts identities need only hold eventually for each test,
 so that inner domain exhaustions are covered without extending H² jets. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -15,8 +16,10 @@ theorem exists_weakSpatialDerivative_of_test_limits (hS : IsOpen S)
     (u : Lp ℝ 2 (volume.restrict S)) (U V : ℕ → Lp ℝ 2 (volume.restrict S))
     (i : Fin d) {C : ℝ} (hC : 0 ≤ C)
     (hlim : ∀ φ : SpatialTest S, Tendsto
-      (fun n => inner ℝ (U n) (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)))
-      atTop (𝓝 (inner ℝ u (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)))))
+      (fun n => inner ℝ (U n)
+        (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)))
+      atTop (𝓝 (inner ℝ u (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun
+          (Fin d) ℝ i)))))
     (hweak : ∀ φ : SpatialTest S, ∀ᶠ n in atTop,
       inner ℝ (U n) (φ.derivativeLp (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)) =
         -inner ℝ (V n) (φ.toLp (volume.restrict S)))

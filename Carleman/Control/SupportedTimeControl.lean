@@ -4,9 +4,10 @@ public import Carleman.Control.SupportedRegionSpace
 public import Carleman.Control.BochnerKernelSpace
 public import Carleman.Spatial.CartesianCellControlSupport
 
-/-! Actual reconstructed control support, and recovery of regional controls from supported Bochner limits. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Actual reconstructed control support, and recovery of regional controls from supported Bochner
+   limits. -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman

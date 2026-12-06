@@ -4,24 +4,25 @@ public import Carleman.Control.PhysicalExponentialBudgets
 
 /-! Genuine spatial L2 weights applied to the physical adjoint and cutoff.
 Reconstruction mass comparisons are explicit; no observation estimate is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman.Physical
 variable {Ω E X : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   {ν : Measure Ω} (ρ : SpatialProfile ν) (w : TimeWeight)
-  (g : TimeGrid) (M : ℝ) (hM : 0 ≤ M) (hsmall : g.dt*M ≤ 1/2)
-  (L : Fin g.steps → X →ₗ[ℝ] X) (hL : ∀ i x, -M*‖x‖^2 ≤ inner ℝ (L i x) x)
-  (p : Fin (g.steps+1) → X) (hp : Adjoint g.dt L p)
+  (g : TimeGrid) (M : ℝ) (hM : 0 ≤ M) (hsmall : g.dt * M ≤ 1 / 2)
+  (L : Fin g.steps → X →ₗ[ℝ] X) (hL : ∀ i x, -M * ‖x‖ ^ 2 ≤ inner ℝ (L i x) x)
+  (p : Fin (g.steps + 1) → X) (hp : Adjoint g.dt L p)
 
 include hM hsmall hL hp
 
 theorem physical_weighted_remainder_energy (qb S rstar Cmass : ℝ)
-    (hqb : 2 ≤ qb) (hS : 16*qb ≤ S) (hmesh : S ≤ qb*g.period/(4*g.dt))
+    (hqb : 2 ≤ qb) (hS : 16 * qb ≤ S) (hmesh : S ≤ qb * g.period / (4 * g.dt))
     (hrstar : 0 < rstar) (hneg : ∀ᵐ x ∂ν, ρ.value x ≤ -rstar)
-    (hw : w.q = physicalWeight qb (qb/S) g.period) (hC : 0 ≤ Cmass)
-    (R : X →ₗ[ℝ] Lp E 2 ν) (hR : ∀ x, ‖R x‖^2 ≤ Cmass*‖x‖^2) :
+    (hw : w.q = physicalWeight qb (qb / S) g.period) (hC : 0 ≤ Cmass)
+    (R : X →ₗ[ℝ] Lp E 2 ν) (hR : ∀ x, ‖R x‖ ^ 2 ≤ Cmass * ‖x‖ ^ 2) :
     g.dt*(∑ i : Fin g.steps, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm
       (R (cutoffRemainder g (cutoffNodes g ((qb/S)*g.period)) p i)))^2) ≤
       (Cmass*Real.exp (-(2*rstar/Real.sqrt (1+9*Real.pi^2))*S))*
@@ -41,17 +42,18 @@ theorem physical_weighted_remainder_energy (qb S rstar Cmass : ℝ)
       exact hh.trans (by simpa only [mul_left_comm,mul_assoc] using hrr)
     · rw [cutoff_remainder_zero g ((qb/S)*g.period) p i hit,map_zero]
       simp
-  have hs := mul_le_mul_of_nonneg_left (Finset.sum_le_sum (s := Finset.univ) (fun i _ => hi i)) g.dt_pos.le
+  have hs := mul_le_mul_of_nonneg_left (Finset.sum_le_sum (s :=
+    Finset.univ) (fun i _ => hi i)) g.dt_pos.le
   rw [← Finset.mul_sum,mul_left_comm] at hs
   exact hs.trans (mul_le_mul_of_nonneg_left
     (physical_cutoff_remainder_energy g M hM hsmall L hL p hp ((qb/S)*g.period) ha hdt)
     (mul_nonneg hC (Real.exp_pos _).le))
 
 theorem physical_weighted_remainder_decay (qb S rstar Cmass : ℝ)
-    (hqb : 2 ≤ qb) (hS : 16*qb ≤ S) (hmesh : S ≤ qb*g.period/(4*g.dt))
+    (hqb : 2 ≤ qb) (hS : 16 * qb ≤ S) (hmesh : S ≤ qb * g.period / (4 * g.dt))
     (hrstar : 0 < rstar) (hneg : ∀ᵐ x ∂ν, ρ.value x ≤ -rstar)
-    (hw : w.q = physicalWeight qb (qb/S) g.period) (hC : 0 ≤ Cmass)
-    (R : X →ₗ[ℝ] Lp E 2 ν) (hR : ∀ x, ‖R x‖^2 ≤ Cmass*‖x‖^2) :
+    (hw : w.q = physicalWeight qb (qb / S) g.period) (hC : 0 ≤ Cmass)
+    (R : X →ₗ[ℝ] Lp E 2 ν) (hR : ∀ x, ‖R x‖ ^ 2 ≤ Cmass * ‖x‖ ^ 2) :
     let c := 2*rstar/Real.sqrt (1+9*Real.pi^2)
     g.dt*(∑ i : Fin g.steps, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm
       (R (cutoffRemainder g (cutoffNodes g ((qb/S)*g.period)) p i)))^2) ≤
@@ -78,9 +80,9 @@ theorem physical_weighted_remainder_decay (qb S rstar Cmass : ℝ)
     _ = _ := by ring
 
 theorem physical_weighted_initial_recovery (qb δ Cmass : ℝ)
-    (hqb : 0 ≤ qb) (hδ : 0 < δ) (hδsmall : δ ≤ 1/16) (hdt : g.dt ≤ g.period/12)
+    (hqb : 0 ≤ qb) (hδ : 0 < δ) (hδsmall : δ ≤ 1 / 16) (hdt : g.dt ≤ g.period / 12)
     (hw : w.q = physicalWeight qb δ g.period) (hC : 0 ≤ Cmass)
-    (R : X →ₗ[ℝ] Lp E 2 ν) (hR : ∀ x, ‖x‖^2 ≤ Cmass*‖R x‖^2) :
+    (R : X →ₗ[ℝ] Lp E 2 ν) (hR : ∀ x, ‖x‖ ^ 2 ≤ Cmass * ‖R x‖ ^ 2) :
     Real.exp (-4*ρ.bound*qb)*((g.period/6)*Real.exp (-4*M*g.period)*‖p 0‖^2) ≤
       Cmass*(g.dt*(∑ i : Fin g.steps, w.q (g.nodeTime i)^3*
         ((ρ.multiplier w 0 (g.nodeTime i)).seminorm

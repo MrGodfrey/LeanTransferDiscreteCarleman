@@ -6,16 +6,19 @@ public import Mathlib.Analysis.Calculus.FDeriv.Affine
 
 /-! An actual inverse estimate on a fixed simplex, uniform over every
 affine polynomial. Affine scaling and mesh-uniform shape bounds are separate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
 
-def simplexBarycentricDerivative (i : Fin (d+1)) : SpatialCoordinates d →L[ℝ] ℝ :=
+@[expose]
+def simplexBarycentricDerivative (i : Fin (d + 1)) : SpatialCoordinates d →L[ℝ] ℝ :=
   (⟨simplexBarycentric T i,(simplexBarycentric T i).continuous_of_finiteDimensional⟩ :
     SpatialCoordinates d →ᴬ[ℝ] ℝ).contLinear
 
+@[expose]
 def simplexNodalDerivativeLinear : (Fin (d+1) → ℝ) →ₗ[ℝ] (SpatialCoordinates d →L[ℝ] ℝ) where
   toFun c := ∑ i, c i • simplexBarycentricDerivative T i
   map_add' c e := by simp only [Pi.add_apply,add_smul,Finset.sum_add_distrib]
@@ -23,9 +26,10 @@ def simplexNodalDerivativeLinear : (Fin (d+1) → ℝ) →ₗ[ℝ] (SpatialCoord
     simp only [Pi.smul_apply,smul_eq_mul,mul_smul,Finset.smul_sum]
     rfl
 
-theorem simplexNodalInterpolant_hasFDerivAt (c : Fin (d+1) → ℝ) (x : SpatialCoordinates d) :
+theorem simplexNodalInterpolant_hasFDerivAt (c : Fin (d + 1) → ℝ) (x : SpatialCoordinates d) :
     HasFDerivAt (simplexNodalInterpolant T c) (simplexNodalDerivativeLinear T c) x := by
-  have hb (i : Fin (d+1)) : HasFDerivAt (simplexBarycentric T i) (simplexBarycentricDerivative T i) x :=
+  have hb (i : Fin (d+1)) : HasFDerivAt (simplexBarycentric T i)
+    (simplexBarycentricDerivative T i) x :=
     (⟨simplexBarycentric T i,(simplexBarycentric T i).continuous_of_finiteDimensional⟩ :
       SpatialCoordinates d →ᴬ[ℝ] ℝ).hasFDerivAt
   have h := HasFDerivAt.fun_sum (u := Finset.univ) (fun i _ => (hb i).const_smul (c i))
@@ -34,13 +38,14 @@ theorem simplexNodalInterpolant_hasFDerivAt (c : Fin (d+1) → ℝ) (x : Spatial
     exact simplexNodalInterpolant_apply T c y
   · rfl
 
-def simplexNodalGradientLp (c : Fin (d+1) → ℝ) :
+@[expose]
+def simplexNodalGradientLp (c : Fin (d + 1) → ℝ) :
     Lp (DerivativeFiber d 1) 2 (volume.restrict (simplicialCell T.points)) :=
   (memLp_const (μ := volume.restrict (simplicialCell T.points)) (p := 2)
     (derivativeOneFiber (simplexNodalDerivativeLinear T c))).toLp
       (fun _ => derivativeOneFiber (simplexNodalDerivativeLinear T c))
 
-theorem simplexNodalGradientLp_ae (c : Fin (d+1) → ℝ) :
+theorem simplexNodalGradientLp_ae (c : Fin (d + 1) → ℝ) :
     simplexNodalGradientLp T c =ᵐ[volume.restrict (simplicialCell T.points)]
       (fun x => derivativeOneFiber (fderiv ℝ (simplexNodalInterpolant T c) x)) := by
   have hh : simplexNodalGradientLp T c =ᵐ[volume.restrict (simplicialCell T.points)]
@@ -48,6 +53,7 @@ theorem simplexNodalGradientLp_ae (c : Fin (d+1) → ℝ) :
   filter_upwards [hh] with x hx
   rw [hx,(simplexNodalInterpolant_hasFDerivAt T c x).fderiv]
 
+@[expose]
 def simplexNodalGradientLinear : (Fin (d+1) → ℝ) →ₗ[ℝ]
     Lp (DerivativeFiber d 1) 2 (volume.restrict (simplicialCell T.points)) where
   toFun := simplexNodalGradientLp T
@@ -65,7 +71,8 @@ def simplexNodalGradientLinear : (Fin (d+1) → ℝ) →ₗ[ℝ]
     have hconst (b : Fin (d+1) → ℝ) : simplexNodalGradientLp T b =ᵐ[volume.restrict
       (simplicialCell T.points)] (fun _ => derivativeOneFiber (simplexNodalDerivativeLinear T b)) :=
       MemLp.coeFn_toLp _
-    filter_upwards [hconst (r • c),hconst c,Lp.coeFn_smul r (simplexNodalGradientLp T c)] with x h1 h2 h3
+    filter_upwards [hconst (r • c),hconst c,Lp.coeFn_smul r (simplexNodalGradientLp T c)]
+        with x h1 h2 h3
     rw [h1,h3,Pi.smul_apply,h2,map_smul,map_smul]
 
 theorem simplex_reference_inverse : ∃ C > (0:ℝ), ∀ c : Fin (d+1) → ℝ,

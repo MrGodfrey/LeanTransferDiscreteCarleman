@@ -4,7 +4,8 @@ public import Carleman.Control.ConformingPhysicalOperators
 
 /-! Orthogonal L2 realizations discharge the mass, load, potential and actual
 control-adjoint interfaces of the physical observation bridge. CE remains explicit. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 open scoped BigOperators
 namespace Carleman.Physical

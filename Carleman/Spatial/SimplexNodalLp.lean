@@ -6,14 +6,16 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-! Actual affine nodal polynomials in L² of a nondegenerate simplex.
 The L² map is injective; no L² representative is evaluated at a vertex. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
 
 instance simplexCell_finiteMeasure : IsFiniteMeasure (volume.restrict (simplicialCell T.points)) :=
-  ⟨by simpa only [Measure.restrict_apply_univ] using (simplicialCell_compact T.points).measure_lt_top⟩
+  ⟨by simpa only [Measure.restrict_apply_univ] using
+      (simplicialCell_compact T.points).measure_lt_top⟩
 
 theorem simplexCell_subset_closure_interior :
     simplicialCell T.points ⊆ closure (interior (simplicialCell T.points)) := by
@@ -21,20 +23,24 @@ theorem simplexCell_subset_closure_interior :
     (simplicialCell_interior_nonempty T)]
   exact subset_closure
 
-theorem simplexNodalInterpolant_memLp (c : Fin (d+1) → ℝ) :
+theorem simplexNodalInterpolant_memLp (c : Fin (d + 1) → ℝ) :
     MemLp (simplexNodalInterpolant T c) 2 (volume.restrict (simplicialCell T.points)) := by
-  apply MemLp.of_bound (simplexNodalInterpolant T c).continuous_of_finiteDimensional.aestronglyMeasurable ‖c‖
+  apply MemLp.of_bound (simplexNodalInterpolant T
+      c).continuous_of_finiteDimensional.aestronglyMeasurable ‖c‖
   filter_upwards [ae_restrict_mem (simplicialCell_measurable T.points)] with x hx
   exact simplexNodalInterpolant_abs_le T c ‖c‖ (fun i => norm_le_pi_norm c i) hx
 
-def simplexNodalLp (c : Fin (d+1) → ℝ) : Lp ℝ 2 (volume.restrict (simplicialCell T.points)) :=
+@[expose]
+def simplexNodalLp (c : Fin (d + 1) → ℝ) : Lp ℝ 2 (volume.restrict (simplicialCell T.points)) :=
   (simplexNodalInterpolant_memLp T c).toLp (simplexNodalInterpolant T c)
 
-theorem simplexNodalLp_ae (c : Fin (d+1) → ℝ) :
+theorem simplexNodalLp_ae (c : Fin (d + 1) → ℝ) :
     simplexNodalLp T c =ᵐ[volume.restrict (simplicialCell T.points)] simplexNodalInterpolant T c :=
   MemLp.coeFn_toLp _
 
-def simplexNodalLpLinear : (Fin (d+1) → ℝ) →ₗ[ℝ] Lp ℝ 2 (volume.restrict (simplicialCell T.points)) where
+@[expose]
+def simplexNodalLpLinear : (Fin (d+1) →
+    ℝ) →ₗ[ℝ] Lp ℝ 2 (volume.restrict (simplicialCell T.points)) where
   toFun := simplexNodalLp T
   map_add' c e := by
     apply Lp.ext
@@ -55,7 +61,8 @@ theorem simplexNodalLp_injective : Function.Injective (simplexNodalLp T) := by
   have hae : (simplexNodalInterpolant T c : SpatialCoordinates d → ℝ) =ᵐ[volume.restrict
       (simplicialCell T.points)] simplexNodalInterpolant T e :=
     (simplexNodalLp_ae T c).symm.trans (hce ▸ simplexNodalLp_ae T e)
-  have heq := Measure.eqOn_of_ae_eq hae (simplexNodalInterpolant T c).continuous_of_finiteDimensional.continuousOn
+  have heq := Measure.eqOn_of_ae_eq hae (simplexNodalInterpolant T
+      c).continuous_of_finiteDimensional.continuousOn
     (simplexNodalInterpolant T e).continuous_of_finiteDimensional.continuousOn
     (simplexCell_subset_closure_interior T)
   funext i

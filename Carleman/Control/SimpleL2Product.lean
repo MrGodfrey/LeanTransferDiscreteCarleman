@@ -5,9 +5,10 @@ public import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Prod
 public import Mathlib.MeasureTheory.Integral.Prod
 
-/-! Actual scalar product representatives of L²-valued simple functions, with Fubini norm identity. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Actual scalar product representatives of L²-valued simple functions,
+   with Fubini norm identity. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped BigOperators Topology
 namespace Carleman
@@ -24,14 +25,16 @@ theorem simpleL2_uncurry_memLp (f : α →ₛ Lp ℝ 2 ν) :
     rw [Finset.sum_eq_single (f z.1)]
     · simp
     · intro v _ hv
-      exact Set.indicator_of_notMem (by simpa only [mem_preimage,mem_singleton_iff] using Ne.symm hv) _
+      exact Set.indicator_of_notMem
+        (by simpa only [mem_preimage, mem_singleton_iff] using Ne.symm hv) _
     · exact fun hn => False.elim (hn (f.mem_range_self z.1))
   rw [he]
   apply memLp_finsetSum
   intro v _
-  exact ((Lp.memLp v).comp_snd μ).indicator ((f.measurableSet_fiber v).preimage measurable_fst).nullMeasurableSet
+  exact ((Lp.memLp v).comp_snd μ).indicator ((f.measurableSet_fiber v).preimage
+      measurable_fst).nullMeasurableSet
 
-def simpleL2_product (f : α →ₛ Lp ℝ 2 ν) : Lp ℝ 2 (μ.prod ν) :=
+@[expose] def simpleL2_product (f : α →ₛ Lp ℝ 2 ν) : Lp ℝ 2 (μ.prod ν) :=
   (simpleL2_uncurry_memLp f).toLp (fun z => (f z.1) z.2)
 
 omit [IsFiniteMeasure μ] [SFinite ν] in
@@ -58,7 +61,7 @@ theorem simpleL2_uncurry_smul_ae (c : ℝ) (f : α →ₛ Lp ℝ 2 ν) :
   filter_upwards [quasiMeasurePreserving_snd.ae he] with z hz
   exact hz (f z.1) (f.mem_range_self z.1)
 
-def simpleL2_productLinear : (α →ₛ Lp ℝ 2 ν) →ₗ[ℝ] Lp ℝ 2 (μ.prod ν) where
+@[expose] def simpleL2_productLinear : (α →ₛ Lp ℝ 2 ν) →ₗ[ℝ] Lp ℝ 2 (μ.prod ν) where
   toFun := simpleL2_product
   map_add' f g := by
     apply Lp.ext
@@ -74,6 +77,7 @@ def simpleL2_productLinear : (α →ₛ Lp ℝ 2 ν) →ₗ[ℝ] Lp ℝ 2 (μ.pr
       simpleL2_uncurry_smul_ae (μ := μ) c f] with z hs ha hf he
     exact hs.trans (he.trans (ha.trans (congrArg (c • ·) hf)).symm)
 
+@[expose]
 def simpleL2_bochnerLinear : (α →ₛ Lp ℝ 2 ν) →ₗ[ℝ] Lp (Lp ℝ 2 ν) 2 μ where
   toFun f := (f.memLp_of_isFiniteMeasure 2 μ).toLp f
   map_add' f g := by exact MemLp.toLp_add _ _

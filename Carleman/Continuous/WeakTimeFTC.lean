@@ -4,7 +4,8 @@ public import Carleman.Continuous.WeakTimePrimitive
 
 /-! The fundamental theorem for the original continuous H-valued weak
 trajectory, including both endpoint traces. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman

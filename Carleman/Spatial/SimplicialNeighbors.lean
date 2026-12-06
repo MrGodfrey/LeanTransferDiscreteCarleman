@@ -3,12 +3,14 @@ module
 public import Carleman.Spatial.SimplicialDiameter
 
 /-! Actual shared-vertex neighbors and their spatial diameter bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
+@[expose]
 def VertexNeighbors (i j : ι) : Prop :=
   ∃ k l : Fin (d+1), (M.simplex i).points k = (M.simplex j).points l
 

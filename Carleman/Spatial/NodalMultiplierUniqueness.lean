@@ -7,7 +7,8 @@ public import Carleman.Spatial.CartesianKuhnReconstructionJet
 /-! Equality of actual nodal L² classes forces equality of their vertex data.
 Thus multiplying the nodal data does not depend on a chosen representation.
 No arbitrary L² class is evaluated at a vertex. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
@@ -17,13 +18,16 @@ variable (M : SimplicialPartition S ι) [IsFiniteMeasure (volume.restrict S)]
 
 theorem nodalLp_vertex_eq (hS : IsOpen S) (hc : Convex ℝ S) (hM : M.FaceMatching)
     (f g : SpatialCoordinates d → ℝ)
-    (he : M.nodalLp hS.measurableSet hM f=M.nodalLp hS.measurableSet hM g)
-    (i : ι) (k : Fin (d+1)) : f ((M.simplex i).points k)=g ((M.simplex i).points k) := by
-  have hf := (M.nodalLp_ae hS.measurableSet hM f).filter_mono (ae_mono (M.cell_measure_le_domain hS hc i))
-  have hg := (M.nodalLp_ae hS.measurableSet hM g).filter_mono (ae_mono (M.cell_measure_le_domain hS hc i))
+    (he : M.nodalLp hS.measurableSet hM f = M.nodalLp hS.measurableSet hM g)
+    (i : ι) (k : Fin (d + 1)) : f ((M.simplex i).points k)=g ((M.simplex i).points k) := by
+  have hf := (M.nodalLp_ae hS.measurableSet hM f).filter_mono (ae_mono
+      (M.cell_measure_le_domain hS hc i))
+  have hg := (M.nodalLp_ae hS.measurableSet hM g).filter_mono (ae_mono
+      (M.cell_measure_le_domain hS hc i))
   rw [he] at hf
   have ha : M.localNodal f i =ᵐ[volume.restrict (M.cell i)] M.localNodal g i := by
-    filter_upwards [hf,hg,ae_restrict_mem (simplicialCell_measurable (M.simplex i).points)] with x hx hy hz
+    filter_upwards [hf,hg,ae_restrict_mem (simplicialCell_measurable (M.simplex i).points)]
+        with x hx hy hz
     have ht := hx.symm.trans hy
     rwa [M.nodalFunction_on_cell hM f i hz,M.nodalFunction_on_cell hM g i hz] at ht
   have hpoint := Measure.eqOn_of_ae_eq ha
@@ -35,7 +39,7 @@ theorem nodalLp_vertex_eq (hS : IsOpen S) (hc : Convex ℝ S) (hM : M.FaceMatchi
 
 theorem nodalLp_multiplier_congr (hS : IsOpen S) (hc : Convex ℝ S) (hM : M.FaceMatching)
     (ω f g : SpatialCoordinates d → ℝ)
-    (he : M.nodalLp hS.measurableSet hM f=M.nodalLp hS.measurableSet hM g) :
+    (he : M.nodalLp hS.measurableSet hM f = M.nodalLp hS.measurableSet hM g) :
     M.nodalLp hS.measurableSet hM (fun x => ω x*f x)=
       M.nodalLp hS.measurableSet hM (fun x => ω x*g x) := by
   apply M.nodalLp_congr

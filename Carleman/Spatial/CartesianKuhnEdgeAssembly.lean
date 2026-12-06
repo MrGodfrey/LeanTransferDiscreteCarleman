@@ -6,7 +6,8 @@ public import Carleman.Geometry.KuhnCellVolume
 /-! Exact coordinate-edge assembly. Finite zero-boundary shifts remove the
 permutation-dependent prefix, and the true sum of permutation volumes supplies
 the physical grid weight. No equal-volume or edge-count assumption is added. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -21,7 +22,8 @@ theorem cartesianKuhn_step_sum (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
       cartesianAxisDifference o δ N g (fun j => ((z j).val:ℤ)) (π k) := by
   classical
   let J := Finset.univ.filter (fun j : Fin d => (π.symm j).val < k.val)
-  let F : (Fin d → ℤ) → ℝ := fun z => cartesianAxisDifference o δ N f z (π k)*cartesianAxisDifference o δ N g z (π k)
+  let F : (Fin d → ℤ) → ℝ :=
+    fun z => cartesianAxisDifference o δ N f z (π k)*cartesianAxisDifference o δ N g z (π k)
   have hF : ∀ j ∈ J, ∀ z : Fin d → ℤ, z j=0 ∨ z j=(N j:ℤ) → F z=0 := by
     intro j hj z hz
     have hn : j ≠ π k := by
@@ -55,7 +57,8 @@ theorem cartesianKuhn_permutation_step_sum (o δ : Fin d → ℝ) (hδ : ∀ j, 
 
 theorem cartesianKuhnReconstruction_weakGradientPairing_edges (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f g : CartesianInteriorIndex N → ℝ) :
-    weakGradientPairing (cartesianKuhnReconstructionJet o δ hδ N f) (cartesianKuhnReconstructionJet o δ hδ N g)=
+    weakGradientPairing (cartesianKuhnReconstructionJet o δ hδ N f)
+      (cartesianKuhnReconstructionJet o δ hδ N g)=
       (∏ j, δ j)*∑ z : ∀ j, Fin (N j), ∑ r : Fin d,
         cartesianAxisDifference o δ N f (fun j => ((z j).val:ℤ)) r*
         cartesianAxisDifference o δ N g (fun j => ((z j).val:ℤ)) r := by
@@ -71,14 +74,18 @@ theorem cartesianKuhnReconstruction_scalarForm_edges (hd : 0 < d)
     (f g : CartesianInteriorIndex N → ℝ) :
     (boundedDirichletOriginalForm (openCoordinateBox_isOpen _ _) hd
       (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j))).scalarForm
-      ⟨cartesianKuhnReconstructionLp o δ hδ N f,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ N f⟩
-      ⟨cartesianKuhnReconstructionLp o δ hδ N g,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ N g⟩=
+      ⟨cartesianKuhnReconstructionLp o δ hδ N f,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ N
+          f⟩
+      ⟨cartesianKuhnReconstructionLp o δ hδ N g,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ N
+          g⟩=
       (∏ j, δ j)*∑ z : ∀ j, Fin (N j), ∑ r : Fin d,
         cartesianAxisDifference o δ N f (fun j => ((z j).val:ℤ)) r*
         cartesianAxisDifference o δ N g (fun j => ((z j).val:ℤ)) r := by
-  refine (dirichlet_scalarForm_eq (openCoordinateBox_isOpen _ _) hd (openCoordinateBox_isBounded _ _) _ _
+  refine (dirichlet_scalarForm_eq (openCoordinateBox_isOpen _ _) hd
+      (openCoordinateBox_isBounded _ _) _ _
     (cartesianKuhnReconstructionJet o δ hδ N f) (cartesianKuhnReconstructionJet o δ hδ N g)
-    (cartesianKuhnReconstructionJet_value o δ hδ N f) (cartesianKuhnReconstructionJet_value o δ hδ N g)).trans ?_
+    (cartesianKuhnReconstructionJet_value o δ hδ N f)
+      (cartesianKuhnReconstructionJet_value o δ hδ N g)).trans ?_
   exact cartesianKuhnReconstruction_weakGradientPairing_edges o δ hδ N f g
 
 end Carleman

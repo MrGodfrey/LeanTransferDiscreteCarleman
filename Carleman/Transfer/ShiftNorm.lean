@@ -3,7 +3,8 @@ module
 public import Carleman.Weights.CellBounds
 
 /-! Discharges the scalar shift multiplier in ErrorBridge using the actual frozen mu. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {w : TimeWeight} {g : TimeGrid} {β : ℝ}
@@ -11,7 +12,7 @@ variable {w : TimeWeight} {g : TimeGrid} {β : ℝ}
 include h
 
 theorem frozenShift_extension_sq_le (s : Orientation) (L : ℝ) (hL : 0 ≤ L)
-    (hm : β*g.dt*w.max^2 ≤ 1/2) {t : ℝ} (ht : t ∈ Icc 0 g.period) :
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) {t : ℝ} (ht : t ∈ Icc 0 g.period) :
     (s.extension g (frozenShift a w g L) t)^2 ≤ (2*L)^(4*a.m) * w.q t^(4*a.m:ℝ) := by
   have hc := (h.comparable (s.anchor_mem g ht) ht (s.anchor_distance g t) hm).2
   rw [s.anchor_value_eq_extension g w.q h.endpoint ht] at hc
@@ -33,9 +34,9 @@ theorem frozenShift_extension_sq_le (s : Orientation) (L : ℝ) (hL : 0 ≤ L)
 
 /-- The precise q^(4m) loss in the existing ErrorBridge.shift field, with finiteness. -/
 theorem frozenShift_timeSq_le {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (s : Orientation) (L : ℝ) (hL : 0 ≤ L) (hm : β*g.dt*w.max^2 ≤ 1/2)
+    (s : Orientation) (L : ℝ) (hL : 0 ≤ L) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
     (p : ℝ → Seminorm ℝ E) (u : ℝ → E)
-    (hu : TimeSquareIntegrable g w.q (4*a.m:ℝ) p u) :
+    (hu : TimeSquareIntegrable g w.q (4 * a.m : ℝ) p u) :
     TimeSquareIntegrable g w.q 0 p (fun t => s.extension g (frozenShift a w g L) t • u t) ∧
     timeSq g w.q 0 p (fun t => s.extension g (frozenShift a w g L) t • u t) ≤
       (2*L)^(4*a.m) * timeSq g w.q (4*a.m:ℝ) p u := by
@@ -49,8 +50,10 @@ theorem frozenShift_timeSq_le {E : Type*} [AddCommGroup E] [Module ℝ E]
     field_simp [ne_of_gt (Real.rpow_pos_of_pos (w.pos t) (4*a.m:ℝ))]
   have hmeas : AEStronglyMeasurable d g.timeMeasure := by
     rw [heq]
-    exact (((s.integrable_extension g (frozenShift a w g L)).aestronglyMeasurable.pow 2).aemeasurable.div
-      (h.aestronglyMeasurable.aemeasurable.pow_const (4*a.m:ℝ))).aestronglyMeasurable.mul hu.aestronglyMeasurable
+    exact (((s.integrable_extension g (frozenShift a w g L)).aestronglyMeasurable.pow
+        2).aemeasurable.div
+      (h.aestronglyMeasurable.aemeasurable.pow_const (4*a.m:ℝ))).aestronglyMeasurable.mul
+          hu.aestronglyMeasurable
   have hbound : ∀ᵐ t ∂g.timeMeasure, d t ≤ (2*L)^(4*a.m)*e t := by
     filter_upwards [self_mem_ae_restrict measurableSet_Ioo] with t ht
     have hh := frozenShift_extension_sq_le h a s L hL hm ⟨ht.1.le, ht.2.le⟩

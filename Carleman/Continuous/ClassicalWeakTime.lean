@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-! Classical H-valued trajectories supply the genuine distributional
 identity. This is used for approximants only, not imposed on B1 solutions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman

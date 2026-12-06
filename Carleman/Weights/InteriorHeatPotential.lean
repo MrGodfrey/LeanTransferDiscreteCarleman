@@ -4,11 +4,13 @@ public import Carleman.Weights.InteriorHeatBLowerBound
 public import Carleman.Weights.InteriorHeatMatrix
 
 /-! Positivity of the actual heat-cross potential away from an interior observation ball. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def interiorHeatPotential (c : SpatialCoordinates d) (l : ℝ) (x : SpatialCoordinates d) : ℝ :=
   l^3*(interiorGaussian c l x)^3*‖gradient (interiorQuadratic c) x‖^2*
     (l*‖gradient (interiorQuadratic c) x‖^2-6)
@@ -23,7 +25,7 @@ theorem interiorHeatPotential_continuous (c : SpatialCoordinates d) (l : ℝ) :
 theorem interiorHeatPotential_positive_outside (c : SpatialCoordinates d) {l r κ : ℝ}
     (hl : 0 < l) (hr : 0 < r) (hκ : 0 < κ) {x : SpatialCoordinates d}
     (hx : x ∉ Metric.ball c r) (hφ : κ ≤ interiorGaussian c l x)
-    (hgrad : 12 ≤ l*‖gradient (interiorQuadratic c) x‖^2) :
+    (hgrad : 12 ≤ l * ‖gradient (interiorQuadratic c) x‖ ^ 2) :
     24*l^3*κ^3*r^2 ≤ interiorHeatPotential c l x := by
   have hg := interiorQuadratic_gradient_outside_ball c hr.le hx
   have hφ3 := pow_le_pow_left₀ hκ.le hφ 3

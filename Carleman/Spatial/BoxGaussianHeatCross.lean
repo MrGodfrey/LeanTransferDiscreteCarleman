@@ -6,7 +6,8 @@ public import Carleman.Weights.InteriorHeatBulkLowerBound
 
 /-! The manuscript's heat-cross estimate on smooth periodic boxes. All coefficients,
 integrals, boundary signs and the lambda-independent leading constant are proved. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
@@ -14,13 +15,14 @@ variable {d : ℕ}
 
 theorem interiorHeatLeadingCoefficient_continuous (c : SpatialCoordinates d) (l : ℝ)
     {q : ℝ → ℝ} (hq : Continuous q) :
-    Continuous (fun tx : ℝ × SpatialCoordinates d => interiorHeatLeadingCoefficient c l (q tx.1) tx.2) := by
+    Continuous (fun tx : ℝ × SpatialCoordinates d => interiorHeatLeadingCoefficient c l
+        (q tx.1) tx.2) := by
   simp only [interiorHeatLeadingCoefficient,interiorQuadratic_gradient_norm_sq]
   have hφ := (interiorGaussian_contDiff c l).continuous
   fun_prop
 
-theorem box_smooth_gaussian_heat_cross (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    (c : SpatialCoordinates (d+1)) (hc : c ∈ openCoordinateBox a b)
+theorem box_smooth_gaussian_heat_cross (a b : Fin (d + 1) → ℝ) (hpos : ∀ i, a i < b i)
+    (c : SpatialCoordinates (d + 1)) (hc : c ∈ openCoordinateBox a b)
     {l : ℝ} (hl : 0 < l) :
     ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 0 ≤ T → ∀ q : ℝ → ℝ, ContDiff ℝ ∞ q →
       Function.Periodic q T → ∀ β : ℝ, 0 ≤ β →
@@ -38,7 +40,8 @@ theorem box_smooth_gaussian_heat_cross (a b : Fin (d+1) → ℝ) (hpos : ∀ i, 
           (l*‖gradient (interiorQuadratic c) tx.2‖^2-6)*(z tx)^2) ≤
       (1/4:ℝ)*boxTimeIntegral a b T (fun tx => (Real.exp (L tx)*spaceTimeHeat u tx)^2)+
         C*boxTimeIntegral a b T (fun tx => ((q tx.1)^2+(β+β^2)*(q tx.1)^3)*(z tx)^2) := by
-  obtain ⟨K,hK,hbulk⟩ := interiorGaussianHeat_bulk_lower_bound (openCoordinateBox_isBounded a b) c hl
+  obtain ⟨K,hK,hbulk⟩ :=
+    interiorGaussianHeat_bulk_lower_bound (openCoordinateBox_isBounded a b) c hl
   refine ⟨K/4,by positivity,?_⟩
   intro T hT q hq hqp β hβ hq1 hq' hq'' u hu hup hub
   dsimp only
@@ -46,7 +49,8 @@ theorem box_smooth_gaussian_heat_cross (a b : Fin (d+1) → ℝ) (hpos : ∀ i, 
   let p := interiorGaussianHeatPsi c l q
   let k := heatConjugationK spaceTimeSpatialDirection (1,0) L p
   let z := fun tx => Real.exp (L tx)*u tx
-  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection z tx
+  let G := fun tx => q tx.1*l*interiorGaussian c l tx.2*directionalEnergy spaceTimeSpatialDirection
+      z tx
   let A := fun tx => (q tx.1)^3*l^3*(interiorGaussian c l tx.2)^3*
     ‖gradient (interiorQuadratic c) tx.2‖^2*(l*‖gradient (interiorQuadratic c) tx.2‖^2-6)*(z tx)^2
   let W := fun tx => ((q tx.1)^2+(β+β^2)*(q tx.1)^3)*(z tx)^2

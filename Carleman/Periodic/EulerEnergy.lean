@@ -6,15 +6,16 @@ public import Carleman.Periodic.WeightedNorm
 
 /-! Exact cyclic energy identity and an estimate in the actual discrete L²
 norm. The defect is the true oriented increment of the nodal shift. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 namespace TimeGrid
 variable (g : TimeGrid) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-def l2Sq (u : g.Sequence H) : ℝ := g.weightedSq (fun _ => normSeminorm ℝ H) u
+@[expose] def l2Sq (u : g.Sequence H) : ℝ := g.weightedSq (fun _ => normSeminorm ℝ H) u
 
-def l2Norm (u : g.Sequence H) : ℝ := g.weightedNorm (fun _ => normSeminorm ℝ H) u
+@[expose] def l2Norm (u : g.Sequence H) : ℝ := g.weightedNorm (fun _ => normSeminorm ℝ H) u
 
 theorem l2Sq_eq (u : g.Sequence H) : g.l2Sq u = g.dt * ∑ i, ‖u i‖^2 := rfl
 
@@ -30,7 +31,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   (b : CoerciveForm H V) (g : TimeGrid) (s : Orientation)
 
-def eulerResidual (μ : g.Sequence ℝ) (u : g.Sequence b.domain) : g.Sequence H :=
+@[expose] def eulerResidual (μ : g.Sequence ℝ) (u : g.Sequence b.domain) : g.Sequence H :=
   fun i => s.difference g (fun k => (u k : H)) i + b.operator (u i) + μ i • (u i : H)
 
 /-- The form term is the squared A^(1/2) energy, expressed without choosing
@@ -76,7 +77,7 @@ theorem euler_energy_identity (μ : g.Sequence ℝ) (u : g.Sequence b.domain) :
 /-- The uniform unweighted operator graph bound. The increment hypothesis is
 subsequently derived for the manuscript's mu=(Lq)^(2m), in both directions. -/
 theorem euler_graph_sq (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i)
-    (hinc : ∀ i, μ ((s.neighbor g).symm i) - μ i ≤ g.dt / 2 * (μ i)^2)
+    (hinc : ∀ i, μ ((s.neighbor g).symm i) - μ i ≤ g.dt / 2 * (μ i) ^ 2)
     (u : g.Sequence b.domain) :
     g.l2Sq (s.difference g (fun k => (u k : H))) +
       g.l2Sq (fun i => b.operator (u i)) +
@@ -109,7 +110,7 @@ theorem euler_graph_sq (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i)
 
 /-- A numerical constant independent of T, mesh, node count, shift and state. -/
 theorem euler_graph_norm (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i)
-    (hinc : ∀ i, μ ((s.neighbor g).symm i) - μ i ≤ g.dt / 2 * (μ i)^2)
+    (hinc : ∀ i, μ ((s.neighbor g).symm i) - μ i ≤ g.dt / 2 * (μ i) ^ 2)
     (u : g.Sequence b.domain) :
     g.l2Norm (s.difference g (fun k => (u k : H))) +
       g.l2Norm (fun i => b.operator (u i)) +
@@ -130,14 +131,14 @@ theorem euler_graph_norm (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i)
 end CoerciveForm
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 namespace Carleman.TimeGrid
 variable (g : Carleman.TimeGrid) {H K : Type*}
   [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup K] [InnerProductSpace ℝ K]
 
 theorem l2Norm_le_of_bound (u : g.Sequence H) (v : g.Sequence K) {C : ℝ}
-    (hC : 0 ≤ C) (h : ∀ i, ‖u i‖ ≤ C*‖v i‖) : g.l2Norm u ≤ C*g.l2Norm v := by
+    (hC : 0 ≤ C) (h : ∀ i, ‖u i‖ ≤ C * ‖v i‖) : g.l2Norm u ≤ C*g.l2Norm v := by
   have hs : g.l2Sq u ≤ C^2*g.l2Sq v := by
     apply g.weightedSq_le
     intro i
@@ -149,3 +150,5 @@ theorem l2Norm_le_of_bound (u : g.Sequence H) (v : g.Sequence K) {C : ℝ}
   nlinarith [g.l2Norm_nonneg u, mul_nonneg hC hvn]
 
 end Carleman.TimeGrid
+
+end

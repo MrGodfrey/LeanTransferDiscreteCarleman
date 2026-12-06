@@ -5,7 +5,8 @@ public import Carleman.Spatial.PlaneHeatFlux
 
 /-! Flat-face heat flux for the actual boundary of a finite halfspace domain.
 The unit normal, support condition, and local zero data are supplied internally. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff BigOperators
 namespace Carleman
@@ -24,19 +25,21 @@ theorem pointwiseHeatFlux_contDiff {E : Type*} [NormedAddCommGroup E] [NormedSpa
   exact ((((contDiff_const.mul h1).add (contDiff_const.mul h2)).sub
     (contDiff_const.mul h3)).sub (contDiff_const.mul h4)).add (contDiff_const.mul h5)
 
-theorem finite_halfspace_gaussian_heat_flux
+omit [Fintype ι] in
+theorem finite_halfspace_gaussian_heat_flux [Finite ι]
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (c : SpatialCoordinates d) (hc : ∀ i, b i < ℓ i c) (j : ι)
-    (x : SpatialCoordinates d) (hj : ℓ j x=b j) (hother : ∀ i, i ≠ j → b i < ℓ i x)
+    (x : SpatialCoordinates d) (hj : ℓ j x = b j) (hother : ∀ i, i ≠ j → b i < ℓ i x)
     {l : ℝ} (hl : 0 ≤ l) {q : ℝ → ℝ}
     {L u : (ℝ × SpatialCoordinates d) → ℝ} (hL : ContDiff ℝ ∞ L) (hu : ContDiff ℝ ∞ u)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier {z | ∀ i, b i < ℓ i z}, u (s,y)=0)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier {z | ∀ i, b i < ℓ i z}, u (s,y) = 0)
     (k p : (ℝ × SpatialCoordinates d) → ℝ) (t : ℝ) (hq : 0 ≤ q t) :
     let n := halfspaceOutwardNormal (ℓ j)
     let z := fun y => Real.exp (L y)*u y
     ‖n‖=1 ∧
       (∑ i, pointwiseHeatFlux spaceTimeSpatialDirection (1,0) L k p z i (t,x)*(n i)) ≤ 0 := by
+  let := Fintype.ofFinite ι
   have hne : ℓ j ≠ 0 := by
     intro he
     have h := hc j
@@ -55,21 +58,23 @@ theorem finite_halfspace_gaussian_heat_flux
     have hyboundary := hface y hy ((halfspaceOutwardNormal_plane hne (y-x)).mp hplane)
     rw [hboundary s y hyboundary,mul_zero]
 
-theorem finite_halfspace_closed_face_gaussian_heat_flux
+omit [Fintype ι] in
+theorem finite_halfspace_closed_face_gaussian_heat_flux [Finite ι]
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (c : SpatialCoordinates d) (hc : ∀ i, b i < ℓ i c) (j : ι)
-    (w : SpatialCoordinates d) (hw : ℓ j w=b j) (hwi : ∀ i, i ≠ j → b i < ℓ i w)
-    (x : SpatialCoordinates d) (hx : ℓ j x=b j) (hxi : ∀ i, b i ≤ ℓ i x)
+    (w : SpatialCoordinates d) (hw : ℓ j w = b j) (hwi : ∀ i, i ≠ j → b i < ℓ i w)
+    (x : SpatialCoordinates d) (hx : ℓ j x = b j) (hxi : ∀ i, b i ≤ ℓ i x)
     {l : ℝ} (hl : 0 ≤ l) {q : ℝ → ℝ}
     {L u k p : (ℝ × SpatialCoordinates d) → ℝ}
     (hL : ContDiff ℝ ∞ L) (hu : ContDiff ℝ ∞ u)
     (hk : ContDiff ℝ ∞ k) (hp : ContDiff ℝ ∞ p)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier {z | ∀ i, b i < ℓ i z}, u (s,y)=0)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier {z | ∀ i, b i < ℓ i z}, u (s,y) = 0)
     (t : ℝ) (hq : 0 ≤ q t) :
     let n := halfspaceOutwardNormal (ℓ j)
     let z := fun y => Real.exp (L y)*u y
     (∑ i, pointwiseHeatFlux spaceTimeSpatialDirection (1,0) L k p z i (t,x)*n i) ≤ 0 := by
+  let := Fintype.ofFinite ι
   let n := halfspaceOutwardNormal (ℓ j)
   let z := fun y => Real.exp (L y)*u y
   let F : SpatialCoordinates d → ℝ := fun y =>

@@ -4,10 +4,8 @@ public import Carleman.Spatial.WeakWeightedForm
 
 /-! The actual finite sum of all coefficient-weighted weak derivative pairings.
 The weighted upper constant depends only on coefficient bounds. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
-set_option synthInstance.maxHeartbeats 100000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff BigOperators
 namespace Carleman
@@ -20,11 +18,14 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
 local instance : ContinuousAdd (WeakSobolevJet d m ν S →L[ℝ] ℝ) :=
   (inferInstance : IsTopologicalAddGroup (WeakSobolevJet d m ν S →L[ℝ] ℝ)).toContinuousAdd
 
+@[expose]
 def jetScalarComponent (α : MultiDerivativeIndex d m) :
     WeakSobolevJet d m ν S →L[ℝ] Lp ℝ 2 ν :=
   (derivativeComponentCLM α.2).comp (WeakSobolevJet.fieldCLM α.1)
 
-def coefficientJetForm (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedMultiplier ν) :
+@[expose]
+def coefficientJetForm (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m →
+    BoundedMultiplier ν) :
     WeakSobolevJet d m ν S →L[ℝ] WeakSobolevJet d m ν S →L[ℝ] ℝ :=
   ∑ α, ∑ β, (innerSL ℝ).bilinearComp ((a α β).continuousLinearMap.comp (jetScalarComponent β))
     (jetScalarComponent α)
@@ -32,8 +33,10 @@ def coefficientJetForm (a : MultiDerivativeIndex d m → MultiDerivativeIndex d 
 theorem coefficientJetForm_apply
     (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedMultiplier ν)
     (u v : WeakSobolevJet d m ν S) :
-    coefficientJetForm a u v=∑ α, ∑ β, inner ℝ ((a α β).map (jetScalarComponent β u)) (jetScalarComponent α v) := by
-  simp only [coefficientJetForm,sum_apply,ContinuousLinearMap.bilinearComp_apply,ContinuousLinearMap.comp_apply]
+    coefficientJetForm a u v=∑ α, ∑ β,
+      inner ℝ ((a α β).map (jetScalarComponent β u)) (jetScalarComponent α v) := by
+  simp only [coefficientJetForm,sum_apply,ContinuousLinearMap.bilinearComp_apply,
+      ContinuousLinearMap.comp_apply]
   rfl
 
 theorem coefficientJetForm_integral
@@ -64,7 +67,8 @@ theorem coefficientJetForm_symmetric
   intro β _
   have he : (a β α).map (jetScalarComponent α u)=(a α β).map (jetScalarComponent α u) := by
     apply Lp.ext
-    filter_upwards [(a β α).map_ae (jetScalarComponent α u),(a α β).map_ae (jetScalarComponent α u),hsym β α]
+    filter_upwards [(a β α).map_ae (jetScalarComponent α u),(a α β).map_ae (jetScalarComponent α u),
+        hsym β α]
       with x hx hy ha
     rw [hx,hy,ha]
   rw [he,BoundedMultiplier.inner_map_left]
@@ -80,15 +84,17 @@ theorem jetScalarComponent_weighted_le {q : ℝ} (hq : 1 ≤ q)
 
 theorem coefficientJetForm_weighted_upper
     (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedMultiplier ν)
-    (w ξ : BoundedMultiplier ν) (hinv : ∀ᵐ x ∂ν, w.value x*ξ.value x=1)
+    (w ξ : BoundedMultiplier ν) (hinv : ∀ᵐ x ∂ν, w.value x * ξ.value x = 1)
     {q : ℝ} (hq : 1 ≤ q) (u v : WeakSobolevJet d m ν S) :
     |coefficientJetForm a u v| ≤ (∑ α, ∑ β, (a α β).bound)*
       WeakSobolevJet.weightedNorm q w u*WeakSobolevJet.weightedNorm q ξ v := by
   rw [coefficientJetForm_apply]
   calc
     _ ≤ ∑ α, ∑ β, |inner ℝ ((a α β).map (jetScalarComponent β u)) (jetScalarComponent α v)| := by
-      exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun α _ => Finset.abs_sum_le_sum_abs _ _)
-    _ ≤ ∑ α, ∑ β, (a α β).bound*WeakSobolevJet.weightedNorm q w u*WeakSobolevJet.weightedNorm q ξ v := by
+      exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun α _
+          => Finset.abs_sum_le_sum_abs _ _)
+    _ ≤ ∑ α, ∑ β,
+      (a α β).bound*WeakSobolevJet.weightedNorm q w u*WeakSobolevJet.weightedNorm q ξ v := by
       apply Finset.sum_le_sum
       intro α _
       apply Finset.sum_le_sum
@@ -100,7 +106,8 @@ theorem coefficientJetForm_weighted_upper
         exact ((a α β).seminorm_le _).trans (mul_le_mul_of_nonneg_left
           (jetScalarComponent_weighted_le hq w u β) (a α β).bound_nonneg)
       exact (abs_real_inner_le_norm _ _).trans (mul_le_mul hb
-        (jetScalarComponent_weighted_le hq ξ v α) (norm_nonneg _) (by positivity [(a α β).bound_nonneg,WeakSobolevJet.weightedNorm_nonneg q w u]))
+        (jetScalarComponent_weighted_le hq ξ v α) (norm_nonneg _)
+          (by positivity [(a α β).bound_nonneg,WeakSobolevJet.weightedNorm_nonneg q w u]))
     _ = _ := by simp only [Finset.sum_mul]
 
 

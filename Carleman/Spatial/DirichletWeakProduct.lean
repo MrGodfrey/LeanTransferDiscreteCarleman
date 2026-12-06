@@ -6,7 +6,8 @@ public import Carleman.Spatial.IntrinsicMultipliers
 
 /-! Smooth bounded multiplication preserves the actual H¹₀ closure, by
 continuity in the weak H¹ graph topology and genuine compact test products. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -31,7 +32,8 @@ theorem weakFirstProductCLM_test (hS : IsOpen S)
       (φ.mulOn hS hw).sobolevJet := by
   apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
   rw [SpatialTest.sobolevJet_value,SpatialTest.mulOn_toLp]
-  exact (weakFirstProduct_value hS (ae_restrict_mem hS.measurableSet) w dw hw hdw φ.sobolevJet).trans
+  exact (weakFirstProduct_value hS (ae_restrict_mem hS.measurableSet) w dw hw hdw
+      φ.sobolevJet).trans
     (congrArg w.map φ.sobolevJet_value)
 
 theorem weakFirstProductCLM_mem_dirichlet (hS : IsOpen S)
@@ -40,7 +42,8 @@ theorem weakFirstProductCLM_mem_dirichlet (hS : IsOpen S)
     (hdw : ∀ i, (dw i).value =ᵐ[volume.restrict S]
       (fun x => fderiv ℝ w.value x (EuclideanSpace.basisFun (Fin d) ℝ i)))
     (u : WeakSobolevJet d 1 (volume.restrict S) S) (hu : u ∈ dirichletJetSpace S) :
-    weakFirstProductCLM hS (ae_restrict_mem hS.measurableSet) w dw hw hdw u ∈ dirichletJetSpace S := by
+    weakFirstProductCLM hS (ae_restrict_mem hS.measurableSet) w dw hw hdw u ∈ dirichletJetSpace S :=
+        by
   apply clm_mem_closed_span (weakFirstProductCLM hS (ae_restrict_mem hS.measurableSet) w dw hw hdw)
     (Set.range (fun φ : SpatialTest S => φ.sobolevJet)) _ u hu
   rintro _ ⟨φ,rfl⟩

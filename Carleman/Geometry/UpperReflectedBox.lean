@@ -3,12 +3,13 @@ module
 public import Carleman.Geometry.LowerReflectedBox
 
 /-! Reflection across an upper face of the actual original coordinate box. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-def upperReflectedBox (a b : Fin d → ℝ) (r : Fin d) : Set (SpatialCoordinates d) :=
+@[expose] def upperReflectedBox (a b : Fin d → ℝ) (r : Fin d) : Set (SpatialCoordinates d) :=
   openCoordinateBox a (Function.update b r (2*b r-a r))
 
 theorem upperReflectedBox_boundary_exclusion (a b : Fin d → ℝ) (hpos : ∀ j, a j < b j)
@@ -57,7 +58,8 @@ theorem upperReflectedBox_contains_original (a b : Fin d → ℝ) (hpos : ∀ j,
   · simpa only [Function.update_of_ne hj] using hx j
 
 theorem upperReflectedBox_contains_reflection (a b : Fin d → ℝ)
-    (r : Fin d) : (coordinateReflection r (b r)) ⁻¹' openCoordinateBox a b ⊆ upperReflectedBox a b r := by
+    (r : Fin d) : (coordinateReflection r (b r)) ⁻¹' openCoordinateBox a b ⊆ upperReflectedBox a b r
+        := by
   intro x hx j
   have hjx := hx j
   by_cases hj : j=r

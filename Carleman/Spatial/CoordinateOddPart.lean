@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.CoordinateReflectionLp
 
 /-! Actual odd parts and their local symmetry under commuting face reflections. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -20,6 +21,7 @@ theorem coordinateReflection_commute (r s : Fin d) (c e : ℝ) (hrs : r ≠ s)
     · subst j; simp [Ne.symm hrs]
     · simp [hjr,hjs]
 
+@[expose]
 def coordinateOddPart (r : Fin d) (c : ℝ)
     (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))) :
     Lp ℝ 2 (volume : Measure (SpatialCoordinates d)) :=
@@ -33,6 +35,7 @@ theorem coordinateOddPart_ae (r : Fin d) (c : ℝ)
   change (u-coordinateReflectionLp r c u) x=_
   rw [hx,Pi.sub_apply,hy,Function.comp_apply]
 
+@[expose]
 def IsOddInSlab (u : Lp ℝ 2 (volume : Measure (SpatialCoordinates d)))
     (r : Fin d) (c δ : ℝ) : Prop :=
   ∀ᵐ x ∂(volume : Measure (SpatialCoordinates d)),

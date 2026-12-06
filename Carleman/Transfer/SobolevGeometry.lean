@@ -12,12 +12,14 @@ weak H^m space constructed above, and each D_j is the actual finite expression
 of order at most j with bounded spatial coefficients. Numerical X/load/control
 norms are left as the original numerical data. No energy estimate is assumed.
 -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 /-- This enlargement is only for temporal cell analysis; it does not enlarge
 the numerical allowed-weight family in N1--N5. -/
+@[expose]
 def CarlemanExponents.comparisonExponent (a : CarlemanExponents) : ℝ :=
   a.c₀/2 + a.o/2 + ∑ j, a.c j/2
 
@@ -45,12 +47,15 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   (hV : V ≤ sobolevSubspace d a.m ν S)
 
 /-- The genuine weak spatial derivative field of a conforming state. -/
-def conformingDerivative (k : Fin (a.m+1)) : V →ₗ[ℝ] Lp (DerivativeFiber d k.val) 2 ν :=
+@[expose]
+def conformingDerivative (k : Fin (a.m + 1)) : V →ₗ[ℝ] Lp (DerivativeFiber d k.val) 2 ν :=
   (sobolevDerivative hS hν k).comp (V.inclusion hV)
 
+@[expose]
 def conformingExpression {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (j : Fin a.m)
-    (D : DifferentialExpression ν (fun k : Fin (a.m+1) => DerivativeFiber d k.val) Z (j.val+1)) :
+    (D : DifferentialExpression ν
+      (fun k : Fin (a.m + 1) => DerivativeFiber d k.val) Z (j.val + 1)) :
     V →ₗ[ℝ] Lp Z 2 ν := D.onFields (conformingDerivative hS hν hV)
 
 theorem conformingDerivative_zero_seminorm (w : BoundedMultiplier ν) (v : V) :
@@ -69,7 +74,7 @@ theorem conformingDerivative_weak (v : V) (k : Fin a.m)
 on canonical weak derivative collections, also for vector-valued outputs. -/
 theorem conformingExpression_ae {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (j : Fin a.m)
-    (D : DifferentialExpression ν (fun k : Fin (a.m+1) => DerivativeFiber d k.val) Z (j.val+1))
+    (D : DifferentialExpression ν (fun k : Fin (a.m + 1) => DerivativeFiber d k.val) Z (j.val + 1))
     (v : V) :
     conformingExpression hS hν hV j D v =ᵐ[ν]
       (fun x => ∑ k ∈ D.orders,
@@ -84,9 +89,10 @@ variable {X F Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 /-- Spatial realization of every norm field, with the original numerical norm
 families and their definiteness as data. No derivative-order inequality occurs
 among the inputs. -/
+@[expose]
 def sobolevGeometry (w : TimeWeight) (ρ : SpatialProfile ν)
     (D : ∀ j : Fin a.m, DifferentialExpression ν
-      (fun k : Fin (a.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (a.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
     (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
     (state : ℝ → Seminorm ℝ X) (load : ℝ → Seminorm ℝ F) (control : ℝ → Seminorm ℝ Y)
     (hstate : ∀ t v, state t v = 0 → v = 0)
@@ -109,7 +115,7 @@ def sobolevGeometry (w : TimeWeight) (ρ : SpatialProfile ν)
 
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -124,7 +130,7 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   [∀ j, InnerProductSpace ℝ (Z j)]
   (w : TimeWeight) (ρ : SpatialProfile ν)
   (D : ∀ j : Fin a.m, DifferentialExpression ν
-      (fun k : Fin (a.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (a.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (state : ℝ → Seminorm ℝ X) (load : ℝ → Seminorm ℝ F) (control : ℝ → Seminorm ℝ Y)
   (hstate : ∀ t v, state t v = 0 → v = 0)
@@ -133,6 +139,7 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
 
 /-- One explicit constant for every expression j; it depends only on fixed
 spatial coefficients and the order, never on T, h, delta t, q, or the state. -/
+@[expose]
 def differentialFamilyBound : ℝ :=
   1 + ∑ j : Fin a.m, (D j).boundSq
 
@@ -140,13 +147,14 @@ omit [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν] in
 theorem differentialFamilyBound_ge_one : 1 ≤ differentialFamilyBound D :=
   le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => DifferentialExpression.boundSq_nonneg _)
 
-local notation "p" => sobolevGeometry hS hν hV w ρ D obs hobs state load control hstate hload hcontrol
+local notation "p" => sobolevGeometry hS hν hV w ρ D obs hobs state load control hstate hload
+    hcontrol
 
 /-- B4-order is a theorem for this concrete Sobolev geometry. Only the graph
 integrals already required by B4 finite_energy are inputs. -/
 theorem sobolevGeometry_order (g : TimeGrid) (u : ℝ → V)
-    (hf : ∀ (j : Fin a.m) (k : Fin (a.m+1)), TimeSquareIntegrable g w.q
-      (2*(a.m-k.val : ℕ)+a.energyPower j) ((p).gradient k) u) (j : Fin a.m) :
+    (hf : ∀ (j : Fin a.m) (k : Fin (a.m + 1)), TimeSquareIntegrable g w.q
+      (2 * (a.m - k.val : ℕ) + a.energyPower j) ((p).gradient k) u) (j : Fin a.m) :
     timeSq g w.q (a.c j) ((p).derivative j) u ≤
       differentialFamilyBound D * (p).graphSq g (a.energyPower j) u := by
   have hh := (p).order_of_L2_expression ρ g j (D j)
@@ -167,8 +175,8 @@ include hq
 /-- The B3 derivative comparison and its finiteness now use the canonical
 Sobolev fields, without a derivative-field identification premise. -/
 theorem sobolevGeometry_node_derivative (j : Fin a.m) (τStar : ℝ)
-    (hτ : |a.c j/2| ≤ τStar) (hm : β*g.dt*w.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*w.max^2 ≤ 1)
+    (hτ : |a.c j / 2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (s : Orientation) (z : g.Sequence X) :
     TimeSquareIntegrable g w.q (a.c j) ((p).derivative j) ((p).reconstruction g r s z) ∧
       g.powerSq (w.nodes g) (a.c j) ((p).node g ((p).derivative j)) (fun i => r.R (z i)) ≤
@@ -178,11 +186,11 @@ theorem sobolevGeometry_node_derivative (j : Fin a.m) (τStar : ℝ)
 
 /-- The original N1 nodal state lower bound and proved time comparison. -/
 theorem sobolevGeometry_node_state (τStar C : ℝ) (hC : 0 ≤ C)
-    (hτ : |a.c₀/2| ≤ τStar) (hm : β*g.dt*w.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*w.max^2 ≤ 1)
+    (hτ : |a.c₀ / 2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (s : Orientation) (z : g.Sequence X)
-    (hn : ∀ i, (state (g.nodeTime i) (z i))^2 ≤
-      C*((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH (z i)))^2) :
+    (hn : ∀ i, (state (g.nodeTime i) (z i)) ^ 2 ≤
+      C * ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH (z i))) ^ 2) :
     g.powerSq (w.nodes g) a.c₀ ((p).node g (p).state) z ≤
       (9*C)*timeSq g w.q a.c₀ (p).space (fun t => r.RH (s.extension g z t)) :=
   (p).node_state_of_L2 ρ hq r (LinearMap.id) 0 τStar C hC rfl
@@ -191,22 +199,22 @@ theorem sobolevGeometry_node_state (τStar C : ℝ) (hC : 0 ≤ C)
 omit r in
 /-- The original N2 bound for the ordinary lift, with the actual H norm. -/
 theorem sobolevGeometry_lifted_load (lift : F → Lp ℝ 2 ν) (τStar C : ℝ)
-    (hτ : 0 ≤ τStar) (hm : β*g.dt*w.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*w.max^2 ≤ 1)
+    (hτ : 0 ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (s : Orientation) (f : g.Sequence F)
-    (hn : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (lift (f i)))^2 ≤
-      C*(load (g.nodeTime i) (f i))^2) :
+    (hn : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (lift (f i))) ^ 2 ≤
+      C * (load (g.nodeTime i) (f i)) ^ 2) :
     timeSq g w.q 0 (p).space (s.extension g (fun i => lift (f i))) ≤ (9*C)*(p).loadSq g f :=
   (p).lifted_load_of_L2 ρ hq (LinearMap.id) lift 0 τStar C rfl
     (by simpa only [abs_zero] using hτ) hm hmw s f hn
 
 /-- The N5 observation input is measured on the actual observation region. -/
 theorem sobolevGeometry_observation (Bstar : X →ₗ[ℝ] Y) (τStar C : ℝ)
-    (hτ : |a.o/2| ≤ τStar) (hm : β*g.dt*w.max^2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound))*g.dt*w.max^2 ≤ 1)
+    (hτ : |a.o / 2| ≤ τStar) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1)
     (s : Orientation) (z : g.Sequence X)
-    (hn : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH (z i)))^2 ≤
-      C*(control (g.nodeTime i) (Bstar (z i)))^2) :
+    (hn : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH (z i))) ^ 2 ≤
+      C * (control (g.nodeTime i) (Bstar (z i))) ^ 2) :
     timeSq g w.q a.o (p).observation (fun t => r.RH (s.extension g z t)) ≤
       (9*C)*(p).observationSq g Bstar z :=
   (p).observed_reconstruction_of_L2 ρ hq r (BoundedMultiplier.cutoff obs hobs).linearMap
@@ -215,16 +223,16 @@ theorem sobolevGeometry_observation (Bstar : X →ₗ[ℝ] Y) (τStar C : ℝ)
 from a single explicit threshold independent of T and the time grid. The only
 spatial inequalities are precisely the original numerical N1, N2 and N5 bounds. -/
 theorem sobolevGeometry_comparisons
-    (hm : g.dt*w.max^2 ≤ cellThreshold β a.comparisonExponent ρ.bound)
+    (hm : g.dt * w.max ^ 2 ≤ cellThreshold β a.comparisonExponent ρ.bound)
     (lift : F → Lp ℝ 2 ν) (Bstar : X →ₗ[ℝ] Y)
     (Cstate Cload Cobs : ℝ) (hCstate : 0 ≤ Cstate)
     (s : Orientation) (z : g.Sequence X) (f : g.Sequence F)
-    (hnode : ∀ i, (state (g.nodeTime i) (z i))^2 ≤
-      Cstate*((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH (z i)))^2)
-    (hlift : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (lift (f i)))^2 ≤
-      Cload*(load (g.nodeTime i) (f i))^2)
-    (hobserve : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH (z i)))^2 ≤
-      Cobs*(control (g.nodeTime i) (Bstar (z i)))^2) :
+    (hnode : ∀ i, (state (g.nodeTime i) (z i)) ^ 2 ≤
+      Cstate * ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH (z i))) ^ 2)
+    (hlift : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (lift (f i))) ^ 2 ≤
+      Cload * (load (g.nodeTime i) (f i)) ^ 2)
+    (hobserve : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH (z i))) ^ 2 ≤
+      Cobs * (control (g.nodeTime i) (Bstar (z i))) ^ 2) :
     (∀ j, TimeSquareIntegrable g w.q (a.c j) ((p).derivative j) ((p).reconstruction g r s z) ∧
       g.powerSq (w.nodes g) (a.c j) ((p).node g ((p).derivative j)) (fun i => r.R (z i)) ≤
         9*timeSq g w.q (a.c j) ((p).derivative j) ((p).reconstruction g r s z)) ∧
@@ -247,3 +255,5 @@ theorem sobolevGeometry_comparisons
       hstate hload hcontrol hq r Bstar _ Cobs he.2.2.1 hb.1 hb.2 s z hobserve
 
 end Carleman
+
+end

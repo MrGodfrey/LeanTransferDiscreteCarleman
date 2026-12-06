@@ -7,7 +7,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Measurable
 /-! The temporal perturbation in Lemma 3.1 as a genuine Bochner L² estimate.
 Both sides are proved measurable and square integrable before comparing norms.
 The estimate constant is independent of T, qmax and the mesh. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 namespace Carleman
 
@@ -48,6 +49,7 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace
   {ν : Measure Ω} (ρ : SpatialProfile ν)
   {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
 
+@[expose]
 def valueMultiplier : BoundedMultiplier ν where
   value := ρ.value
   measurable := ρ.measurable
@@ -57,6 +59,7 @@ def valueMultiplier : BoundedMultiplier ν where
 
 /-- A global representative of the true logarithmic time derivative action.
 Only its values on the time interval enter the conclusions. -/
+@[expose]
 def logDerivativeAction (τ t : ℝ) (u : Lp E 2 ν) : Lp E 2 ν :=
   (τ * (h.derivative t / w.q t)) • u +
     h.derivative t • ρ.valueMultiplier.map u

@@ -5,9 +5,10 @@ public import Carleman.Control.CartesianAveragedPotential
 public import Carleman.Control.TimeCellReconstruction
 public import Carleman.Spatial.CartesianPhysicalStiffness
 
-/-! Actual averaged potentials and the full Cartesian state equation give the true gradient budget. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Actual averaged potentials and the full Cartesian state equation give the true gradient budget.
+   -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -20,18 +21,19 @@ theorem cartesianPhysicalLaplacian_gradient_sq (o δ : Fin d → ℝ) (hδ : ∀
       ‖WeakSobolevJet.field 1 (cartesianKuhnReconstructionJet o δ hδ N f)‖^2 := by
   rw [cartesianPhysicalState_inner]
   change cartesianPhysicalInner δ N (cartesianFiniteDifferenceLaplacian o δ N f) f=_
-  rw [cartesianFiniteDifferenceLaplacian_weak_stiffness,weakGradientPairing_apply,real_inner_self_eq_norm_sq]
+  rw [cartesianFiniteDifferenceLaplacian_weak_stiffness,weakGradientPairing_apply,
+      real_inner_self_eq_norm_sq]
 
 theorem cartesian_state_gradient_budget
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
     (ω : Set (SpatialCoordinates d)) (g : TimeGrid)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod
-      (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
-    (M : ℝ) (hM : 0 ≤ M) (hb : b.bound ≤ M) (hsmall : g.dt*M ≤ 1/2)
+      (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))))
+    (M : ℝ) (hM : 0 ≤ M) (hb : b.bound ≤ M) (hsmall : g.dt * M ≤ 1 / 2)
     (u : Fin g.steps → CartesianPhysicalControl o δ hδ N ω)
-    (y : Fin (g.steps+1) → CartesianPhysicalState δ hδ N)
+    (y : Fin (g.steps + 1) → CartesianPhysicalState δ hδ N)
     (hy : Physical.ForwardEquation g.dt
-      (fun i => cartesianPhysicalLaplacian o δ hδ N+
+      (fun i => cartesianPhysicalLaplacian o δ hδ N +
         PhysicalFiniteSpace.multiplier (cartesianAveragedPotential o δ N g b i))
       (cartesianPhysicalControlExtension o δ hδ N ω) u y) :
     2*‖timeCellReconstruction g (fun i => WeakSobolevJet.field 1
@@ -45,7 +47,8 @@ theorem cartesian_state_gradient_budget
   have hV i (v : CartesianPhysicalState δ hδ N) :
       ‖PhysicalFiniteSpace.multiplier (cartesianAveragedPotential o δ N g b i) v‖ ≤ M*‖v‖ :=
     (ContinuousLinearMap.le_opNorm _ v).trans
-      (mul_le_mul_of_nonneg_right ((cartesianAveragedPotential_operator_norm o δ hδ N g b i).trans hb) (norm_nonneg v))
+      (mul_le_mul_of_nonneg_right ((cartesianAveragedPotential_operator_norm o δ hδ N g b i).trans
+          hb) (norm_nonneg v))
   have hbudget := Physical.forward_stiffness_budget g.dt M g.dt_pos.le hM hsmall
     (cartesianPhysicalLaplacian o δ hδ N).toLinearMap (cartesianPhysicalLaplacian_nonneg o δ hδ N)
     (fun i => (PhysicalFiniteSpace.multiplier (cartesianAveragedPotential o δ N g b i)).toLinearMap)
@@ -53,7 +56,8 @@ theorem cartesian_state_gradient_budget
     ((Physical.forward_equation_iff g.dt_pos.ne' _ _ u y).mp hy)
   have he : ‖timeCellReconstruction g (fun i => WeakSobolevJet.field 1
       (cartesianKuhnReconstructionJet o δ hδ N (y i.succ)))‖^2=
-      g.dt*∑ i : Fin g.steps, ‖WeakSobolevJet.field 1 (cartesianKuhnReconstructionJet o δ hδ N (y i.succ))‖^2 := by
+      g.dt*∑ i : Fin g.steps,
+        ‖WeakSobolevJet.field 1 (cartesianKuhnReconstructionJet o δ hδ N (y i.succ))‖^2 := by
     rw [← real_inner_self_eq_norm_sq,timeCellReconstruction_inner]
     simp only [real_inner_self_eq_norm_sq]
   simp only [ContinuousLinearMap.coe_coe,cartesianPhysicalLaplacian_gradient_sq] at hbudget
@@ -65,14 +69,14 @@ theorem cartesian_state_gradient_budget
 theorem cartesian_state_gradient_uniform
     (T M Y U : ℝ) (hM : 0 ≤ M) (hY : 0 ≤ Y) (hU : 0 ≤ U)
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
-    (ω : Set (SpatialCoordinates d)) (g : TimeGrid) (hT : g.period=T)
+    (ω : Set (SpatialCoordinates d)) (g : TimeGrid) (hT : g.period = T)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod
-      (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
-    (hb : b.bound ≤ M) (hsmall : g.dt*M ≤ 1/2)
+      (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))))
+    (hb : b.bound ≤ M) (hsmall : g.dt * M ≤ 1 / 2)
     (u : Fin g.steps → CartesianPhysicalControl o δ hδ N ω)
-    (y : Fin (g.steps+1) → CartesianPhysicalState δ hδ N)
+    (y : Fin (g.steps + 1) → CartesianPhysicalState δ hδ N)
     (hy : Physical.ForwardEquation g.dt
-      (fun i => cartesianPhysicalLaplacian o δ hδ N+
+      (fun i => cartesianPhysicalLaplacian o δ hδ N +
         PhysicalFiniteSpace.multiplier (cartesianAveragedPotential o δ N g b i))
       (cartesianPhysicalControlExtension o δ hδ N ω) u y)
     (hy0 : ‖y 0‖ ≤ Y) (hu : Physical.controlNorm g.dt u ≤ U) :

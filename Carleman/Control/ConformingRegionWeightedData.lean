@@ -6,7 +6,8 @@ public import Carleman.Spatial.CellwiseInverseWeight
 
 /-! Actual L²(omega) controls with their actual restricted weights. This
 retains the original smaller observation set and all consistent-mass data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -26,7 +27,8 @@ theorem conforming_region_weighted_observation [CompleteSpace E]
     (X : Submodule ℝ (Lp E 2 ν)) [CompleteSpace X]
     (σ : BoundedMultiplier ν) (ω₀ ω : Set Ω) (hω₀ : MeasurableSet ω₀) (hinc : ω₀ ⊆ ω) (u : X) :
     (σ.observation ω₀ hω₀ (u : Lp E 2 ν))^2 ≤
-      ((σ.restrictMeasure Measure.restrict_le_self).seminorm ((conformingRegionControl X ω).adjoint u))^2 := by
+      ((σ.restrictMeasure Measure.restrict_le_self).seminorm
+          ((conformingRegionControl X ω).adjoint u))^2 := by
   rw [σ.observation_sq_integral,conformingRegionControl_adjoint_apply,restrictRegion_weighted_sq]
   exact setIntegral_mono_set (σ.integrable_density (u : Lp E 2 ν)).integrableOn
     (Filter.Eventually.of_forall fun _ => by positivity) (Filter.Eventually.of_forall hinc)
@@ -35,7 +37,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} {hS : IsOpen S} {hν : ∀ᵐ x ∂ν, x ∈ S}
   (a : OriginalForm (m := m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
   (X : Submodule ℝ (Lp ℝ 2 ν)) [FiniteDimensional ℝ X] (hX : X ≤ a.V)
   (ρ : SpatialProfile ν) (ω₀ ω : Set (SpatialCoordinates d)) (hω₀ : MeasurableSet ω₀)
   (hinc : ω₀ ⊆ ω) (g : TimeGrid) (w : TimeWeight)

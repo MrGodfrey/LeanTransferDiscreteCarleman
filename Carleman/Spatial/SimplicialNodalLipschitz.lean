@@ -7,13 +7,15 @@ public import Carleman.Spatial.SimplicialNodalBoundary
 /-! A genuine global Lipschitz bound for the zero extension of a boundary-zero
 nodal function. The explicit constant may depend on the nodal values and
 mesh; it is used for weak-derivative membership, not a uniform inverse bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal BigOperators
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
+@[expose]
 def nodalLipschitzConstant (f : SpatialCoordinates d → ℝ) : ℝ≥0 :=
   ∑ i, ‖M.localNodalDerivative f i‖₊
 
@@ -29,7 +31,8 @@ theorem localNodal_lipschitzWith (f : SpatialCoordinates d → ℝ) (i : ι) :
     exact (M.localNodalDerivative f i).le_opNorm (x-y)
   apply hi.weaken
   unfold nodalLipschitzConstant
-  exact Finset.single_le_sum (f := fun j => ‖M.localNodalDerivative f j‖₊) (fun _ _ => bot_le) (Finset.mem_univ i)
+  exact Finset.single_le_sum (f :=
+    fun j => ‖M.localNodalDerivative f j‖₊) (fun _ _ => bot_le) (Finset.mem_univ i)
 
 theorem nodalFunction_lipschitzWith (hS : IsOpen S) (hM : M.FaceMatching)
     (hB : M.BoundaryFitted) (f : SpatialCoordinates d → ℝ)

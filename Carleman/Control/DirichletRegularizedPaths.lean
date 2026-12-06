@@ -4,15 +4,14 @@ public import Carleman.Control.MassRegularizedPaths
 public import Carleman.Control.DirichletMassRegularization
 public import Carleman.Control.DirichletMassWeakDerivative
 
-/-! The same original control state and load are strongly approximated by genuine continuous energy paths. -/
+/-! The same original control state and load are strongly approximated by genuine continuous energy
+   paths. -/
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.regularized_time_paths
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
@@ -21,7 +20,7 @@ theorem FiniteDirichletControlIdentity.regularized_time_paths
     {Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T))}
     {U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))}
     (hid : FiniteDirichletControlIdentity T S b y0 Y U)
-    (g : TimeGrid) (hT : g.period=T)
+    (g : TimeGrid) (hT : g.period = T)
     (ε : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hlim : Tendsto ε atTop (𝓝 0)) :
     ∃ u du : ℕ → ℝ → DirichletEnergyState S,
     ∃ hu : ∀ n, MemLp (u n) 2 (volume.restrict (Ioc 0 T)),
@@ -39,7 +38,8 @@ theorem FiniteDirichletControlIdentity.regularized_time_paths
   let := dirichletEnergyState_complete hS
   have hμ : g.timeMeasure=volume.restrict (Ioc 0 g.period) := by
     rw [TimeGrid.timeMeasure,restrict_Ioo_eq_restrict_Ioc]
-  have hex := mass_regularized_time_paths (V := DirichletEnergyState S) (dirichletTimeMass S hS) (dirichletTimeMass_nonneg hS)
+  have hex := mass_regularized_time_paths (V :=
+    DirichletEnergyState S) (dirichletTimeMass S hS) (dirichletTimeMass_nonneg hS)
     (dirichletTimeMass_dense hS) hμ Y (dirichletTimeLoad g.period hS b Y U)
     (hid.mass_weak_time_derivative hS g rfl) ε hε hlim
   simpa only [dirichletMassRegularizer] using hex

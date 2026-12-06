@@ -4,12 +4,14 @@ public import Carleman.Spatial.SimplexWithinInterpolation
 
 /-! The actual derivative field of a smooth scalar times an affine function,
 with a quantitative Lipschitz bound that retains both product-rule terms. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped NNReal
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def affineProductDerivative (w : SpatialCoordinates d → ℝ)
     (W : SpatialCoordinates d → SpatialCoordinates d →L[ℝ] ℝ)
     (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) (x : SpatialCoordinates d) : SpatialCoordinates d →L[ℝ] ℝ :=
@@ -31,13 +33,13 @@ theorem affineProductDerivative_lipschitzOn {K : Set (SpatialCoordinates d)} (hK
     (hW : ∀ x ∈ K, ‖W x‖ ≤ L₁) (hLip : LipschitzOnWith L₂ W K) :
     LipschitzOnWith (P*L₂+2*‖affineScalarDerivative p‖₊*L₁) (affineProductDerivative w W p) K := by
   have hwLip : LipschitzOnWith L₁ w K :=
-    hK.lipschitzOnWith_of_nnnorm_hasFDerivWithin_le hw hW
+    hK.lipschitzOnWith_of_nnNorm_hasFDerivWithin_le hw hW
   apply LipschitzOnWith.of_dist_le_mul
   intro x hx y hy
   have hwxy : |w x-w y| ≤ L₁*dist x y := by
     simpa only [Real.dist_eq] using hwLip.dist_le_mul x hx y hy
   have hpxy : |p x-p y| ≤ ‖affineScalarDerivative p‖*dist x y := by
-    simpa only [Real.dist_eq,coe_nnnorm] using (affineScalar_lipschitz p).dist_le_mul x y
+    simpa only [Real.dist_eq,coe_nnNorm] using (affineScalar_lipschitz p).dist_le_mul x y
   have hWxy : ‖W x-W y‖ ≤ L₂*dist x y := by
     simpa only [dist_eq_norm] using hLip.dist_le_mul x hx y hy
   have he : affineProductDerivative w W p x-affineProductDerivative w W p y =
@@ -56,7 +58,7 @@ theorem affineProductDerivative_lipschitzOn {K : Set (SpatialCoordinates d)} (hK
         (mul_le_mul_of_nonneg_right hwxy (norm_nonneg _))
         (mul_le_mul (hp x hx) hWxy (norm_nonneg _) P.property))
         (mul_le_mul hpxy (hW y hy) (norm_nonneg _) (by positivity))
-    _ = _ := by simp only [NNReal.coe_add,NNReal.coe_mul,NNReal.coe_ofNat,coe_nnnorm]; ring
+    _ = _ := by simp only [NNReal.coe_add,NNReal.coe_mul,NNReal.coe_ofNat,coe_nnNorm]; ring
 
 theorem affineProduct_nodal_value_error
     (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
@@ -73,7 +75,8 @@ theorem affineProduct_nodal_value_error
       2*(P*L₂+2*‖affineScalarDerivative p‖*L₁)*h^2 := by
   exact simplexNodal_within_value_error T (fun y => w y*p y) (affineProductDerivative w W p)
     (fun y hy => affineProduct_hasFDerivWithinAt w W p (hw y hy)) _
-    (affineProductDerivative_lipschitzOn (simplicialCell_convex T.points) w W p hw P L₁ L₂ hp hW hLip)
+    (affineProductDerivative_lipschitzOn (simplicialCell_convex T.points) w W p hw P L₁ L₂ hp hW
+        hLip)
     hh hdiam hx
 
 theorem affineProduct_nodal_gradient_error
@@ -85,7 +88,7 @@ theorem affineProduct_nodal_gradient_error
     (hW : ∀ x ∈ simplicialCell T.points, ‖W x‖ ≤ L₁)
     (hLip : LipschitzOnWith L₂ W (simplicialCell T.points))
     {a : SpatialCoordinates d} {r h κ : ℝ} (hr : 0 < r) (hh : 0 ≤ h)
-    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : h ≤ κ*r)
+    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : h ≤ κ * r)
     (hdiam : ∀ x ∈ simplicialCell T.points, ∀ y ∈ simplicialCell T.points, dist x y ≤ h)
     {x : SpatialCoordinates d} (hx : x ∈ simplicialCell T.points) :
     ‖affineProductDerivative w W p x-
@@ -93,7 +96,8 @@ theorem affineProduct_nodal_gradient_error
       (1+4*κ)*(P*L₂+2*‖affineScalarDerivative p‖*L₁)*h := by
   exact simplexNodal_within_gradient_error T (fun y => w y*p y) (affineProductDerivative w W p)
     (fun y hy => affineProduct_hasFDerivWithinAt w W p (hw y hy)) _
-    (affineProductDerivative_lipschitzOn (simplicialCell_convex T.points) w W p hw P L₁ L₂ hp hW hLip)
+    (affineProductDerivative_lipschitzOn (simplicialCell_convex T.points) w W p hw P L₁ L₂ hp hW
+        hLip)
     hr hh hball hshape hdiam hx
 
 theorem affineProduct_derivative_interior {K : Set (SpatialCoordinates d)}
@@ -109,6 +113,6 @@ theorem derivativeField_lipschitzOn_of_within_bound
     (H : SpatialCoordinates d → SpatialCoordinates d →L[ℝ] (SpatialCoordinates d →L[ℝ] ℝ))
     (hH : ∀ x ∈ K, HasFDerivWithinAt W (H x) K x)
     (L : ℝ≥0) (hL : ∀ x ∈ K, ‖H x‖ ≤ L) : LipschitzOnWith L W K :=
-  hK.lipschitzOnWith_of_nnnorm_hasFDerivWithin_le hH hL
+  hK.lipschitzOnWith_of_nnNorm_hasFDerivWithin_le hH hL
 
 end Carleman

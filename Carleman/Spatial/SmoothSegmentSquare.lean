@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-! The segment fundamental theorem and its genuine L² derivative bound.
 These smooth statements will be applied to actual local mollifications. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -23,7 +24,8 @@ theorem smooth_segment_ftc {f : SpatialCoordinates d → ℝ} (hf : ContDiff ℝ
     ((hf.continuous_fderiv (by simp)).comp
       (continuous_const.add (continuous_id.smul continuous_const))).clm_apply continuous_const
   simpa only [zero_smul,add_zero] using
-    (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s) (hc.intervalIntegrable 0 t)).symm
+    (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s)
+      (hc.intervalIntegrable 0 t)).symm
 
 theorem smooth_segment_difference_sq {f : SpatialCoordinates d → ℝ} (hf : ContDiff ℝ 1 f)
     (x z : SpatialCoordinates d) {t : ℝ} (ht : 0 ≤ t) :

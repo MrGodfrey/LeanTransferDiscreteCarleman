@@ -5,7 +5,8 @@ public import Carleman.Spatial.H2NodalCellError
 /-! Every original weak H²∩H¹₀ state has one genuine conforming nodal
 interpolant and one actual H¹₀ error jet, with both local estimates on every
 cell. Representatives and boundary data are supplied internally. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
@@ -38,6 +39,7 @@ theorem exists_weak_h2_conforming_nodal_error
     M.nodalH2ErrorJet hS hM hB u f hz,M.nodalH2ErrorJet_mem_dirichlet hS hc hM hB u hu f hz,
     M.nodalH2ErrorJet_value hS hM hB u f hz,?_⟩
   intro i a r D κ hr hD hball hshape hdiam
-  exact M.nodalH2ErrorJet_cell_integral_bounds hS hc hb hd hM hB u f hz hf hfu i hr hD hball hshape hdiam
+  exact M.nodalH2ErrorJet_cell_integral_bounds hS hc hb hd hM hB u f hz hf hfu i hr hD hball hshape
+      hdiam
 
 end Carleman.SimplicialPartition

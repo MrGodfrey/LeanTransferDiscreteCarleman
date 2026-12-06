@@ -4,8 +4,8 @@ public import Carleman.Continuous.FormInverse
 public import Mathlib.Analysis.Normed.Operator.Extend
 
 /-! The inverse square root lifts onto exactly the full original form energy space. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2000000
+public noncomputable section
+
 open Set Filter
 open scoped Topology
 namespace Carleman.CoerciveForm
@@ -13,27 +13,32 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V)
 
+@[expose]
 def inverseSqrtLift (B : H →L[ℝ] H) : H →L[ℝ] V :=
   (b.resolventEnergy 0 le_rfl).toLinearMap.extendOfNorm B.toLinearMap
 
-theorem inverseSqrtLift_apply (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (f : H) :
+theorem inverseSqrtLift_apply (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
+    (f : H) :
     b.inverseSqrtLift B (B f)=b.resolventEnergy 0 le_rfl f := by
   obtain ⟨C,_,hC⟩ := b.inverseSqrt_energy_bound B hB hBB
   exact LinearMap.extendOfNorm_eq (b.inverseSqrt_dense B hBB) ⟨C,hC⟩ f
 
-theorem inverseSqrtLift_pair (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (x y : H) :
+theorem inverseSqrtLift_pair (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
+    (x y : H) :
     b.form (b.inverseSqrtLift B x) (b.inverseSqrtLift B y)=inner ℝ x y := by
   have hd := (b.inverseSqrt_dense B hBB).prodMap (b.inverseSqrt_dense B hBB)
   have he : (fun p : H×H => b.form (b.inverseSqrtLift B p.1) (b.inverseSqrtLift B p.2))=
       (fun p : H×H => inner ℝ p.1 p.2) := by
     apply hd.equalizer (by fun_prop) (by fun_prop)
     funext p
-    change b.form (b.inverseSqrtLift B (B p.1)) (b.inverseSqrtLift B (B p.2))=inner ℝ (B p.1) (B p.2)
+    change b.form (b.inverseSqrtLift B (B p.1)) (b.inverseSqrtLift B (B p.2))=inner ℝ (B p.1)
+      (B p.2)
     rw [b.inverseSqrtLift_apply B hB hBB,b.inverseSqrtLift_apply B hB hBB]
     exact b.inverseSqrt_energy_pair B hB hBB p.1 p.2
   exact congrFun he (x,y)
 
-theorem inverseSqrtLift_embed (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (x : H) :
+theorem inverseSqrtLift_embed (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
+    (x : H) :
     b.embed (b.inverseSqrtLift B x)=B x := by
   have he : (fun y : H => b.embed (b.inverseSqrtLift B y))=B := by
     apply (b.inverseSqrt_dense B hBB).equalizer (by fun_prop) B.continuous
@@ -43,7 +48,8 @@ theorem inverseSqrtLift_embed (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B
     exact congrArg (fun T : H →L[ℝ] H => T f) hBB.symm
   exact congrFun he x
 
-theorem inverseSqrtLift_lower_bound (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) (x : H) :
+theorem inverseSqrtLift_lower_bound (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH)
+    (x : H) :
     ‖x‖ ≤ (1+‖b.form‖)*‖b.inverseSqrtLift B x‖ := by
   let v := b.inverseSqrtLift B x
   have he : b.form v v=‖x‖^2 := by rw [b.inverseSqrtLift_pair B hB hBB,real_inner_self_eq_norm_sq]
@@ -57,7 +63,7 @@ theorem inverseSqrtLift_lower_bound (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB
   rw [mul_pow]
   exact hb.trans (mul_le_mul_of_nonneg_right (by nlinarith [norm_nonneg b.form]) (sq_nonneg _))
 
-theorem inverseSqrtLift_surjective (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) :
+theorem inverseSqrtLift_surjective (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH) :
     Function.Surjective (b.inverseSqrtLift B) := by
   have hd : DenseRange (b.inverseSqrtLift B) := by
     apply b.inverseEnergy_dense.mono
@@ -70,7 +76,7 @@ theorem inverseSqrtLift_surjective (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB 
   have hv := hd v
   rwa [hc.closure_eq] at hv
 
-theorem inverseSqrt_range (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B*B=b.inverseH) :
+theorem inverseSqrt_range (B : H →L[ℝ] H) (hB : B.IsPositive) (hBB : B * B = b.inverseH) :
     B.toLinearMap.range=b.embed.toLinearMap.range := by
   ext v
   constructor

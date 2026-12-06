@@ -7,8 +7,8 @@ public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-! The original H¹₀ space is retained under a bounded weak subsequence.
 Both actual L² derivative fields converge weakly along the same extraction. -/
-@[expose] public noncomputable section
-set_option synthInstance.maxHeartbeats 100000
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -17,7 +17,7 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 theorem exists_dirichlet_weak_subsequence
     (U : ℕ → WeakSobolevJet d 1 (volume.restrict S) S)
     (hU : ∀ n, U n ∈ dirichletJetSpace S) {C : ℝ} (hC : 0 ≤ C)
-    (hb : ∀ n, ‖WeakSobolevJet.field 0 (U n)‖^2 + ‖WeakSobolevJet.field 1 (U n)‖^2 ≤ C^2) :
+    (hb : ∀ n, ‖WeakSobolevJet.field 0 (U n)‖ ^ 2 + ‖WeakSobolevJet.field 1 (U n)‖ ^ 2 ≤ C ^ 2) :
     ∃ u : WeakSobolevJet d 1 (volume.restrict S) S, u ∈ dirichletJetSpace S ∧
       ‖WeakSobolevJet.field 0 u‖^2 + ‖WeakSobolevJet.field 1 u‖^2 ≤ C^2 ∧
       ∃ φ : ℕ → ℕ, StrictMono φ ∧
@@ -26,7 +26,11 @@ theorem exists_dirichlet_weak_subsequence
           atTop (𝓝 (inner ℝ (WeakSobolevJet.field k u) z)) := by
   let : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
   let H := SobolevHilbert d 1 (volume.restrict S) S
-  let : SecondCountableTopology (HilbertJetFields d 1 (volume.restrict S)) := inferInstance
+  let (i : Fin (1 + 1)) : SecondCountableTopology
+      (Lp (DerivativeFiber d i.val) 2 (volume.restrict S)) := Lp.SecondCountableTopology
+  let : SecondCountableTopology (HilbertJetFields d 1 (volume.restrict S)) :=
+    PiLp.secondCountableTopology 2
+      (fun i : Fin 2 => Lp (DerivativeFiber d i.val) 2 (volume.restrict S))
   let : TopologicalSpace.SeparableSpace H := inferInstance
   let K : Submodule ℝ H := (dirichletJetSpace S).comap SobolevHilbert.toJet.toLinearMap
   have hK : IsClosed (K : Set H) :=

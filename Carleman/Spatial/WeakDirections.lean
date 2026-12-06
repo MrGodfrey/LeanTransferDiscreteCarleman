@@ -4,7 +4,8 @@ public import Carleman.Spatial.SobolevJet
 
 /-! Linear combinations of genuine weak directional derivatives. The test
 function derivative is the actual Fréchet derivative in every direction. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman

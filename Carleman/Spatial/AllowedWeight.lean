@@ -5,7 +5,8 @@ public import Carleman.Weights.CellRegularity
 public import Mathlib.MeasureTheory.Integral.Prod
 
 /-! Realization of the paper's q^tau exp(plus/minus q rho) on spatial L². -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {Ω : Type*} [MeasurableSpace Ω]
@@ -22,7 +23,7 @@ structure SpatialProfile (ν : Measure Ω) where
 namespace SpatialProfile
 variable {ν : Measure Ω} (ρ : SpatialProfile ν)
 
-def neg : SpatialProfile ν where
+@[expose] def neg : SpatialProfile ν where
   value := -ρ.value
   measurable := ρ.measurable.neg
   bound := ρ.bound
@@ -30,7 +31,7 @@ def neg : SpatialProfile ν where
   bounded := by simpa only [Pi.neg_apply, abs_neg] using ρ.bounded
 
 /-- The actual positive spatial multiplier, not an unspecified norm family. -/
-def multiplier (w : TimeWeight) (τ t : ℝ) : BoundedMultiplier ν where
+@[expose] def multiplier (w : TimeWeight) (τ t : ℝ) : BoundedMultiplier ν where
   value x := w.q t ^ τ * Real.exp (ρ.value x * w.q t)
   measurable := (Real.continuous_exp.comp_aestronglyMeasurable
     (ρ.measurable.mul_const (w.q t))).const_mul _
@@ -43,7 +44,8 @@ def multiplier (w : TimeWeight) (τ t : ℝ) : BoundedMultiplier ν where
     exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right ((le_abs_self _).trans hx) (w.nonneg t))
 
 theorem multiplier_value (w : TimeWeight) (τ t : ℝ) (x : Ω) :
-    (ρ.multiplier w τ t).value x = TimeWeightRegularity.allowedWeight (w := w) τ (ρ.value x) t := rfl
+    (ρ.multiplier w τ t).value x = TimeWeightRegularity.allowedWeight (w := w) τ (ρ.value x) t :=
+      rfl
 
 /-- Negating the same bounded profile realizes theta inverse with the same bound. -/
 theorem multiplier_neg_value (w : TimeWeight) (τ t : ℝ) (x : Ω) :
@@ -55,14 +57,15 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 theorem seminorm_definite (w : TimeWeight) (τ t : ℝ) (u : Lp E 2 ν) :
     (ρ.multiplier w τ t).seminorm u = 0 ↔ u = 0 :=
   (ρ.multiplier w τ t).seminorm_eq_zero_iff
-    (Filter.Eventually.of_forall fun x => ne_of_gt (TimeWeightRegularity.allowedWeight_pos τ (ρ.value x) t)) u
+    (Filter.Eventually.of_forall fun x => ne_of_gt (TimeWeightRegularity.allowedWeight_pos τ
+        (ρ.value x) t)) u
 
 /-- The pointwise cell lemma gives a concrete L² comparison, for every field u. -/
 theorem seminorm_cell_le {w : TimeWeight} {g : TimeGrid} {β : ℝ}
     (h : TimeWeightRegularity w g β) (τ τStar : ℝ) (hτ : |τ| ≤ τStar)
     {s t : ℝ} (hs : s ∈ Icc 0 g.period) (ht : t ∈ Icc 0 g.period)
-    (hd : |t-s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1/2)
-    (hmw : (4*β*(τStar+ρ.bound)) * g.dt * w.max ^ 2 ≤ 1) (u : Lp E 2 ν) :
+    (hd : |t - s| ≤ g.dt) (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2)
+    (hmw : (4 * β * (τStar + ρ.bound)) * g.dt * w.max ^ 2 ≤ 1) (u : Lp E 2 ν) :
     (ρ.multiplier w τ t).seminorm u ≤ 3 * (ρ.multiplier w τ s).seminorm u := by
   apply BoundedMultiplier.seminorm_le_of_weight_le
   filter_upwards [ρ.bounded] with x hx
@@ -112,7 +115,7 @@ theorem seminorm_global_le (w : TimeWeight) (τ t : ℝ) (u : Lp E 2 ν) :
 end SpatialProfile
 end Carleman
 
-@[expose] public noncomputable section
+public noncomputable section
 open MeasureTheory
 namespace Carleman.SpatialProfile
 variable {Ω H : Type*} [MeasurableSpace Ω] [NormedAddCommGroup H]
@@ -134,3 +137,5 @@ theorem aestronglyMeasurable_seminorm_sq (w : TimeWeight) (τ : ℝ) (u : Lp H 2
   rw [(ρ.multiplier w τ t).seminorm_sq_integral]
   rfl
 end Carleman.SpatialProfile
+
+end

@@ -3,17 +3,17 @@ module
 public import Carleman.Transfer.CartesianHeatGeometry
 
 /-! The original numerical data on a fixed domain with its canonical transported load interface. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 attribute [local instance] Classical.propDecidable
 
-theorem cartesian_numericalData_on {d : ℕ} {S : Set (SpatialCoordinates (d+1))}
+theorem cartesian_numericalData_on {d : ℕ} {S : Set (SpatialCoordinates (d + 1))}
     (hS : IsOpen S) (hc : Convex ℝ S) (hcompact : IsCompact (closure S))
     (ρ : SpatialProfile (volume.restrict S)) (hρ : ContDiffOn ℝ 2 ρ.value (closure S))
     (κ β τStar : ℝ) (hκ : 1 ≤ κ) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
-    (ω₀ ω : Set (SpatialCoordinates (d+1))) (hω₀ : MeasurableSet ω₀)
+    (ω₀ ω : Set (SpatialCoordinates (d + 1))) (hω₀ : MeasurableSet ω₀)
     (hcompact₀ : IsCompact (closure ω₀)) (hω : IsOpen ω) (hinc : closure ω₀ ⊆ ω) :
     let a := boundedDirichletOriginalForm hS (Nat.succ_pos d)
       (hcompact.isBounded.subset subset_closure)

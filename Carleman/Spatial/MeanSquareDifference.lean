@@ -5,7 +5,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
 
 /-! Exact mean-square and pairwise-difference identities on a finite
 measure space, for actual L² functions. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν]
@@ -19,7 +20,8 @@ theorem integral_sq_sub_const {f : Ω → ℝ} (hf : MemLp f 2 ν) (a : ℝ) :
   have hs : Integrable (fun x => (f x)^2-2*a*f x) ν :=
     hf.integrable_sq.sub (hi.const_mul (2*a))
   rw [he,integral_add hs (integrable_const _),
-    integral_sub hf.integrable_sq (hi.const_mul (2*a)),integral_const_mul,integral_const,smul_eq_mul]
+    integral_sub hf.integrable_sq (hi.const_mul (2*a)),integral_const_mul,integral_const,
+        smul_eq_mul]
 
 theorem integral_pairwise_sq {f : Ω → ℝ} (hf : MemLp f 2 ν) :
     (∫ x, ∫ y, (f x-f y)^2 ∂ν ∂ν)=

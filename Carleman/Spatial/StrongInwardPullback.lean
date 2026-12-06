@@ -6,7 +6,8 @@ public import Carleman.Spatial.StrongL2EnergyLimit
 /-! The actual inward affine pullbacks converge strongly on every full-space
 L² function. Smooth convolution supplies density; no pointwise convergence
 of an arbitrary representative under dilation is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology Convolution
 namespace Carleman
@@ -69,7 +70,8 @@ theorem inwardPullback_L2_error_tendsto (a : SpatialCoordinates d)
       C*bochnerL2Norm volume (fun x => G m x-f x) at hp
     convert ht.trans (add_le_add (add_le_add hp le_rfl) le_rfl) using 1
     change (C+1)*bochnerL2Norm volume (G m-f)+bochnerL2Norm volume (inwardPullback a n (G m)-G m)=
-      C*bochnerL2Norm volume (G m-f)+bochnerL2Norm volume (inwardPullback a n (G m)-G m)+bochnerL2Norm volume (G m-f)
+      C*bochnerL2Norm volume (G m-f)+bochnerL2Norm volume (inwardPullback a n
+          (G m)-G m)+bochnerL2Norm volume (G m-f)
     ring
   apply tendsto_order.mpr
   constructor

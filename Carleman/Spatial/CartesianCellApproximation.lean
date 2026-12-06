@@ -4,9 +4,10 @@ public import Carleman.Spatial.FiniteCellApproximation
 public import Carleman.Spatial.CartesianCellControlSupport
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 
-/-! Quantitative approximation by the original Cartesian cell averages, with the true boundary strip. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Quantitative approximation by the original Cartesian cell averages,
+   with the true boundary strip. -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators BoundedContinuousFunction NNReal
 namespace Carleman
@@ -52,11 +53,13 @@ theorem cartesianCell_average_continuous_error (o δ : Fin d → ℝ) (hδ : ∀
     let u := BoundedContinuousFunction.toLp 2 ν ℝ f
     let E := cartesianCellIsometry o δ hδ N
     ‖u-E (E.toContinuousLinearMap.adjoint u)‖^2 ≤
-      ε^2*ν.real univ+‖f‖^2*ν.real (⋃ a : CartesianInteriorIndex N, cartesianDualCell o δ N a)ᶜ := by
+      ε^2*ν.real univ+‖f‖^2*ν.real (⋃ a : CartesianInteriorIndex N,
+        cartesianDualCell o δ N a)ᶜ := by
   dsimp only
   let ν := volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))
   let u := BoundedContinuousFunction.toLp 2 ν ℝ f
-  apply finiteCell_average_error_bound (cartesianDualCell o δ N) (cartesianDualCell_measurable o δ N)
+  apply finiteCell_average_error_bound (cartesianDualCell o δ N)
+    (cartesianDualCell_measurable o δ N)
     (Finset.prod_pos (fun j _ => hδ j)) (cartesianDualCell_disjoint o δ hδ N)
     (cartesianDualCell_restrict_volume o δ hδ N)
     (fun a => f (cartesianInteriorPoint o δ N a)) u hε (norm_nonneg f)

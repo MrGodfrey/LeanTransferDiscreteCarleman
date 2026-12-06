@@ -6,13 +6,15 @@ public import Carleman.Spatial.CoordinateFirstJet
 /-! Finite-face affine correction in actual bulk L² and full-gradient norms.
 For the unit cube one constant depends only on dimension, uniformly over all
 subsets of its closed faces. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
 theorem affineCoefficientPolynomial_surjective :
-    Function.Surjective (affineCoefficientPolynomial : AffineCoefficients d → (SpatialCoordinates d →ᵃ[ℝ] ℝ)) := by
+    Function.Surjective (affineCoefficientPolynomial : AffineCoefficients d →
+      (SpatialCoordinates d →ᵃ[ℝ] ℝ)) := by
   intro p
   refine ⟨(p 0,affineScalarDerivative p),?_⟩
   ext x
@@ -22,17 +24,21 @@ theorem affineCoefficientPolynomial_surjective :
   change p 0+affineScalarDerivative p x=p x
   linarith
 
+@[expose]
 def affineBoxGradientMap (a b : Fin d → ℝ) :
-    AffineCoefficients d →ₗ[ℝ] Lp (DerivativeFiber d 1) 2 (volume.restrict (openCoordinateBox a b)) :=
+    AffineCoefficients d →ₗ[ℝ] Lp (DerivativeFiber d 1) 2 (volume.restrict (openCoordinateBox a b))
+      :=
   firstGradientAssembly.toLinearMap.comp (LinearMap.pi (affineBoxDerivativeMap a b))
 
+@[expose]
 def affineBoxJet (a b : Fin d → ℝ) (p : AffineCoefficients d) :
     WeakSobolevJet d 1 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b) :=
   coordinateFirstJet (affineBoxValueMap a b p) (fun i => affineBoxDerivativeMap a b i p)
     (fun i => affineBoxDerivativeMap_weak a b i p)
 
 theorem affineBoxJet_value (a b : Fin d → ℝ) (p : AffineCoefficients d) :
-    WeakSobolevJet.value (affineBoxJet a b p)=affineBoxValueMap a b p := coordinateFirstJet_value _ _ _
+    WeakSobolevJet.value (affineBoxJet a b p)=affineBoxValueMap a b p :=
+      coordinateFirstJet_value _ _ _
 
 theorem affineBoxJet_gradient (a b : Fin d → ℝ) (p : AffineCoefficients d) :
     WeakSobolevJet.field 1 (affineBoxJet a b p)=affineBoxGradientMap a b p := rfl
@@ -50,7 +56,7 @@ theorem affineBox_bulk_norm_bound (a b : Fin d → ℝ) :
   change ‖affineBoxGradientMap a b p‖ ≤ ‖G‖*‖p‖ at hg
   nlinarith [norm_nonneg p]
 
-theorem affineBox_uniform_h1_correction (a b : Fin (d+1) → ℝ) (hpos : ∀ j, a j < b j) :
+theorem affineBox_uniform_h1_correction (a b : Fin (d + 1) → ℝ) (hpos : ∀ j, a j < b j) :
     ∃ C > 0, ∀ J : Finset (Fin (d+1) × Bool), ∀ p : AffineCoefficients (d+1),
       ∃ q : AffineCoefficients (d+1),
         (∀ f ∈ J, ∀ y ∈ coordinateClosedFace f.1 a b f.2, affineCoefficientPolynomial q y=0) ∧
@@ -69,7 +75,7 @@ theorem affineBox_uniform_h1_correction (a b : Fin (d+1) → ℝ) (hpos : ∀ j,
     _ ≤ B*(K*‖affineBoxSelectedFaceMap a b hpos J p‖) := mul_le_mul_of_nonneg_left he hB.le
     _ = _ := by ring
 
-theorem affineBox_uniform_h1_correction_rss (a b : Fin (d+1) → ℝ) (hpos : ∀ j, a j < b j) :
+theorem affineBox_uniform_h1_correction_rss (a b : Fin (d + 1) → ℝ) (hpos : ∀ j, a j < b j) :
     ∃ C > 0, ∀ J : Finset (Fin (d+1) × Bool), ∀ p : AffineCoefficients (d+1),
       ∃ q : AffineCoefficients (d+1),
         (∀ f ∈ J, ∀ y ∈ coordinateClosedFace f.1 a b f.2, affineCoefficientPolynomial q y=0) ∧
@@ -80,7 +86,8 @@ theorem affineBox_uniform_h1_correction_rss (a b : Fin (d+1) → ℝ) (hpos : �
   refine ⟨C,hC,?_⟩
   intro J p
   obtain ⟨q,hq,he⟩ := hcorr J p
-  exact ⟨q,hq,he.trans (mul_le_mul_of_nonneg_left (affineBoxSelectedFaceMap_norm_le_rss a b hpos J p) hC.le)⟩
+  exact ⟨q,hq,he.trans (mul_le_mul_of_nonneg_left (affineBoxSelectedFaceMap_norm_le_rss a b hpos J
+      p) hC.le)⟩
 
 theorem unitCube_uniform_affine_correction (d : ℕ) :
     ∃ C > 0, ∀ J : Finset (Fin (d+1) × Bool), ∀ p : AffineCoefficients (d+1),

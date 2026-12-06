@@ -4,8 +4,8 @@ public import Carleman.Control.PotentialTestConsistency
 public import Carleman.Spatial.WeakProduct
 
 /-! The genuine potential term passes to weak state limits against consistent bounded tests. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Filter
 open scoped Topology
 namespace Carleman

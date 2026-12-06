@@ -6,9 +6,8 @@ public import Carleman.Spatial.ComponentNorms
 
 /-! The full distributional coefficient expression is the actual operator
 associated with the original H₀ᵐ form, not a substituted operator. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology BigOperators
 namespace Carleman
@@ -27,19 +26,21 @@ end WeakSobolevJet
 
 variable [IsFiniteMeasure (volume.restrict S)]
 
+@[expose]
 def coefficientDifferentialOperator
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (u : WeakSobolevJet d (2*m) (volume.restrict S) S) : Lp ℝ 2 (volume.restrict S) :=
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (u : WeakSobolevJet d (2 * m) (volume.restrict S) S) : Lp ℝ 2 (volume.restrict S) :=
   ∑ α, ∑ β, (-1:ℝ)^α.1.val • WeakSobolevJet.coefficientDifferentialTerm (a α β) u
     (coordinateVector α.2).toList (coordinateVector β.2).toList
 
 theorem coefficientDifferentialOperator_test (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (u : WeakSobolevJet d (2*m) (volume.restrict S) S) (φ : SpatialTest S) :
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (u : WeakSobolevJet d (2 * m) (volume.restrict S) S) (φ : SpatialTest S) :
     inner ℝ (coefficientDifferentialOperator a u) (φ.toLp (volume.restrict S))=
       coefficientJetForm (fun α β => (a α β).derivative [])
         (WeakSobolevJet.truncate (by omega : m ≤ 2*m) u) (φ.allOrderJet m) := by
-  simp only [coefficientDifferentialOperator,sum_inner,real_inner_smul_left,coefficientJetForm_apply]
+  simp only [coefficientDifferentialOperator,sum_inner,real_inner_smul_left,
+      coefficientJetForm_apply]
   apply Finset.sum_congr rfl
   intro α _
   apply Finset.sum_congr rfl
@@ -54,8 +55,8 @@ theorem coefficientDifferentialOperator_test (hS : IsOpen S)
   rw [φ.allOrderJet_component]
 
 theorem coefficientDifferentialOperator_form (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (u : WeakSobolevJet d (2*m) (volume.restrict S) S)
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (u : WeakSobolevJet d (2 * m) (volume.restrict S) S)
     (v : WeakSobolevJet d m (volume.restrict S) S) (hv : v ∈ higherDirichletJetSpace S m) :
     inner ℝ (coefficientDifferentialOperator a u) (WeakSobolevJet.value v)=
       coefficientJetForm (fun α β => (a α β).derivative [])
@@ -75,17 +76,21 @@ theorem coefficientDifferentialOperator_form (hS : IsOpen S)
   exact coefficientDifferentialOperator_test hS a u φ
 
 theorem higherCoefficient_operator_graph_of_sobolev (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (hsym : ∀ α β, ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
-    (hcoer : ∃ c > (0:ℝ), ∀ v : HigherDirichletEnergy S m,
-      c*‖v‖*‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
-    (u : WeakSobolevJet d (2*m) (volume.restrict S) S)
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (hsym : ∀ α β,
+      ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
+    (hcoer : ∃ c > (0 : ℝ), ∀ v : HigherDirichletEnergy S m,
+      c * ‖v‖ * ‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
+    (u : WeakSobolevJet d (2 * m) (volume.restrict S) S)
     (hu : WeakSobolevJet.value u ∈ higherDirichletSubspace S m) :
-    ∃ z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain,
+    ∃ z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain,
       (z : Lp ℝ 2 (volume.restrict S))=WeakSobolevJet.value u ∧
-      (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.operator z=
+      (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+          []) hsym hcoer).model.operator z=
         coefficientDifferentialOperator a u := by
-  rw [(higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.operator_isAssociated]
+  rw [(higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+      []) hsym hcoer).model.operator_isAssociated]
   let v := WeakSobolevJet.truncate (by omega : m ≤ 2*m) u
   refine ⟨⟨SobolevHilbert.ofJet v,hu⟩,rfl,?_⟩
   intro w
@@ -93,50 +98,63 @@ theorem higherCoefficient_operator_graph_of_sobolev (hS : IsOpen S)
     ((mem_higherDirichletJetSpace_iff S m hS _).mpr w.property)).symm
 
 theorem higherCoefficient_operator_eq_differential (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (hsym : ∀ α β, ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
-    (hcoer : ∃ c > (0:ℝ), ∀ v : HigherDirichletEnergy S m,
-      c*‖v‖*‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
-    (z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain)
-    (u : WeakSobolevJet d (2*m) (volume.restrict S) S)
-    (hu : WeakSobolevJet.value u=(z : Lp ℝ 2 (volume.restrict S))) :
-    (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.operator z=
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (hsym : ∀ α β,
+      ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
+    (hcoer : ∃ c > (0 : ℝ), ∀ v : HigherDirichletEnergy S m,
+      c * ‖v‖ * ‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
+    (z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain)
+    (u : WeakSobolevJet d (2 * m) (volume.restrict S) S)
+    (hu : WeakSobolevJet.value u = (z : Lp ℝ 2 (volume.restrict S))) :
+    (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.operator z=
       coefficientDifferentialOperator a u := by
   have hV : WeakSobolevJet.value u ∈ higherDirichletSubspace S m := by
     rw [hu]
-    exact (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).domain_le z.property
+    exact (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).domain_le z.property
   obtain ⟨z',hz',hop⟩ := higherCoefficient_operator_graph_of_sobolev hS a hsym hcoer u hV
   have he : z'=z := Subtype.ext (hz'.trans hu)
   rwa [he] at hop
 
 theorem higherCoefficient_operator_domain_eq (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (hsym : ∀ α β, ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
-    (hcoer : ∃ c > (0:ℝ), ∀ v : HigherDirichletEnergy S m,
-      c*‖v‖*‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
-    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain ≤
-      sobolevSubspace d (2*m) (volume.restrict S) S) :
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (hsym : ∀ α β,
+      ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
+    (hcoer : ∃ c > (0 : ℝ), ∀ v : HigherDirichletEnergy S m,
+      c * ‖v‖ * ‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
+    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain ≤
+      sobolevSubspace d (2 * m) (volume.restrict S) S) :
     (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain=
       higherDirichletSubspace S m ⊓ sobolevSubspace d (2*m) (volume.restrict S) S := by
   ext x
   constructor
   · intro hx
-    exact ⟨(higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).domain_le hx,hreg hx⟩
+    exact ⟨(higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).domain_le hx,hreg hx⟩
   · rintro ⟨hx,u,hu⟩
-    obtain ⟨z,hz,_⟩ := higherCoefficient_operator_graph_of_sobolev hS a hsym hcoer u (by rw [hu]; exact hx)
+    obtain ⟨z,hz,_⟩ :=
+      higherCoefficient_operator_graph_of_sobolev hS a hsym hcoer u (by rw [hu]; exact hx)
     have he : (z : Lp ℝ 2 (volume.restrict S))=x := hz.trans hu
     exact he ▸ z.property
 
 theorem higherCoefficient_operator_canonical (hS : IsOpen S)
-    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2*m))
-    (hsym : ∀ α β, ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
-    (hcoer : ∃ c > (0:ℝ), ∀ v : HigherDirichletEnergy S m,
-      c*‖v‖*‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
-    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain ≤
-      sobolevSubspace d (2*m) (volume.restrict S) S)
-    (z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.domain) :
-    (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative []) hsym hcoer).model.operator z=
-      coefficientDifferentialOperator a (domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hreg z) :=
+    (a : MultiDerivativeIndex d m → MultiDerivativeIndex d m → BoundedWeakCoefficient S (2 * m))
+    (hsym : ∀ α β,
+      ((a α β).derivative []).value =ᵐ[volume.restrict S] ((a β α).derivative []).value)
+    (hcoer : ∃ c > (0 : ℝ), ∀ v : HigherDirichletEnergy S m,
+      c * ‖v‖ * ‖v‖ ≤ higherCoefficientForm S m (fun α β => (a α β).derivative []) v v)
+    (hreg : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain ≤
+      sobolevSubspace d (2 * m) (volume.restrict S) S)
+    (z : (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.domain) :
+    (higherCoefficientOriginalForm hS (fun α β => (a α β).derivative
+        []) hsym hcoer).model.operator z=
+      coefficientDifferentialOperator a (domainSobolevJet hS
+          (ae_restrict_mem hS.measurableSet) hreg z) :=
   higherCoefficient_operator_eq_differential hS a hsym hcoer z _
     (domainSobolevJet_value hS (ae_restrict_mem hS.measurableSet) hreg z)
 

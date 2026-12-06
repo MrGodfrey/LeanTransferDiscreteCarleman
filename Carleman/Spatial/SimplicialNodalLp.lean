@@ -4,12 +4,14 @@ public import Carleman.Spatial.SimplicialNodalGluing
 
 /-! The actual continuous nodal function as an L² class, with exact piecewise
 polynomial membership. Sobolev/Dirichlet membership is not asserted here. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def affinePolynomialCoefficients (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) : Fin (d+1) → ℝ :=
   Fin.cases (p 0) (fun j => p.linear (EuclideanSpace.basisFun (Fin d) ℝ j))
 
@@ -28,17 +30,19 @@ namespace SimplicialPartition
 variable {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
   (M : Carleman.SimplicialPartition S ι)
 
+@[expose]
 def nodalBound (f : SpatialCoordinates d → ℝ) : ℝ :=
   ∑ i, ∑ k, |f ((M.simplex i).points k)|
 
 theorem nodalBound_nonneg (f : SpatialCoordinates d → ℝ) : 0 ≤ M.nodalBound f :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
 
-theorem nodalBound_vertex (f : SpatialCoordinates d → ℝ) (i : ι) (k : Fin (d+1)) :
+theorem nodalBound_vertex (f : SpatialCoordinates d → ℝ) (i : ι) (k : Fin (d + 1)) :
     |f ((M.simplex i).points k)| ≤ M.nodalBound f :=
   (Finset.single_le_sum (fun j _ => abs_nonneg (f ((M.simplex i).points j)))
     (Finset.mem_univ k)).trans
-      (Finset.single_le_sum (fun j _ => Finset.sum_nonneg fun k _ => abs_nonneg (f ((M.simplex j).points k)))
+      (Finset.single_le_sum (fun j _ => Finset.sum_nonneg fun k _ => abs_nonneg (f
+          ((M.simplex j).points k)))
         (Finset.mem_univ i))
 
 /-- This coarse finite bound is used only for L² existence; the local
@@ -55,12 +59,16 @@ theorem nodalFunction_bound (hM : M.FaceMatching) (f : SpatialCoordinates d → 
 
 variable [IsFiniteMeasure (volume.restrict S)]
 
-theorem nodalFunction_memLp (hS : MeasurableSet S) (hM : M.FaceMatching)
-    (f : SpatialCoordinates d → ℝ) : MemLp (M.nodalFunction f) 2 (volume.restrict S) :=
-  MemLp.of_bound (((M.nodalFunction_continuousOn hM f).mono subset_closure).aestronglyMeasurable hS)
+omit [Fintype ι] in
+theorem nodalFunction_memLp [Finite ι] (hS : MeasurableSet S) (hM : M.FaceMatching)
+    (f : SpatialCoordinates d → ℝ) : MemLp (M.nodalFunction f) 2 (volume.restrict S) := by
+  let := Fintype.ofFinite ι
+  exact MemLp.of_bound
+    (((M.nodalFunction_continuousOn hM f).mono subset_closure).aestronglyMeasurable hS)
     (M.nodalBound f) (Filter.Eventually.of_forall fun x => by
       simpa only [Real.norm_eq_abs] using M.nodalFunction_bound hM f x)
 
+@[expose]
 def nodalLp (hS : MeasurableSet S) (hM : M.FaceMatching)
     (f : SpatialCoordinates d → ℝ) : Lp ℝ 2 (volume.restrict S) :=
   (M.nodalFunction_memLp hS hM f).toLp (M.nodalFunction f)

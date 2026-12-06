@@ -8,13 +8,13 @@ public import Carleman.Spatial.DirichletForm
 /-! Actual consistent-mass P1 N1--N5 data with the original L²(omega)
 control space, full Dirichlet P1 state space, and h/h² error scales.
 The continuous H² domain inclusion remains exactly the original A1 input. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 2400000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 attribute [local instance] Classical.propDecidable
 
-def p1ErrorScales (C h : ℝ) (hC : 0 ≤ C) (hh : 0 ≤ h) : ErrorScales where
+@[expose] def p1ErrorScales (C h : ℝ) (hC : 0 ≤ C) (hh : 0 ≤ h) : ErrorScales where
   aE := C*h
   a₀ := C*h^2
   ηA := 0
@@ -45,19 +45,24 @@ theorem full_p1_numericalData {d : ℕ} (hdpos : 0 < d) (hdim : d ≤ 3)
       (w : TimeWeight) (g : TimeGrid) (_H : TimeWeightRegularity w g β), M.maxDiameter*w.max ≤ δ →
     let X := M.conformingSpace (dirichletSubspace S)
     let hX := M.conformingSpace_le (dirichletSubspace S)
-    Nonempty (Section5.NumericalData a hD (Physical.conformingReconstruction (dirichletSubspace S) X hX)
-      (Physical.galerkinStiffness a X hX).toLinearMap 0 (Physical.conformingLoad (dirichletSubspace S) X hX)
+    Nonempty (Section5.NumericalData a hD (Physical.conformingReconstruction
+        (dirichletSubspace S) X hX)
+      (Physical.galerkinStiffness a X hX).toLinearMap 0 (Physical.conformingLoad
+          (dirichletSubspace S) X hX)
       (Physical.conformingRegionControl X ω).adjoint.toLinearMap g w ρ ω₀ hω₀
       (Physical.conformingWeightedState X ρ w) (fun t => (ρ.multiplier w 0 t).seminorm)
       (fun t => ((ρ.multiplier w 0 t).restrictMeasure Measure.restrict_le_self).seminorm)
-      τStar Ctime Csuper 1 M.maxDiameter (p1ErrorScales Capp M.maxDiameter hCa.le M.maxDiameter_nonneg)) := by
+      τStar Ctime Csuper 1 M.maxDiameter (p1ErrorScales Capp M.maxDiameter hCa.le
+          M.maxDiameter_nonneg)) := by
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using (hcompact.isBounded.subset subset_closure).measure_lt_top (μ := volume)⟩
   let a := boundedDirichletOriginalForm hS hdpos (hcompact.isBounded.subset subset_closure)
   have hρ₁ := hρ.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)
-  obtain ⟨δₜ,hδₜ,ht1,Ctime,hCt,Csuper,hCs,htest⟩ := full_p1_weightedTest_interface hS hc hcompact ρ hρ
+  obtain ⟨δₜ,hδₜ,ht1,Ctime,hCt,Csuper,hCs,htest⟩ :=
+    full_p1_weightedTest_interface hS hc hcompact ρ hρ
     κ c B γ β τStar hκ hcpos hBpos hγ hΓ hβ hτStar
-  obtain ⟨δₐ,hδₐ,_,Capp,hCa,happrox⟩ := full_p1_weightedApproximation_interface hdim hS hc hcompact ρ hρ₁
+  obtain ⟨δₐ,hδₐ,_,Capp,hCa,happrox⟩ :=
+    full_p1_weightedApproximation_interface hdim hS hc hcompact ρ hρ₁
     κ c B γ hκ hcpos hBpos hγ hΓ
   refine ⟨min δₜ δₐ,lt_min hδₜ hδₐ,(min_le_left _ _).trans ht1,Ctime,hCt,Csuper,hCs,Capp,hCa,?_⟩
   intro ι _ M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg hD w g H hm
@@ -72,7 +77,8 @@ theorem full_p1_numericalData {d : ℕ} (hdpos : 0 < d) (hdim : d ≤ 3)
   · intro e τ _
     obtain ⟨η,hη,he⟩ := hsigned e
     rw [← he]
-    exact happrox ι M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg a.model.domain hD a.domain_le
+    exact happrox ι M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg a.model.domain hD
+        a.domain_le
       w g τ η hη (hm.trans (min_le_right _ _))
   · intro e τ hτ
     let η := Classical.choose (hsigned e)

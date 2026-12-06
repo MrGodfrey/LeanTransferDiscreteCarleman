@@ -5,21 +5,23 @@ public import Carleman.Spatial.SimplexH2ValueLimit
 
 /-! Convergence of actual node values determines the true affine nodal
 derivative. Full first-order Euclidean fiber norms retain every coordinate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
 variable {d : ℕ}
 
 theorem simplexNodal_affineDerivative_eq (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
-    (c : Fin (d+1) → ℝ) :
+    (c : Fin (d + 1) → ℝ) :
     affineScalarDerivative (simplexNodalInterpolant T c)=simplexNodalDerivativeLinear T c :=
   (affineScalar_hasFDerivAt _ 0).unique (simplexNodalInterpolant_hasFDerivAt T c 0)
 
 theorem simplexNodalDerivative_tendsto (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
     {f : SpatialCoordinates d → ℝ} {F : ℕ → SpatialCoordinates d → ℝ}
     (h : ∀ i, Tendsto (fun n => F n (T.points i)) atTop (𝓝 (f (T.points i)))) :
-    Tendsto (fun n => affineScalarDerivative (simplexNodalInterpolant T (fun i => F n (T.points i)))) atTop
+    Tendsto (fun n => affineScalarDerivative (simplexNodalInterpolant T (fun i => F n
+        (T.points i)))) atTop
       (𝓝 (affineScalarDerivative (simplexNodalInterpolant T (fun i => f (T.points i))))) := by
   simp only [simplexNodal_affineDerivative_eq]
   exact (simplexNodalDerivativeLinear T).continuous_of_finiteDimensional.continuousAt.tendsto.comp

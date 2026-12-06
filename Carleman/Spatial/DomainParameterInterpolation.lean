@@ -6,7 +6,8 @@ public import Carleman.Weights.ConformingConjugation
 /-! The precise remaining geometric input, restricted to actual D(A) states.
 This predicate is not an axiom and is not asserted for arbitrary domains.
 All uses keep it explicit until a domain interpolation construction discharges it. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -16,6 +17,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
 
 /-- Same constant for every parameter and every original operator-domain state.
 The derivatives are the unique actual weak jet, and its complete graph norm. -/
+@[expose]
 def DomainParameterInterpolation (C : ℝ) : Prop :=
   ∀ r : ℝ, 1 ≤ r → ∀ u : D,
     conformingParameterNorm hS hν hD r BoundedMultiplier.one u ≤

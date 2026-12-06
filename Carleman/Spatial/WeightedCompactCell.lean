@@ -4,7 +4,8 @@ public import Carleman.Spatial.WeightedSimplexMassBound
 
 /-! Actual weighted integrals on a compact simplex compare to a positive
 local anchor. These helpers do not assume a polynomial norm estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
@@ -13,7 +14,8 @@ theorem simplex_continuous_memLp (f : SpatialCoordinates d → ℝ) (hf : Contin
     MemLp f 2 (volume.restrict (simplicialCell T.points)) := by
   obtain ⟨B,hB⟩ := (simplicialCell_compact T.points).exists_bound_of_continuousOn hf.continuousOn
   let : IsFiniteMeasure (volume.restrict (simplicialCell T.points)) :=
-    ⟨by simpa only [Measure.restrict_apply_univ] using (simplicialCell_compact T.points).measure_lt_top⟩
+    ⟨by simpa only [Measure.restrict_apply_univ] using
+        (simplicialCell_compact T.points).measure_lt_top⟩
   apply MemLp.of_bound hf.aestronglyMeasurable B
   filter_upwards [ae_restrict_mem (simplicialCell_measurable T.points)] with x hx
   exact hB x hx
@@ -30,7 +32,8 @@ theorem simplex_continuous_weighted_integrable
 theorem simplex_weighted_sq_anchor
     (w : BoundedMultiplier (volume.restrict (simplicialCell T.points)))
     (f : SpatialCoordinates d → ℝ) (hf : Continuous f) (W s : ℝ) (hW : 0 < W) (hs : 0 < s)
-    (hw : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ W*s ∧ s ≤ W*|w.value x|) :
+    (hw : ∀ᵐ x ∂volume.restrict (simplicialCell T.points),
+      |w.value x| ≤ W * s ∧ s ≤ W * |w.value x|) :
     (∫ x in simplicialCell T.points, |w.value x|^2*(f x)^2) ≤
       W^2*s^2*(∫ x in simplicialCell T.points, (f x)^2) ∧
     s^2*(∫ x in simplicialCell T.points, (f x)^2) ≤

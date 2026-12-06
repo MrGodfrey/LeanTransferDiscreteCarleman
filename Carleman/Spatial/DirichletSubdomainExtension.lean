@@ -4,13 +4,15 @@ public import Carleman.Spatial.DirichletExtensionContinuity
 
 /-! Zero extension from a smaller open domain preserves the original
 H¹₀ space of a larger domain. This uses the true smooth-test closure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
 namespace WeakSobolevJet
 
+@[expose]
 def extendDirichlet (S : Set (SpatialCoordinates d)) (hT : IsOpen T)
     (u : WeakSobolevJet d 1 (volume.restrict T) T) (hu : u ∈ dirichletJetSpace T) :
     WeakSobolevJet d 1 (volume.restrict S) S :=

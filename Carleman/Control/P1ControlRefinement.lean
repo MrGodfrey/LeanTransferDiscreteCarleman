@@ -5,24 +5,24 @@ public import Carleman.Control.PhysicalRefinement
 public import Carleman.Control.P1WeakControlLimit
 public import Carleman.Control.RegionalWeakControlLimit
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 12000000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_p1_controls_independent_refinement (hdim : d+1 ≤ 3)
-    (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {ω : Set (SpatialCoordinates (d+1))} (hω : IsOpen ω) (hne : ω.Nonempty)
+theorem box_p1_controls_independent_refinement (hdim : d + 1 ≤ 3)
+    (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
     (hωS : ω ⊆ openCoordinateBox lo hi)
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
-    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d+1)) :
+    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1)) :
     ∃ κ d0 : ℝ, 0 < κ ∧ 0 < d0 ∧ ∀ T M : ℝ, 0 < T → 0 ≤ M →
       ∃ C : ℝ, 0 < C ∧
-      ∀ (ι : ℕ → Type*) [∀ n, Fintype (ι n)] (mesh : ∀ n, SimplicialPartition (openCoordinateBox lo hi) (ι n)),
+      ∀ (ι : ℕ → Type*) [∀ n, Fintype (ι n)] (mesh : ∀ n,
+        SimplicialPartition (openCoordinateBox lo hi) (ι n)),
         (∀ n, (mesh n).FaceMatching) → (∀ n, (mesh n).BoundaryFitted) →
       ∀ (centers : ∀ n, ι n → SpatialCoordinates (d+1)) (r ℓ : ∀ n, ι n → ℝ),
         (∀ n i, 0 < r n i) → (∀ n i, Metric.ball (centers n i) (r n i) ⊆ (mesh n).cell i) →
@@ -33,18 +33,22 @@ theorem box_p1_controls_independent_refinement (hdim : d+1 ≤ 3)
         Tendsto (fun n => (mesh n).maxDiameter) atTop (𝓝 0) →
       ∀ (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T),
         Tendsto (fun n => (g n).dt) atTop (𝓝 0) →
-      ∀ b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi))),
+      ∀ b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict
+          (openCoordinateBox lo hi))),
         b.bound ≤ M → ∀ y0 : Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi)),
       let X := fun n => (mesh n).conformingSpace (dirichletSubspace (openCoordinateBox lo hi));
       let hX := fun n => (mesh n).conformingSpace_le (dirichletSubspace (openCoordinateBox lo hi));
       let bg := fun n => fixedTimeCellPotential T (g n) (hT n) b;
       ∃ J : ℕ,
-      ∃ u : ∀ n, Fin (g (n+J)).steps → Lp ℝ 2 ((volume.restrict (openCoordinateBox lo hi)).restrict ω),
+      ∃ u : ∀ n, Fin (g (n+J)).steps →
+        Lp ℝ 2 ((volume.restrict (openCoordinateBox lo hi)).restrict ω),
       ∃ y : ∀ n, Fin ((g (n+J)).steps+1) → X (n+J),
         (∀ n, (g (n+J)).dt*M ≤ 1/2) ∧
         (∀ n, y n 0=(X (n+J)).orthogonalProjectionOnto y0 ∧
           ForwardEquation (g (n+J)).dt
-            (fun i => galerkinStiffness (boundedDirichletOriginalForm (openCoordinateBox_isOpen lo hi) (Nat.zero_lt_succ d) (openCoordinateBox_isBounded lo hi)) (X (n+J)) (hX (n+J))+
+            (fun i => galerkinStiffness (boundedDirichletOriginalForm
+                (openCoordinateBox_isOpen lo hi) (Nat.zero_lt_succ d)
+                (openCoordinateBox_isBounded lo hi)) (X (n+J)) (hX (n+J))+
               conformingPotential (X (n+J)) (bg (n+J) i))
             (conformingRegionControl (X (n+J)) ω) (u n) (y n) ∧
           controlNorm (g (n+J)).dt (u n) ≤ Real.sqrt C*‖(X (n+J)).orthogonalProjectionOnto y0‖ ∧
@@ -52,12 +56,17 @@ theorem box_p1_controls_independent_refinement (hdim : d+1 ≤ 3)
             Real.sqrt C*Real.exp (-d0*physicalMeshScale κ (mesh (n+J)).maxDiameter (g (n+J)).dt)*
               ‖(X (n+J)).orthogonalProjectionOnto y0‖ ∧
           ‖fixedTimeCellReconstruction T (g (n+J)) (hT (n+J))
-            (fun i => (restrictRegionCLM (ν := volume.restrict (openCoordinateBox lo hi)) ω).adjoint (u n i))‖ ≤ Real.sqrt C*‖y0‖ ∧
+            (fun i => (restrictRegionCLM (ν :=
+              volume.restrict (openCoordinateBox lo hi)) ω).adjoint (u n i))‖ ≤ Real.sqrt C*‖y0‖ ∧
           (∀ᵐ t ∂volume.restrict (Ioc 0 T), fixedTimeCellReconstruction T (g (n+J)) (hT (n+J))
-            (fun i => (restrictRegionCLM (ν := volume.restrict (openCoordinateBox lo hi)) ω).adjoint (u n i)) t ∈ supportedRegionSpace ω)) ∧
-        Tendsto (fun n => (y n 0 : Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi)))) atTop (𝓝 y0) ∧
+            (fun i => (restrictRegionCLM (ν :=
+              volume.restrict (openCoordinateBox lo hi)) ω).adjoint
+                  (u n i)) t ∈ supportedRegionSpace ω)) ∧
+        Tendsto (fun n => (y n 0 : Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi)))) atTop
+            (𝓝 y0) ∧
         Tendsto (fun n => ‖y n (Fin.last (g (n+J)).steps)‖) atTop (𝓝 0) ∧
-        Tendsto (fun n => (y n (Fin.last (g (n+J)).steps) : Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi)))) atTop (𝓝 0) := by
+        Tendsto (fun n => (y n (Fin.last (g (n+J)).steps) : Lp ℝ 2 (volume.restrict
+            (openCoordinateBox lo hi)))) atTop (𝓝 0) := by
   let S := openCoordinateBox lo hi
   let a := boundedDirichletOriginalForm (openCoordinateBox_isOpen lo hi) (Nat.zero_lt_succ d)
     (openCoordinateBox_isBounded lo hi)
@@ -68,7 +77,8 @@ theorem box_p1_controls_independent_refinement (hdim : d+1 ≤ 3)
   intro T M hTpos hM
   obtain ⟨C,hC,hdata⟩ := hcontrol T M hTpos hM
   refine ⟨C,hC,?_⟩
-  intro ι _ mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim g hT htlim b hb y0 X hX bg
+  intro ι _ mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim g hT htlim b hb y0 X
+      hX bg
   have hqb : 0 < physicalBaseAmplitude Cb qc T M := by
     have hx := (physicalBaseAmplitude_bounds Cb qc T M hCb.le (by linarith) hTpos hM).1
     exact (mul_pos hCb (by linarith)).trans_le hx

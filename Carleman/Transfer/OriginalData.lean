@@ -5,14 +5,15 @@ public import Carleman.Transfer.CompleteBridges
 /-! Only original numerical assumptions. Bounds are squared with a common
 constant; unused positivity, finite-dimensionality and stronger norm relations
 from N1/N4 are not required by the estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section5
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} {hS : IsOpen S} {hν : ∀ᵐ x ∂ν, x ∈ S}
   (a : OriginalForm (m := m) hS hν)
-  (hD : a.model.domain ≤ sobolevSubspace d (2*m) ν S)
+  (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
   {X F Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   [AddCommGroup F] [Module ℝ F] [AddCommGroup Y] [Module ℝ Y]
   (r : Reconstruction a.V X) (A : X →ₗ[ℝ] X) (b : X →ₗ[ℝ] X →ₗ[ℝ] ℝ)
@@ -27,7 +28,8 @@ Cnum is fixed before the numerical spaces; no error estimate is a field. -/
 structure NumericalData where
   stiffness : ∀ z v, inner ℝ (A z) v = a.scalarForm (r.R z) (r.R v)+b z v
   approximation : ∀ (e : Bool) (τ : ℝ), |τ| ≤ τStar →
-    Section4.WeightedApproximation hS hν a.sobolev hD a.domain_le r g (ρ.signed e) w τ errors.aE errors.a₀
+    Section4.WeightedApproximation hS hν a.sobolev hD a.domain_le r g
+        (ρ.signed e) w τ errors.aE errors.a₀
   test : ∀ (e : Bool) (τ : ℝ), |τ| ≤ τStar →
     Section4.WeightedTest hS hν a.sobolev r g (ρ.signed e) w τ Ctime Csuper mesh
   defect : ∀ (e : Bool) (τ : ℝ), |τ| ≤ τStar → ∀ i z v, |b z v| ≤

@@ -6,7 +6,8 @@ public import Carleman.Spatial.ConvexSmoothPoincare
 /-! Actual gradient errors controlled by the L² Hessian. Together with the
 value estimate this is the smooth local H² nodal estimate; weak-state closure
 and the global conforming interpolation remain separate obligations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -17,7 +18,6 @@ theorem derivativeOneFiber_norm_sq (A : SpatialCoordinates d →L[ℝ] ℝ) :
   exact (Equiv.sum_comp Sym.oneEquiv
     (fun α : Sym (Fin d) 1 => (derivativeOneFiber A α)^2)).symm
 
-set_option maxHeartbeats 1200000 in
 theorem smooth_directional_gradient_bound {f : SpatialCoordinates d → ℝ}
     (hf : ContDiff ℝ 2 f) (x e : SpatialCoordinates d) :
     ‖fderiv ℝ (fun y => fderiv ℝ f y e) x‖ ≤ ‖iteratedFDeriv ℝ 2 f x‖*‖e‖ := by
@@ -47,7 +47,8 @@ theorem averagedTaylorPolynomial_gradient_integral
   have hdf : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
   have hH : Continuous (fun y => ‖iteratedFDeriv ℝ 2 f y‖^2) :=
     (hf.continuous_iteratedFDeriv (by simp)).norm.pow 2
-  let g := fun (i : Fin d) (x : SpatialCoordinates d) => fderiv ℝ f x (EuclideanSpace.basisFun (Fin d) ℝ i)
+  let g := fun (i : Fin d)
+    (x : SpatialCoordinates d) => fderiv ℝ f x (EuclideanSpace.basisFun (Fin d) ℝ i)
   have hg (i : Fin d) : ContDiff ℝ 1 (g i) := hdf.clm_apply contDiff_const
   have hid (x : SpatialCoordinates d) :
       ‖derivativeOneFiber (fderiv ℝ f x-affineScalarDerivative (averagedTaylorPolynomial K f))‖^2 =
@@ -60,7 +61,8 @@ theorem averagedTaylorPolynomial_gradient_integral
     congr 1
     ring
   simp_rw [hid]
-  rw [integral_finsetSum (f := fun i x => (g i x-(∫ y in K, g i y)/volume.real K)^2) Finset.univ (fun i _ =>
+  rw [integral_finsetSum (f :=
+    fun i x => (g i x-(∫ y in K, g i y)/volume.real K)^2) Finset.univ (fun i _ =>
     (((hg i).continuous.sub continuous_const).pow 2).continuousOn.integrableOn_compact hK)]
   calc
     _ ≤ ∑ _i : Fin d, ((2:ℝ)^d/2)*D^2*(∫ y in K, ‖iteratedFDeriv ℝ 2 f y‖^2) := by
@@ -78,12 +80,11 @@ theorem averagedTaylorPolynomial_gradient_integral
         simpa only [(EuclideanSpace.basisFun (Fin d) ℝ).orthonormal.norm_eq_one i,mul_one] using hh
     _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]; ring
 
-set_option maxHeartbeats 1200000 in
 theorem simplexNodal_smooth_h2_gradient_integral
     (T : Affine.Simplex ℝ (SpatialCoordinates d) d) (hd : d ≤ 3)
     {f : SpatialCoordinates d → ℝ} (hf : ContDiff ℝ 2 f)
     {a : SpatialCoordinates d} {r D κ : ℝ} (hr : 0 < r) (hD : 0 ≤ D)
-    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : D ≤ κ*r)
+    (hball : Metric.ball a r ⊆ simplicialCell T.points) (hshape : D ≤ κ * r)
     (hdiam : ∀ x ∈ simplicialCell T.points, ∀ y ∈ simplicialCell T.points, dist x y ≤ D) :
     (∫ x in simplicialCell T.points, ‖derivativeOneFiber (fderiv ℝ f x-
       affineScalarDerivative (simplexNodalInterpolant T (fun i => f (T.points i))))‖^2) ≤
@@ -126,7 +127,8 @@ theorem simplexNodal_smooth_h2_gradient_integral
       ‖derivativeOneFiber (fderiv ℝ f x-affineScalarDerivative I)‖^2 ≤
       2*‖derivativeOneFiber (fderiv ℝ f x-affineScalarDerivative p)‖^2+2*B^2 := by
     have he : fderiv ℝ f x-affineScalarDerivative I =
-        (fderiv ℝ f x-affineScalarDerivative p)+(affineScalarDerivative p-affineScalarDerivative I) := by abel
+        (fderiv ℝ f x-affineScalarDerivative p)+(affineScalarDerivative p-affineScalarDerivative I)
+          := by abel
     rw [he,map_add]
     have ht := (norm_add_le (derivativeOneFiber (fderiv ℝ f x-affineScalarDerivative p))
       (derivativeOneFiber (affineScalarDerivative p-affineScalarDerivative I))).trans
@@ -137,13 +139,18 @@ theorem simplexNodal_smooth_h2_gradient_integral
   have hcont (A : SpatialCoordinates d →L[ℝ] ℝ) :
       Continuous (fun x => ‖derivativeOneFiber (fderiv ℝ f x-A)‖^2) :=
     (derivativeOneFiber.continuous.comp (hdf.sub continuous_const)).norm.pow 2
-  have hint := integral_mono_ae (μ := volume.restrict K) ((hcont (affineScalarDerivative I)).continuousOn.integrableOn_compact
+  have hint := integral_mono_ae (μ :=
+    volume.restrict K) ((hcont (affineScalarDerivative I)).continuousOn.integrableOn_compact
     (simplicialCell_compact T.points))
-    ((((hcont (affineScalarDerivative p)).const_mul 2).add continuous_const).continuousOn.integrableOn_compact
+    ((((hcont (affineScalarDerivative p)).const_mul 2).add
+        continuous_const).continuousOn.integrableOn_compact
       (simplicialCell_compact T.points)) (Filter.Eventually.of_forall hpoint)
   simp only [Pi.add_apply] at hint
-  rw [integral_add (μ := volume.restrict K) (((hcont (affineScalarDerivative p)).const_mul 2).continuousOn.integrableOn_compact
-    (simplicialCell_compact T.points)) (integrableOn_const (simplicialCell_compact T.points).measure_ne_top),
+  rw [integral_add (μ :=
+    volume.restrict K)
+      (((hcont (affineScalarDerivative p)).const_mul 2).continuousOn.integrableOn_compact
+    (simplicialCell_compact T.points))
+      (integrableOn_const (simplicialCell_compact T.points).measure_ne_top),
     integral_const_mul,integral_const,measureReal_restrict_apply_univ,smul_eq_mul] at hint
   have hpgrad := averagedTaylorPolynomial_gradient_integral (simplicialCell_compact T.points)
     (simplicialCell_convex T.points) hV hf hD hdiam

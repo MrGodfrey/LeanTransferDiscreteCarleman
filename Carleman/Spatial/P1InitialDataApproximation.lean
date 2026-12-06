@@ -6,9 +6,10 @@ public import Carleman.Spatial.SimplexNodalRemainder
 public import Carleman.Spatial.SimplicialDiameter
 public import Carleman.Spatial.NodalDirichletMembership
 
-/-! Strong consistency of the original full conforming P1 L² projection for every L² initial datum. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! Strong consistency of the original full conforming P1 L² projection for every L² initial datum.
+   -/
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped NNReal Topology
 namespace Carleman
@@ -23,7 +24,8 @@ theorem nodal_lipschitz_value_error (hM : M.FaceMatching) (f : SpatialCoordinate
   rw [M.nodalFunction_on_cell hM f i hx]
   let a := (M.simplex i).points 0
   have ha : a ∈ M.cell i := subset_convexHull ℝ _ (Set.mem_range_self 0)
-  have hb : ∀ y ∈ M.cell i, |f y-(AffineMap.const ℝ (SpatialCoordinates d) (f a)) y| ≤ C*M.maxDiameter := by
+  have hb : ∀ y ∈ M.cell i, |f y-(AffineMap.const ℝ (SpatialCoordinates d) (f a)) y| ≤
+    C*M.maxDiameter := by
     intro y hy
     change |f y-f a| ≤ C*M.maxDiameter
     have hdist := (M.dist_le_cellDiameter i hy ha).trans (M.cellDiameter_le_max i)
@@ -47,7 +49,8 @@ theorem test_projection_L2_error (hS : IsOpen S) (hc : Convex ℝ S)
     (hM : M.FaceMatching) (hB : M.BoundaryFitted)
     (φ : SpatialTest S) {C : ℝ≥0} (hφ : LipschitzWith C φ.value) :
     ‖φ.toLp (volume.restrict S)-
-      ((M.conformingSpace (dirichletSubspace S)).orthogonalProjectionOnto (φ.toLp (volume.restrict S)) :
+      ((M.conformingSpace (dirichletSubspace S)).orthogonalProjectionOnto (φ.toLp
+          (volume.restrict S)) :
         Lp ℝ 2 (volume.restrict S))‖ ≤
       (measureUnivNNReal (volume.restrict S) : ℝ)^((2:ENNReal).toReal⁻¹)*(2*C*M.maxDiameter) := by
   let X := M.conformingSpace (dirichletSubspace S)
@@ -59,13 +62,33 @@ theorem test_projection_L2_error (hS : IsOpen S) (hc : Convex ℝ S)
     exact hk.2 (hS.interior_eq.symm ▸ φ.support hx)
   have hb := reconstruction_best_approximation X.subtypeₗᵢ (φ.toLp (volume.restrict S))
     ⟨M.nodalLp hS.measurableSet hM φ.value,hI⟩
-  change ‖φ.toLp (volume.restrict S)-X.subtypeL (X.subtypeL.adjoint (φ.toLp (volume.restrict S)))‖ ≤ _ at hb
+  change ‖φ.toLp (volume.restrict S)-X.subtypeL (X.subtypeL.adjoint (φ.toLp (volume.restrict S)))‖ ≤
+    _ at hb
   rw [Submodule.adjoint_subtypeL] at hb
   exact hb.trans (M.test_nodal_L2_error hS hM φ hφ)
 
 end SimplicialPartition
 
-set_option maxHeartbeats 1200000 in
+private theorem test_projection_tendsto_zero (hS : IsOpen S) (hc : Convex ℝ S)
+    {ι : ℕ → Type*} [∀ n, Fintype (ι n)] (M : ∀ n, SimplicialPartition S (ι n))
+    (hM : ∀ n, (M n).FaceMatching) (hB : ∀ n, (M n).BoundaryFitted)
+    (hlim : Tendsto (fun n => (M n).maxDiameter) atTop (𝓝 0))
+    (φ : SpatialTest S) :
+    Tendsto (fun n =>
+      ‖φ.toLp (volume.restrict S) - ((M n).conformingSpace (dirichletSubspace S)).subtypeL
+        (((M n).conformingSpace (dirichletSubspace S)).subtypeL.adjoint
+          (φ.toLp (volume.restrict S)))‖) atTop (𝓝 0) := by
+  have hregular : ∃ C : ℝ≥0, LipschitzWith C φ.value :=
+    ContDiff.lipschitzWith_of_hasCompactSupport φ.compact φ.smooth (by simp)
+  let C := hregular.choose
+  have hφ : LipschitzWith C φ.value := hregular.choose_spec
+  simp_rw [Submodule.adjoint_subtypeL]
+  apply squeeze_zero (fun n => norm_nonneg _)
+    (fun n => (M n).test_projection_L2_error hS hc (hM n) (hB n) φ hφ)
+  simpa using (tendsto_const_nhds (x :=
+    (measureUnivNNReal (volume.restrict S):ℝ)^((2:ENNReal).toReal⁻¹))).mul
+    ((tendsto_const_nhds (x := 2*(C:ℝ))).mul hlim)
+
 theorem full_p1_initial_projection_strong_convergence (hS : IsOpen S) (hc : Convex ℝ S)
     {ι : ℕ → Type*} [∀ n, Fintype (ι n)] (M : ∀ n, SimplicialPartition S (ι n))
     (hM : ∀ n, (M n).FaceMatching) (hB : ∀ n, (M n).BoundaryFitted)
@@ -76,16 +99,7 @@ theorem full_p1_initial_projection_strong_convergence (hS : IsOpen S) (hc : Conv
   let X n := (M n).conformingSpace (dirichletSubspace S)
   have hh := isometric_reconstruction_tendsto_of_denseRange (fun n => (X n).subtypeₗᵢ)
     (fun φ : SpatialTest S => φ.toLp (volume.restrict S)) (spatialTest_toLp_denseRange hS)
-  have htest : ∀ φ : SpatialTest S, Tendsto (fun n =>
-      ‖φ.toLp (volume.restrict S)-(X n).subtypeL ((X n).subtypeL.adjoint (φ.toLp (volume.restrict S)))‖)
-      atTop (𝓝 0) := by
-    intro φ
-    obtain ⟨C,hφ⟩ := ContDiff.lipschitzWith_of_hasCompactSupport φ.compact φ.smooth (by simp)
-    simp_rw [Submodule.adjoint_subtypeL]
-    apply squeeze_zero (fun n => norm_nonneg _) (fun n => (M n).test_projection_L2_error hS hc (hM n) (hB n) φ hφ)
-    simpa using (tendsto_const_nhds (x := (measureUnivNNReal (volume.restrict S):ℝ)^((2:ENNReal).toReal⁻¹))).mul
-      ((tendsto_const_nhds (x := 2*(C:ℝ))).mul hlim)
-  have hh' := hh htest u
+  have hh' := hh (test_projection_tendsto_zero hS hc M hM hB hlim) u
   change Tendsto (fun n => (X n).subtypeL ((X n).subtypeL.adjoint u)) atTop (𝓝 u) at hh'
   simpa only [Submodule.adjoint_subtypeL,Submodule.subtypeL_apply,X] using hh'
 

@@ -4,7 +4,8 @@ public import Carleman.Spatial.OddReflectionDirichlet
 
 /-! Actual odd extension has quantitative L2 and weak gradient bounds,
 uniform in the coordinate face and in the state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}

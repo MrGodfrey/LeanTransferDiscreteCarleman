@@ -4,14 +4,15 @@ public import Carleman.Section4.NodalApproximation
 
 /-! Exactly N3 on the original domain and the actual weighted Sobolev/L²
 norms. Its nodal consequences are proved, never included as data fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Section4
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
   {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
   {V D : Submodule ℝ (Lp ℝ 2 ν)} (hV : V ≤ sobolevSubspace d m ν S)
-  (hD : D ≤ sobolevSubspace d (2*m) ν S) (hDV : D ≤ V)
+  (hD : D ≤ sobolevSubspace d (2 * m) ν S) (hDV : D ≤ V)
   {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   (r : Reconstruction V X) (g : TimeGrid) (ρ : SpatialProfile ν) (w : TimeWeight) (τ : ℝ)
 

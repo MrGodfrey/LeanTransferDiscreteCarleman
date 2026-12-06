@@ -4,9 +4,8 @@ public import Carleman.Spatial.HeatGradientExpression
 public import Carleman.Spatial.WeakTrajectoryHeatEnergies
 
 /-! Exact identification of the transfer energies with the original weak heat energies. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0 < d)
@@ -21,7 +20,6 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0 < d)
   (hcontrol : ∀ t v, control t v = 0 → v = 0)
 
 local notation "B" => boundedDirichletOriginalForm hS hd hb
-set_option quotPrecheck false in
 local notation "p" => sobolevGeometry (a := CarlemanExponents.heat) hS
   (ae_restrict_mem hS.measurableSet) (boundedDirichletOriginalForm hS hd hb).sobolev
   w ρ heatDifferentialFamily W hW
@@ -64,7 +62,8 @@ theorem dirichletHeatGeometry_observation (g : TimeGrid)
       timeSq g w.q 3 (fun t => (ρ.expMultiplier (w.q t)).seminorm)
         (fun t => (BoundedMultiplier.cutoff W hW).map (u.value t)) := by
   change timeSq g w.q 3 (fun t => (ρ.multiplier w 0 t).seminorm)
-    (fun t => (BoundedMultiplier.cutoff W hW).map (u.domainValue t : Lp ℝ 2 (volume.restrict S))) = _
+    (fun t => (BoundedMultiplier.cutoff W hW).map (u.domainValue t : Lp ℝ 2 (volume.restrict S))) =
+      _
   have he : (fun t => (BoundedMultiplier.cutoff W hW).map
       (u.domainValue t : Lp ℝ 2 (volume.restrict S))) =ᵐ[g.timeMeasure]
       (fun t => (BoundedMultiplier.cutoff W hW).map (u.value t)) := by

@@ -4,11 +4,13 @@ public import Carleman.Spatial.ProductWeakSlices
 
 /-! Face traces as genuine L² classes, with actual endpoint values of the
 weak slice representatives and the sharp scaling powers in the interval length. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ]
 
+@[expose]
 def fiberEndpointLp (g : TimeGrid) (c : Icc (0 : ℝ) g.period)
     (f v : Lp ℝ 2 (μ.prod g.timeMeasure)) : Lp ℝ 2 μ :=
   (fiberEndpointIntegral_memLp_bound g c.property (Lp.memLp f) (Lp.memLp v)).1.toLp
@@ -37,7 +39,7 @@ theorem product_weak_face_trace_representatives [IsFiniteMeasure (volume.restric
     (hS : IsOpen S) (g : TimeGrid)
     (f v : Lp ℝ 2 ((volume.restrict S).prod g.timeMeasure))
     (hw : IsWeakSpatialDerivative ((volume.restrict S).prod g.timeMeasure)
-      (S ×ˢ Ioo 0 g.period) (0,1) f v) :
+      (S ×ˢ Ioo 0 g.period) (0, 1) f v) :
     ∀ᵐ x ∂volume.restrict S, ∃ U : ℝ → ℝ, ContinuousOn U (Icc 0 g.period) ∧
       ((fun t => f (x,t)) =ᵐ[g.timeMeasure] U) ∧
       HasWeakTimeDerivative g U (fun t => v (x,t)) ∧

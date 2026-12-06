@@ -5,16 +5,20 @@ public import Carleman.Spatial.CartesianCellReconstruction
 public import Carleman.Spatial.PhysicalFiniteWeights
 
 /-! The original space-time cell averages, as genuine physical potential operators. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) (g : TimeGrid)
-variable (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
+variable (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod (volume.restrict
+    (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))))
 
+@[expose]
 def cartesianAveragedPotential (i : Fin g.steps) (a : CartesianInteriorIndex N) : ℝ :=
-  (∏ j, δ j)⁻¹ * ∫ x in cartesianDualCell o δ N a, (timeCellPotential g b i).value x ∂(volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))
+  (∏ j, δ j)⁻¹ * ∫ x in cartesianDualCell o δ N a,
+    (timeCellPotential g b i).value x ∂(volume.restrict (openCoordinateBox o (fun j
+        => o j+(N j:ℝ)*δ j)))
 
 include hδ in
 theorem cartesianAveragedPotential_formula (i : Fin g.steps) (a : CartesianInteriorIndex N) :
@@ -40,8 +44,10 @@ def cartesianAveragedPotentialMultiplier (i : Fin g.steps) :
     (cartesianAveragedPotential_bound o δ hδ N g b i)
 
 theorem cartesianAveragedPotential_congr
-    (c : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
-    (h : b.value =ᵐ[(volume.restrict (Ioc 0 g.period)).prod (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))] c.value)
+    (c : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod (volume.restrict
+        (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))))
+    (h : b.value =ᵐ[(volume.restrict (Ioc 0 g.period)).prod (volume.restrict (openCoordinateBox o
+        (fun j => o j + (N j : ℝ) * δ j)))] c.value)
     (i : Fin g.steps) (a : CartesianInteriorIndex N) :
     cartesianAveragedPotential o δ N g b i a = cartesianAveragedPotential o δ N g c i a := by
   apply congrArg ((∏ j, δ j)⁻¹ * ·)

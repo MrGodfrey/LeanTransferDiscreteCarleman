@@ -4,12 +4,14 @@ public import Carleman.Spatial.SobolevRestriction
 
 /-! Genuine restriction from one spatial domain to a smaller domain.
 All original tests and all derivative fields are preserved. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}
   {E : Type*} [NormedAddCommGroup E]
 
+@[expose]
 def subdomainLp (hTS : T ⊆ S) (u : Lp E 2 (volume.restrict S)) :
     Lp E 2 (volume.restrict T) :=
   ((Lp.memLp u).mono_measure (Measure.restrict_mono hTS le_rfl)).toLp u
@@ -17,6 +19,7 @@ def subdomainLp (hTS : T ⊆ S) (u : Lp E 2 (volume.restrict S)) :
 theorem subdomainLp_ae (hTS : T ⊆ S) (u : Lp E 2 (volume.restrict S)) :
     subdomainLp hTS u =ᵐ[volume.restrict T] u := MemLp.coeFn_toLp _
 
+@[expose]
 def SpatialTest.monoDomain (hTS : T ⊆ S) (φ : SpatialTest T) : SpatialTest S where
   value := φ.value
   smooth := φ.smooth
@@ -64,6 +67,7 @@ theorem derivativeComponent_subdomain {k : ℕ} (hTS : T ⊆ S) (α : Sym (Fin d
     with x h1 h2 h3 h4
   rw [h1,h2,h3,h4]
 
+@[expose]
 def WeakSobolevJet.restrictSubdomain {m : ℕ} (hTS : T ⊆ S)
     (u : WeakSobolevJet d m (volume.restrict S) S) : WeakSobolevJet d m (volume.restrict T) T := by
   refine ⟨fun k => subdomainLp hTS (u.val k),?_⟩

@@ -5,7 +5,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
 
 /-! L² averaging inequalities on genuine product measures. All integrability
 needed for the Bochner norms and Fubini exchanges is established explicitly. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -19,7 +20,7 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
 theorem l2_average_square_le {f : X × Y → ℝ}
     (hf : AEStronglyMeasurable f (μ.prod ν))
-    (h2 : Integrable (fun p => f p^2) (μ.prod ν)) :
+    (h2 : Integrable (fun p => f p ^ 2) (μ.prod ν)) :
     MemLp (fun x => ∫ y, f (x,y) ∂ν) 2 μ ∧
       (bochnerL2Norm μ (fun x => ∫ y, f (x,y) ∂ν))^2 ≤
         ν.real univ*(∫ p, f p^2 ∂μ.prod ν) := by
@@ -46,9 +47,9 @@ theorem l2_average_square_le {f : X × Y → ℝ}
 integrability required above; the scalar C is merely this proved norm bound. -/
 theorem integrable_square_of_slice_bound {f : X × Y → ℝ}
     (hf : AEStronglyMeasurable f (μ.prod ν))
-    (hs : ∀ y, MemLp (fun x => f (x,y)) 2 μ)
+    (hs : ∀ y, MemLp (fun x => f (x, y)) 2 μ)
     {C : ℝ} (hC : 0 ≤ C)
-    (hb : ∀ y, bochnerL2Norm μ (fun x => f (x,y)) ≤ C) :
+    (hb : ∀ y, bochnerL2Norm μ (fun x => f (x, y)) ≤ C) :
     Integrable (fun p => f p^2) (μ.prod ν) := by
   apply (integrable_prod_iff' (hf.pow 2)).mpr
   refine ⟨Filter.Eventually.of_forall fun y => (hs y).integrable_sq,?_⟩
@@ -64,9 +65,9 @@ theorem integrable_square_of_slice_bound {f : X × Y → ℝ}
 
 theorem l2_average_le_of_slice_bound {f : X × Y → ℝ}
     (hf : AEStronglyMeasurable f (μ.prod ν))
-    (hs : ∀ y, MemLp (fun x => f (x,y)) 2 μ)
+    (hs : ∀ y, MemLp (fun x => f (x, y)) 2 μ)
     {C : ℝ} (hC : 0 ≤ C)
-    (hb : ∀ y, bochnerL2Norm μ (fun x => f (x,y)) ≤ C) :
+    (hb : ∀ y, bochnerL2Norm μ (fun x => f (x, y)) ≤ C) :
     MemLp (fun x => ∫ y, f (x,y) ∂ν) 2 μ ∧
       bochnerL2Norm μ (fun x => ∫ y, f (x,y) ∂ν) ≤ ν.real univ*C := by
   have h2 := integrable_square_of_slice_bound hf hs hC hb

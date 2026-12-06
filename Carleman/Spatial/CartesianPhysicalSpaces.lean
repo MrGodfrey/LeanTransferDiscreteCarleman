@@ -6,7 +6,8 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-! The original full state and control Hilbert spaces carry precisely the
 physical mass inner products. Their actual Hilbert adjoint is nodal restriction. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -18,7 +19,8 @@ abbrev CartesianPhysicalState (δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : 
 
 abbrev CartesianPhysicalControl (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) :=
-  PhysicalFiniteSpace (CartesianObservationIndex o δ N ω) (∏ j, δ j) (Finset.prod_pos (fun j _ => hδ j))
+  PhysicalFiniteSpace (CartesianObservationIndex o δ N ω) (∏ j,
+    δ j) (Finset.prod_pos (fun j _ => hδ j))
 
 theorem cartesianPhysicalState_inner (δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
     (f g : CartesianPhysicalState δ hδ N) :
@@ -30,6 +32,7 @@ theorem cartesianPhysicalControl_inner (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < 
   classical
   rfl
 
+@[expose]
 def cartesianPhysicalControlExtension (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) :
     CartesianPhysicalControl o δ hδ N ω →L[ℝ] CartesianPhysicalState δ hδ N := by
@@ -38,6 +41,7 @@ def cartesianPhysicalControlExtension (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < �
     (PhysicalFiniteSpace.valuesEquiv.symm.toLinearMap.comp
       ((cartesianControlExtension o δ N ω).comp PhysicalFiniteSpace.valuesEquiv.toLinearMap))
 
+@[expose]
 def cartesianPhysicalControlRestriction (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) :
     CartesianPhysicalState δ hδ N →L[ℝ] CartesianPhysicalControl o δ hδ N ω := by
@@ -56,20 +60,24 @@ theorem cartesianPhysicalControlRestriction_values (o δ : Fin d → ℝ) (hδ :
 
 theorem cartesianPhysicalControl_adjoint (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) :
-    (cartesianPhysicalControlExtension o δ hδ N ω).adjoint=cartesianPhysicalControlRestriction o δ hδ N ω := by
+    (cartesianPhysicalControlExtension o δ hδ N ω).adjoint=cartesianPhysicalControlRestriction o δ
+        hδ N ω := by
   classical
   apply ContinuousLinearMap.ext
   intro f
   apply ext_inner_left ℝ
   intro v
-  rw [ContinuousLinearMap.adjoint_inner_right,cartesianPhysicalState_inner,cartesianPhysicalControl_inner]
+  rw [ContinuousLinearMap.adjoint_inner_right,cartesianPhysicalState_inner,
+      cartesianPhysicalControl_inner]
   exact cartesianControlExtension_pairing o δ N ω v f
 
+@[expose]
 def cartesianPhysicalStateWeight (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (σ : SpatialCoordinates d → ℝ) :
     CartesianPhysicalState δ hδ N →L[ℝ] CartesianPhysicalState δ hδ N :=
   PhysicalFiniteSpace.multiplier (fun a => σ (cartesianInteriorPoint o δ N a))
 
+@[expose]
 def cartesianPhysicalControlWeight (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (ω : Set (SpatialCoordinates d)) (σ : SpatialCoordinates d → ℝ) :
     CartesianPhysicalControl o δ hδ N ω →L[ℝ] CartesianPhysicalControl o δ hδ N ω := by

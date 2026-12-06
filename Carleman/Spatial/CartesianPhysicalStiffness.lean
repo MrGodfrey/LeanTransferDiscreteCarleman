@@ -4,7 +4,8 @@ public import Carleman.Spatial.CartesianReconstructionInterface
 
 /-! The original (2d+1)-point Dirichlet Laplacian as a continuous operator
 on the same full physical Hilbert space, with its exact original form identity. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
@@ -25,6 +26,7 @@ theorem cartesianInteriorData_smul (o δ : Fin d → ℝ) (N : Fin d → ℕ)
   classical
   simp only [cartesianInteriorData,Finset.mul_sum,mul_ite,mul_zero]
 
+@[expose]
 def cartesianPhysicalLaplacian (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) : CartesianPhysicalState δ hδ N →L[ℝ] CartesianPhysicalState δ hδ N :=
   LinearMap.toContinuousLinearMap {

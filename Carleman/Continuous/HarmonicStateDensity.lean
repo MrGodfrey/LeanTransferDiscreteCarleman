@@ -4,8 +4,8 @@ public import Carleman.Continuous.HarmonicGraphContinuity
 public import Carleman.Continuous.PeriodicSolutionOperator
 
 /-! Finite harmonics are dense in the full periodic operator graph, not just in value L². -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -29,6 +29,7 @@ theorem harmonicGraph_mem_core (n : ℤ) (x y : b.operatorGraph) :
     simp only [map_add, map_smul, harmonicValue]
     rfl
 
+@[expose]
 def harmonicStateSpan : Submodule ℝ (b.PeriodicGraph g) :=
   Submodule.span ℝ {p | ∃ n x y, p = b.harmonicGraph g n x y}
 
@@ -54,7 +55,8 @@ theorem constantSolve_harmonic_mem (s : Orientation) (r : ℝ) (hr : 0 ≤ r)
   | mem f hf =>
     obtain ⟨n,a,k,rfl⟩ := hf
     have he : b.constantSolve g s r hr (g.harmonicLp n a k)=b.frequencyGraph g s r hr n a k := by
-      apply b.evolution_injective g s (g.constantMultiplier r) (Filter.Eventually.of_forall fun _ => hr)
+      apply b.evolution_injective g s (g.constantMultiplier r)
+        (Filter.Eventually.of_forall fun _ => hr)
       rw [b.constantSolve_equation,b.frequencyGraph_equation]
     rw [he]
     exact b.frequencyGraph_mem_harmonicStateSpan g s r hr n a k
@@ -67,10 +69,12 @@ theorem constantSolve_harmonic_mem (s : Orientation) (r : ℝ) (hr : 0 ≤ r)
 /-- The norm includes the continuous H trace, time derivative and actual operator in L². -/
 theorem harmonicStateSpan_dense : Dense (b.harmonicStateSpan g : Set (b.PeriodicGraph g)) := by
   let L := b.constantSolve g Orientation.plus 0 le_rfl
-  have hsurj : Function.Surjective L := (b.constantEvolutionEquiv g Orientation.plus 0 le_rfl).symm.surjective
+  have hsurj : Function.Surjective L :=
+    (b.constantEvolutionEquiv g Orientation.plus 0 le_rfl).symm.surjective
   have hi : Dense (L '' (g.harmonicSpan (H := H) : Set (Lp H 2 g.timeMeasure))) :=
     by
-      convert! hsurj.denseRange.dense_image (s := (g.harmonicSpan (H := H) : Set (Lp H 2 g.timeMeasure)))
+      convert! hsurj.denseRange.dense_image (s := (g.harmonicSpan (H :=
+        H) : Set (Lp H 2 g.timeMeasure)))
         L.continuous (g.harmonicSpan_dense (H := H)) using 1
   apply hi.mono
   rintro p ⟨f,hf,rfl⟩
@@ -89,7 +93,8 @@ theorem dense_of_harmonic_approximation (S : Submodule ℝ (b.PeriodicGraph g))
     change Filter.Tendsto (fun k => b.harmonicGraph g n (X k) (Y k)) Filter.atTop
       (nhds (b.harmonicGraph g n x y)) at ht
     exact mem_closure_of_tendsto ht (Filter.Eventually.of_forall hXY)
-  have hh : Dense (S.topologicalClosure : Set (b.PeriodicGraph g)) := (b.harmonicStateSpan_dense g).mono hc
+  have hh : Dense (S.topologicalClosure : Set (b.PeriodicGraph g)) :=
+    (b.harmonicStateSpan_dense g).mono hc
   exact hh.of_closure
 
 end Carleman.CoerciveForm

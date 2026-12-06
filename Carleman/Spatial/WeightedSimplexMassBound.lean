@@ -3,13 +3,15 @@ module
 public import Carleman.Spatial.SimplexMassIntegral
 
 /-! Actual weighted simplex polynomial integrals controlled by nodal coefficient energy. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
 
-theorem weighted_simplexNodal_integrable (w : BoundedMultiplier (volume.restrict (simplicialCell T.points)))
-    (c : Fin (d+1) → ℝ) :
+theorem weighted_simplexNodal_integrable (w : BoundedMultiplier (volume.restrict
+    (simplicialCell T.points)))
+    (c : Fin (d + 1) → ℝ) :
     Integrable (fun x => |w.value x|^2*(simplexNodalInterpolant T c x)^2)
       (volume.restrict (simplicialCell T.points)) := by
   apply (w.integrable_density (simplexNodalLp T c)).congr
@@ -18,29 +20,31 @@ theorem weighted_simplexNodal_integrable (w : BoundedMultiplier (volume.restrict
 
 theorem weighted_simplexNodal_coefficient_bound
     (w : BoundedMultiplier (volume.restrict (simplicialCell T.points)))
-    (c : Fin (d+1) → ℝ) {B : ℝ} (hB : 0 ≤ B)
+    (c : Fin (d + 1) → ℝ) {B : ℝ} (hB : 0 ≤ B)
     (hb : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ B) :
     (∫ x in simplicialCell T.points, |w.value x|^2*(simplexNodalInterpolant T c x)^2) ≤
       B^2*(d+2)*volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*(∑ i, (c i)^2) := by
   have hi : Integrable (fun x => B^2*(simplexNodalInterpolant T c x)^2)
       (volume.restrict (simplicialCell T.points)) :=
-    (continuous_const.mul ((simplexNodalInterpolant T c).continuous_of_finiteDimensional.pow 2)).continuousOn.integrableOn_compact
+    (continuous_const.mul ((simplexNodalInterpolant T c).continuous_of_finiteDimensional.pow
+        2)).continuousOn.integrableOn_compact
       (simplicialCell_compact _)
   calc
     _ ≤ ∫ x in simplicialCell T.points, B^2*(simplexNodalInterpolant T c x)^2 := by
       apply integral_mono_ae (weighted_simplexNodal_integrable T w c) hi
       filter_upwards [hb] with x hx
       exact mul_le_mul_of_nonneg_right ((sq_le_sq₀ (abs_nonneg _) hB).mpr hx) (sq_nonneg _)
-    _ = B^2*(∫ x in simplicialCell T.points, (simplexNodalInterpolant T c x)^2) := integral_const_mul _ _
+    _ = B^2*(∫ x in simplicialCell T.points, (simplexNodalInterpolant T c x)^2) :=
+      integral_const_mul _ _
     _ ≤ B^2*(volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*(d+2)*(∑ i, (c i)^2)) :=
       mul_le_mul_of_nonneg_left (integral_simplexNodalInterpolant_sq_bounds T c).2 (sq_nonneg B)
     _ = _ := by ring
 
 theorem weighted_simplex_state_bound
     (w : BoundedMultiplier (volume.restrict (simplicialCell T.points)))
-    (c ω : Fin (d+1) → ℝ) {θ a : ℝ} (hθ : 0 < θ) (ha : 0 < a)
-    (hω : ∀ i, a/θ ≤ ω i)
-    (hb : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ θ*a) :
+    (c ω : Fin (d + 1) → ℝ) {θ a : ℝ} (hθ : 0 < θ) (ha : 0 < a)
+    (hω : ∀ i, a / θ ≤ ω i)
+    (hb : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ θ * a) :
     (∫ x in simplicialCell T.points, |w.value x|^2*(simplexNodalInterpolant T c x)^2) ≤
       θ^4*(d+2)*(volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*
         (∑ i, (ω i*c i)^2)) := by
@@ -61,9 +65,9 @@ theorem weighted_simplex_state_bound
 
 theorem weighted_simplex_test_bound
     (w : BoundedMultiplier (volume.restrict (simplicialCell T.points)))
-    (c ω : Fin (d+1) → ℝ) {θ a : ℝ} (hθ : 0 < θ) (ha : 0 < a)
+    (c ω : Fin (d + 1) → ℝ) {θ a : ℝ} (hθ : 0 < θ) (ha : 0 < a)
     (hω : ∀ i, 0 ≤ ω i) (hωa : ∀ i, ω i ≤ a)
-    (hb : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ θ/a) :
+    (hb : ∀ᵐ x ∂volume.restrict (simplicialCell T.points), |w.value x| ≤ θ / a) :
     (∫ x in simplicialCell T.points, |w.value x|^2*
       (simplexNodalInterpolant T (fun i => (ω i)^2*c i) x)^2) ≤
       θ^2*(d+2)*(volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2))*

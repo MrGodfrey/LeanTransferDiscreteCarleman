@@ -3,9 +3,8 @@ module
 public import Carleman.Control.PivotIntervalEnergy
 public import Carleman.Control.PivotPathConvergence
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -44,7 +43,8 @@ theorem exists_pivot_time_energy_representative {g : TimeGrid}
       rw [g.clampPath_on p s hs]
       exact hh
     let R := Physical.restrictRegionCLM (ν := g.timeMeasure) (E := V) (Ioc 0 t)
-    have hi := (((R.continuous.tendsto Y).comp hY').inner (𝕜 := ℝ) ((R.continuous.tendsto D).comp hD')).const_mul (2:ℝ)
+    have hi := (((R.continuous.tendsto Y).comp hY').inner (𝕜 :=
+      ℝ) ((R.continuous.tendsto D).comp hD')).const_mul (2:ℝ)
     have he n : 2*inner ℝ (R (U n)) (R (Z n))=‖E (u n t)‖^2-‖E (u n 0)‖^2 := by
       rw [time_restrict_inner_integral (U n) (Z n) ht]
       have hμ : g.timeMeasure.restrict (Ioc 0 t)=volume.restrict (Ioc 0 t) := by
@@ -69,7 +69,7 @@ theorem exists_pivot_time_energy_representative {g : TimeGrid}
     exact (tendsto_nhds_unique hleft hright).trans (by rw [time_restrict_inner_integral Y D ht])
 
 theorem pivot_time_energy_identity {g : TimeGrid} {μ : Measure ℝ}
-    (hμ : g.timeMeasure=μ) (E : V →L[ℝ] H) (hE : Function.Injective E)
+    (hμ : g.timeMeasure = μ) (E : V →L[ℝ] H) (hE : Function.Injective E)
     (Y D : Lp V 2 μ)
     (hw : HasWeakTimeDerivative g ((E.adjoint.comp E).compLpL 2 μ Y) D)
     (q : ℝ → H) (hq : ContinuousOn q (Icc 0 g.period))

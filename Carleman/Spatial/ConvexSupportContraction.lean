@@ -6,12 +6,13 @@ public import Mathlib.Topology.MetricSpace.Thickening
 
 /-! Inward homotheties put the closed support of a zero extension strictly
 inside an open convex domain, with a positive buffer for convolution. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-def centeredDilation (a : SpatialCoordinates d) (r : ℝ) (hr : r ≠ 0) :
+@[expose] def centeredDilation (a : SpatialCoordinates d) (r : ℝ) (hr : r ≠ 0) :
     SpatialCoordinates d ≃ₜ SpatialCoordinates d where
   toFun x := a + r • (x-a)
   invFun x := a + r⁻¹ • (x-a)
@@ -30,6 +31,7 @@ theorem centeredDilation_mem {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (h
   change a + r • (x-a) = (1-r) • a + r • x
   module
 
+@[expose]
 def contractedFunction (a : SpatialCoordinates d) (r : ℝ) (hr : r ≠ 0)
     (f : SpatialCoordinates d → ℝ) : SpatialCoordinates d → ℝ :=
   f ∘ (centeredDilation a r hr).symm

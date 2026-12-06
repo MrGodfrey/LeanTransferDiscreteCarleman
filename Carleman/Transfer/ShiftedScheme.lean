@@ -14,7 +14,8 @@ Existence for a general load is not asserted; the transfer load will have the
 prescribed state as an explicit solution.
 -/
 
-@[expose] public section
+public section
+
 
 namespace Carleman.Reconstruction
 
@@ -26,7 +27,7 @@ variable [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 variable {V : Submodule ℝ H} (r : Carleman.Reconstruction V X) (g : TimeGrid)
 
 /-- The spatial and mass terms of `eq:auxEuler`. -/
-noncomputable def shiftedSpatial (A : X →ₗ[ℝ] X) (μ : g.Sequence ℝ)
+@[expose] noncomputable def shiftedSpatial (A : X →ₗ[ℝ] X) (μ : g.Sequence ℝ)
     (z : g.Sequence X) : g.Sequence X :=
   fun i => A (z i) + μ i • r.G (z i)
 

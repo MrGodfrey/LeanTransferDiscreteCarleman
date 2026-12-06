@@ -3,16 +3,18 @@ module
 public import Carleman.Control.CartesianAveragedPotential
 public import Carleman.Spatial.FiniteCellMultiplier
 
-/-! The original averaged potential reconstructed on dual cells, with exact discrete-continuous pairing. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! The original averaged potential reconstructed on dual cells,
+   with exact discrete-continuous pairing. -/
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ} (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) (g : TimeGrid)
 variable (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod
-  (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
+  (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))))
 
+@[expose]
 def cartesianReconstructedPotential (i : Fin g.steps) :
     BoundedMultiplier (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))) :=
   finiteCellMultiplier (cartesianDualCell o δ N) (cartesianDualCell_measurable o δ N)
@@ -32,18 +34,23 @@ theorem cartesianReconstructedPotential_on_cell (i : Fin g.steps) (a : Cartesian
   exact cartesianAveragedPotential_formula o δ hδ N g b i a
 
 theorem cartesianReconstructedPotential_zero_outside (i : Fin g.steps)
-    {x : SpatialCoordinates d} (hx : x ∉ ⋃ a : CartesianInteriorIndex N, cartesianDualCell o δ N a) :
+    {x : SpatialCoordinates d} (hx : x ∉ ⋃ a : CartesianInteriorIndex N,
+      cartesianDualCell o δ N a) :
     (cartesianReconstructedPotential o δ hδ N g b i).value x=0 :=
   finiteCellFunction_zero_outside _ _ hx
 
-theorem cartesianReconstructedPotential_commute (i : Fin g.steps) (z : CartesianPhysicalState δ hδ N) :
+theorem cartesianReconstructedPotential_commute (i : Fin g.steps)
+    (z : CartesianPhysicalState δ hδ N) :
     (cartesianReconstructedPotential o δ hδ N g b i).map (cartesianCellIsometry o δ hδ N z)=
-      cartesianCellIsometry o δ hδ N (PhysicalFiniteSpace.multiplier (cartesianAveragedPotential o δ N g b i) z) :=
+      cartesianCellIsometry o δ hδ N (PhysicalFiniteSpace.multiplier
+          (cartesianAveragedPotential o δ N g b i) z) :=
   finiteCellMultiplier_commute _ _ _ _ _ _ _ _ z
 
-theorem cartesianReconstructedPotential_pairing (i : Fin g.steps) (z w : CartesianPhysicalState δ hδ N) :
+theorem cartesianReconstructedPotential_pairing (i : Fin g.steps)
+    (z w : CartesianPhysicalState δ hδ N) :
     inner ℝ (PhysicalFiniteSpace.multiplier (cartesianAveragedPotential o δ N g b i) z) w=
-      inner ℝ ((cartesianReconstructedPotential o δ hδ N g b i).map (cartesianCellIsometry o δ hδ N z))
+      inner ℝ ((cartesianReconstructedPotential o δ hδ N g b i).map
+          (cartesianCellIsometry o δ hδ N z))
         (cartesianCellIsometry o δ hδ N w) := by
   rw [cartesianReconstructedPotential_commute,cartesianCellIsometry_inner]
 

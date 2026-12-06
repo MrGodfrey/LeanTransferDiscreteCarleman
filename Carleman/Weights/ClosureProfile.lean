@@ -4,7 +4,8 @@ public import Carleman.Weights.IntrinsicSmoothClosure
 
 /-! Realize the original bounded-domain profile on the exact restricted
 Lebesgue measure, and verify uniqueness of its interior derivative traces. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -16,7 +17,7 @@ theorem closureDerivative_extension_unique {d k : ℕ} {S : Set (SpatialCoordina
     EqOn F G (closure S) :=
   (heF.trans heG.symm).of_subset_closure hF hG subset_closure (Subset.refl _)
 
-def SpatialProfile.ofSmoothOnClosure {d : ℕ} {S : Set (SpatialCoordinates d)}
+@[expose] def SpatialProfile.ofSmoothOnClosure {d : ℕ} {S : Set (SpatialCoordinates d)}
     {ρ : SpatialCoordinates d → ℝ} (hS : IsOpen S) (hbounded : Bornology.IsBounded S)
     (hρ : SmoothOnClosure ρ S) : SpatialProfile (volume.restrict S) :=
   SpatialProfile.ofContinuousOn ρ hρ.1 hbounded.isCompact_closure

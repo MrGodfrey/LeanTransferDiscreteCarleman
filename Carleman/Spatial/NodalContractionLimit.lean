@@ -5,14 +5,18 @@ public import Carleman.Spatial.ContractionSequence
 
 /-! The actual inward contractions of a boundary-zero conforming nodal
 function converge to its genuine full-space H¹ jet. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology NNReal
 namespace Carleman.SimplicialPartition
-variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)} (M : SimplicialPartition S ι)
+variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
+  (M : SimplicialPartition S ι)
 
 include M in
-theorem closure_isCompact : IsCompact (closure S) := by
+omit [Fintype ι] in
+theorem closure_isCompact [Finite ι] : IsCompact (closure S) := by
+  let := Fintype.ofFinite ι
   rw [← M.cells_union]
   exact isCompact_iUnion fun i => simplicialCell_compact (M.simplex i).points
 
@@ -45,7 +49,8 @@ theorem nodal_inward_tendsto_H1 (hS : IsOpen S) (hconv : Convex ℝ S)
     (fun n => contractedFunction_compact a _ _ hcomp) hcomp
     (closure S) M.closure_isCompact
     (fun n => (contractedFunction_support_inside hS hconv ha
-      (inwardRatio_pos n) (inwardRatio_lt_one n) (M.nodalFunction_tsupport_subset f)).trans subset_closure)
+      (inwardRatio_pos n) (inwardRatio_lt_one n)
+        (M.nodalFunction_tsupport_subset f)).trans subset_closure)
     (M.nodalFunction_tsupport_subset f) B hB0
     (fun n x => hbound ((centeredDilation a (inwardRatio n) (inwardRatio_pos n).ne').symm x))
     hbound (2*(C:ℝ)) (by positivity)

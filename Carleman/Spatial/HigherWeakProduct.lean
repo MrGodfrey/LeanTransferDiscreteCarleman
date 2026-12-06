@@ -4,9 +4,8 @@ public import Carleman.Spatial.DerivativeFieldAssembly
 public import Carleman.Spatial.WeakLeibniz
 public import Carleman.Spatial.WeakMixedDerivative
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -39,6 +38,7 @@ theorem leibnizField_perm (u : WeakSobolevJet d n ν S) {l r : List (Fin d)}
   | @trans l r t hp hq ih₁ ih₂ =>
     exact (ih₁ hl).trans (ih₂ (by rw [← hp.length_eq]; exact hl))
 
+@[expose]
 def smoothProductJet (u : WeakSobolevJet d n ν S) : WeakSobolevJet d n ν S := by
   refine ⟨fun k => derivativeFieldAssembly (fun α : Sym (Fin d) k.val =>
     leibnizField a u ((α : Multiset (Fin d)).sort (· ≤ ·))),?_⟩
@@ -69,7 +69,8 @@ theorem continuous_wordField (l : List (Fin d)) :
     Continuous (fun u : WeakSobolevJet d n ν S => wordField u l) := by
   by_cases hl : l.length ≤ n
   · simp only [wordField,dite_eq_left hl]
-    exact (derivativeComponentCLM (wordIndex l)).continuous.comp (fieldCLM ⟨l.length,by omega⟩).continuous
+    exact (derivativeComponentCLM (wordIndex l)).continuous.comp (fieldCLM ⟨l.length,
+        by omega⟩).continuous
   · simp only [wordField,dite_eq_right hl]
     exact continuous_const
 
@@ -80,6 +81,7 @@ theorem continuous_leibnizField (l : List (Fin d)) :
   exact continuous_list_sum _ (fun p _ =>
     (a p.1).continuousLinearMap.continuous.comp (continuous_wordField p.2))
 
+@[expose]
 def smoothProductCLM : WeakSobolevJet d n ν S →L[ℝ] WeakSobolevJet d n ν S where
   toFun := smoothProductJet hS hν a ha hd
   map_add' u v := by

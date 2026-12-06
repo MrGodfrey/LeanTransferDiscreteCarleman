@@ -3,7 +3,8 @@ module
 public import Carleman.Continuous.BochnerNorm
 
 /-! Representative invariance and elementary algebra for actual Bochner norms. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman
 variable {X E : Type*} [MeasurableSpace X] {μ : Measure X} [NormedAddCommGroup E]
@@ -23,6 +24,6 @@ theorem bochnerL2Norm_sub {f g : X → E} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ
 theorem bochnerL2Norm_const_smul [NormedSpace ℝ E] (c : ℝ) (f : X → E) :
     bochnerL2Norm μ (c • f) = |c| *bochnerL2Norm μ f := by
   simp only [bochnerL2Norm, eLpNorm_const_smul, ENNReal.toReal_mul,
-    toReal_enorm, Real.norm_eq_abs]
+    toReal_eNorm, Real.norm_eq_abs]
 
 end Carleman

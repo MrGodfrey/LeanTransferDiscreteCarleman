@@ -6,7 +6,8 @@ public import Carleman.Spatial.ShiftedFormBounds
 /-! The original A2 commutator on the actual operator domain has the required
 1/L loss against the scaled full spatial graph norm. No interpolation or
 parabolic estimate is presumed by this independent perturbation estimate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -42,7 +43,7 @@ variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}
   {D : Submodule ℝ (Lp ℝ 2 ν)} (hD : D ≤ sobolevSubspace d n ν S)
 
 /-- The actual A2 expression [A,w] ξv, with both domain maps justified by A2. -/
-def conjugatedCommutator (A : D →ₗ[ℝ] Lp ℝ 2 ν) (w ξ : BoundedMultiplier ν)
+@[expose] def conjugatedCommutator (A : D →ₗ[ℝ] Lp ℝ 2 ν) (w ξ : BoundedMultiplier ν)
     (hw : ∀ v : D, w.map (v : Lp ℝ 2 ν) ∈ D)
     (hξ : ∀ v : D, ξ.map (v : Lp ℝ 2 ν) ∈ D) (v : D) : Lp ℝ 2 ν :=
   A (conformingWeight w hw (conformingWeight ξ hξ v)) - w.map (A (conformingWeight ξ hξ v))
@@ -52,7 +53,7 @@ omit [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν] in
 theorem conjugatedCommutator_eq (A : D →ₗ[ℝ] Lp ℝ 2 ν) (w ξ : BoundedMultiplier ν)
     (hw : ∀ v : D, w.map (v : Lp ℝ 2 ν) ∈ D)
     (hξ : ∀ v : D, ξ.map (v : Lp ℝ 2 ν) ∈ D)
-    (hinv : ∀ᵐ x ∂ν, w.value x*ξ.value x=1) (v : D) :
+    (hinv : ∀ᵐ x ∂ν, w.value x * ξ.value x = 1) (v : D) :
     conjugatedCommutator A w ξ hw hξ v = A v - w.map (A (conformingWeight ξ hξ v)) := by
   have he : conformingWeight w hw (conformingWeight ξ hξ v) = v := by
     apply Subtype.ext
@@ -67,10 +68,13 @@ theorem conjugatedCommutator_parameter_le (A : D →ₗ[ℝ] Lp ℝ 2 ν)
     (hξ : ∀ v : D, ξ.map (v : Lp ℝ 2 ν) ∈ D)
     {q L C : ℝ} (hq : 0 ≤ q) (hL : 1 ≤ L) (hC : 0 ≤ C)
     (hA2 : ∀ v : D, ‖conjugatedCommutator A w ξ hw hξ v‖ ≤
-      C*∑ k : Fin n, q^(n-k.val)*‖WeakSobolevJet.field k.castSucc (domainSobolevJet hS hν hD v)‖)
+      C*∑ k : Fin n, q ^ (n-k.val) * ‖WeakSobolevJet.field k.castSucc
+          (domainSobolevJet hS hν hD v)‖)
     (v : D) : ‖conjugatedCommutator A w ξ hw hξ v‖ ≤
-      (C/L)*WeakSobolevJet.parameterNorm (L*q) BoundedMultiplier.one (domainSobolevJet hS hν hD v) := by
-  have hh := WeakSobolevJet.lower_parameterNorm_le hq hL BoundedMultiplier.one (domainSobolevJet hS hν hD v)
+      (C/L)*WeakSobolevJet.parameterNorm (L*q) BoundedMultiplier.one (domainSobolevJet hS hν hD v)
+        := by
+  have hh := WeakSobolevJet.lower_parameterNorm_le hq hL BoundedMultiplier.one
+      (domainSobolevJet hS hν hD v)
   simp only [BoundedMultiplier.one_seminorm] at hh
   have hLpos := zero_lt_one.trans_le hL
   have he := mul_le_mul_of_nonneg_left hh hC

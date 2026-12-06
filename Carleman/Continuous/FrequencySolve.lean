@@ -7,7 +7,8 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 A skew time-frequency coupling is solved by the original coercive form, on
 the full infinite-dimensional energy space. No spectral decomposition or
 assumed continuous solution is used. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open InnerProductSpace
 open scoped BigOperators
 namespace Carleman.CoerciveForm
@@ -16,9 +17,11 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 abbrev FrequencySpace := PiLp 2 (fun _ : Fin 2 => V)
 
+@[expose]
 def frequencyProjection (i : Fin 2) : FrequencySpace (V := V) →L[ℝ] H :=
   b.embed.comp (PiLp.proj 2 (fun _ : Fin 2 => V) i)
 
+@[expose]
 def frequencyForm (r ω : ℝ) : FrequencySpace (V := V) →L[ℝ] FrequencySpace (V := V) →L[ℝ] ℝ :=
   (b.shiftedForm r).bilinearComp (PiLp.proj 2 (fun _ : Fin 2 => V) 0)
     (PiLp.proj 2 (fun _ : Fin 2 => V) 0) +
@@ -44,7 +47,7 @@ theorem frequencyForm_coercive {r : ℝ} (hr : 0 ≤ r) (ω : ℝ) :
     rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
   nlinarith [hb (u.ofLp 0), hb (u.ofLp 1)]
 
-def frequencyLoad (f k : H) : FrequencySpace (V := V) →L[ℝ] ℝ :=
+@[expose] def frequencyLoad (f k : H) : FrequencySpace (V := V) →L[ℝ] ℝ :=
   (b.loadFunctional f).comp (PiLp.proj 2 (fun _ : Fin 2 => V) 0) +
   (b.loadFunctional k).comp (PiLp.proj 2 (fun _ : Fin 2 => V) 1)
 
@@ -54,6 +57,7 @@ theorem frequencyLoad_apply (f k : H) (v : FrequencySpace (V := V)) :
 
 variable [CompleteSpace V]
 
+@[expose]
 def frequencyEnergy (r : ℝ) (hr : 0 ≤ r) (ω : ℝ) (f k : H) : FrequencySpace (V := V) :=
   variationalSolve (b.frequencyForm r ω) (b.frequencyForm_coercive hr ω) (b.frequencyLoad f k)
 
@@ -83,12 +87,14 @@ theorem frequencyEnergy_test_one (r : ℝ) (hr : 0 ≤ r) (ω : ℝ) (f k : H) (
   rw [inner_add_left, inner_sub_left, real_inner_smul_left, real_inner_smul_left]
   linarith
 
+@[expose]
 def frequencyCos (r : ℝ) (hr : 0 ≤ r) (ω : ℝ) (f k : H) : b.domain :=
   b.domainElement ((b.frequencyEnergy r hr ω f k).ofLp 0)
     (f - r • b.embed ((b.frequencyEnergy r hr ω f k).ofLp 0) -
       ω • b.embed ((b.frequencyEnergy r hr ω f k).ofLp 1))
     (b.frequencyEnergy_test_zero r hr ω f k)
 
+@[expose]
 def frequencySin (r : ℝ) (hr : 0 ≤ r) (ω : ℝ) (f k : H) : b.domain :=
   b.domainElement ((b.frequencyEnergy r hr ω f k).ofLp 1)
     (k - r • b.embed ((b.frequencyEnergy r hr ω f k).ofLp 1) +

@@ -5,7 +5,8 @@ public import Carleman.Spatial.TestPoincare
 
 /-! The slab Poincare bound passes to the genuine H¹₀ closure by
 continuity of the actual scalar value and gradient fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -19,7 +20,8 @@ theorem SpatialTest.sobolevJet_derivative (φ : SpatialTest S) (i : Fin d) :
   apply Lp.ext
   filter_upwards [OperatorMultiplier.const_map_ae
     (ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.basisFun (Fin d) ℝ i)) φ.fderivLp,
-    φ.fderivLp_ae,φ.derivativeLp_ae (volume.restrict S) (EuclideanSpace.basisFun (Fin d) ℝ i)] with x hx hy hz
+    φ.fderivLp_ae,φ.derivativeLp_ae (volume.restrict S)
+      (EuclideanSpace.basisFun (Fin d) ℝ i)] with x hx hy hz
   rw [hx,hy,hz]
   rfl
 
@@ -39,7 +41,8 @@ theorem dirichlet_poincare (hS : IsOpen S) (i : Fin d) {R : ℝ} (hR0 : 0 ≤ R)
       ‖WeakSobolevJet.value v‖ ≤ 2*R*‖WeakSobolevJet.field 1 v‖} :=
     isClosed_le WeakSobolevJet.valueCLM.continuous.norm
       (continuous_const.mul (WeakSobolevJet.fieldCLM 1).continuous.norm)
-  apply closure_minimal (s := (Submodule.span ℝ (Set.range (fun φ : SpatialTest S => φ.sobolevJet)) : Set _)) _ hc hu
+  apply closure_minimal (s :=
+    (Submodule.span ℝ (Set.range (fun φ : SpatialTest S => φ.sobolevJet)) : Set _)) _ hc hu
   intro v hv
   obtain ⟨φ,rfl⟩ := exists_test_of_mem_test_span hS hv
   change ‖WeakSobolevJet.value φ.sobolevJet‖ ≤ 2*R*‖WeakSobolevJet.field 1 φ.sobolevJet‖

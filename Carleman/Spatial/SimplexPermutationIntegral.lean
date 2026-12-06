@@ -4,19 +4,22 @@ public import Carleman.Spatial.SimplexSecondMoments
 public import Carleman.Spatial.SimplexReferenceMap
 
 /-! Genuine affine permutations of vertices preserve simplex integration. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
-  (e : Equiv.Perm (Fin (d+1)))
+  (e : Equiv.Perm (Fin (d + 1)))
 
+@[expose]
 def simplexPermutationLinear : SpatialCoordinates d ≃L[ℝ] SpatialCoordinates d :=
   simplexCoordinateLinearEquiv T (T.reindex e.symm)
 
+@[expose]
 def simplexPermutationShift : SpatialCoordinates d :=
   simplexCoordinateShift T (T.reindex e.symm)
 
-theorem simplexPermutation_vertex (i : Fin (d+1)) :
+theorem simplexPermutation_vertex (i : Fin (d + 1)) :
     affineChange (simplexPermutationLinear T e) (simplexPermutationShift T e) (T.points i) =
       T.points (e i) := by
   rw [← affineSimplex_points]
@@ -34,7 +37,7 @@ theorem simplexPermutation_cell :
   rw [affineSimplex_coordinate_eq]
   exact congrArg (convexHull ℝ) (T.reindex_range_points e.symm)
 
-theorem simplexPermutation_barycentric (i : Fin (d+1)) (x : SpatialCoordinates d) :
+theorem simplexPermutation_barycentric (i : Fin (d + 1)) (x : SpatialCoordinates d) :
     simplexBarycentric T (e i)
       (affineChange (simplexPermutationLinear T e) (simplexPermutationShift T e) x) =
       simplexBarycentric T i x := by
@@ -66,9 +69,10 @@ theorem integral_comp_simplexPermutation (f : SpatialCoordinates d → ℝ) :
     (∫ x in simplicialCell T.points,
       f (affineChange (simplexPermutationLinear T e) (simplexPermutationShift T e) x)) =
       ∫ x in simplicialCell T.points, f x := by
-  rw [integral_comp_affineChange,simplexPermutation_cell,simplexPermutation_jacobian,inv_one,one_mul]
+  rw [integral_comp_affineChange,simplexPermutation_cell,simplexPermutation_jacobian,inv_one,
+      one_mul]
 
-theorem integral_simplexBarycentric_mul_permutation (i j : Fin (d+1)) :
+theorem integral_simplexBarycentric_mul_permutation (i j : Fin (d + 1)) :
     (∫ x in simplicialCell T.points, simplexBarycentric T (e i) x * simplexBarycentric T (e j) x) =
       ∫ x in simplicialCell T.points, simplexBarycentric T i x * simplexBarycentric T j x := by
   rw [← integral_comp_simplexPermutation T e]

@@ -4,9 +4,8 @@ public import Carleman.Spatial.FiniteHalfspaceRegularity
 /-! Original Proposition 6.1 on every bounded convex polytope. The actual
 Dirichlet domain regularity is supplied internally, using the proved original
 projected weighted test and its actual derivative. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 2400000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 attribute [local instance] Classical.propDecidable
@@ -45,12 +44,15 @@ theorem finite_halfspace_p1_realization {d : ℕ} {κidx : Type*} [Fintype κidx
     ∀ (w : TimeWeight) (g : TimeGrid) (_H : TimeWeightRegularity w g β), M.maxDiameter*w.max ≤ δ →
     let X := M.conformingSpace (dirichletSubspace S)
     let hX := M.conformingSpace_le (dirichletSubspace S)
-    Nonempty (Section5.NumericalData a hD (Physical.conformingReconstruction (dirichletSubspace S) X hX)
-      (Physical.galerkinStiffness a X hX).toLinearMap 0 (Physical.conformingLoad (dirichletSubspace S) X hX)
+    Nonempty (Section5.NumericalData a hD (Physical.conformingReconstruction
+        (dirichletSubspace S) X hX)
+      (Physical.galerkinStiffness a X hX).toLinearMap 0 (Physical.conformingLoad
+          (dirichletSubspace S) X hX)
       (Physical.conformingRegionControl X ω).adjoint.toLinearMap g w ρ ω₀ hω₀
       (Physical.conformingWeightedState X ρ w) (fun t => (ρ.multiplier w 0 t).seminorm)
       (fun t => ((ρ.multiplier w 0 t).restrictMeasure Measure.restrict_le_self).seminorm)
-      τStar Ctime Csuper 1 M.maxDiameter (p1ErrorScales Capp M.maxDiameter hCa.le M.maxDiameter_nonneg)) := by
+      τStar Ctime Csuper 1 M.maxDiameter (p1ErrorScales Capp M.maxDiameter hCa.le
+          M.maxDiameter_nonneg)) := by
   let S := {x | ∀ i, b i < L i x}
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using hb.measure_lt_top (μ := volume)⟩

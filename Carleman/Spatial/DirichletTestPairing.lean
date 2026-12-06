@@ -5,7 +5,8 @@ public import Carleman.Spatial.SobolevRestriction
 public import Carleman.Spatial.ZeroExtensionLp
 
 /-! H¹₀ admits integration by parts against full-space tests, via its actual closure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
@@ -63,7 +64,8 @@ theorem dirichlet_full_test_pairing (hS : IsOpen S)
     isClosed_eq (WeakSobolevJet.valueCLM.continuous.inner continuous_const)
       ((((derivativeComponentCLM (Sym.cons i Sym.nil)).continuous.comp
         (WeakSobolevJet.fieldCLM 1).continuous).inner continuous_const).neg)
-  apply closure_minimal (s := (Submodule.span ℝ (Set.range (fun ψ : SpatialTest S => ψ.sobolevJet)) : Set _)) _ hc hu
+  apply closure_minimal (s :=
+    (Submodule.span ℝ (Set.range (fun ψ : SpatialTest S => ψ.sobolevJet)) : Set _)) _ hc hu
   intro v hv
   obtain ⟨ψ,rfl⟩ := exists_test_of_mem_test_span hS hv
   change inner ℝ (WeakSobolevJet.value ψ.sobolevJet) _ = -inner ℝ

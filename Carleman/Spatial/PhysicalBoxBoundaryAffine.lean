@@ -6,8 +6,8 @@ public import Carleman.Spatial.AffineCornerKernel
 /-! Boundary-preserving affine approximation on physical boxes for every
 original weak H² state. The constant is uniform in location, h, all side lengths
 within the comparability bound, every face subset, and every state. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 800000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -52,7 +52,8 @@ theorem physicalBox_h2_boundary_affine_actual (d : ℕ) (κ : ℝ) (hκ : 1 ≤ 
         (∀ f ∈ J, ∀ y ∈ coordinateClosedFace f.1 a (fun i => a i+ℓ i) f.2, p y=0) ∧
         (WeakSobolevJet.value r =ᵐ[volume.restrict (openCoordinateBox a (fun i => a i+ℓ i))]
           (fun x => WeakSobolevJet.value u x-p x)) ∧
-        ‖WeakSobolevJet.value r‖+h*‖WeakSobolevJet.field 1 r‖ ≤ C*h^2*‖WeakSobolevJet.field 2 u‖ := by
+        ‖WeakSobolevJet.value r‖+h*‖WeakSobolevJet.field 1 r‖ ≤
+          C*h^2*‖WeakSobolevJet.field 2 u‖ := by
   obtain ⟨C,hC,hbound⟩ := physicalBox_h2_boundary_affine d κ hκ
   refine ⟨C,hC,?_⟩
   intro a ℓ hℓ h hh hlower hupper J u hu

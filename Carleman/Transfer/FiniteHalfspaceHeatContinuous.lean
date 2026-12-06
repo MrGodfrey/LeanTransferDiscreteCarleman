@@ -4,10 +4,10 @@ public import Carleman.Transfer.DirichletHeatGeometry
 public import Carleman.Spatial.FiniteHalfspaceWeakHeat
 public import Carleman.Weights.IntervalQClass
 
-/-! The finite-halfspace theorem discharges the actual continuous hypothesis of the original transfer interface. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+/-! The finite-halfspace theorem discharges the actual continuous hypothesis of the original
+   transfer interface. -/
+public noncomputable section
+
 open MeasureTheory Set
 universe u v y
 namespace Carleman
@@ -23,7 +23,8 @@ theorem finite_halfspace_heat_continuous_data {ι : Type*} [Fintype ι] (hd : 0<
       (∀ x, -2 < interiorCarlemanProfile c l x ∧ interiorCarlemanProfile c l x ≤ -1) ∧
       let B := boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd
         hb
-      let ρ := interiorSpatialProfile (volume.restrict ({x | ∀ i, b i<ℓ i x})) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict ({x | ∀ i,
+        b i<ℓ i x})) c (zero_le_one.trans hl)
       ∀ (X : Type u) [NormedAddCommGroup X] [InnerProductSpace ℝ X]
         (F : Type v) [AddCommGroup F] [Module ℝ F]
         (Y : Type y) [AddCommGroup Y] [Module ℝ Y]
@@ -37,7 +38,8 @@ theorem finite_halfspace_heat_continuous_data {ι : Type*} [Fintype ι] (hd : 0<
         heatDifferentialFamily W hW.measurableSet state load control hstate hload hcontrol
       ∀ (s : Orientation) (U : PeriodicWeakTrajectory g B.model.domain B.model.operator),
         p.continuousEnergy g (p.trajectory g B.domain_le U) ≤ C *
-          (timeSq g w.q 0 p.space (fun t => s.sign • U.derivative t+B.model.operator (U.domainValue t))+
+          (timeSq g w.q 0 p.space (fun t => s.sign • U.derivative t+B.model.operator
+              (U.domainValue t))+
             timeSq g w.q CarlemanExponents.heat.o p.observation
               (fun t => (U.domainValue t : Lp ℝ 2 (volume.restrict ({x | ∀ i, b i<ℓ i x}))))) := by
   obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hce⟩ :=

@@ -5,7 +5,8 @@ public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 
 /-! Integration by parts on the genuine smooth convolutions of a weak
 derivative chain. Compact support of the original state is not required. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution ContDiff
 namespace Carleman

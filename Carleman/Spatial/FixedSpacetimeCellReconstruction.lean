@@ -4,26 +4,28 @@ public import Carleman.Control.CartesianSpacetimePotential
 public import Carleman.Spatial.FixedBoxCellReconstruction
 
 /-! Actual spacetime cell reconstruction and uncovered measure in one fixed spacetime domain. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped BigOperators Topology
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def fixedSpacetimeCellIsometry (T : ℝ) (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j) (g : TimeGrid) (hT : g.period=T) :
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j) (g : TimeGrid) (hT : g.period = T) :
     PhysicalFiniteSpace (Fin g.steps × CartesianInteriorIndex N) (g.dt*(∏ j, δ j))
       (mul_pos g.dt_pos (Finset.prod_pos (fun j _ => hδ j))) →ₗᵢ[ℝ]
       Lp ℝ 2 ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi))) :=
   finiteCellIsometry (cartesianSpacetimeCell lo δ N g) (cartesianSpacetimeCell_measurable lo δ N g)
-    (mul_pos g.dt_pos (Finset.prod_pos (fun j _ => hδ j))) (cartesianSpacetimeCell_disjoint lo δ hδ N g)
+    (mul_pos g.dt_pos (Finset.prod_pos (fun j _ => hδ j)))
+      (cartesianSpacetimeCell_disjoint lo δ hδ N g)
     (by intro a; have he := cartesianSpacetimeCell_restrict_volume lo δ hδ N g a
         rw [hT,funext hbox] at he; exact he)
 
 theorem fixedSpacetime_uncovered_volume (T : ℝ) (hTpos : 0 ≤ T)
     (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ)
-    (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j) (g : TimeGrid) (hT : g.period=T) :
+    (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j) (g : TimeGrid) (hT : g.period = T) :
     ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi))).real
       (⋃ a : Fin g.steps × CartesianInteriorIndex N, cartesianSpacetimeCell lo δ N g a)ᶜ=
       T*(volume.restrict (openCoordinateBox lo hi)).real
@@ -34,7 +36,8 @@ theorem fixedSpacetime_uncovered_volume (T : ℝ) (hTpos : 0 ≤ T)
     simp only [Measure.real,Measure.restrict_apply_univ]
     rw [← Measure.real,Real.volume_real_Ioc_of_le hTpos,sub_zero]
   have hfull : μ.real univ=T*ν.real univ := by
-    rw [show (univ : Set (ℝ × SpatialCoordinates d))=(univ : Set ℝ) ×ˢ univ from (univ_prod_univ).symm,
+    rw [show (univ : Set (ℝ × SpatialCoordinates d))=(univ : Set ℝ) ×ˢ univ from
+        (univ_prod_univ).symm,
       measureReal_prod_prod,ht]
   have hv a : ν.real (cartesianDualCell lo δ N a)=∏ j, δ j := by
     have he := cartesianDualCell_restrict_volume lo δ hδ N a
@@ -44,7 +47,8 @@ theorem fixedSpacetime_uncovered_volume (T : ℝ) (hTpos : 0 ≤ T)
     have he := cartesianSpacetimeCell_restrict_volume lo δ hδ N g a
     rw [hT,funext hbox] at he
     exact he
-  have hunion : μ.real (⋃ a : Fin g.steps × CartesianInteriorIndex N, cartesianSpacetimeCell lo δ N g a)=
+  have hunion : μ.real (⋃ a : Fin g.steps × CartesianInteriorIndex N,
+    cartesianSpacetimeCell lo δ N g a)=
       T*ν.real (⋃ a : CartesianInteriorIndex N, cartesianDualCell lo δ N a) := by
     rw [finiteCells_union_volume _ (cartesianSpacetimeCell_measurable lo δ N g)
       (cartesianSpacetimeCell_disjoint lo δ hδ N g) htv,
@@ -61,13 +65,16 @@ theorem fixedSpacetime_uncovered_volume (T : ℝ) (hTpos : 0 ≤ T)
 
 theorem fixedSpacetime_uncovered_volume_tendsto (T : ℝ) (hTpos : 0 ≤ T) (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
-    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j+(N n j:ℝ)*δ n j=hi j)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (hlim : ∀ j, Tendsto (fun n => δ n j) atTop (𝓝 0)) :
-    Tendsto (fun n => ((volume.restrict (Ioc 0 T)).prod (volume.restrict (openCoordinateBox lo hi))).real
-      (⋃ a : Fin (g n).steps × CartesianInteriorIndex (N n), cartesianSpacetimeCell lo (δ n) (N n) (g n) a)ᶜ)
+    Tendsto (fun n => ((volume.restrict (Ioc 0 T)).prod (volume.restrict
+        (openCoordinateBox lo hi))).real
+      (⋃ a : Fin (g n).steps × CartesianInteriorIndex (N n),
+        cartesianSpacetimeCell lo (δ n) (N n) (g n) a)ᶜ)
       atTop (𝓝 0) := by
-  have he n := fixedSpacetime_uncovered_volume T hTpos lo hi (δ n) (hδ n) (N n) (hbox n) (g n) (hT n)
+  have he n := fixedSpacetime_uncovered_volume T hTpos lo hi (δ n) (hδ n) (N n) (hbox n) (g n)
+    (hT n)
   simp_rw [he]
   simpa using (tendsto_const_nhds (x := T)).mul
     (cartesianBox_uncovered_volume_tendsto lo hi δ hδ N hN hbox hlim)

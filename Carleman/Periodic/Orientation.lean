@@ -3,7 +3,8 @@ module
 public import Carleman.Transfer.Residual
 
 /-! One orientation parameter, with the original signs and half-open cells. -/
-@[expose] public section
+public section
+
 namespace Carleman
 inductive Orientation where
   | plus
@@ -12,17 +13,17 @@ inductive Orientation where
 
 namespace Orientation
 
-def sign : Orientation → ℝ
+@[expose] def sign : Orientation → ℝ
   | plus => 1
   | minus => -1
 
-noncomputable def extension (s : Orientation) (g : TimeGrid) {E : Type*}
+@[expose] noncomputable def extension (s : Orientation) (g : TimeGrid) {E : Type*}
     (u : g.Sequence E) : ℝ → E :=
   match s with
   | plus => g.extensionPlus u
   | minus => g.extensionMinus u
 
-noncomputable def difference (s : Orientation) (g : TimeGrid) {E : Type*}
+@[expose] noncomputable def difference (s : Orientation) (g : TimeGrid) {E : Type*}
     [AddCommGroup E] [Module ℝ E] (u : g.Sequence E) : g.Sequence E :=
   match s with
   | plus => g.dPlus u

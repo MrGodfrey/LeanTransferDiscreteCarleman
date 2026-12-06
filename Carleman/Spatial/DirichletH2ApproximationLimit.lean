@@ -8,7 +8,8 @@ public import Carleman.Spatial.WeakLaplacianLimit
 approximants, uniformly bounded candidate Hessians, and eventual local
 identities produce an actual H² Dirichlet solution of the original equation.
 The construction of the approximants and their bounds remains separate. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology
 namespace Carleman
@@ -18,7 +19,7 @@ theorem exists_dirichlet_H2_of_bounded_approximants (hS : IsOpen S)
     (f : Lp ℝ 2 (volume.restrict S))
     (U : ℕ → WeakSobolevJet d 1 (volume.restrict S) S)
     (hU : ∀ n, U n ∈ dirichletJetSpace S) {C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
-    (hb : ∀ n, ‖WeakSobolevJet.field 0 (U n)‖^2 + ‖WeakSobolevJet.field 1 (U n)‖^2 ≤ C₁^2)
+    (hb : ∀ n, ‖WeakSobolevJet.field 0 (U n)‖ ^ 2 + ‖WeakSobolevJet.field 1 (U n)‖ ^ 2 ≤ C₁ ^ 2)
     (A : ℕ → Fin d → Fin d → Lp ℝ 2 (volume.restrict S))
     (hA : ∀ i j : Fin d, ∀ᶠ n in atTop, ‖A n i j‖ ≤ C₂)
     (hid : ∀ (i j : Fin d) (φ : SpatialTest S), ∀ᶠ n in atTop,

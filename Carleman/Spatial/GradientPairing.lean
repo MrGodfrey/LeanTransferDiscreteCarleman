@@ -4,7 +4,8 @@ public import Carleman.Spatial.DirichletForm
 
 /-! The L² gradient pairing is the sum of the genuine coordinate
 derivative pairings, with each first-order component counted once. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -36,6 +37,7 @@ theorem firstDerivativeField_inner (u v : Lp (DerivativeFiber d 1) 2 ν) :
 
 variable [IsFiniteMeasureOnCompacts ν] {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def weakGradientPairing : WeakSobolevJet d 1 ν S →L[ℝ] WeakSobolevJet d 1 ν S →L[ℝ] ℝ :=
   (innerSL ℝ).bilinearComp (WeakSobolevJet.fieldCLM 1) (WeakSobolevJet.fieldCLM 1)
 

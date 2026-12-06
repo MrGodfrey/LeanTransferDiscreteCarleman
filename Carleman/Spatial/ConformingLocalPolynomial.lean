@@ -4,17 +4,19 @@ public import Carleman.Spatial.SimplicialLocalGradient
 
 /-! Every actual conforming piecewise affine H¹ state, without any nodal
 ansatz, has the same local polynomial and genuine weak gradient. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def affinePolynomialOfCoefficients (c : Fin (d+1) → ℝ) : SpatialCoordinates d →ᵃ[ℝ] ℝ :=
+@[expose]
+def affinePolynomialOfCoefficients (c : Fin (d + 1) → ℝ) : SpatialCoordinates d →ᵃ[ℝ] ℝ :=
   AffineMap.const ℝ (SpatialCoordinates d) (c 0) +
     (∑ j : Fin d, c j.succ • (EuclideanSpace.proj j).toLinearMap).toAffineMap
 
-theorem affinePolynomialOfCoefficients_apply (c : Fin (d+1) → ℝ) (x : SpatialCoordinates d) :
+theorem affinePolynomialOfCoefficients_apply (c : Fin (d + 1) → ℝ) (x : SpatialCoordinates d) :
     affinePolynomialOfCoefficients c x = c 0+∑ j : Fin d, c j.succ*x j := by
   simp [affinePolynomialOfCoefficients]
 

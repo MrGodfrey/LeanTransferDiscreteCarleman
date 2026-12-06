@@ -3,9 +3,8 @@ public import Carleman.Spatial.WeakConvexHessian
 public import Carleman.Spatial.ClassicalHarmonicTimeCore
 public import Carleman.Continuous.RegularTimeCore
 /-! The actual smooth inner-domain Dirichlet operator and periodic graph density. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology ContDiff
 namespace Carleman
@@ -15,8 +14,8 @@ theorem exists_smooth_operator_graph_approximation_of_H2 (hS : IsOpen S) (hd : 0
     (hb : Bornology.IsBounded S)
     (z : (boundedDirichletOriginalForm hS hd hb).model.operatorGraph)
     (u : WeakSobolevJet d 2 (volume.restrict S) S)
-    (hv : WeakSobolevJet.value u=(boundedDirichletOriginalForm hS hd hb).model.graphH z)
-    (hA : negativeLaplacian u=(boundedDirichletOriginalForm hS hd hb).model.graphA z)
+    (hv : WeakSobolevJet.value u = (boundedDirichletOriginalForm hS hd hb).model.graphH z)
+    (hA : negativeLaplacian u = (boundedDirichletOriginalForm hS hd hb).model.graphA z)
     (hu : HasSmoothDirichletH2Approximation u) :
     let B := (boundedDirichletOriginalForm hS hd hb).model
     ∃ U : ℕ → SpatialTest (univ : Set (SpatialCoordinates d)), ∃ Z : ℕ → B.operatorGraph,
@@ -36,14 +35,16 @@ theorem exists_smooth_operator_graph_approximation_of_H2 (hS : IsOpen S) (hd : 0
   refine ⟨U,Z,hUb,hzn,hAn,?_⟩
   have ht0 : Tendsto (fun n => (U n).toLp (volume.restrict S)) atTop (𝓝 (B.graphH z)) := by
     have hh := (WeakSobolevJet.valueCLM.continuous.tendsto u).comp ht
-    simpa only [Function.comp_def,WeakSobolevJet.valueCLM_apply,SpatialTest.allOrderJetOn_value,hv] using hh
+    simpa only [Function.comp_def,WeakSobolevJet.valueCLM_apply,SpatialTest.allOrderJetOn_value,hv]
+        using hh
   have htA : Tendsto (fun n => -(U n).laplacianOnLp S) atTop (𝓝 (B.graphA z)) := by
     have hh := ((negativeLaplacian (d := d) (S := S)).continuous.tendsto u).comp ht
     simpa only [Function.comp_def,SpatialTest.allOrderJetOn_negativeLaplacian,hA] using hh
   apply tendsto_subtype_rng.mpr
   change Tendsto (fun n => ((zn n : Lp ℝ 2 (volume.restrict S)), B.operator (zn n))) atTop (𝓝 z.val)
   have heA : (fun n => B.operator (zn n))=(fun n => -(U n).laplacianOnLp S) := funext hAn
-  change Tendsto (fun n => ((zn n : Lp ℝ 2 (volume.restrict S)), (fun n => B.operator (zn n)) n)) atTop (𝓝 z.val)
+  change Tendsto (fun n => ((zn n : Lp ℝ 2 (volume.restrict S)),
+    (fun n => B.operator (zn n)) n)) atTop (𝓝 z.val)
   rw [heA]
   simp only [hzn]
   exact ht0.prodMk_nhds htA
@@ -83,8 +84,10 @@ theorem halfspaceSmoothInner_classicalTimeCore_dense {ι : Type*} [Fintype ι]
   let K := classicalDirichletTimeCore hS hd hb g
   apply B.dense_of_harmonic_approximation g K
   intro j x y
-  obtain ⟨U,X,hUb,hUX,hUA,hX⟩ := exists_halfspaceSmoothInner_operator_graph_approximation hd ℓ b n hbounded hc x
-  obtain ⟨V,Y,hVb,hVY,hVA,hY⟩ := exists_halfspaceSmoothInner_operator_graph_approximation hd ℓ b n hbounded hc y
+  obtain ⟨U,X,hUb,hUX,hUA,hX⟩ :=
+    exists_halfspaceSmoothInner_operator_graph_approximation hd ℓ b n hbounded hc x
+  obtain ⟨V,Y,hVb,hVY,hVA,hY⟩ :=
+    exists_halfspaceSmoothInner_operator_graph_approximation hd ℓ b n hbounded hc y
   refine ⟨X,Y,hX,hY,?_⟩
   intro k
   exact harmonicGraph_mem_classicalDirichletTimeCore hS hd hb g j (X k) (Y k) (U k) (V k)

@@ -6,7 +6,8 @@ public import Carleman.Continuous.TimeAdjoint
 /-! Section 4's complete periodic duality identity with nonorthogonal mass
 transfer. The final three terms are the terms needed for the a₀, a_E² and
 stiffness-defect estimates. No approximation or error inequality is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 namespace Orientation
@@ -33,7 +34,8 @@ theorem spatial_complete_identity (g : TimeGrid) (s : Orientation)
     (hu : ∀ (i : g.Index) (v : V), inner ℝ (s.difference g (fun j => (u j : H)) i) (v : H) +
       spatialForm a (μ i) (u i) v = inner ℝ (f i) (v : H))
     (hz : ∀ i, s.difference g z i + A (z i) + μ i • r.G (z i) = r.J (f i))
-    (hY : ∀ (i : g.Index) (v : V), inner ℝ (s.opposite.difference g (fun j => (Y j : H)) i) (v : H) +
+    (hY : ∀ (i : g.Index) (v : V),
+      inner ℝ (s.opposite.difference g (fun j => (Y j : H)) i) (v : H) +
       spatialForm a (μ i) (Y i) v = inner ℝ (k i) (v : H)) :
     g.pairing (fun i => (u i : H) - r.RH (z i)) k =
       g.dt * ∑ i,
@@ -80,7 +82,8 @@ theorem spatial_weighted_duality (g : TimeGrid) (s : Orientation)
     (hu : ∀ (i : g.Index) (v : V), inner ℝ (s.difference g (fun j => (u j : H)) i) (v : H) +
       spatialForm a (μ i) (u i) v = inner ℝ (f i) (v : H))
     (hz : ∀ i, s.difference g z i + A (z i) + μ i • r.G (z i) = r.J (f i))
-    (hY : ∀ (i : g.Index) (v : V), inner ℝ (s.opposite.difference g (fun j => (Y j : H)) i) (v : H) +
+    (hY : ∀ (i : g.Index) (v : V),
+      inner ℝ (s.opposite.difference g (fun j => (Y j : H)) i) (v : H) +
       spatialForm a (μ i) (Y i) v =
         inner ℝ (W i (W i ((u i : H) - r.RH (z i)))) (v : H)) :
     g.dt * ∑ i, ‖W i ((u i : H) - r.RH (z i))‖^2 =

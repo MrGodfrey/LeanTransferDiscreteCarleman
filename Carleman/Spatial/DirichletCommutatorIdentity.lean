@@ -5,11 +5,13 @@ public import Carleman.Spatial.CommutatorPerturbation
 
 /-! The exact commutator of the original form operator, on every domain
 state and using its genuine first-order weak jet. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+@[expose]
 noncomputable def dirichletDomainJet (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.IsBounded S)
     (z : (boundedDirichletOriginalForm hS hd hb).model.domain) :
     WeakSobolevJet d 1 (volume.restrict S) S :=
@@ -35,14 +37,13 @@ theorem dirichletDomainJet_graph (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.Is
 theorem conformingWeight_operator_of_graph {ν : Measure (SpatialCoordinates d)}
     {D : Submodule ℝ (Lp ℝ 2 ν)} (A : D →ₗ[ℝ] Lp ℝ 2 ν) (σ : BoundedMultiplier ν)
     (hp : ∀ z : D, σ.map (z : Lp ℝ 2 ν) ∈ D) (z : D) (x f : Lp ℝ 2 ν)
-    (hx : x=(z : Lp ℝ 2 ν))
-    (hgraph : ∃ y : D, (y : Lp ℝ 2 ν)=σ.map x ∧ A y=f) :
+    (hx : x = (z : Lp ℝ 2 ν))
+    (hgraph : ∃ y : D, (y : Lp ℝ 2 ν) = σ.map x ∧ A y = f) :
     A (conformingWeight σ hp z)=f := by
   obtain ⟨y,hy,hyf⟩ := hgraph
   have he : y=conformingWeight σ hp z := Subtype.ext (hy.trans (congrArg σ.map hx))
   rwa [he] at hyf
 
-set_option maxHeartbeats 800000 in
 theorem dirichlet_operator_mul_eq (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.IsBounded S)
     (σ : BoundedMultiplier (volume.restrict S)) (hσ : BoundedSmoothOn σ.value S)
     (hpres : ∀ z : (boundedDirichletOriginalForm hS hd hb).model.domain,
@@ -58,7 +59,6 @@ theorem dirichlet_operator_mul_eq (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.I
       ((boundedDirichletOriginalForm hS hd hb).model.operator z)
       (dirichletDomainJet_graph hS hd hb z).2)
 
-set_option maxHeartbeats 800000 in
 theorem dirichlet_conjugatedCommutator_eq (hS : IsOpen S) (hd : 0 < d)
     (hb : Bornology.IsBounded S) (σ ξ : BoundedMultiplier (volume.restrict S))
     (hσ : BoundedSmoothOn σ.value S)
@@ -70,8 +70,11 @@ theorem dirichlet_conjugatedCommutator_eq (hS : IsOpen S) (hd : 0 < d)
     conjugatedCommutator (boundedDirichletOriginalForm hS hd hb).model.operator σ ξ hpres hipres z =
       -smoothLaplacianCorrection hS σ hσ
         (dirichletDomainJet hS hd hb (conformingWeight ξ hipres z)) := by
-  unfold conjugatedCommutator
-  rw [dirichlet_operator_mul_eq hS hd hb σ hσ hpres]
-  abel
+  let v := conformingWeight ξ hipres z
+  have hmul := dirichlet_operator_mul_eq hS hd hb σ hσ hpres v
+  exact (congrArg
+    (fun t : Lp ℝ 2 (volume.restrict S) =>
+      t - σ.map ((boundedDirichletOriginalForm hS hd hb).model.operator v)) hmul).trans
+    (sub_sub_cancel_left _ _)
 
 end Carleman

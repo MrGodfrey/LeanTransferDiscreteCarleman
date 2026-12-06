@@ -5,7 +5,8 @@ public import Carleman.Spatial.SimplicialCells
 /-! Finite partitions by genuine nondegenerate simplices. This records
 coverage and interior disjointness; face matching and shape regularity are
 additional mesh properties and are not asserted by this structure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ι : Type*} [Fintype ι]
@@ -23,15 +24,19 @@ variable {S : Set (SpatialCoordinates d)} (M : SimplicialPartition S ι)
 abbrev cell (i : ι) : Set (SpatialCoordinates d) := simplicialCell (M.simplex i).points
 
 omit [Fintype ι] in
-theorem vertex_mem_closure (i : ι) (k : Fin (d+1)) : (M.simplex i).points k ∈ closure S :=
+theorem vertex_mem_closure (i : ι) (k : Fin (d + 1)) : (M.simplex i).points k ∈ closure S :=
   M.inside i (subset_convexHull ℝ _ (Set.mem_range_self k))
 
-theorem cells_union : (⋃ i, M.cell i) = closure S := by
+omit [Fintype ι] in
+theorem cells_union [Finite ι] : (⋃ i, M.cell i) = closure S := by
+  let := Fintype.ofFinite ι
   apply le_antisymm
   · exact iUnion_subset M.inside
-  · exact closure_minimal M.cover (isClosed_iUnion_of_finite fun i => (simplicialCell_compact _).isClosed)
+  · exact closure_minimal M.cover (isClosed_iUnion_of_finite fun i =>
+      (simplicialCell_compact _).isClosed)
 
-theorem ae_partition (hS : MeasurableSet S) :
+omit [Fintype ι] in
+theorem ae_partition [Finite ι] (hS : MeasurableSet S) :
     ∀ᵐ x ∂(volume.restrict S), ∃ i, x ∈ M.cell i ∧ ∀ j, x ∈ M.cell j → j=i :=
   simplicialCells_ae_partition (fun i => (M.simplex i).points) S M.cover M.disjoint hS
 
@@ -39,6 +44,7 @@ variable [IsFiniteMeasure (volume.restrict S)]
 
 /-- Actual conforming P1-type space; the caller supplies only V and the
 finite simplicial partition, not an unrelated finite dimensional X. -/
+@[expose]
 def conformingSpace (V : Submodule ℝ (Lp ℝ 2 (volume.restrict S))) :
     Submodule ℝ (Lp ℝ 2 (volume.restrict S)) :=
   conformingPiecewiseAffineSpace M.cell (fun _ => simplicialCell_measurable _)
@@ -47,6 +53,7 @@ def conformingSpace (V : Submodule ℝ (Lp ℝ 2 (volume.restrict S))) :
 
 instance conformingSpace_finiteDimensional (V : Submodule ℝ (Lp ℝ 2 (volume.restrict S))) :
     FiniteDimensional ℝ (M.conformingSpace V) := by
+  let := Fintype.ofFinite ι
   unfold conformingSpace
   infer_instance
 

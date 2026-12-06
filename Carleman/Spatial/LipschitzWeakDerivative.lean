@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-! A Lipschitz representative and its actual a.e. line derivative satisfy
 the original distributional identity against every spatial test function. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped NNReal
 namespace Carleman
@@ -38,7 +39,8 @@ theorem weakSpatialDerivative_of_lipschitz {f : SpatialCoordinates d → ℝ} {C
   have hvI : (∫ x, φ.value x*v x ∂(volume.restrict S)) =
       ∫ x, lineDeriv ℝ f x e*φ.value x := by
     calc
-      _ = ∫ x in S, lineDeriv ℝ f x e*φ.value x := integral_congr_ae (hv.mono fun _ hx => by rw [hx,mul_comm])
+      _ = ∫ x in S, lineDeriv ℝ f x e*φ.value x :=
+        integral_congr_ae (hv.mono fun _ hx => by rw [hx,mul_comm])
       _ = _ := setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by
         rw [image_eq_zero_of_notMem_tsupport (fun hh => hx (φ.support hh)),mul_zero])
   rw [huI,hvI]

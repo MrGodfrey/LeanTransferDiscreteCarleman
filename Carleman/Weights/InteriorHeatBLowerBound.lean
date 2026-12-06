@@ -3,13 +3,14 @@ module
 public import Carleman.Weights.HeatRemainderBound
 
 /-! Uniform-in-time and weight bounds for the actual Gaussian B coefficient. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-def interiorHeatLeadingCoefficient (c : SpatialCoordinates d) (l Q : ℝ)
+@[expose] def interiorHeatLeadingCoefficient (c : SpatialCoordinates d) (l Q : ℝ)
     (x : SpatialCoordinates d) : ℝ :=
   4*Q^3*l^3*(interiorGaussian c l x)^3*‖gradient (interiorQuadratic c) x‖^2*
     (l*‖gradient (interiorQuadratic c) x‖^2-6)

@@ -5,19 +5,23 @@ public import Carleman.Spatial.SobolevTruncation
 
 /-! A genuine H¹ jet and proved second coordinate derivative identities
 assemble the original symmetric H² jet, preserving its original first jet. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
   {S : Set (SpatialCoordinates d)}
 
+@[expose]
 def secondOrderFields (u : WeakSobolevJet d 1 ν S) (A : Lp (DerivativeFiber d 2) 2 ν) :
     JetFields d 2 ν :=
-  Fin.cases (WeakSobolevJet.field (m := 1) 0 u) (Fin.cases (WeakSobolevJet.field (m := 1) 1 u) (fun j => by
+  Fin.cases (WeakSobolevJet.field (m := 1) 0 u) (Fin.cases (WeakSobolevJet.field (m :=
+    1) 1 u) (fun j => by
     have hj : j=0 := Fin.eq_zero j
     subst j
     exact A))
 
+@[expose]
 def secondOrderJet (u : WeakSobolevJet d 1 ν S) (A : Lp (DerivativeFiber d 2) 2 ν)
     (hA : ∀ i j : Fin d, IsWeakSpatialDerivative ν S (EuclideanSpace.basisFun (Fin d) ℝ j)
       (derivativeComponent (Sym.cons i Sym.nil) (WeakSobolevJet.field (m := 1) 1 u))

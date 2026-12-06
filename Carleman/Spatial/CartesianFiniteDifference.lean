@@ -6,20 +6,22 @@ public import Carleman.Spatial.CartesianKuhnEdgeAssembly
 
 /-! The original standard (2d+1)-point Laplacian, its physical nodal pairing,
 and the exact stiffness identity with the original weak Dirichlet form. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def cartesianPhysicalInner (δ : Fin d → ℝ) (N : Fin d → ℕ)
+@[expose] def cartesianPhysicalInner (δ : Fin d → ℝ) (N : Fin d → ℕ)
     (f g : CartesianInteriorIndex N → ℝ) : ℝ := (∏ j, δ j)*∑ a, f a*g a
 
-def cartesianFiniteDifferenceLaplacian (o δ : Fin d → ℝ) (N : Fin d → ℕ)
+@[expose] def cartesianFiniteDifferenceLaplacian (o δ : Fin d → ℝ) (N : Fin d → ℕ)
     (f : CartesianInteriorIndex N → ℝ) (a : CartesianInteriorIndex N) : ℝ :=
   ∑ r, (2*f a-
     cartesianLatticeData o δ N f (cartesianLatticeSuccessor (cartesianInteriorLatticeIndex N a) r)-
-    cartesianLatticeData o δ N f (cartesianLatticePredecessor (cartesianInteriorLatticeIndex N a) r))/(δ r)^2
+    cartesianLatticeData o δ N f (cartesianLatticePredecessor
+        (cartesianInteriorLatticeIndex N a) r))/(δ r)^2
 
 theorem cartesianLatticeData_at_interior (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (f : CartesianInteriorIndex N → ℝ) (a : CartesianInteriorIndex N) :
@@ -33,7 +35,8 @@ theorem cartesianAxisDifference_sum_by_parts (o δ : Fin d → ℝ) (hδ : ∀ j
     ∑ z : ∀ j, Fin (N j),
       ((2*cartesianLatticeData o δ N f (fun j => ((z j).val:ℤ))-
         cartesianLatticeData o δ N f (cartesianLatticeSuccessor (fun j => ((z j).val:ℤ)) r)-
-        cartesianLatticeData o δ N f (cartesianLatticePredecessor (fun j => ((z j).val:ℤ)) r))/(δ r)^2)*
+        cartesianLatticeData o δ N f (cartesianLatticePredecessor (fun j =>
+            ((z j).val:ℤ)) r))/(δ r)^2)*
       cartesianLatticeData o δ N g (fun j => ((z j).val:ℤ)) := by
   simp only [cartesianAxisDifference,div_mul_div_comm,← pow_two]
   simp only [div_mul_eq_mul_div,← Finset.sum_div]
@@ -63,7 +66,8 @@ theorem cartesianFiniteDifferenceLaplacian_pairing_edges (o δ : Fin d → ℝ)
     intro z hz
     obtain ⟨j,hj⟩ := hz
     dsimp only [F]
-    rw [cartesianLatticeData_zero_face o δ hδ N g _ j (Or.inl (by simp only [hj,Nat.cast_zero])),mul_zero]
+    rw [cartesianLatticeData_zero_face o δ hδ N g _ j (Or.inl (by simp only [hj,Nat.cast_zero])),
+        mul_zero]
   change (∑ z : ∀ j, Fin (N j), F (fun j => ((z j).val:ℤ)))=_
   rw [cartesian_sum_zero_faces_to_interior N F hF]
   apply Finset.sum_congr rfl
@@ -85,8 +89,10 @@ theorem cartesianFiniteDifferenceLaplacian_stiffness (hd : 0 < d)
     cartesianPhysicalInner δ N (cartesianFiniteDifferenceLaplacian o δ N f) g=
       (boundedDirichletOriginalForm (openCoordinateBox_isOpen _ _) hd
         (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j))).scalarForm
-        ⟨cartesianKuhnReconstructionLp o δ hδ N f,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ N f⟩
-        ⟨cartesianKuhnReconstructionLp o δ hδ N g,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ N g⟩ := by
+        ⟨cartesianKuhnReconstructionLp o δ hδ N f,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ
+            N f⟩
+        ⟨cartesianKuhnReconstructionLp o δ hδ N g,cartesianKuhnReconstructionLp_mem_dirichlet o δ hδ
+            N g⟩ := by
   rw [cartesianFiniteDifferenceLaplacian_pairing_edges o δ hδ N f g,
     cartesianKuhnReconstruction_scalarForm_edges]
 

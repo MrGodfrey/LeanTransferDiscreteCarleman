@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.AllowedCellWeight
 
 /-! Uniform admissible nodal weights constructed from each of the four actual weights. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 

@@ -5,7 +5,8 @@ public import Carleman.Spatial.SpacetimeWeightedNorm
 
 /-! Uniform two-sided conjugation of the actual space-time N norm, using
 intrinsic smoothness up to the boundary and the original A2 domain action. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d n : ℕ} {ν : Measure (SpatialCoordinates d)}

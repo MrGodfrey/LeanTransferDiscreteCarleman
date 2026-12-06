@@ -5,13 +5,14 @@ public import Carleman.Transfer.ScaleExponents
 public import Carleman.Spatial.DirichletCommutatorIdentity
 
 /-! The actual heat gradient as the order-one bounded-coefficient expression used by transfer. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
 
 /-- Zero zeroth-order coefficient and identity first-order coefficient. -/
+@[expose]
 def heatGradientExpression : DifferentialExpression ν
     (fun k : Fin 2 => DerivativeFiber d k.val) (DerivativeFiber d 1) 1 where
   coefficient := fun k => Fin.cases (OperatorMultiplier.const 0)
@@ -36,6 +37,7 @@ theorem heatGradientExpression_apply (u : ∀ k : Fin 2, Lp (DerivativeFiber d k
   exact zero_add _
 
 /-- The one-member differential family for the heat exponents. -/
+@[expose]
 def heatDifferentialFamily (j : Fin 1) :
     DifferentialExpression ν
       (fun k : Fin (CarlemanExponents.heat.m+1) => DerivativeFiber d k.val)

@@ -5,7 +5,8 @@ public import Carleman.Spatial.DirichletExtensionPairing
 
 /-! All inner-domain weak Dirichlet solutions share an H¹ bound depending
 only on the outer domain and the original L² load. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S T : Set (SpatialCoordinates d)}

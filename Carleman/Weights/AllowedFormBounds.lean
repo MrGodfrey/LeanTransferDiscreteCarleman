@@ -5,7 +5,8 @@ public import Carleman.Spatial.MultiplierAlgebra
 
 /-! Original allowed weights and the uniform shifted form conclusions.
 The shift threshold is chosen before every time weight and spatial state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 namespace SpatialProfile

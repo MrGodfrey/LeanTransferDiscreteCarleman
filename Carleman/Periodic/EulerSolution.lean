@@ -4,7 +4,8 @@ public import Carleman.Periodic.EulerVariational
 
 /-! Actual domain-valued periodic Euler solutions for arbitrary H loads,
 constructed from the original coercive form, in both orientations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open InnerProductSpace
 open scoped BigOperators
 namespace Carleman.CoerciveForm
@@ -12,6 +13,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V) (g : TimeGrid) (s : Orientation)
 
+@[expose]
 def eulerSolution (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f : g.Sequence H) : g.Sequence b.domain :=
   fun i => b.domainElement ((b.eulerEnergy g s μ hμ f).ofLp i)
     (f i - s.difference g (fun k => b.embed ((b.eulerEnergy g s μ hμ f).ofLp k)) i -
@@ -21,9 +23,11 @@ theorem eulerSolution_coe (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f : g
     (b.eulerSolution g s μ hμ f i : H) = b.embed ((b.eulerEnergy g s μ hμ f).ofLp i) := rfl
 
 /-- The original space-continuous Euler equation, with the actual cyclic difference. -/
-theorem eulerSolution_equation (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f : g.Sequence H) (i : g.Index) :
+theorem eulerSolution_equation (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤
+    μ i) (f : g.Sequence H) (i : g.Index) :
     s.difference g (fun k => (b.eulerSolution g s μ hμ f k : H)) i +
-      b.operator (b.eulerSolution g s μ hμ f i) + μ i • (b.eulerSolution g s μ hμ f i : H) = f i := by
+      b.operator (b.eulerSolution g s μ hμ f i) + μ i • (b.eulerSolution g s μ hμ f i : H) =
+        f i := by
   simp only [eulerSolution_coe]
   change _ + b.operator (b.domainElement _ _ _) + _ = _
   rw [b.operator_domainElement]
@@ -35,7 +39,8 @@ theorem eulerSolution_unique (μ : g.Sequence ℝ) (hμ : ∀ i, 0 ≤ μ i) (f 
     v = b.eulerSolution g s μ hμ f := by
   let U : EulerSpace (V := V) g := WithLp.toLp 2 (fun i => b.energy (v i))
   have he : U = b.eulerEnergy g s μ hμ f := by
-    apply variationalSolve_unique (b.eulerForm g s μ) (b.eulerForm_coercive g s μ hμ) (b.eulerLoad g f)
+    apply variationalSolve_unique (b.eulerForm g s μ) (b.eulerForm_coercive g s μ hμ)
+      (b.eulerLoad g f)
     intro w
     rw [b.eulerForm_apply, b.eulerLoad_apply]
     apply Finset.sum_congr rfl

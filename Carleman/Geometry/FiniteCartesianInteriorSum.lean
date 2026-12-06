@@ -4,11 +4,13 @@ public import Carleman.Geometry.CartesianInteriorNodes
 
 /-! Removing the lower coordinate faces from an actual finite rectangular sum.
 All omitted terms are zero; no positivity assumption on the grid sizes is needed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman
 variable {d : ℕ}
 
+@[expose]
 def cartesianInteriorToBox (N : Fin d → ℕ) (a : CartesianInteriorIndex N) :
     ∀ j, Fin (N j) := fun j => ⟨(a j).val+1,by have := (a j).isLt; omega⟩
 
@@ -23,7 +25,7 @@ theorem cartesianInteriorToBox_injective (N : Fin d → ℕ) :
 
 theorem cartesian_sum_zero_faces_to_interior (N : Fin d → ℕ)
     (F : (Fin d → ℤ) → ℝ)
-    (hF : ∀ z : ∀ j, Fin (N j), (∃ j, (z j).val=0) → F (fun j => ((z j).val:ℤ))=0) :
+    (hF : ∀ z : ∀ j, Fin (N j), (∃ j, (z j).val = 0) → F (fun j => ((z j).val:ℤ)) = 0) :
     (∑ z : ∀ j, Fin (N j), F (fun j => ((z j).val:ℤ)))=
       ∑ a : CartesianInteriorIndex N, F (cartesianInteriorLatticeIndex N a) := by
   classical
@@ -33,7 +35,10 @@ theorem cartesian_sum_zero_faces_to_interior (N : Fin d → ℕ)
     apply hF z
     by_contra hn
     push Not at hn
-    let a : CartesianInteriorIndex N := fun j => ⟨(z j).val-1,by have := (z j).isLt; have := hn j; omega⟩
+    let a : CartesianInteriorIndex N := fun j => ⟨(z j).val - 1, by
+      have hbound := (z j).isLt
+      have hj := hn j
+      omega⟩
     apply hz
     refine ⟨a,?_⟩
     funext j

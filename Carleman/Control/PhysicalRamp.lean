@@ -6,9 +6,11 @@ public import Mathlib.Algebra.Order.Group.MinMax
 /-! A concrete Lipschitz cutoff, sufficient for the discrete argument.
 Replacing the manuscript's smooth cutoff preserves its node values,
 support widths and difference-quotient bounds. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 
+@[expose]
 def clipUnit (x : ℝ) : ℝ := max 0 (min 1 x)
 
 theorem clipUnit_bounds (x : ℝ) : 0 ≤ clipUnit x ∧ clipUnit x ≤ 1 :=
@@ -27,13 +29,14 @@ theorem clipUnit_lipschitz (x y : ℝ) : |clipUnit x-clipUnit y| ≤ |x-y| := by
       max_le_max le_rfl (abs_min_sub_min_le_max _ _ _ _)
     _ = |x-y| := by simp
 
-def endpointDistance (T t : ℝ) : ℝ := min t (T-t)
+@[expose] def endpointDistance (T t : ℝ) : ℝ := min t (T-t)
 
 theorem endpointDistance_lipschitz (T t s : ℝ) :
     |endpointDistance T t-endpointDistance T s| ≤ |t-s| := by
   have he : T-t-(T-s) = -(t-s) := by ring
   exact (abs_min_sub_min_le_max t (T-t) s (T-s)).trans_eq (by rw [he,abs_neg,max_self])
 
+@[expose]
 def physicalCutoff (T a t : ℝ) : ℝ := clipUnit ((endpointDistance T t-a)/a)
 
 theorem physicalCutoff_bounds (T a t : ℝ) :
@@ -43,7 +46,7 @@ theorem physicalCutoff_zero {T a t : ℝ} (ha : 0 < a) (ht : endpointDistance T 
     physicalCutoff T a t = 0 :=
   clipUnit_zero (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht) ha.le)
 
-theorem physicalCutoff_one {T a t : ℝ} (ha : 0 < a) (ht : 2*a ≤ endpointDistance T t) :
+theorem physicalCutoff_one {T a t : ℝ} (ha : 0 < a) (ht : 2 * a ≤ endpointDistance T t) :
     physicalCutoff T a t = 1 := by
   apply clipUnit_one
   apply (le_div_iff₀ ha).mpr
@@ -64,6 +67,7 @@ theorem physicalCutoff_lipschitz (T a t s : ℝ) (ha : 0 < a) :
     rw [he,abs_div,abs_of_pos ha]
     exact div_le_div_of_nonneg_right (endpointDistance_lipschitz T t s) ha.le)
 
+@[expose]
 def cutoffNodes (g : TimeGrid) (a : ℝ) : Fin (g.steps+1) → ℝ :=
   fun n => physicalCutoff g.period a ((n.val:ℝ)*g.dt)
 

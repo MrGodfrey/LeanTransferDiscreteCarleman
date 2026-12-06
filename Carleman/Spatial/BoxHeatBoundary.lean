@@ -4,7 +4,8 @@ public import Carleman.Geometry.CoordinateBoxHalfspaces
 public import Carleman.Spatial.HalfspaceHeatBoundary
 
 /-! Actual upper and lower coordinate-face flux signs, including all face edges. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff BigOperators
 namespace Carleman
@@ -13,13 +14,13 @@ variable {d : ℕ}
 theorem box_face_gaussian_heat_flux (a b : Fin d → ℝ) (hpos : ∀ i, a i < b i)
     (c : SpatialCoordinates d) (hc : c ∈ openCoordinateBox a b)
     (i : Fin d) (upper : Bool) (x : SpatialCoordinates d)
-    (hx : x ∈ closedCoordinateBox a b) (hface : x i=if upper then b i else a i)
+    (hx : x ∈ closedCoordinateBox a b) (hface : x i = if upper then b i else a i)
     {l : ℝ} (hl : 0 ≤ l) {q : ℝ → ℝ}
     {L u k p : (ℝ × SpatialCoordinates d) → ℝ}
     (hL : ContDiff ℝ ∞ L) (hu : ContDiff ℝ ∞ u)
     (hk : ContDiff ℝ ∞ k) (hp : ContDiff ℝ ∞ p)
-    (hformula : ∀ s y, L (s,y)=q s*interiorCarlemanProfile c l y)
-    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier (openCoordinateBox a b), u (s,y)=0)
+    (hformula : ∀ s y, L (s, y) = q s * interiorCarlemanProfile c l y)
+    (hboundary : ∀ s : ℝ, ∀ y ∈ frontier (openCoordinateBox a b), u (s,y) = 0)
     (t : ℝ) (hq : 0 ≤ q t) :
     let z := fun y => Real.exp (L y)*u y
     (if upper then pointwiseHeatFlux spaceTimeSpatialDirection (1,0) L k p z i (t,x)

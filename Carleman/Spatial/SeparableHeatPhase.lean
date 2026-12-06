@@ -3,12 +3,13 @@ module
 public import Carleman.Spatial.SpacetimeHeatIdentity
 
 /-! Actual separated time-space phases and their derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {d : ℕ}
 
-def separableHeatPhase (q : ℝ → ℝ) (f : SpatialCoordinates d → ℝ)
+@[expose] def separableHeatPhase (q : ℝ → ℝ) (f : SpatialCoordinates d → ℝ)
     (tx : ℝ × SpatialCoordinates d) : ℝ := q tx.1*f tx.2
 
 theorem separableHeatPhase_contDiff {q : ℝ → ℝ} {f : SpatialCoordinates d → ℝ}
@@ -52,7 +53,8 @@ theorem separableHeatPhase_energy {q : ℝ → ℝ} {f : SpatialCoordinates d �
 theorem separableHeatPhase_pair {q r : ℝ → ℝ} {f g : SpatialCoordinates d → ℝ}
     (hq : ContDiff ℝ ∞ q) (hr : ContDiff ℝ ∞ r)
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (t : ℝ) (x : SpatialCoordinates d) :
-    directionalPair spaceTimeSpatialDirection (separableHeatPhase q f) (separableHeatPhase r g) (t,x)=
+    directionalPair spaceTimeSpatialDirection (separableHeatPhase q f) (separableHeatPhase r g)
+      (t,x)=
       (q t*r t)*directionalPair (EuclideanSpace.basisFun (Fin d) ℝ) f g x := by
   unfold directionalPair
   simp only [spaceTimeSpatialDirection,separableHeatPhase_spatialD hq hf,

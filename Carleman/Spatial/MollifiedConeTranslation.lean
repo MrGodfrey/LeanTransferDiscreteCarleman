@@ -7,7 +7,8 @@ public import Carleman.Spatial.L2Averaging
 /-! An actual L² translation estimate for the smooth local convolutions.
 Its constant is the original weak directional derivative norm, independent
 of the mollifier radius, the interior subset, and the time grid. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Metric
 open scoped Convolution ContDiff
 namespace Carleman
@@ -16,7 +17,7 @@ variable {d : ℕ} {S A : Set (SpatialCoordinates d)}
 theorem mollified_cone_translation_l2 (p : InwardConePatch S) (hA : MeasurableSet A)
     {z : SpatialCoordinates d} {ε t : ℝ}
     (hmargin : ∀ x ∈ A, closedBall x ε ⊆ p.region ∩ S)
-    (hz : ‖z-p.direction‖ ≤ 1) (ht : 0 ≤ t) (hheight : t ≤ p.height)
+    (hz : ‖z - p.direction‖ ≤ 1) (ht : 0 ≤ t) (hheight : t ≤ p.height)
     {u v : Lp ℝ 2 (volume : Measure (SpatialCoordinates d))}
     (hweak : IsWeakSpatialDerivative volume S z u v)
     (κ : SpatialTest (univ : Set (SpatialCoordinates d)))

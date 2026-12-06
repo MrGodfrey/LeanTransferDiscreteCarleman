@@ -7,11 +7,13 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-! Intrinsic smoothness up to the boundary. Actual derivatives are taken only
 in the open domain. Their continuous extensions, not derivatives of arbitrary
 off-domain values, are used on the closure. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 open scoped ContDiff BigOperators
 namespace Carleman
 
+@[expose]
 def tensorCoordinates {d k : ℕ} :
     (SpatialCoordinates d [×k]→L[ℝ] ℝ) →L[ℝ] ((Fin k → Fin d) → ℝ) :=
   ContinuousLinearMap.pi coordinateTensorEval
@@ -23,10 +25,11 @@ theorem tensorCoordinates_injective {d k : ℕ} :
     Module.Basis.ext_multilinear (fun _ => (EuclideanSpace.basisFun (Fin d) ℝ).toBasis)
       (fun v => congrFun h v)
   ext x
-  exact congrArg (fun F : MultilinearMap ℝ (fun _ : Fin k => SpatialCoordinates d) ℝ => F x) he
+  exact DFunLike.congr_fun he x
 
 /-- A continuous reconstruction from the finite array of all tensor entries.
 No choice of a boundary extension operator is involved. -/
+@[expose]
 def tensorReconstruction {d k : ℕ} :
     ((Fin k → Fin d) → ℝ) →L[ℝ] (SpatialCoordinates d [×k]→L[ℝ] ℝ) :=
   (tensorCoordinates (d := d) (k := k)).toLinearMap.leftInverse.toContinuousLinearMap
@@ -37,6 +40,7 @@ theorem tensorReconstruction_coordinates {d k : ℕ} (A : SpatialCoordinates d [
 
 /-- The profile itself is continuous on the closure, is smooth in the domain,
 and every interior Fréchet derivative admits a continuous extension. -/
+@[expose]
 def SmoothOnClosure {d : ℕ} (f : SpatialCoordinates d → ℝ)
     (S : Set (SpatialCoordinates d)) : Prop :=
   ContinuousOn f (closure S) ∧ ContDiffOn ℝ ∞ f S ∧
@@ -44,6 +48,7 @@ def SmoothOnClosure {d : ℕ} (f : SpatialCoordinates d → ℝ)
       ContinuousOn F (closure S) ∧ EqOn F (iteratedFDeriv ℝ k f) S
 
 /-- The equivalent description by all actual iterated coordinate derivatives. -/
+@[expose]
 def CoordinateSmoothOnClosure {d : ℕ} (f : SpatialCoordinates d → ℝ)
     (S : Set (SpatialCoordinates d)) : Prop :=
   ContinuousOn f (closure S) ∧ ContDiffOn ℝ ∞ f S ∧
@@ -77,7 +82,8 @@ theorem SmoothOnClosure.of_neighborhood {d : ℕ} {f : SpatialCoordinates d → 
   refine ⟨hf.continuousOn.mono hSU, hf.mono (subset_closure.trans hSU), fun k => ?_⟩
   refine ⟨iteratedFDeriv ℝ k f, ?_, fun _ _ => rfl⟩
   intro x hx
-  exact ((hf.contDiffAt (hU.mem_nhds (hSU hx))).continuousAt_iteratedFDeriv (by simp)).continuousWithinAt
+  exact ((hf.contDiffAt (hU.mem_nhds (hSU hx))).continuousAt_iteratedFDeriv
+      (by simp)).continuousWithinAt
 
 theorem SmoothOnClosure.neg {d : ℕ} {f : SpatialCoordinates d → ℝ}
     {S : Set (SpatialCoordinates d)} (hf : SmoothOnClosure f S) : SmoothOnClosure (-f) S := by
@@ -101,6 +107,7 @@ theorem SmoothOnClosure.congr {d : ℕ} {f g : SpatialCoordinates d → ℝ}
 
 /-- Bounded derivatives are only asserted at interior points. This avoids
 silently differentiating a discontinuous off-domain representative at a boundary. -/
+@[expose]
 def BoundedSmoothOn {d : ℕ} (f : SpatialCoordinates d → ℝ)
     (S : Set (SpatialCoordinates d)) : Prop :=
   ContDiffOn ℝ ∞ f S ∧ ∀ n : ℕ, ∃ M : ℝ, 1 ≤ M ∧

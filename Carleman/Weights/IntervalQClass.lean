@@ -3,7 +3,8 @@ module
 public import Carleman.Weights.CellRegularity
 
 /-! The manuscript's C² time weight assumptions on the original closed interval. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 

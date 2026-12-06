@@ -7,7 +7,8 @@ public import Carleman.Periodic.SeminormAlgebra
 nodewise form/coercivity, N1 stiffness defect and N4 superapproximation, plus
 the proved time-pairing lower bound. No spatial error estimate is an input.
 All norms below are the actual dt sums of the supplied spatial seminorms. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped BigOperators
 namespace Carleman.Reconstruction
 variable {H X : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -18,8 +19,8 @@ variable {H X : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 the inverse-weight stability of the reconstructed test. -/
 theorem spatial_test_stability (p q : Seminorm ℝ V) (T : X →ₗ[ℝ] X)
     (M : V →ₗ[ℝ] V) {ε CM : ℝ}
-    (hsuper : ∀ z, q (r.R (T z)-M (r.R z)) ≤ ε*p (r.R z))
-    (hmul : ∀ v, q (M v) ≤ CM*p v) (z : X) :
+    (hsuper : ∀ z, q (r.R (T z) - M (r.R z)) ≤ ε * p (r.R z))
+    (hmul : ∀ v, q (M v) ≤ CM * p v) (z : X) :
     q (r.R (T z)) ≤ (ε+CM)*p (r.R z) := by
   calc
     _ = q ((r.R (T z)-M (r.R z))+M (r.R z)) := by rw [sub_add_cancel]
@@ -33,14 +34,14 @@ theorem spatial_test_node (a : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (μ : ℝ)
     (b : X →ₗ[ℝ] X →ₗ[ℝ] ℝ) (p q : Seminorm ℝ V)
     (T : X →ₗ[ℝ] X) (M : V →ₗ[ℝ] V)
     {c B Cf Ct ε ηA : ℝ} (hCf : 0 ≤ Cf) (hηA : 0 ≤ ηA)
-    (hform : ∀ v z, |spatialForm a μ v z| ≤ Cf*p v*q z)
-    (hdefect : ∀ v z, |b v z| ≤ ηA*p (r.R v)*q (r.R z))
-    (htest : ∀ z, q (r.R (T z)) ≤ Ct*p (r.R z))
-    (hsuper : ∀ z, q (r.R (T z)-M (r.R z)) ≤ ε*p (r.R z))
+    (hform : ∀ v z, |spatialForm a μ v z| ≤ Cf * p v * q z)
+    (hdefect : ∀ v z, |b v z| ≤ ηA * p (r.R v) * q (r.R z))
+    (htest : ∀ z, q (r.R (T z)) ≤ Ct * p (r.R z))
+    (hsuper : ∀ z, q (r.R (T z) - M (r.R z)) ≤ ε * p (r.R z))
     (e j : X) (v : V) (d : X) (mass : ℝ)
-    (hcoer : c*(p (r.R e))^2+B*mass^2 ≤ spatialForm a μ (r.R e) (M (r.R e)))
-    (heq : inner ℝ d (T e)+spatialForm a μ (r.R e) (r.R (T e))+b e (T e) =
-      spatialForm a μ v (r.R (T e))-b j (T e)) :
+    (hcoer : c * (p (r.R e)) ^ 2 + B * mass ^ 2 ≤ spatialForm a μ (r.R e) (M (r.R e)))
+    (heq : inner ℝ d (T e) + spatialForm a μ (r.R e) (r.R (T e)) + b e (T e) =
+      spatialForm a μ v (r.R (T e)) - b j (T e)) :
     c*(p (r.R e))^2+B*mass^2 ≤ -inner ℝ d (T e)+
       (Cf*Ct)*(p v*p (r.R e))+(ηA*Ct)*(p (r.R j)*p (r.R e))+
       (Cf*ε+ηA*Ct)*(p (r.R e))^2 := by
@@ -68,19 +69,19 @@ theorem spatial_test_energy_bound (g : TimeGrid) (s : Orientation)
     (b : X →ₗ[ℝ] X →ₗ[ℝ] ℝ) (p q : g.Index → Seminorm ℝ V)
     (T : g.Index → X →ₗ[ℝ] X) (M : g.Index → V →ₗ[ℝ] V)
     {c B Cf Ct ε ηA : ℝ} (hc : 0 < c) (hCf : 0 ≤ Cf) (hCt : 0 ≤ Ct) (hηA : 0 ≤ ηA)
-    (hsmall : Cf*ε+ηA*Ct ≤ c/2)
-    (hform : ∀ i v z, |spatialForm a (μ i) v z| ≤ Cf*p i v*q i z)
-    (hdefect : ∀ i v z, |b v z| ≤ ηA*p i (r.R v)*q i (r.R z))
-    (htest : ∀ i z, q i (r.R (T i z)) ≤ Ct*p i (r.R z))
-    (hsuper : ∀ i z, q i (r.R (T i z)-M i (r.R z)) ≤ ε*p i (r.R z))
+    (hsmall : Cf * ε + ηA * Ct ≤ c / 2)
+    (hform : ∀ i v z, |spatialForm a (μ i) v z| ≤ Cf * p i v * q i z)
+    (hdefect : ∀ i v z, |b v z| ≤ ηA * p i (r.R v) * q i (r.R z))
+    (htest : ∀ i z, q i (r.R (T i z)) ≤ Ct * p i (r.R z))
+    (hsuper : ∀ i z, q i (r.R (T i z) - M i (r.R z)) ≤ ε * p i (r.R z))
     (e j : g.Sequence X) (v : g.Sequence V) (mass : g.Index → ℝ)
-    (hcoer : ∀ i, c*(p i (r.R (e i)))^2+B*(mass i)^2 ≤
+    (hcoer : ∀ i, c * (p i (r.R (e i))) ^ 2 + B * (mass i) ^ 2 ≤
       spatialForm a (μ i) (r.R (e i)) (M i (r.R (e i))))
-    (htime : -B*(g.dt*∑ i, (mass i)^2) ≤
+    (htime : -B * (g.dt * ∑ i, (mass i) ^ 2) ≤
       g.pairing (s.difference g e) (fun i => T i (e i)))
-    (heq : ∀ i, inner ℝ (s.difference g e i) (T i (e i))+
-      spatialForm a (μ i) (r.R (e i)) (r.R (T i (e i)))+b (e i) (T i (e i)) =
-      spatialForm a (μ i) (v i) (r.R (T i (e i)))-b (j i) (T i (e i))) :
+    (heq : ∀ i, inner ℝ (s.difference g e i) (T i (e i)) +
+      spatialForm a (μ i) (r.R (e i)) (r.R (T i (e i))) + b (e i) (T i (e i)) =
+      spatialForm a (μ i) (v i) (r.R (T i (e i))) - b (j i) (T i (e i))) :
     g.weightedNorm p (g.map r.R e) ≤
       (2/c)*Ct*(Cf*g.weightedNorm p v+ηA*g.weightedNorm p (g.map r.R j)) := by
   have hn := mul_le_mul_of_nonneg_left (Finset.sum_le_sum (s := Finset.univ) fun i _ =>

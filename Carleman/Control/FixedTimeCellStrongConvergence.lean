@@ -4,31 +4,34 @@ public import Carleman.Control.TimeCellReconstruction
 public import Carleman.Spatial.FiniteCellStrongConvergence
 
 /-! Actual time-cell averages on a fixed interval converge for arbitrary scalar L² data. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
 
-def fixedTimeCellIsometry (T : ℝ) (g : TimeGrid) (hT : g.period=T) :
+@[expose] def fixedTimeCellIsometry (T : ℝ) (g : TimeGrid) (hT : g.period = T) :
     PhysicalFiniteSpace (Fin g.steps) g.dt g.dt_pos →ₗᵢ[ℝ] Lp ℝ 2 (volume.restrict (Ioc 0 T)) :=
   finiteCellIsometry g.physicalTimeCell (fun _ => measurableSet_Ioc) g.dt_pos
     g.physicalTimeCell_disjoint (by intro i; rw [← hT]; exact g.physicalTimeCell_restrict_volume i)
 
-theorem fixedTimeCellIsometry_adjoint_average (T : ℝ) (g : TimeGrid) (hT : g.period=T)
+theorem fixedTimeCellIsometry_adjoint_average (T : ℝ) (g : TimeGrid) (hT : g.period = T)
     (u : Lp ℝ 2 (volume.restrict (Ioc 0 T))) (i : Fin g.steps) :
     ((fixedTimeCellIsometry T g hT).toContinuousLinearMap.adjoint u) i=
       g.dt⁻¹ * ∫ t in g.physicalTimeCell i, u t := by
-  rw [fixedTimeCellIsometry,finiteCellIsometry_adjoint]
+  unfold fixedTimeCellIsometry
+  rw [finiteCellIsometry_adjoint (ν := volume.restrict (Ioc 0 T)) g.physicalTimeCell
+    (fun _ => measurableSet_Ioc) g.dt_pos g.physicalTimeCell_disjoint _ u i]
   congr 1
   rw [Measure.restrict_restrict (show MeasurableSet (g.physicalTimeCell i) from measurableSet_Ioc),
     inter_eq_left.mpr (by rw [← hT]; exact g.physicalTimeCell_subset i)]
 
-theorem fixedTimeCell_uncovered_volume (T : ℝ) (hTpos : 0 ≤ T) (g : TimeGrid) (hT : g.period=T) :
+theorem fixedTimeCell_uncovered_volume (T : ℝ) (hTpos : 0 ≤ T) (g : TimeGrid) (hT : g.period = T) :
     (volume.restrict (Ioc 0 T)).real (⋃ i, g.physicalTimeCell i)ᶜ=0 := by
   rw [measureReal_compl (MeasurableSet.iUnion (fun i =>
       (show MeasurableSet (g.physicalTimeCell i) from measurableSet_Ioc))),
-    finiteCells_union_volume g.physicalTimeCell (fun _ => measurableSet_Ioc) g.physicalTimeCell_disjoint
+    finiteCells_union_volume g.physicalTimeCell (fun _
+        => measurableSet_Ioc) g.physicalTimeCell_disjoint
       (by intro i; rw [← hT]; exact g.physicalTimeCell_restrict_volume i)]
   have hfull : (volume.restrict (Ioc 0 T)).real univ=T := by
     simp only [Measure.real,Measure.restrict_apply_univ]
@@ -36,7 +39,7 @@ theorem fixedTimeCell_uncovered_volume (T : ℝ) (hTpos : 0 ≤ T) (g : TimeGrid
   rw [hfull,Fintype.card_fin,show (g.steps:ℝ)*g.dt=T from hT,sub_self]
 
 theorem fixedTimeCell_average_strong_convergence (T : ℝ) (hTpos : 0 ≤ T)
-    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period=T)
+    (g : ℕ → TimeGrid) (hT : ∀ n, (g n).period = T)
     (htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0))
     (u : Lp ℝ 2 (volume.restrict (Ioc 0 T))) :
     Tendsto (fun n => fixedTimeCellIsometry T (g n) (hT n)

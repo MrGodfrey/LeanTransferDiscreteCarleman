@@ -5,12 +5,13 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-! Constant-direction derivatives of genuine smooth scalar functions.
 These apply to space-time directions on the same product space. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open scoped ContDiff BigOperators
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-def smoothD (e : E) (f : E → ℝ) (x : E) : ℝ := fderiv ℝ f x e
+@[expose] def smoothD (e : E) (f : E → ℝ) (x : E) : ℝ := fderiv ℝ f x e
 
 theorem smoothD_contDiff {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (e : E) :
     ContDiff ℝ ∞ (smoothD e f) :=

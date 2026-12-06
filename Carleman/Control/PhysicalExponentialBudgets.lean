@@ -3,7 +3,8 @@ module
 public import Carleman.Control.PhysicalSpatialWeights
 
 /-! Uniform polynomial/exponential budgets for the physical observation proof. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.Physical
 

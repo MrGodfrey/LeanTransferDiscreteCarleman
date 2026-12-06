@@ -5,9 +5,8 @@ public import Carleman.Spatial.SpatialTestAllOrders
 
 /-! Every finite coefficient term is the actual weak derivative of a D^βu,
 with exact repeated integration by parts and all Leibniz multiplicities. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency true
-set_option maxHeartbeats 1800000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff Topology BigOperators
 namespace Carleman
@@ -47,8 +46,9 @@ theorem weakWordChain_test
 namespace WeakSobolevJet
 variable [IsFiniteMeasure (volume.restrict S)]
 
-def coefficientDifferentialTerm (a : BoundedWeakCoefficient S n)
-    (u : WeakSobolevJet d n (volume.restrict S) S) (l r : List (Fin d)) : Lp ℝ 2 (volume.restrict S) :=
+@[expose] def coefficientDifferentialTerm (a : BoundedWeakCoefficient S n)
+    (u : WeakSobolevJet d n (volume.restrict S) S) (l r : List (Fin d)) : Lp ℝ 2 (volume.restrict S)
+      :=
   ((derivativeSplits l).map (fun p => (a.derivative p.1).map (wordField u (p.2++r)))).sum
 
 omit [IsFiniteMeasure (volume.restrict S)] in
@@ -59,7 +59,7 @@ theorem coefficientDifferentialTerm_nil (a : BoundedWeakCoefficient S n)
 
 theorem coefficientDifferentialTerm_weak (hS : IsOpen S) (a : BoundedWeakCoefficient S n)
     (u : WeakSobolevJet d n (volume.restrict S) S) (l r : List (Fin d)) (i : Fin d)
-    (hl : l.length+r.length < n) :
+    (hl : l.length + r.length < n) :
     IsWeakSpatialDerivative (volume.restrict S) S (EuclideanSpace.basisFun (Fin d) ℝ i)
       (coefficientDifferentialTerm a u l r) (coefficientDifferentialTerm a u (i::l) r) := by
   have hh := IsWeakSpatialDerivative.list_sum (derivativeSplits l)
@@ -68,17 +68,22 @@ theorem coefficientDifferentialTerm_weak (hS : IsOpen S) (a : BoundedWeakCoeffic
       (a.derivative (i::p.1)).map (wordField u (p.2++r))) (by
       intro p hp
       have hlen := derivativeSplits_lengths l p hp
-      exact (wordField_weak u (p.2++r) i (by simp only [List.length_append]; omega)).mul_weakCoefficient hS
+      have hlen' : (p.2 ++ r).length < n := by
+        simp only [List.length_append]
+        omega
+      exact (wordField_weak u (p.2 ++ r) i hlen').mul_weakCoefficient hS
         (a.derivative p.1) (a.derivative (i::p.1)) (a.weak_derivative p.1 i (by omega)))
-  change IsWeakSpatialDerivative (volume.restrict S) S _ (coefficientDifferentialTerm a u l r) _ at hh
+  change IsWeakSpatialDerivative (volume.restrict S) S _ (coefficientDifferentialTerm a u l r) _
+      at hh
   convert hh using 1
-  simp only [coefficientDifferentialTerm,derivativeSplits,List.map_append,List.map_map,List.sum_append,
+  simp only [coefficientDifferentialTerm,derivativeSplits,List.map_append,List.map_map,
+      List.sum_append,
     List.sum_map_add]
   exact add_comm _ _
 
 theorem coefficientDifferentialTerm_test (hS : IsOpen S) (a : BoundedWeakCoefficient S n)
     (u : WeakSobolevJet d n (volume.restrict S) S) (l r : List (Fin d))
-    (hl : l.length+r.length ≤ n) (φ : SpatialTest S) :
+    (hl : l.length + r.length ≤ n) (φ : SpatialTest S) :
     inner ℝ (coefficientDifferentialTerm a u l r) (φ.toLp (volume.restrict S))=
       (-1:ℝ)^l.length*inner ℝ ((a.derivative []).map (wordField u r))
         ((φ.wordTest l).toLp (volume.restrict S)) := by

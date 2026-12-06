@@ -4,7 +4,8 @@ public import Carleman.Spatial.AffineSimplexInverse
 
 /-! An actual contained ball controls the inverse coordinate map.
 Thus bounded diameter/inradius ratio supplies the uniform local inverse bound. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set
 namespace Carleman
 variable {d : ℕ} (T : Affine.Simplex ℝ (SpatialCoordinates d) d)
@@ -28,7 +29,8 @@ theorem affineSimplex_inverse_map_bound (R : ℝ) (hR : 0 ≤ R)
   obtain ⟨v,hv,hva⟩ := hy
   have hd : A (v-u) = (r/2) • x := by
     calc
-      _ = affineChange A b v-affineChange A b u := by simp only [affineChange_apply,map_sub,add_sub_add_right_eq_sub]
+      _ = affineChange A b v-affineChange A b u := by
+        simp only [affineChange_apply,map_sub,add_sub_add_right_eq_sub]
       _ = (r/2) • x := by rw [hva,hua]; abel
   have hd' : v-u = (r/2) • A.symm x := by
     apply A.injective

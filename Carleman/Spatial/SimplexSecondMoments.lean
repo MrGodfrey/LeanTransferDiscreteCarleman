@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.BoundedSecondMoment
 
 /-! Exact second moments of genuine simplex barycentric coordinates. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -28,7 +29,7 @@ theorem integral_unit_tail_power (d : ℕ) :
   ring
 
 theorem integral_simplexBarycentric_sq {d : ℕ}
-    (T : Affine.Simplex ℝ (SpatialCoordinates d) d) (i : Fin (d+1)) :
+    (T : Affine.Simplex ℝ (SpatialCoordinates d) d) (i : Fin (d + 1)) :
     (∫ x in simplicialCell T.points, (simplexBarycentric T i x)^2) =
       2*volume.real (simplicialCell T.points)/((d+1:ℝ)*(d+2)) := by
   have hm := (simplexBarycentric T i).continuous_of_finiteDimensional.measurable

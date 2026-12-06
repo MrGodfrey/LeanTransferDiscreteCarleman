@@ -3,8 +3,8 @@ module
 public import Carleman.Spatial.IsometricReconstructionProjection
 
 /-! Strong convergence of genuine orthogonal reconstruction projections from dense data. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+public noncomputable section
+
 open Filter
 open scoped Topology
 namespace Carleman
@@ -18,7 +18,7 @@ theorem isometric_reconstruction_residual_bound (n : ℕ) (u : H) :
 
 theorem isometric_reconstruction_tendsto_of_denseRange {D : Type*} (f : D → H)
     (hd : DenseRange f)
-    (hf : ∀ v, Tendsto (fun n => ‖f v-E n ((E n).toContinuousLinearMap.adjoint (f v))‖)
+    (hf : ∀ v, Tendsto (fun n => ‖f v - E n ((E n).toContinuousLinearMap.adjoint (f v))‖)
       atTop (𝓝 0)) (u : H) :
     Tendsto (fun n => E n ((E n).toContinuousLinearMap.adjoint u)) atTop (𝓝 u) := by
   have hn : Tendsto (fun n => ‖u-E n ((E n).toContinuousLinearMap.adjoint u)‖) atTop (𝓝 0) := by
@@ -33,7 +33,8 @@ theorem isometric_reconstruction_tendsto_of_denseRange {D : Type*} (f : D → H)
     have he : R u = R (u-f v)+R (f v) := by rw [map_sub]; abel
     have hbound : ‖R u‖ ≤ ‖u-f v‖+‖R (f v)‖ := by
       rw [he]
-      exact (norm_add_le _ _).trans (add_le_add (isometric_reconstruction_residual_bound E n (u-f v)) le_rfl)
+      exact (norm_add_le _ _).trans (add_le_add (isometric_reconstruction_residual_bound E n
+          (u-f v)) le_rfl)
     rw [dist_eq_norm] at hv
     rw [Real.dist_eq,sub_zero,abs_of_nonneg (norm_nonneg _)]
     change ‖R u‖ < ε

@@ -7,7 +7,8 @@ public import Carleman.Continuous.SobolevError
 /-! A3 for the actual frozen shift, in either orientation. All weighted
 integrability is derived from the original graph regularity, and the threshold
 is chosen before T, the mesh, the weight family and the state. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -33,13 +34,15 @@ theorem frozen_spacetime_operator_energy_uniform (hm : 0 < m) (C β : ℝ) (hβ 
       c*(WeakSobolevJet.spacetimeWeightedNorm g w.q (ρ.multiplier w τ)
         (fun t => domainSobolevJet hS hν hV (D.inclusion hDV (u t))))^2 ≤
         bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map
-          (A (u t) + (s.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).value t • (u t : Lp ℝ 2 ν)))*
+          (A (u t) + (s.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).value t •
+              (u t : Lp ℝ 2 ν)))*
         bochnerL2Norm g.timeMeasure (fun t => (ρ.multiplier w τ t).map (u t : Lp ℝ 2 ν)) := by
   obtain ⟨L₀, δ, hL₀, hδ, hlower⟩ := frozen_shift_margin_uniform m hm β hβ C
   refine ⟨L₀, δ, hL₀, hδ, ?_⟩
   intro L hL g s ρ w τ c h hmesh hw ha u hJ hA
   have hu : MemLp (fun t => (u t : Lp ℝ 2 ν)) 2 g.timeMeasure := by
-    simpa only [WeakSobolevJet.valueCLM_apply, domainSobolevJet_value, Submodule.coe_inclusion] using
+    simpa only [WeakSobolevJet.valueCLM_apply, domainSobolevJet_value,
+      Submodule.coe_inclusion] using
       hJ.continuousLinearMap_comp WeakSobolevJet.valueCLM
   have hμu := s.memLp_smul_extension g (fun i => (L*w.nodes g i)^(2*m)) hu
   apply shiftedOperator_spacetime_energy_of_lower hS hν hV hDV a A htest g w

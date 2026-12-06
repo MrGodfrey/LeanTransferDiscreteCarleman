@@ -6,10 +6,12 @@ public import Carleman.Spatial.WeakSliceEndpointTrace
 /-! The full product-domain spatial weak identity implies genuine weak
 interval identities for almost every slice, simultaneously for every test.
 Consequently the endpoint integrals are actual L² face traces. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
+@[expose]
 def intervalSliceLp {X : Type*} (g : TimeGrid) (f : X × ℝ → ℝ) (x : X) : Lp ℝ 2 g.timeMeasure := by
   classical
   exact if h : MemLp (fun t => f (x,t)) 2 g.timeMeasure then h.toLp (fun t => f (x,t)) else 0
@@ -43,7 +45,7 @@ theorem product_weak_slices [IsFiniteMeasure (volume.restrict S)]
     (hS : IsOpen S) (g : TimeGrid)
     (f v : Lp ℝ 2 ((volume.restrict S).prod g.timeMeasure))
     (hw : IsWeakSpatialDerivative ((volume.restrict S).prod g.timeMeasure)
-      (S ×ˢ Ioo 0 g.period) (0,1) f v) :
+      (S ×ˢ Ioo 0 g.period) (0, 1) f v) :
     ∀ᵐ x ∂volume.restrict S,
       HasWeakTimeDerivative g (fun t => f (x,t)) (fun t => v (x,t)) := by
   have hf := intervalSliceLp_ae g (Lp.memLp f)
@@ -72,7 +74,7 @@ theorem product_weak_endpoint_representatives [IsFiniteMeasure (volume.restrict 
     (hS : IsOpen S) (g : TimeGrid)
     (f v : Lp ℝ 2 ((volume.restrict S).prod g.timeMeasure))
     (hw : IsWeakSpatialDerivative ((volume.restrict S).prod g.timeMeasure)
-      (S ×ˢ Ioo 0 g.period) (0,1) f v) :
+      (S ×ˢ Ioo 0 g.period) (0, 1) f v) :
     ∀ᵐ x ∂volume.restrict S, ∃ U : ℝ → ℝ, ContinuousOn U (Icc 0 g.period) ∧
       ((fun t => f (x,t)) =ᵐ[g.timeMeasure] U) ∧
       HasWeakTimeDerivative g U (fun t => v (x,t)) ∧

@@ -3,9 +3,10 @@ module
 public import Carleman.Control.BochnerProductL2
 public import Carleman.Spatial.FixedSpacetimeCellReconstruction
 
-/-! The original finite-difference spacetime cells and average potentials under the actual L² isometry. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
+/-! The original finite-difference spacetime cells and average potentials under the actual L²
+   isometry. -/
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped BigOperators Topology
 namespace Carleman
@@ -15,7 +16,8 @@ attribute [local instance] Classical.propDecidable
 theorem cartesian_time_product_reconstruction
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) (g : TimeGrid)
     (u : Fin g.steps → CartesianPhysicalState δ hδ N) :
-    bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N (u i)))=
+    bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N
+        (u i)))=
       cartesianSpacetimeCellIsometry o δ hδ N g
         (PhysicalFiniteSpace.valuesEquiv.symm (fun a => u a.1 a.2)) := by
   apply Lp.ext
@@ -25,7 +27,8 @@ theorem cartesian_time_product_reconstruction
     apply Filter.eventually_all.mpr
     intro i
     exact cartesianCellIsometry_ae o δ hδ N (u i)
-  filter_upwards [bochnerL2ProductIsometry_time_ae g (fun i => cartesianCellIsometry o δ hδ N (u i)),
+  filter_upwards [bochnerL2ProductIsometry_time_ae g (fun i => cartesianCellIsometry o δ hδ N
+      (u i)),
     finiteCellLinear_ae (cartesianSpacetimeCell o δ N g) (cartesianSpacetimeCell_measurable o δ N g)
       (mul_pos g.dt_pos (Finset.prod_pos (fun j _ => hδ j)))
       (PhysicalFiniteSpace.valuesEquiv.symm (fun a => u a.1 a.2)),
@@ -45,12 +48,13 @@ theorem cartesian_time_product_reconstruction
 theorem cartesian_time_product_potential
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) (g : TimeGrid)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod
-      (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
+      (volume.restrict (openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j)))))
     (u : Fin g.steps → CartesianPhysicalState δ hδ N) :
     bochnerL2ProductIsometry (timeCellReconstruction g (fun i =>
       (cartesianReconstructedPotential o δ hδ N g b i).map (cartesianCellIsometry o δ hδ N (u i))))=
       (cartesianSpacetimePotential o δ hδ N g b).map
-        (bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N (u i)))) := by
+        (bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N
+            (u i)))) := by
   simp_rw [cartesianReconstructedPotential_commute]
   rw [cartesian_time_product_reconstruction,cartesian_time_product_reconstruction]
   have hp := finiteCellMultiplier_commute (mass := g.dt*(∏ j, δ j))
@@ -67,7 +71,7 @@ theorem cartesian_time_product_potential
 
 theorem cartesian_fixed_time_product_reconstruction
     (T : ℝ) (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
-    (N : Fin d → ℕ) (hbox : ∀ j, lo j+(N j:ℝ)*δ j=hi j) (g : TimeGrid) (hT : g.period=T)
+    (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j) (g : TimeGrid) (hT : g.period = T)
     (u : Fin g.steps → CartesianPhysicalState δ hδ N) :
     bochnerL2ProductIsometry (fixedTimeCellReconstruction T g hT
       (fun i => cartesianBoxCellIsometry lo hi δ hδ N hbox (u i)))=
@@ -81,14 +85,16 @@ theorem cartesian_fixed_time_product_reconstruction
 theorem cartesian_time_product_potential_pairing
     (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin d → ℕ) (g : TimeGrid)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 g.period)).prod
-      (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))))
+      (volume.restrict (openCoordinateBox o (fun j => o j + (N j:ℝ) * δ j)))))
     (u v : Fin g.steps → CartesianPhysicalState δ hδ N) :
     inner ℝ (timeCellReconstruction g (fun i =>
       (cartesianReconstructedPotential o δ hδ N g b i).map (cartesianCellIsometry o δ hδ N (u i))))
       (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N (v i)))=
       inner ℝ ((cartesianSpacetimePotential o δ hδ N g b).map
-        (bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N (u i)))))
-        (bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N (v i)))) := by
+        (bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N
+            (u i)))))
+        (bochnerL2ProductIsometry (timeCellReconstruction g (fun i => cartesianCellIsometry o δ hδ N
+            (v i)))) := by
   rw [← cartesian_time_product_potential]
   exact (bochnerL2ProductIsometry.inner_map_map _ _).symm
 

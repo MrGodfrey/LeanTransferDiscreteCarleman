@@ -8,7 +8,8 @@ public import Mathlib.Topology.MetricSpace.Thickening
 /-! Mean Poincaré for genuine weak derivatives on compact convex subsets
 strictly inside the original open domain. The derivative bound is the
 original L² energy; no global weak derivative of a zero extension is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set Filter Metric
 open scoped Convolution Topology
 namespace Carleman

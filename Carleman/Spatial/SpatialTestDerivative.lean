@@ -5,14 +5,15 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-! Differentiating an actual compactly supported smooth test retains its
 support. The two classical test derivatives commute as actual L² classes. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman.SpatialTest
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [MeasurableSpace E] [BorelSpace E] {S : Set E}
 
-def derivativeTest (φ : SpatialTest S) (e : E) : SpatialTest S where
+@[expose] def derivativeTest (φ : SpatialTest S) (e : E) : SpatialTest S where
   value x := fderiv ℝ φ.value x e
   smooth := (φ.smooth.fderiv_right (by simp)).clm_apply contDiff_const
   compact := φ.compact.fderiv_apply ℝ e

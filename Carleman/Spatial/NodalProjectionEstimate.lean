@@ -4,7 +4,8 @@ public import Carleman.Spatial.WeightedMassAbsorption
 
 /-! A genuine weighted projection estimate when its full-space output has nodal data.
 The nodal representation and zero boundary data remain explicit obligations. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SimplicialPartition
 variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
@@ -13,14 +14,14 @@ variable {d : ℕ} {ι : Type*} [Fintype ι] {S : Set (SpatialCoordinates d)}
 theorem weighted_projection_bound_of_nodal_representation
     (hS : IsOpen S) (hc : Convex ℝ S) (hM : M.FaceMatching) (hB : M.BoundaryFitted)
     (w ξ : BoundedMultiplier (volume.restrict S))
-    (hrecip : ∀ᵐ x ∂volume.restrict S, w.value x*ξ.value x=1)
+    (hrecip : ∀ᵐ x ∂volume.restrict S, w.value x * ξ.value x = 1)
     (a : ι → ℝ) (ha : ∀ i, 0 < a i)
     {θ : ℝ} (hθ : 1 ≤ θ) (hΓ : θ < p1GradingLimit d)
-    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ θ*a j)
-    (hw : ∀ i, ∀ᵐ x ∂volume.restrict (M.cell i), |w.value x| ≤ θ*a i)
-    (hξ : ∀ i, ∀ᵐ x ∂volume.restrict (M.cell i), |ξ.value x| ≤ θ/a i)
+    (hg : ∀ i j, M.VertexNeighbors i j → a i ≤ θ * a j)
+    (hw : ∀ i, ∀ᵐ x ∂volume.restrict (M.cell i), |w.value x| ≤ θ * a i)
+    (hξ : ∀ i, ∀ᵐ x ∂volume.restrict (M.cell i), |ξ.value x| ≤ θ / a i)
     (u : Lp ℝ 2 (volume.restrict S)) (f : SpatialCoordinates d → ℝ)
-    (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k)=0)
+    (hf : ∀ i k, (M.simplex i).points k ∈ frontier S → f ((M.simplex i).points k) = 0)
     (hproj : ((M.conformingSpace (dirichletSubspace S)).orthogonalProjectionOnto u :
       Lp ℝ 2 (volume.restrict S)) = M.nodalLp hS.measurableSet hM f) :
     w.seminorm ((M.conformingSpace (dirichletSubspace S)).orthogonalProjectionOnto u :

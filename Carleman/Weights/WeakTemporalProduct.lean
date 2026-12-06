@@ -4,7 +4,8 @@ public import Carleman.Weights.TemporalMultiplier
 
 /-! The genuine time product rule for the actual Carleman multiplier acting
 on weak H¹ trajectories. All coefficient and product L² regularity is proved. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -12,7 +13,7 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   {ν : Measure Ω} (ρ : SpatialProfile ν)
   {w : TimeWeight} {g : TimeGrid} {β : ℝ} (h : TimeWeightRegularity w g β)
 
-def weightedTimeDerivative (τ : ℝ) (u du : ℝ → Lp E 2 ν) (t : ℝ) : Lp E 2 ν :=
+@[expose] def weightedTimeDerivative (τ : ℝ) (u du : ℝ → Lp E 2 ν) (t : ℝ) : Lp E 2 ν :=
   ρ.logDerivativeAction h τ t ((ρ.multiplier w τ t).map (u t)) +
     (ρ.multiplier w τ t).map (du t)
 

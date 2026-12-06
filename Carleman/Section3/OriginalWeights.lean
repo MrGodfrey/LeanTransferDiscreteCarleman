@@ -4,7 +4,8 @@ public import Carleman.Section3.ContinuousInterval
 
 /-! The original interval weight and smooth spatial profile supply the bounded
 representatives used by the library. Off-interval values are never extra data. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 
@@ -12,6 +13,7 @@ namespace TimeWeight
 variable {T : ℝ} (hT : 0 < T) (q : ℝ → ℝ) (qmax : ℝ)
   (hb : ∀ t ∈ Icc 0 T, 1 ≤ q t ∧ q t ≤ qmax)
 
+@[expose]
 def ofInterval : TimeWeight where
   q t := q (Max.max 0 (min t T))
   max := qmax
@@ -26,7 +28,7 @@ theorem ofInterval_on (t : ℝ) (ht : t ∈ Icc 0 T) :
 coefficient regularity for any encoding of the same time interval. -/
 def ofInterval_regularity (g : TimeGrid) (hg : g.period = T) {β : ℝ}
     (hβ : 0 < β) (hc : ContDiffOn ℝ 2 q (Icc 0 T))
-    (hd : ∀ t ∈ Icc 0 T, |derivWithin q (Icc 0 T) t| ≤ β*q t^2)
+    (hd : ∀ t ∈ Icc 0 T, |derivWithin q (Icc 0 T) t| ≤ β * q t ^ 2)
     (he : q 0 = q T) : TimeWeightRegularity (ofInterval hT q qmax hb) g β where
   beta_pos := hβ
   derivative := derivWithin q (Icc 0 T)

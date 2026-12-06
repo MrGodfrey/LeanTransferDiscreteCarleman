@@ -5,13 +5,14 @@ public import Carleman.Geometry.LocalLipschitzCharts
 /-! Uniform tubes along every direction in an inward cone. The initial ball
 lies in both the patch and the domain; this supplies the positive margin needed
 to differentiate ordinary mollifications along the entire segment. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set Metric
 namespace Carleman
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {S : Set E}
 
 theorem InwardConePatch.tube_subset (p : InwardConePatch S) {x z : E} {ε t : ℝ}
-    (hx : closedBall x ε ⊆ p.region ∩ S) (hz : ‖z-p.direction‖ ≤ 1)
+    (hx : closedBall x ε ⊆ p.region ∩ S) (hz : ‖z - p.direction‖ ≤ 1)
     (ht : 0 ≤ t) (hheight : t ≤ p.height) : closedBall (x+t • z) ε ⊆ S := by
   rcases eq_or_lt_of_le ht with hzero | ht
   · subst t

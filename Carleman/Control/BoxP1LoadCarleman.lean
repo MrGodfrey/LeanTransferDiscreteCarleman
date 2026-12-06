@@ -8,20 +8,19 @@ public import Carleman.Spatial.ConformingUniformInverse
 public import Carleman.Geometry.BoxLipschitzDomain
 
 /-! The actual consistent-mass full P1 physical load estimate on a fixed box. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 12000000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem box_p1_physical_load_carleman (hdim : d+1 ≤ 3)
-    (lo hi : Fin (d+1) → ℝ) (hpos : ∀ i, lo i < hi i)
-    {ω : Set (SpatialCoordinates (d+1))} (hω : IsOpen ω) (hne : ω.Nonempty)
+theorem box_p1_physical_load_carleman (hdim : d + 1 ≤ 3)
+    (lo hi : Fin (d + 1) → ℝ) (hpos : ∀ i, lo i < hi i)
+    {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
     (hωS : ω ⊆ openCoordinateBox lo hi)
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
-    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d+1)) :
+    (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1)) :
     let S := openCoordinateBox lo hi
     letI : IsFiniteMeasure (volume.restrict S) :=
       ⟨by simpa using (openCoordinateBox_isBounded lo hi).measure_lt_top (μ := volume)⟩
@@ -90,7 +89,8 @@ theorem box_p1_physical_load_carleman (hdim : d+1 ≤ 3)
       (zero_le_one.trans w.max_ge_one) hκ.le (by norm_num) (by norm_num : (4/5:ℝ)*1 ≤ 1) hsx
     have hx' : M.maxDiameter*w.max ≤ κ := by simpa only [Real.rpow_one] using hx
     exact hx'.trans (min_le_right κ0 ε)
-  obtain ⟨ND⟩ := hnum ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hD w g hq.toRegularity hsmall
+  obtain ⟨ND⟩ := hnum ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hD w g hq.toRegularity
+      hsmall
   let H : GalerkinHeatData a hD ρ heatDifferentialFamily ω hω.measurableSet X hX g w
       (1/2) Ca Ccomm 2 Ctime Csuper Cce M.maxDiameter
       (p1ErrorScales Capp M.maxDiameter hCap.le M.maxDiameter_nonneg) := {
@@ -104,6 +104,7 @@ theorem box_p1_physical_load_carleman (hdim : d+1 ≤ 3)
       (fun t f => (ρ.seminorm_definite w 0 t f).mp) g w hq }
   exact htransfer X hX (galerkinStiffness a X hX) 0 g w hq.toRegularity M.maxDiameter
     (p1ErrorScales Capp M.maxDiameter hCap.le M.maxDiameter_nonneg) hm hmesh hdt hscale0
-    (by simp only [p1ErrorScales,le_refl]) (by simp only [p1ErrorScales,add_zero,le_refl]) H.toConforming
+    (by simp only [p1ErrorScales,le_refl])
+      (by simp only [p1ErrorScales,add_zero,le_refl]) H.toConforming
 
 end Carleman.Physical

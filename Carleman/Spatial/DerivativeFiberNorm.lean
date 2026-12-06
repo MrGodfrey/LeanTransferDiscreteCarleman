@@ -3,7 +3,8 @@ module
 public import Carleman.Spatial.SimplexReferenceInverse
 
 /-! Uniform coordinate norm comparison for genuine scalar derivatives. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman
 variable {d : ℕ}
 

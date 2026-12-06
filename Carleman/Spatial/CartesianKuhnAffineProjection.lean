@@ -7,7 +7,8 @@ public import Carleman.Spatial.CartesianKuhnAffineMoment
 
 /-! Exact affine reproduction by the genuine moment reconstruction,
 with the physical boundary vertices kept explicitly in the statement. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -28,8 +29,10 @@ theorem cartesianKuhnMoment_affine (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j
 theorem cartesianKuhnProjection_affine_on_cell (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (i : CartesianCellIndex N) (p : SpatialCoordinates d →ᵃ[ℝ] ℝ)
     (hp : ∀ k, (cartesianFiniteSimplex o δ hδ N i).points k ∉
-      openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j) → p ((cartesianFiniteSimplex o δ hδ N i).points k)=0)
-    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points) :
+      openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j) →
+        p ((cartesianFiniteSimplex o δ hδ N i).points k) = 0)
+    {x : SpatialCoordinates d} (hx : x ∈ simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)
+      :
     cartesianKuhnProjection o δ hδ N
       (boundedAffineLp (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j)) p) x=p x := by
   classical
@@ -50,8 +53,9 @@ theorem cartesianKuhnProjection_affine_on_cell (o δ : Fin d → ℝ) (hδ : ∀
 
 theorem cartesianKuhnMoment_sub (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u v : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)))) :
-    cartesianKuhnMoment o δ hδ N (u-v)=cartesianKuhnMoment o δ hδ N u-cartesianKuhnMoment o δ hδ N v := by
+    (u v : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j)))) :
+    cartesianKuhnMoment o δ hδ N (u-v)=cartesianKuhnMoment o δ hδ N u-cartesianKuhnMoment o δ hδ N v
+        := by
   funext a
   have he := integral_congr_ae ((Lp.coeFn_sub u v).mono (fun x hx => congrArg
     (fun r => r*cartesianKuhnHat o δ hδ N (cartesianInteriorLatticeIndex N a) x) hx))
@@ -63,7 +67,7 @@ theorem cartesianKuhnMoment_sub (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
 
 theorem cartesianKuhnProjection_sub (o δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ)
-    (u v : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j))))
+    (u v : Lp ℝ 2 (volume.restrict (openCoordinateBox o (fun j => o j + (N j : ℝ) * δ j))))
     (x : SpatialCoordinates d) :
     cartesianKuhnProjection o δ hδ N (u-v) x=
       cartesianKuhnProjection o δ hδ N u x-cartesianKuhnProjection o δ hδ N v x := by

@@ -3,9 +3,8 @@ module
 public import Carleman.Control.DirichletTimeEnergyIdentity
 public import Carleman.Control.BochnerProductCutoff
 
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology
 namespace Carleman
@@ -14,7 +13,6 @@ variable {α β V H : Type*} [MeasurableSpace α] [MeasurableSpace β]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {μ : Measure α} {ν : Measure β}
 
-set_option backward.isDefEq.respectTransparency true in
 theorem dirichletTimeLoad_cutoff_pairing
     {d : ℕ} {S : Set (SpatialCoordinates d)} (T : ℝ) (hS : IsOpen S)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
@@ -42,7 +40,6 @@ theorem dirichletTimeLoad_cutoff_pairing
   congr 1
   rw [bochnerL2ProductIsometry_cutoff,cutoff_multiplier_pairing]
 
-set_option backward.isDefEq.respectTransparency true in
 theorem dirichletTimeLoad_cutoff_upper_bound
     {d : ℕ} {S : Set (SpatialCoordinates d)} (T : ℝ) (hS : IsOpen S)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
@@ -66,7 +63,6 @@ theorem dirichletTimeLoad_cutoff_upper_bound
   dsimp only [W,Yv,Yg] at hp hc hneg ⊢
   nlinarith
 
-set_option backward.isDefEq.respectTransparency true in
 theorem FiniteDirichletControlIdentity.local_energy_inequality
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hTpos : 0 < T) (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
@@ -89,7 +85,8 @@ theorem FiniteDirichletControlIdentity.local_energy_inequality
       ∫ s in 0..t, inner ℝ (Y s) (dirichletTimeLoad T hS b Y U s) := by
     rw [cutoff_inner_integral,intervalIntegral.integral_of_le ht.1]
     have hμ : (volume.restrict (Ioc 0 T)).restrict (Ioc 0 t)=volume.restrict (Ioc 0 t) := by
-      rw [Measure.restrict_restrict measurableSet_Ioc,inter_eq_left.mpr (Ioc_subset_Ioc le_rfl ht.2)]
+      rw [Measure.restrict_restrict measurableSet_Ioc,inter_eq_left.mpr
+          (Ioc_subset_Ioc le_rfl ht.2)]
     rw [hμ]
     exact integral_congr_ae (Eventually.of_forall fun _ => real_inner_comm _ _)
   have hb := dirichletTimeLoad_cutoff_upper_bound T hS b Y U (Ioc 0 t) measurableSet_Ioc

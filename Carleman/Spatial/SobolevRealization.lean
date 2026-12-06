@@ -6,7 +6,8 @@ public import Carleman.Spatial.WeakDerivativeUnique
 /-! Identification of a concrete Sobolev jet with its zeroth L² component.
 The derivative data are unique on an open spatial domain. This gives a genuine
 linear subspace of H=L², with canonical linear derivative fields. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped BigOperators
 namespace Carleman
@@ -37,7 +38,7 @@ variable {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   {S : Set (SpatialCoordinates d)}
 
 /-- The zeroth field is one scalar component (the empty multi-index). -/
-def value : WeakSobolevJet d m ν S →ₗ[ℝ] Lp ℝ 2 ν :=
+@[expose] def value : WeakSobolevJet d m ν S →ₗ[ℝ] Lp ℝ 2 ν :=
   (derivativeComponent Sym.nil).comp (field 0)
 
 theorem eq_zero_of_value_eq_zero (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
@@ -75,11 +76,13 @@ theorem value_injective (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S) :
 end WeakSobolevJet
 
 /-- A concrete H^m subspace of the actual scalar L² space. -/
+@[expose]
 def sobolevSubspace (d m : ℕ) (ν : Measure (SpatialCoordinates d))
     [IsFiniteMeasureOnCompacts ν] (S : Set (SpatialCoordinates d)) : Submodule ℝ (Lp ℝ 2 ν) :=
   LinearMap.range (WeakSobolevJet.value (d := d) (m := m) (ν := ν) (S := S))
 
 /-- Recover the unique genuine weak derivative jet of a member of H^m. -/
+@[expose]
 def sobolevJetEquiv {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
     [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S) :
@@ -87,10 +90,11 @@ def sobolevJetEquiv {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
   LinearEquiv.ofInjective _ (WeakSobolevJet.value_injective hS hν)
 
 /-- Canonical L² derivative fields on the H-subspace, no arbitrary named maps. -/
+@[expose]
 def sobolevDerivative {d m : ℕ} {ν : Measure (SpatialCoordinates d)}
     [IsFiniteMeasureOnCompacts ν] [IsLocallyFiniteMeasure ν]
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
-    (k : Fin (m+1)) : sobolevSubspace d m ν S →ₗ[ℝ] Lp (DerivativeFiber d k.val) 2 ν :=
+    (k : Fin (m + 1)) : sobolevSubspace d m ν S →ₗ[ℝ] Lp (DerivativeFiber d k.val) 2 ν :=
   (WeakSobolevJet.field k).comp (sobolevJetEquiv hS hν).symm.toLinearMap
 
 theorem sobolevDerivative_weak {d m : ℕ} {ν : Measure (SpatialCoordinates d)}

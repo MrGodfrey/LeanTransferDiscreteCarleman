@@ -3,13 +3,15 @@ module
 public import Carleman.Control.ObservedRegionLp
 
 /-! The original L2(omega) control operator, rather than a named linear observation. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.Physical
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [CompleteSpace E] {ν : Measure Ω}
   (X : Submodule ℝ (Lp E 2 ν)) [CompleteSpace X] (ω : Set Ω) (hω : MeasurableSet ω)
 
+@[expose]
 def conformingRegionControl : Lp E 2 (ν.restrict ω) →L[ℝ] X :=
   X.orthogonalProjectionOnto.comp (restrictRegionCLM ω).adjoint
 
@@ -38,7 +40,8 @@ theorem conformingRegionControl_norm : ‖conformingRegionControl X ω‖ ≤ 1 
 theorem conforming_region_observation_norm (x : X) :
     ‖(conformingRegionControl X ω).adjoint x‖ = ‖(conformingAmbientControl X ω hω).adjoint x‖ := by
   rw [conformingRegionControl_adjoint_apply,conformingAmbientControl_adjoint,
-    ContinuousLinearMap.comp_apply,BoundedMultiplier.continuousLinearMap_apply,Submodule.subtypeL_apply]
+    ContinuousLinearMap.comp_apply,BoundedMultiplier.continuousLinearMap_apply,
+        Submodule.subtypeL_apply]
   exact restrictRegion_norm_eq_cutoff ω hω (x : Lp E 2 ν)
 
 include hω in

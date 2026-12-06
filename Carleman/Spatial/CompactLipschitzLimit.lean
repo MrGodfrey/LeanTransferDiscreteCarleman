@@ -5,7 +5,8 @@ public import Carleman.Spatial.CompactLipschitzSobolev
 
 /-! Strong H¹ convergence of genuine compact Lipschitz jets, from actual
 function and derivative convergence and common finite support bounds. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Filter Set
 open scoped Topology NNReal
 namespace Carleman
@@ -21,8 +22,10 @@ theorem firstOrderFields_tendsto
   apply tendsto_pi_nhds.mpr
   intro k
   fin_cases k
-  · exact ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap.continuous.tendsto v).comp hu
-  · exact ((OperatorMultiplier.const derivativeOneFiber).continuousLinearMap.continuous.tendsto B).comp hA
+  · exact ((OperatorMultiplier.const scalarZeroFiber).continuousLinearMap.continuous.tendsto v).comp
+      hu
+  · exact ((OperatorMultiplier.const derivativeOneFiber).continuousLinearMap.continuous.tendsto
+      B).comp hA
 
 theorem compactLipschitzSobolevJet_tendsto
     {f : ℕ → SpatialCoordinates d → ℝ} {g : SpatialCoordinates d → ℝ}

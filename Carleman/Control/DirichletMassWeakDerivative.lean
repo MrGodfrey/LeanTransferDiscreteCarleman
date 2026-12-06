@@ -4,9 +4,8 @@ public import Carleman.Control.DirichletTimeLoad
 public import Carleman.Control.AllEnergyControlTests
 
 /-! The original weak identity gives the actual energy-valued derivative of the pivot mass. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology BigOperators NNReal ContDiff
 namespace Carleman
@@ -27,7 +26,8 @@ theorem FiniteDirichletControlIdentity.mass_test_identity
     -inner ℝ ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y)
       (timeTensor T w ((continuous_time_memLp T f hf).toLp f))=
     inner ℝ y0 (η 0 • dirichletStateValue S w)+
-      inner ℝ (dirichletTimeLoad T hS b Y U) (timeTensor T w ((continuous_time_memLp T η hη).toLp η)) := by
+      inner ℝ (dirichletTimeLoad T hS b Y U)
+        (timeTensor T w ((continuous_time_memLp T η hη).toLp η)) := by
   have ht := hid.all_energy_tests hTpos hS η f hη hf hd w
   dsimp only at ht
   rw [dirichletTimeMass_pairing,dirichletTimeLoad_pairing]
@@ -40,7 +40,7 @@ theorem FiniteDirichletControlIdentity.mass_weak_time_derivative
     {Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T))}
     {U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))}
     (hid : FiniteDirichletControlIdentity T S b y0 Y U)
-    (g : TimeGrid) (hT : g.period=T) :
+    (g : TimeGrid) (hT : g.period = T) :
     HasWeakTimeDerivative g
       ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y)
       (dirichletTimeLoad T hS b Y U) := by
@@ -62,12 +62,16 @@ theorem FiniteDirichletControlIdentity.mass_weak_time_derivative
   simp only [hzero,zero_smul,inner_zero_right,zero_add] at ht
   rw [inner_timeTensor_integral,inner_timeTensor_integral] at ht
   have he₁ : (∫ t, ((continuous_time_memLp T (deriv φ) hf).toLp (deriv φ)) t •
-      ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y) t ∂(volume.restrict (Ioc 0 T)))=
-      ∫ t, deriv φ t • ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y) t ∂(volume.restrict (Ioc 0 T)) := by
+      ((dirichletTimeMass S hS).compLpL 2 (volume.restrict (Ioc 0 T)) Y) t ∂(volume.restrict
+          (Ioc 0 T)))=
+      ∫ t, deriv φ t • ((dirichletTimeMass S hS).compLpL 2 (volume.restrict
+          (Ioc 0 T)) Y) t ∂(volume.restrict (Ioc 0 T)) := by
     apply integral_congr_ae
     filter_upwards [(continuous_time_memLp T (deriv φ) hf).coeFn_toLp] with t ht
     rw [ht]
-  have he₂ : (∫ t, ((continuous_time_memLp T φ hη).toLp φ) t • (dirichletTimeLoad T hS b Y U) t ∂(volume.restrict (Ioc 0 T)))=
+  have he₂ : (∫ t,
+    ((continuous_time_memLp T φ hη).toLp φ) t • (dirichletTimeLoad T hS b Y U) t ∂(volume.restrict
+        (Ioc 0 T)))=
       ∫ t, φ t • (dirichletTimeLoad T hS b Y U) t ∂(volume.restrict (Ioc 0 T)) := by
     apply integral_congr_ae
     filter_upwards [(continuous_time_memLp T φ hη).coeFn_toLp] with t ht

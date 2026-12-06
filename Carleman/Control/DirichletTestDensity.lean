@@ -4,9 +4,8 @@ public import Carleman.Control.P1TestInterpolation
 public import Carleman.Spatial.SpatialTestOperations
 
 /-! Original smooth tests are dense in the actual Dirichlet energy norm. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
+public noncomputable section
+
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped Topology BigOperators NNReal
 namespace Carleman

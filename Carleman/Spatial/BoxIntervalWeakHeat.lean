@@ -4,16 +4,16 @@ public import Carleman.Spatial.BoxWeakHeatEstimate
 public import Carleman.Spatial.IntervalHeatEnergies
 
 /-! Full original closed-interval C² weights in the weak box estimate, with no extension input. -/
-@[expose] public noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1600000
+public noncomputable section
+
 open MeasureTheory Set Filter
 open scoped ContDiff
 namespace Carleman
 variable {d : ℕ}
 
-theorem box_weak_interval_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) (hpos : ∀ i, a i < b i)
-    {W : Set (SpatialCoordinates (d+1))} (hW : IsOpen W) (hne : W.Nonempty)
+theorem box_weak_interval_C2_gaussian_heat_both_signs (a b : Fin (d + 1) → ℝ)
+    (hpos : ∀ i, a i < b i)
+    {W : Set (SpatialCoordinates (d + 1))} (hW : IsOpen W) (hne : W.Nonempty)
     (hWS : W ⊆ openCoordinateBox a b) :
     ∃ (c : SpatialCoordinates (d+1)) (l β qc C : ℝ), c ∈ W ∧ ∃ hl : 1 ≤ l,
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < C ∧
@@ -28,7 +28,8 @@ theorem box_weak_interval_C2_gaussian_heat_both_signs (a b : Fin (d+1) → ℝ) 
       (∀ t ∈ Icc 0 g.period,
         |derivWithin (derivWithin q (Icc 0 g.period)) (Icc 0 g.period) t| ≤ β^2*(q t)^3) →
       ∀ ε : ℝ, (ε=1 ∨ ε=-1) →
-      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox a b)) c (zero_le_one.trans hl)
+      let ρ := interiorSpatialProfile (volume.restrict (openCoordinateBox a b)) c
+          (zero_le_one.trans hl)
       ∀ p : (boundedDirichletOriginalForm (openCoordinateBox_isOpen a b) (Nat.zero_lt_succ d)
           (openCoordinateBox_isBounded a b)).model.PeriodicGraph g,
         dirichletIntervalHeatLeft (openCoordinateBox_isOpen a b) (Nat.zero_lt_succ d)

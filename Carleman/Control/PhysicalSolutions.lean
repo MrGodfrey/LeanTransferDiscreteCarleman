@@ -5,22 +5,23 @@ public import Mathlib.Algebra.BigOperators.Fin
 
 /-! Initial and terminal value problems on N+1 physical nodes. The step
 index i : Fin N corresponds to manuscript n=i+1, with no periodic wrap. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 namespace Carleman.Physical
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
   {N : ℕ} (dt : ℝ) (L : Fin N → X →ₗ[ℝ] X)
 
 /-- The actual implicit forward equations, multiplied by dt. -/
-def Forward (f : Fin N → X) (y : Fin (N+1) → X) : Prop :=
+@[expose] def Forward (f : Fin N → X) (y : Fin (N + 1) → X) : Prop :=
   ∀ i, step dt (L i) (y i.succ) = y i.castSucc+dt • f i
 
 /-- The actual backward adjoint equations for a self-adjoint spatial family. -/
-def Adjoint (p : Fin (N+1) → X) : Prop :=
+@[expose] def Adjoint (p : Fin (N + 1) → X) : Prop :=
   ∀ i, step dt (L i) (p i.castSucc) = p i.succ
 
 theorem existsUnique_forward [FiniteDimensional ℝ X]
-    (M : ℝ) (hdt : 0 ≤ dt) (hsmall : dt*M ≤ 1/2)
-    (hL : ∀ i x, -M*‖x‖^2 ≤ inner ℝ (L i x) x) (y0 : X) (f : Fin N → X) :
+    (M : ℝ) (hdt : 0 ≤ dt) (hsmall : dt * M ≤ 1 / 2)
+    (hL : ∀ i x, -M * ‖x‖ ^ 2 ≤ inner ℝ (L i x) x) (y0 : X) (f : Fin N → X) :
     ∃! y : Fin (N+1) → X, y 0 = y0 ∧ Forward dt L f y := by
   let E (i : Fin N) := LinearEquiv.ofBijective (step dt (L i))
     (step_bijective dt M hdt hsmall (L i) (hL i))
@@ -42,8 +43,8 @@ theorem existsUnique_forward [FiniteDimensional ℝ X]
     rw [hz.2 i,hy i,ih]
 
 theorem existsUnique_adjoint [FiniteDimensional ℝ X]
-    (M : ℝ) (hdt : 0 ≤ dt) (hsmall : dt*M ≤ 1/2)
-    (hL : ∀ i x, -M*‖x‖^2 ≤ inner ℝ (L i x) x) (pT : X) :
+    (M : ℝ) (hdt : 0 ≤ dt) (hsmall : dt * M ≤ 1 / 2)
+    (hL : ∀ i x, -M * ‖x‖ ^ 2 ≤ inner ℝ (L i x) x) (pT : X) :
     ∃! p : Fin (N+1) → X, p (Fin.last N) = pT ∧ Adjoint dt L p := by
   let E (i : Fin N) := LinearEquiv.ofBijective (step dt (L i))
     (step_bijective dt M hdt hsmall (L i) (hL i))

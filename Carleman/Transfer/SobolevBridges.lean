@@ -10,7 +10,8 @@ public import Carleman.Transfer.SobolevGeometry
 from A1 and the genuine B1 trajectory. Only the original nodal bounds, A4,
 and a frozen trajectory remain as inputs here; FrozenExistence constructs
 that trajectory from A1. The full TransferBridges still requires B4 errors. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open Set MeasureTheory
 namespace Carleman
 variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
@@ -24,20 +25,21 @@ variable {d : ℕ} {ν : Measure (SpatialCoordinates d)}
   [∀ j, InnerProductSpace ℝ (Z j)]
   (w : TimeWeight) (ρ : SpatialProfile ν)
   (P : ∀ j : Fin a.m, DifferentialExpression ν
-      (fun k : Fin (a.m+1) => DerivativeFiber d k.val) (Z j) (j.val+1))
+      (fun k : Fin (a.m + 1) => DerivativeFiber d k.val) (Z j) (j.val + 1))
   (obs : Set (SpatialCoordinates d)) (hobs : MeasurableSet obs)
   (state : ℝ → Seminorm ℝ X) (load : ℝ → Seminorm ℝ F) (control : ℝ → Seminorm ℝ Y)
   (hstate : ∀ t v, state t v = 0 → v = 0)
   (hload : ∀ t v, load t v = 0 → v = 0)
   (hcontrol : ∀ t v, control t v = 0 → v = 0)
 
-local notation "p" => sobolevGeometry hS hν hV w ρ P obs hobs state load control hstate hload hcontrol
+local notation "p" => sobolevGeometry hS hν hV w ρ P obs hobs state load control hstate hload
+    hcontrol
 
 variable [SFinite ν] {g : TimeGrid} {β : ℝ}
   (hq : TimeWeightRegularity w g β)
   {D : Submodule ℝ (Lp ℝ 2 ν)} {A : D →ₗ[ℝ] Lp ℝ 2 ν}
-  (hDV : D ≤ V) (hD : D ≤ sobolevSubspace d (2*a.m) ν S)
-  (Creg : ℝ) (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg*‖A v‖)
+  (hDV : D ≤ V) (hD : D ≤ sobolevSubspace d (2 * a.m) ν S)
+  (Creg : ℝ) (hell : ∀ v : D, ‖domainSobolevJet hS hν hD v‖ ≤ Creg * ‖A v‖)
   (r : Reconstruction V X) (l : LoadInterface r F) (Bstar : X →ₗ[ℝ] Y)
   (s : Orientation) (μ : g.Sequence ℝ) (f : g.Sequence F) (z : g.Sequence X)
   (u : PeriodicWeakTrajectory g D A)
@@ -46,15 +48,15 @@ include hq hD Creg hell in
 /-- Actual B3 and all its finite-density obligations, for both orientations
 and all discrete states. K merely dominates the original uniform constants. -/
 theorem sobolevGeometry_comparisonBridge
-    (hm : g.dt*w.max^2 ≤ cellThreshold β a.comparisonExponent ρ.bound)
+    (hm : g.dt * w.max ^ 2 ≤ cellThreshold β a.comparisonExponent ρ.bound)
     (Cstate Cload Cobs K : ℝ) (hCs : 0 ≤ Cstate)
-    (hK9 : 9 ≤ K) (hKs : 9*Cstate ≤ K) (hKl : 9*Cload ≤ K) (hKo : 9*Cobs ≤ K)
-    (hnode : ∀ i, (state (g.nodeTime i) (z i))^2 ≤
-      Cstate*((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH (z i)))^2)
-    (hlift : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (l.lift (f i)))^2 ≤
-      Cload*(load (g.nodeTime i) (f i))^2)
-    (hobserve : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH (z i)))^2 ≤
-      Cobs*(control (g.nodeTime i) (Bstar (z i)))^2)
+    (hK9 : 9 ≤ K) (hKs : 9 * Cstate ≤ K) (hKl : 9 * Cload ≤ K) (hKo : 9 * Cobs ≤ K)
+    (hnode : ∀ i, (state (g.nodeTime i) (z i)) ^ 2 ≤
+      Cstate * ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (r.RH (z i))) ^ 2)
+    (hlift : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).seminorm (l.lift (f i))) ^ 2 ≤
+      Cload * (load (g.nodeTime i) (f i)) ^ 2)
+    (hobserve : ∀ i, ((ρ.multiplier w 0 (g.nodeTime i)).observation obs hobs (r.RH (z i))) ^ 2 ≤
+      Cobs * (control (g.nodeTime i) (Bstar (z i))) ^ 2)
     (hfrozen : ∀ᵐ t ∂g.timeMeasure,
       s.sign • u.derivative t + A (u.domainValue t) + s.extension g μ t • u.value t =
         s.extension g (l.transferLoad g μ f z) t)
@@ -83,7 +85,8 @@ theorem sobolevGeometry_comparisonBridge
   refine {
     frozen := hfrozen
     carleman := hcarleman
-    node_state := hcmp.2.1.trans (mul_le_mul_of_nonneg_right hKs (timeSq_nonneg g w.q w.nonneg _ _ _))
+    node_state := hcmp.2.1.trans (mul_le_mul_of_nonneg_right hKs
+        (timeSq_nonneg g w.q w.nonneg _ _ _))
     node_derivative := fun j => (hcmp.1 j).2.trans
       (mul_le_mul_of_nonneg_right hK9 (timeSq_nonneg g w.q w.nonneg _ _ _))
     lifted_load := hcmp.2.2.1.trans
@@ -108,8 +111,8 @@ include hq hD Creg hell in
 /-- In B4 only the substantive energy and L² error estimates remain inputs.
 Order, frozen shift and every weighted finiteness field are proved here. -/
 theorem sobolevGeometry_errorBridge (Ah : X →ₗ[ℝ] X) (L : ℝ) (hL : 0 ≤ L)
-    (hm : β*g.dt*w.max^2 ≤ 1/2) (errors : ErrorScales) (K τ : ℝ)
-    (hKD : differentialFamilyBound P ≤ K) (hKL : (2*L)^(4*a.m) ≤ K)
+    (hm : β * g.dt * w.max ^ 2 ≤ 1 / 2) (errors : ErrorScales) (K τ : ℝ)
+    (hKD : differentialFamilyBound P ≤ K) (hKL : (2 * L) ^ (4 * a.m) ≤ K)
     (henergy : s.difference g z + r.shiftedSpatial g Ah (frozenShift a w g L) z =
         g.map r.J (l.transferLoad g (frozenShift a w g L) f z) →
       ∀ j, a.energyPower j / 2 ≤ τ →
@@ -118,7 +121,7 @@ theorem sobolevGeometry_errorBridge (Ah : X →ₗ[ℝ] X) (L : ℝ) (hL : 0 ≤
             ((p).node g (p).space) (l.transferLoad g (frozenShift a w g L) f z))
     (hl2 : s.difference g z + r.shiftedSpatial g Ah (frozenShift a w g L) z =
         g.map r.J (l.transferLoad g (frozenShift a w g L) f z) →
-      ∀ b, b = a.c₀ ∨ b = a.o ∨ b = (4*a.m : ℝ) → b/2 ≤ τ →
+      ∀ b, b = a.c₀ ∨ b = a.o ∨ b = (4 * a.m : ℝ) → b / 2 ≤ τ →
         timeSq g w.q b (p).space (fun t => ((p).error g hDV u r s z t : Lp ℝ 2 ν)) ≤
           K * errors.l2 g ^ 2 * g.powerSq (w.nodes g) b
             ((p).node g (p).space) (l.transferLoad g (frozenShift a w g L) f z)) :

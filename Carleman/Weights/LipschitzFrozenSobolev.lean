@@ -7,7 +7,8 @@ public import Carleman.Spatial.LipschitzDomainParameterInterpolation
 /-! The full continuous frozen R_{2m} graph on the original bounded
 Lipschitz domain. This uses actual Bochner derivative-field norms and a.e.
 operator-domain representatives; no weighted graph estimate is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman.CoerciveForm
 variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
@@ -15,20 +16,21 @@ variable {d m : ℕ} {S : Set (SpatialCoordinates d)}
   (hΩ : IsBoundedLipschitzDomain S F)
   {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
   (b : CoerciveForm (Lp ℝ 2 (volume.restrict S)) W)
-  (hD : b.domain ≤ sobolevSubspace d (2*m) (volume.restrict S) S)
+  (hD : b.domain ≤ sobolevSubspace d (2 * m) (volume.restrict S) S)
   (ρ : SpatialProfile (volume.restrict S)) (hρ : SmoothOnClosure ρ.value S)
 
 include hρ
-set_option maxHeartbeats 1200000 in
 theorem lipschitz_weighted_frozen_sobolev_uniform (hm : 0 < m)
     (Creg Ccomm β τStar : ℝ) (hCcomm : 0 ≤ Ccomm) (hβ : 0 < β) (hτStar : 0 ≤ τStar)
     (hell : ∀ v : b.domain, ‖domainSobolevJet hΩ.isOpen
-      (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg*‖b.operator v‖) :
+      (ae_restrict_mem hΩ.isOpen.measurableSet) hD v‖ ≤ Creg * ‖b.operator v‖) :
     ∃ L₀ δ K : ℝ, 1 ≤ L₀ ∧ 0 < δ ∧ 0 < K ∧
       ∀ (g : TimeGrid) (s extension : Orientation) (w : TimeWeight) (h : TimeWeightRegularity w g β)
         (L τ : ℝ), L₀ ≤ L → g.dt*w.max^2 ≤ δ → |τ| ≤ τStar →
-        ∀ (hw : ∀ t, ∀ u : b.domain, (ρ.multiplier w τ t).map (u : Lp ℝ 2 (volume.restrict S)) ∈ b.domain)
-          (hξ : ∀ t, ∀ u : b.domain, (ρ.neg.multiplier w (-τ) t).map (u : Lp ℝ 2 (volume.restrict S)) ∈ b.domain),
+        ∀ (hw : ∀ t, ∀ u : b.domain,
+          (ρ.multiplier w τ t).map (u : Lp ℝ 2 (volume.restrict S)) ∈ b.domain)
+          (hξ : ∀ t, ∀ u : b.domain,
+            (ρ.neg.multiplier w (-τ) t).map (u : Lp ℝ 2 (volume.restrict S)) ∈ b.domain),
         (∀ t (v : b.domain), ‖allowedCommutatorPath b.operator ρ w τ hw hξ (fun _ => v) t‖ ≤
           Ccomm*∑ k : Fin (2*m), w.q t^(2*m-k.val)*
             ‖WeakSobolevJet.field k.castSucc (domainSobolevJet hΩ.isOpen

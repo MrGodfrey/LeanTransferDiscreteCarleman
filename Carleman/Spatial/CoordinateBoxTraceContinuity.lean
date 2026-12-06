@@ -4,13 +4,13 @@ public import Carleman.Spatial.CoordinateBoxTraceLinearMap
 
 /-! Continuity of the actual weak face trace in the original complete H¹
 graph topology, proved from the genuine physical trace inequality. -/
-@[expose] public noncomputable section
-set_option maxHeartbeats 800000
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
-theorem weakJetBoxFace_bounded (i : Fin (d+1)) (a b : Fin (d+1) → ℝ) (hi : a i < b i)
+theorem weakJetBoxFace_bounded (i : Fin (d + 1)) (a b : Fin (d + 1) → ℝ) (hi : a i < b i)
     (upper : Bool) : ∃ C > 0, ∀ u : WeakSobolevJet (d+1) 1
       (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b),
       ‖weakJetBoxFaceLinearMap i a b hi upper u‖ ≤ C*‖u‖ := by
@@ -36,16 +36,18 @@ theorem weakJetBoxFace_bounded (i : Fin (d+1)) (a b : Fin (d+1) → ℝ) (hi : a
   have hb : B ≤ (B+1)^2 := by nlinarith [sq_nonneg B]
   exact hbnd.trans ((mul_le_mul_of_nonneg_right hb (sq_nonneg ‖u‖)).trans_eq (by ring))
 
-def weakJetBoxFaceCLM (i : Fin (d+1)) (a b : Fin (d+1) → ℝ) (hi : a i < b i) (upper : Bool) :
+@[expose]
+def weakJetBoxFaceCLM (i : Fin (d + 1)) (a b : Fin (d + 1) → ℝ) (hi : a i < b i) (upper : Bool) :
     WeakSobolevJet (d+1) 1 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b) →L[ℝ]
       Lp ℝ 2 (volume.restrict (openCoordinateBox (a ∘ i.succAbove) (b ∘ i.succAbove))) :=
   (weakJetBoxFaceLinearMap i a b hi upper).mkContinuous
     (weakJetBoxFace_bounded i a b hi upper).choose
     (weakJetBoxFace_bounded i a b hi upper).choose_spec.2
 
-theorem weakJetBoxFaceCLM_apply (i : Fin (d+1)) (a b : Fin (d+1) → ℝ)
+theorem weakJetBoxFaceCLM_apply (i : Fin (d + 1)) (a b : Fin (d + 1) → ℝ)
     (hi : a i < b i) (upper : Bool)
-    (u : WeakSobolevJet (d+1) 1 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b)) :
+    (u : WeakSobolevJet (d + 1) 1 (volume.restrict (openCoordinateBox a b))
+        (openCoordinateBox a b)) :
     weakJetBoxFaceCLM i a b hi upper u=weakJetBoxFaceLinearMap i a b hi upper u := rfl
 
 end Carleman

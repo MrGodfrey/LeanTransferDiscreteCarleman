@@ -6,7 +6,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-! Genuine convolution vanishes on a reflecting plane under local oddness and an even kernel. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped Convolution
 namespace Carleman
@@ -24,7 +25,7 @@ theorem coordinateSignFlip_involutive (r : Fin d) : Function.Involutive (coordin
   split <;> simp_all
 
 theorem coordinateReflection_sub_fixed (r : Fin d) (c : ℝ) {x : SpatialCoordinates d}
-    (hx : x r=c) (y : SpatialCoordinates d) :
+    (hx : x r = c) (y : SpatialCoordinates d) :
     x-coordinateReflection r c y=coordinateSignFlip r (x-y) := by
   classical
   ext j
@@ -39,15 +40,16 @@ theorem coordinateReflection_sub_fixed (r : Fin d) (c : ℝ) {x : SpatialCoordin
 
 theorem convolution_zero_of_local_odd (r : Fin d) (c δ : ℝ)
     {κ f : SpatialCoordinates d → ℝ}
-    (hκ : ∀ y, κ (coordinateSignFlip r y)=κ y)
+    (hκ : ∀ y, κ (coordinateSignFlip r y) = κ y)
     (hsupp : Function.support κ ⊆ Metric.ball 0 δ)
-    {x : SpatialCoordinates d} (hx : x r=c)
+    {x : SpatialCoordinates d} (hx : x r = c)
     (hodd : ∀ᵐ y ∂(volume : Measure (SpatialCoordinates d)), y ∈ Metric.ball x δ →
-      f (coordinateReflection r c y)= -f y) :
+      f (coordinateReflection r c y) = -f y) :
     (κ ⋆[ContinuousLinearMap.lsmul ℝ ℝ,volume] f) x=0 := by
   rw [convolution_eq_swap (μ := (volume : Measure (SpatialCoordinates d)))]
   change (∫ y, κ (x-y)*f y)=0
-  have he : (∫ y, κ (x-y)*f y)=∫ y, κ (x-coordinateReflection r c y)*f (coordinateReflection r c y) :=
+  have he : (∫ y, κ (x-y)*f y)=∫ y,
+    κ (x-coordinateReflection r c y)*f (coordinateReflection r c y) :=
     ((coordinateReflection_measurePreserving r c).integral_comp
       (coordinateReflection r c).toMeasurableEquiv.measurableEmbedding _).symm
   have hneg : (∫ y, κ (x-coordinateReflection r c y)*f (coordinateReflection r c y))=
