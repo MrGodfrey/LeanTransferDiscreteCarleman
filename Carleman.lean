@@ -929,6 +929,7 @@ public import Carleman.Control.ComplementaryObservation
 public import Carleman.Control.PhysicalComplementaryHUM
 public import Carleman.Control.FilteredControl
 public import Carleman.Control.FilterPenaltyBound
+public import Carleman.Control.SpectralFilterRayleigh
 public import Carleman.Control.BoxCartesianFilteredControl
 public import Carleman.Control.BoxP1LoadCarleman
 public import Carleman.Control.PhysicalControlConclusion
