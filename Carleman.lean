@@ -1253,3 +1253,32 @@ public import Carleman.Spatial.StretchedHilbertState
 public import Carleman.Transfer.StretchedHeatScale
 public import Carleman.Spatial.StretchedWeightedErrorAssembly
 public import Carleman.Spatial.StretchedPhysicalApproximation
+
+public import Carleman.Spatial.StretchedLocalStability
+public import Carleman.Spatial.StretchedCellAffine
+public import Carleman.Spatial.StretchedProjectionJet
+public import Carleman.Spatial.StretchedHilbertDefect
+public import Carleman.Spatial.StretchedRefinement
+public import Carleman.Spatial.StretchedApproximationInterface
+
+public import Carleman.Transfer.BoxHeatStiffnessTransfer
+
+public import Carleman.Spatial.StretchedHilbertNorms
+public import Carleman.Spatial.StretchedHilbertBounds
+
+public import Carleman.Spatial.StretchedProjectionAffine
+public import Carleman.Spatial.StretchedHilbertTest
+public import Carleman.Transfer.StretchedTransportedData
+
+public import Carleman.Transfer.StretchedHeatGeometry
+public import Carleman.Transfer.StretchedChartHeat
+
+public import Carleman.Spatial.StretchedHilbertTestJet
+
+public import Carleman.Spatial.StretchedNumericalInterfaces
+
+public import Carleman.Spatial.StretchedProfileBounds
+public import Carleman.Spatial.StretchedChartTestTime
+
+public import Carleman.Spatial.StretchedLocalProjectionError
+public import Carleman.Spatial.StretchedChartApproximation

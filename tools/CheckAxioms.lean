@@ -9937,6 +9937,106 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.StretchedCartesian.TensorGrid.weighted_patch_error_bounds
 #print axioms Carleman.StretchedCartesian.TensorGrid.physical_patch_approximation
 
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_on_cell
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_cell_value_norm
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_cell_gradient_norm
+#print axioms Carleman.StretchedCartesian.TensorGrid.hat_range
+#print axioms Carleman.StretchedCartesian.TensorGrid.moment_local_l2_sq
+#print axioms Carleman.StretchedCartesian.TensorGrid.cell_share_le_hatMass
+#print axioms Carleman.StretchedCartesian.TensorGrid.simplex_value_norm_sq_le
+#print axioms Carleman.StretchedCartesian.TensorGrid.projection_local_l2
+#print axioms Carleman.StretchedCartesian.TensorGrid.cell_inverse_estimate
+#print axioms Carleman.StretchedCartesian.TensorGrid.interior_index_of_vertex
+#print axioms Carleman.StretchedCartesian.TensorGrid.affine_cell_perturbation
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_affine_cell_error
+#print axioms Carleman.StretchedCartesian.TensorGrid.projectionError
+#print axioms Carleman.StretchedCartesian.TensorGrid.elementSize
+#print axioms Carleman.StretchedCartesian.TensorGrid.projectionError_sub
+#print axioms Carleman.StretchedCartesian.TensorGrid.elementSize_add
+#print axioms Carleman.StretchedCartesian.TensorGrid.local_projection_error_stability
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertDefect
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertDefect_apply
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbert_stiffness
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertDefect_encode
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbert_reconstruction_weightedNorm
+#print axioms Carleman.StretchedCartesian.ChartFamily.hilbert_defect_uniform
+#print axioms Carleman.StretchedCartesian.ChartFamily.meshSize_pos
+#print axioms Carleman.StretchedCartesian.ChartFamily.meshSize_le_div_count
+#print axioms Carleman.StretchedCartesian.ChartFamily.meshSize_tendsto_zero
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbert_approximation_of_local
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.box_heat_estimates_of_numericalData
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertWeight
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertWeight_encode
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertStateSeminorm
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertStateSeminorm_encode
+#print axioms Carleman.StretchedCartesian.TensorGrid.HilbertControl
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertObserve
+#print axioms Carleman.StretchedCartesian.TensorGrid.controlMassCoordinates
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertExtendControl
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertObserve_encode
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertExtendControl_encode
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertControlSeminorm
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertControlSeminorm_encode
+#print axioms Carleman.StretchedCartesian.ChartFamily.hilbert_numerical_bounds
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.affine_projection_error_size
+#print axioms Carleman.StretchedCartesian.TensorGrid.restrict_affine_jet
+#print axioms Carleman.StretchedCartesian.ChartFamily.affine_projection_patch_error
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertConjugate
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertConjugate_encode
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertConjugate_pairing
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertTest
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertTestDerivative
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertTest_hasDeriv
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertTest_pairing_hasDeriv
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertTest_endpoints
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertTest_symmetric
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertTest_nonneg
+#print axioms Carleman.StretchedCartesian.ChartFamily.hilbert_test_time
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstructionOn
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertLoadOn
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertLoadOn_Γ
+#print axioms Carleman.StretchedCartesian.TensorGrid.profileOnGrid
+#print axioms Carleman.StretchedCartesian.TensorGrid.profileOnGrid_value
+#print axioms Carleman.StretchedCartesian.TensorGrid.profileOnGrid_signed_multiplier
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstructionOn_RH
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstructionOn_J
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertLoadOn_lift
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstructionOn_injective
+#print axioms Carleman.StretchedCartesian.TensorGrid.domainBoundOnGrid
+#print axioms Carleman.StretchedCartesian.TensorGrid.numericalDataOn_iff
+#print axioms Carleman.StretchedCartesian.ChartFamily.physicalBox
+#print axioms Carleman.StretchedCartesian.ChartFamily.physicalBox_endpoints
+#print axioms Carleman.StretchedCartesian.ChartFamily.physicalBox_domain_le_h2
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertStateSeminorm_definite
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertControlSeminorm_definite
+#print axioms Carleman.StretchedCartesian.TensorGrid.multiplier_node_ne_zero
+#print axioms Carleman.StretchedCartesian.TensorGrid.heatGeometryOn
+#print axioms Carleman.StretchedCartesian.ChartFamily.heat_of_grid_numericalData
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbert_test_residual_norm
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.ChartFamily.hilbert_data_of_sobolev_estimates
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.interior_node_mem_closure
+#print axioms Carleman.StretchedCartesian.ChartFamily.fixed_profile_bounds
+#print axioms Carleman.StretchedCartesian.ChartFamily.chart_test_time
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_local_projection_error
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_weighted_approximation
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]

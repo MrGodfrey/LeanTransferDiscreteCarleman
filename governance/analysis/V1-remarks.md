@@ -49,11 +49,23 @@ at most $3^d d!$. The zeroth and first moments control the error when the normal
 load map acts on an affine function. Given an unweighted cellwise quadratic
 value-and-gradient estimate, `TensorGrid.physical_patch_approximation` gives
 the global weighted $L^2$ and first-order error bounds of orders $h^2$ and $h$.
-Applying this estimate to the reconstructed load requires the cellwise error for
-that operator. `heat_scale_smallness` verifies the heat smallness conditions,
+The local stability estimate for the mass-normalized projection bounds its value and
+weak derivative on the central simplex. Boundary-compatible affine comparison
+and the mass and first moment estimates give the quadratic cellwise error for
+every Dirichlet $H^2$ input. `ChartFamily.physical_weighted_approximation`
+therefore proves N3 for the physical moment projection on comparable chart grids.
+Its weighted energy and value errors are at most $Ch$ and $Ch^2$ times the
+weighted second-order parameter norm. The constant precedes the grid, the
+domain subspace, and the positive or negative weight. `heat_scale_smallness` verifies the heat smallness conditions,
 including the nonzero stiffness defect of order $h^2$, under the spatial and
-temporal spectral ceilings. The full stretched-grid transfer requires the
-remaining numerical interfaces on the same state and load spaces.
+temporal spectral ceilings. The largest physical width tends to zero when the
+counts along all coordinate axes tend to infinity. `ChartFamily.hilbert_numerical_bounds`
+proves the mass, load, and observation inequalities with one uniform constant.
+`ChartFamily.hilbert_defect_uniform` controls the stiffness defect of the physical
+Hilbert operator by the product of the two oppositely weighted norms.
+`ChartFamily.heat_of_grid_numericalData` transfers the fixed-box continuous
+estimate to this grid once the full numerical interface is available. Its conclusion
+gives both orientations of the load and direct residual estimates.
 
 ## Remarks 7.1 and 7.3
 
