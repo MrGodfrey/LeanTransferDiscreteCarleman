@@ -84,6 +84,36 @@ theorem allowedWeight_inverse_relative_uniform (hS : IsOpen S) (hν : ∀ᵐ x �
       _ = C*q^l.length := by rw [←congrFun hξ x,mul_left_comm,hinv,mul_one]
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+private theorem absorb_conjugation_error {L R H M B δ E c₀ x y : ℝ}
+    (hL : 0 ≤ L) (hR : 0 ≤ R) (hB : 0 ≤ B) (hδeq : (1+B)*δ = c₀/2)
+    (hprod : L*R ≤ δ*H^2+E*M^2) (herr : |x-y| ≤ B*L*R) (hcoer : c₀*H*H ≤ y) :
+    c₀/2*H^2-((1+B)*E)*M^2 ≤ x := by
+  have hsmall : B*L*R ≤ c₀/2*H^2+((1+B)*E)*M^2 := by
+    calc
+      B*L*R ≤ (1+B)*(L*R) := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one) (mul_nonneg hL hR)
+      _ ≤ (1+B)*(δ*H^2+E*M^2) := mul_le_mul_of_nonneg_left hprod (by positivity)
+      _ = _ := by rw [mul_add, ← mul_assoc, hδeq]; ring
+  have hdiff := (abs_le.mp (herr.trans hsmall)).1
+  linarith only [hcoer, hdiff]
+
+private theorem scaledNorm_lower_of_energy {N H M D I G c₀ C x : ℝ}
+    (hN : 0 ≤ N) (hH : 0 ≤ H) (hM : 0 ≤ M) (hD : 0 ≤ D) (hI : 0 ≤ I)
+    (hG : G = 2*(D*I)^2) (hcG : 0 < c₀/(2*G)) (hGeq : (c₀/(2*G))*G = c₀/2)
+    (hNH : N ≤ (D*I)*(H+M)) (hform : c₀/2*H^2-C*M^2 ≤ x) :
+    (c₀/(2*G))*N^2-(C+c₀/2)*M^2 ≤ x := by
+  have hN2 : N^2 ≤ G*(H^2+M^2) := by
+    have hh := (sq_le_sq₀ hN (mul_nonneg (mul_nonneg hD hI) (add_nonneg hH hM))).mpr hNH
+    rw [mul_pow] at hh
+    have hs : (H+M)^2 ≤ 2*(H^2+M^2) := by nlinarith only [sq_nonneg (H-M)]
+    exact hh.trans (calc
+      _ ≤ (D*I)^2*(2*(H^2+M^2)) := mul_le_mul_of_nonneg_left hs (sq_nonneg (D*I))
+      _ = _ := by rw [hG]; ring)
+  have hscaled := mul_le_mul_of_nonneg_left hN2 hcG.le
+  rw [← mul_assoc, hGeq, mul_add] at hscaled
+  linarith only [hform, hscaled]
+
 theorem higherCoefficientForm_allowedWeight_lower
     (hΩ : IsBoundedLipschitzDomain S F) {ρ : SpatialCoordinates d → ℝ}
     (hρ : BoundedSmoothOn ρ S)
@@ -102,10 +132,9 @@ theorem higherCoefficientForm_allowedWeight_lower
           higherCoefficientForm S m a v z := by
   have hS := hΩ.isOpen
   have hν : ∀ᵐ x ∂volume.restrict S, x ∈ S := ae_restrict_mem hS.measurableSet
-  have horiginal := hcoer
-  let c₀ := horiginal.choose
-  have hc₀ := horiginal.choose_spec.1
-  have hcoer := horiginal.choose_spec.2
+  let c₀ := hcoer.choose
+  have hc₀ := hcoer.choose_spec.1
+  have hcoercive := hcoer.choose_spec.2
   have hrelative := allowedWeight_inverse_relative_uniform hS hν hρ m
   let J := hrelative.choose
   have hJ := hrelative.choose_spec.1
@@ -139,7 +168,14 @@ theorem higherCoefficientForm_allowedWeight_lower
   have hGeq : (c₀/(2*G))*G=c₀/2 := by field_simp
   refine ⟨c₀/(2*G),hcG,B₁*E+c₀/2,by positivity,?_⟩
   intro q hq τ eta heta w hw v z hz
-  obtain ⟨hwS,ξ,hξS,hinv,hbw,hbξ⟩ := hweights q hq τ eta heta w hw
+  have hwitness := hweights q hq τ eta heta w hw
+  have hwS := hwitness.1
+  let ξ := hwitness.2.choose
+  have hξspec := hwitness.2.choose_spec
+  have hξS := hξspec.1
+  have hinv := hξspec.2.1
+  have hbw := hξspec.2.2.1
+  have hbξ := hξspec.2.2.2
   have hproduct := higherDirichlet_smoothProduct_exists hS w hwS v
   let u := hproduct.choose
   have hu := hproduct.choose_spec
@@ -164,56 +200,28 @@ theorem higherCoefficientForm_allowedWeight_lower
     rw [hu]
     exact (ξ.map_inverse w hi _).symm
   have hz' : WeakSobolevJet.value jz=w.map (WeakSobolevJet.value ju) := by rw [hu]; exact hz
-  have herr := coefficientJetForm_smooth_conjugation_error hS hν a w ξ hwS hξS hinv hq hJ.le hbw hbξ
-      ju jv jz hv hz'
+  have herr := coefficientJetForm_smooth_conjugation_error hS hν a w ξ hwS hξS hinv hq hJ.le
+    hbw hbξ ju jv jz hv hz'
   have hprod : L*R ≤ δ*H^2+E*M^2 :=
     (hlower q hq ju).trans (add_le_add (mul_le_mul_of_nonneg_left
       ((sq_le_sq₀ (norm_nonneg _) hH).mpr hn) hδ.le) le_rfl)
-  have hsmall : B*L*R ≤ c₀/2*H^2+(B₁*E)*M^2 := by
-    calc
-      _ ≤ B₁*(L*R) := by
-        have hh := mul_le_mul_of_nonneg_right (show B ≤
-          B₁ by dsimp [B₁]; linarith) (mul_nonneg hL hR)
-        simpa only [mul_assoc] using hh
-      _ ≤ B₁*(δ*H^2+E*M^2) := mul_le_mul_of_nonneg_left hprod hB₁.le
-      _ = _ := by rw [mul_add,←mul_assoc,hδeq]; ring
-  have he : |higherCoefficientForm S m a v z-higherCoefficientForm S m a u u| ≤
-      c₀/2*H^2+(B₁*E)*M^2 := herr.trans hsmall
-  have hcoercive : c₀*H^2 ≤ higherCoefficientForm S m a u u := by
-    simpa only [H,pow_two,mul_assoc] using hcoer u
-  have hform : c₀/2*H^2-(B₁*E)*M^2 ≤ higherCoefficientForm S m a v z := by
-    have hh := (abs_le.mp he).1
-    nlinarith only [hcoercive,hh]
-  have hIP : R ≤ I*(H+M) := by
-    have hh : R ≤ I*(‖ju‖+M) := by
-      simpa only [R,M,WeakSobolevJet.parameterNorm,BoundedMultiplier.one_seminorm]
-          using hinterpolate q hq ju
-    exact hh.trans (mul_le_mul_of_nonneg_left (add_le_add hn le_rfl) (zero_le_one.trans hI))
-  have hNP : N ≤ D*R :=
-    (WeakSobolevJet.weightedNorm_le_parameterNorm hq0 w jv).trans
-      (hconjugate q hq τ eta heta w hw jv ju hu).2
+  have hform : c₀/2*H^2-((1+B)*E)*M^2 ≤ higherCoefficientForm S m a v z :=
+    absorb_conjugation_error hL hR hB hδeq hprod herr (hcoercive u)
+  have hIP₀ : R ≤ I*(‖ju‖+M) := by
+    simpa only [R,M,WeakSobolevJet.parameterNorm,BoundedMultiplier.one_seminorm]
+      using hinterpolate q hq ju
+  have hIP : R ≤ I*(H+M) :=
+    hIP₀.trans (mul_le_mul_of_nonneg_left (add_le_add hn le_rfl) (zero_le_one.trans hI))
+  have hNP : N ≤ D*R := (WeakSobolevJet.weightedNorm_le_parameterNorm hq0 w jv).trans
+    (hconjugate q hq τ eta heta w hw jv ju hu).2
   have hNH : N ≤ (D*I)*(H+M) := hNP.trans (by
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hIP hD.le)
-  have hN2 : N^2 ≤ G*(H^2+M^2) := by
-    have hh := (sq_le_sq₀ hN (mul_nonneg (mul_nonneg hD.le (zero_le_one.trans hI))
-        (add_nonneg hH hM))).mpr hNH
-    rw [mul_pow] at hh
-    have hs : (H+M)^2 ≤ 2*(H^2+M^2) := by nlinarith [sq_nonneg (H-M)]
-    exact hh.trans (calc
-      _ ≤ (D*I)^2*(2*(H^2+M^2)) := mul_le_mul_of_nonneg_left hs (sq_nonneg (D*I))
-      _ = G*(H^2+M^2) := by dsimp [G]; ring)
-  have hscaled : (c₀/(2*G))*N^2 ≤ c₀/2*(H^2+M^2) := by
-    calc
-      _ ≤ (c₀/(2*G))*(G*(H^2+M^2)) := mul_le_mul_of_nonneg_left hN2 hcG.le
-      _ = ((c₀/(2*G))*G)*(H^2+M^2) := (mul_assoc _ _ _).symm
-      _ = _ := by rw [hGeq]
   have hm : q^m*w.seminorm (WeakSobolevJet.value jv)=M := by
     dsimp [M]
     rw [hu]
     rfl
-  change (c₀/(2*G))*N^2-(B₁*E+c₀/2)*(q^m*w.seminorm (WeakSobolevJet.value jv))^2 ≤ _
-  rw [hm]
-  nlinarith only [hform,hscaled]
+  exact (congrArg (fun t : ℝ => (c₀/(2*G))*N^2-((1+B)*E+c₀/2)*t^2) hm).le.trans
+    (scaledNorm_lower_of_energy hN hH hM hD.le (zero_le_one.trans hI) rfl hcG hGeq hNH hform)
 
 
 theorem higherCoefficientForm_closure_weighted_coercivity
