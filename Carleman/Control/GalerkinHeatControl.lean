@@ -62,14 +62,20 @@ theorem galerkin_heat_observation_control_uniform
               (conformingRegionControl X obs) u y ∧
             controlNorm g.dt u ≤ Real.sqrt Cphys*‖y0‖ ∧
             ‖y (Fin.last g.steps)‖ ≤ Real.sqrt Cphys*Real.exp (-d0*Smax)*‖y0‖) := by
-  obtain ⟨κ,h0,Δ0,Cb,d0,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,ht⟩ :=
-    conforming_heat_observation_control_uniform hΩ a hD ρ hρ P obs hobs
+  have estimate := conforming_heat_observation_control_uniform hΩ a hD ρ hρ P obs hobs
       Cap Creg c C Ccomm β τStar Ctime Csuper δnum 1 Cce qc rstar
       hCap hc hC hCc hβ hτ hCt hCs hδ (by norm_num) hCce hcover hell hqc hrstar hneg
-  refine ⟨κ,h0,Δ0,Cb,d0,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,?_⟩
+  refine estimate.imp fun κ grid => ?_
+  refine grid.imp fun h0 step => ?_
+  refine step.imp fun Δ0 amplitude => ?_
+  refine amplitude.imp fun Cb damping => ?_
+  refine damping.imp fun d0 bounds => ?_
+  obtain ⟨hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,ht⟩ := bounds
+  refine ⟨hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,?_⟩
   intro T M hT hM
-  obtain ⟨Cphys,hCphys,hdata⟩ := ht T M hT hM
-  refine ⟨Cphys,hCphys,?_⟩
+  refine (ht T M hT hM).imp fun Cphys physical => ?_
+  refine ⟨physical.1,?_⟩
+  have hdata := physical.2
   intro X _ hX g hg mesh hx hx0 hdt Smax hS hmesh hsmall hdtT errors haE ha0 N b hb
   exact hdata X hX g hg mesh hx hx0 hdt hS hmesh hsmall hdtT
     (galerkinStiffness a X hX) (galerkinStiffness_symmetric a X hX)

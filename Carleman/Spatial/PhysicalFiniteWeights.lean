@@ -11,6 +11,7 @@ open scoped BigOperators
 namespace Carleman
 variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
 
+@[expose]
 def BoundedMultiplier.ofFinite (b : ι → ℝ) (M : ℝ) (hM : 0 ≤ M) (hb : ∀ i, |b i| ≤ M) :
     BoundedMultiplier (Measure.count : Measure ι) where
   value := b

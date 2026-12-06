@@ -112,14 +112,12 @@ theorem full_p1_finite_test_weak_limit_identity (hS : IsOpen S) (hc : Convex ℝ
   have hleft := ((hilbert_weak_strong_pairing E D Yv Φd hE hwE hD).neg.add
     (hilbert_weak_strong_pairing G H Yg Φg hG hwG hH)).add hP
   have hright := (hI.add (hilbert_weak_strong_pairing K V U Φ hK hwK hV)).sub hF
-  have heq : (fun n => -inner ℝ (E n) (D n)+inner ℝ (G n) (H n)+inner ℝ (P n) (V n))=
-      (fun n => I n+inner ℝ (K n) (V n)-F n) := by
-    funext n
+  have heq n : -inner ℝ (E n) (D n)+inner ℝ (G n) (H n)+inner ℝ (P n) (V n)=
+      I n+inner ℝ (K n) (V n)-F n := by
     exact conforming_fixed_forward_reconstructed_weak_identity hS hdim hSb
       ((mesh n).conformingSpace (dirichletSubspace S))
         ((mesh n).conformingSpace_le (dirichletSubspace S))
       T ω (g n) (hT n) (fixedTimeCellPotential T (g n) (hT n) b) (u n) (y n) (φ n) (hy n)
-  rw [heq] at hleft
-  simpa only [sub_zero] using tendsto_nhds_unique hleft hright
+  exact (tendsto_nhds_unique (hleft.congr heq) hright).trans (sub_zero _)
 
 end Carleman
