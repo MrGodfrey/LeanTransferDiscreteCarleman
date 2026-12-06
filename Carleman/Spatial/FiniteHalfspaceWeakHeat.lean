@@ -159,15 +159,26 @@ theorem finite_halfspace_original_weak_C2_heat_both_signs {ι : Type*} [Fintype 
             (fun t => ε • u.derivative t+B.operator (u.domainValue t))+
           timeSq g q 3 (fun t => (ρ.expMultiplier (q t)).seminorm)
             (fun t => (BoundedMultiplier.cutoff W hW.measurableSet).map (u.value t))) := by
-  obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hweak⟩ :=
-    finite_halfspace_weak_interval_C2_heat_both_signs hd ℓ b hbounded hW hne hWS
-  refine ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,?_⟩
+  have bound := finite_halfspace_weak_interval_C2_heat_both_signs hd ℓ b hbounded hW hne hWS
+  refine bound.imp fun c shape => ?_
+  refine shape.imp fun l weight => ?_
+  refine weight.imp fun β threshold => ?_
+  refine threshold.imp fun qc constant => ?_
+  refine constant.imp fun C profile => ?_
+  refine ⟨profile.1,?_⟩
+  refine profile.2.imp fun hl spec => ?_
+  obtain ⟨hβ,hβ1,hqc,hC,hρ,hweak⟩ := spec
+  refine ⟨hβ,hβ1,hqc,hC,hρ,?_⟩
   intro g q hq he0 he1 he2 hqmin hq1 hq2 ε hε
   dsimp only
   intro u
   have hh := hweak g q hq he0 he1 he2 hqmin hq1 hq2 ε hε u.toPeriodicGraph
-  rw [dirichletIntervalHeatLeft_trajectory,dirichletIntervalHeatRight_trajectory] at hh
-  exact hh
+  let ρ := interiorSpatialProfile (volume.restrict {x | ∀ i, b i < ℓ i x}) c (zero_le_one.trans hl)
+  have left := dirichletIntervalHeatLeft_trajectory (finite_halfspace_isOpen ℓ b) hd
+    hbounded g u ρ q
+  have right := dirichletIntervalHeatRight_trajectory (finite_halfspace_isOpen ℓ b) hd
+    hbounded g u ρ q ε W hW.measurableSet
+  exact left.symm.le.trans (hh.trans_eq (congrArg (C*·) right))
 
 
 end Carleman

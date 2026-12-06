@@ -42,9 +42,16 @@ theorem finite_halfspace_heat_continuous_data {ι : Type*} [Fintype ι] (hd : 0<
               (U.domainValue t))+
             timeSq g w.q CarlemanExponents.heat.o p.observation
               (fun t => (U.domainValue t : Lp ℝ 2 (volume.restrict ({x | ∀ i, b i<ℓ i x}))))) := by
-  obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hce⟩ :=
-    finite_halfspace_original_weak_C2_heat_both_signs hd ℓ b hb hW hne hWS
-  refine ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,?_⟩
+  have bound := finite_halfspace_original_weak_C2_heat_both_signs hd ℓ b hb hW hne hWS
+  refine bound.imp fun c shape => ?_
+  refine shape.imp fun l weight => ?_
+  refine weight.imp fun β threshold => ?_
+  refine threshold.imp fun qc constant => ?_
+  refine constant.imp fun C profile => ?_
+  refine ⟨profile.1,?_⟩
+  refine profile.2.imp fun hl spec => ?_
+  obtain ⟨hβ,hβ1,hqc,hC,hρ,hce⟩ := spec
+  refine ⟨hβ,hβ1,hqc,hC,hρ,?_⟩
   dsimp only
   intro X _ _ F _ _ Y _ _ state load control hstate hload hcontrol g w hq s U
   let ρ := interiorSpatialProfile (volume.restrict ({x | ∀ i, b i<ℓ i x})) c (zero_le_one.trans hl)

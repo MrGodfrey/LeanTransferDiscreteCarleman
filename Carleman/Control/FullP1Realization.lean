@@ -57,11 +57,17 @@ theorem finite_halfspace_p1_realization {d : ℕ} {κidx : Type*} [Fintype κidx
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using hb.measure_lt_top (μ := volume)⟩
   dsimp only
-  obtain ⟨δ,hδ,hδ1,Ctime,hCt,Csuper,hCs,Capp,hCa,hnum⟩ :=
+  have bound :=
     full_p1_numericalData hdpos hdim (finite_halfspace_isOpen L b)
       (finite_halfspace_convex L b) hb.isCompact_closure ρ hρ κ c B γ β τStar
       hκ hcpos hBpos hγ hΓ hβ hτStar ω₀ ω hω₀ hinc
-  refine ⟨δ,hδ,hδ1,Ctime,hCt,Csuper,hCs,Capp,hCa,?_⟩
+  have time := bound.choose_spec.2.2
+  have super := time.choose_spec.2
+  have approx := super.choose_spec.2
+  have hnum := approx.choose_spec.choose_spec
+  refine ⟨bound.choose, bound.choose_spec.1, bound.choose_spec.2.1, time.choose,
+    time.choose_spec.1, super.choose, super.choose_spec.1, approx.choose,
+    approx.choose_spec.choose, ?_⟩
   intro ι _ M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg w g H hm
   exact hnum ι M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg
     (finite_halfspace_dirichlet_domain_le_h2 hdpos L b hb hz) w g H hm
