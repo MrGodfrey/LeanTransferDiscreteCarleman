@@ -43,8 +43,9 @@ theorem lipschitz_weighted_frozen_sobolev_uniform (hm : 0 < m)
         MemLp J 2 g.timeMeasure ∧
           ‖M p.val.2.1‖+WeakSobolevJet.spacetimeParameterNorm g w.q (ρ.multiplier w τ) J ≤
             K*‖M (b.evolution g s μ p)‖ := by
-  obtain ⟨Ci,hCi,hI⟩ := boundedLipschitz_domain_parameter_interpolation hΩ hD
+  have interpolation := boundedLipschitz_domain_parameter_interpolation hΩ hD
   exact b.interpolated_weighted_frozen_sobolev_uniform hΩ.isOpen hΩ.isBounded
     (ae_restrict_mem hΩ.isOpen.measurableSet) hD ρ hρ hm
-    Ci Creg Ccomm β τStar hCi hCcomm hβ hτStar hI hell
+    interpolation.choose Creg Ccomm β τStar interpolation.choose_spec.1 hCcomm hβ hτStar
+    interpolation.choose_spec.2 hell
 end Carleman.CoerciveForm
