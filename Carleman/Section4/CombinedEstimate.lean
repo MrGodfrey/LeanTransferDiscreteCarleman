@@ -62,6 +62,14 @@ theorem combine_nonnegative_rates {c d x y F : ℝ}
     nlinarith only [mul_nonneg hc hy,mul_nonneg hd hx]
   exact (by convert mul_le_mul_of_nonneg_right hh hF using 1; ring)
 
+private theorem combine_cell_rates {c d x y total F : ℝ}
+    (hc : 0 ≤ c) (hd : 0 ≤ d) (hx : 0 ≤ x) (hy : 0 ≤ y) (hF : 0 ≤ F)
+    (htotal : total = x+y) :
+    c*x*F+3*(d*y*F) ≤ (c+3*d)*total*F := by
+  rw [htotal]
+  simpa only [mul_assoc] using
+    combine_nonnegative_rates hc (mul_nonneg (by norm_num : (0:ℝ) ≤ 3) hd) hx hy hF
+
 theorem combined_estimate_of_spatial_temporal [SFinite ν]
     (hD : a.model.domain ≤ sobolevSubspace d (2 * m) ν S)
     {β τStar Kt Ks Kg aE a0 ηA : ℝ}
@@ -126,16 +134,15 @@ theorem combined_estimate_of_spatial_temporal [SFinite ν]
   refine ⟨?_,?_,?_⟩
   · rw [hl2eq]
     have hh := (bochnerL2Norm_add htLp hsLp).trans (add_le_add ht0 hs0c)
-    have hr := combine_nonnegative_rates hKt (mul_nonneg (by norm_num : (0:ℝ) ≤ 3) hKs)
-      g.dt_pos.le (show 0 ≤ a0+aE^2+ηA by positivity) (g.l2Norm_nonneg (ρ.nodeMap g w τ f))
-    exact hh.trans (by convert hr using 1 <;> ring)
+    exact hh.trans (combine_cell_rates hKt hKs g.dt_pos.le
+      (add_nonneg (add_nonneg ha0 (sq_nonneg aE)) hη) (g.l2Norm_nonneg (ρ.nodeMap g w τ f))
+      (by simp only [add_assoc]))
   · rw [heq]
     exact hJ.add hJs
   · rw [heq]
     have hh := (WeakSobolevJet.spacetimeWeightedNorm_add_le g w.q (ρ.multiplier w τ)
       Jt (s.extension g Js) hfT hfS).trans (add_le_add htE hsEc)
-    have hr := combine_nonnegative_rates hKt (mul_nonneg (by norm_num : (0:ℝ) ≤ 3) hKs)
-      (Real.sqrt_nonneg g.dt) (add_nonneg haE hη) (g.l2Norm_nonneg (ρ.nodeMap g w τ f))
-    exact hh.trans (by convert hr using 1 <;> ring)
+    exact hh.trans (combine_cell_rates hKt hKs (Real.sqrt_nonneg g.dt) (add_nonneg haE hη)
+      (g.l2Norm_nonneg (ρ.nodeMap g w τ f)) (add_assoc _ _ _))
 
 end Carleman.Section4

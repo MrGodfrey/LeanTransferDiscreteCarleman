@@ -29,7 +29,10 @@ theorem finiteTensorTestMultiplier_eq_product {S : Set (SpatialCoordinates d)}
     bochnerL2ProductIsometry (∑ l, timeTensor T ((ψ l).toLp (volume.restrict S))
       ((continuous_time_memLp T (η l)
         (hη l)).toLp (η l)))=(finiteTensorTestMultiplier T η ψ hη).toL2 := by
-  obtain ⟨g,hT,htlim⟩ := exists_refining_time_grids T hTpos
+  have grids := exists_refining_time_grids T hTpos
+  let g := grids.choose
+  have hT : ∀ n, (g n).period = T := grids.choose_spec.1
+  have htlim : Tendsto (fun n => (g n).dt) atTop (𝓝 0) := grids.choose_spec.2
   let v l := (ψ l).toLp (volume.restrict S)
   let q n := bochnerL2ProductIsometry (fixedTimeCellReconstruction T (g n) (hT n)
     (fun i => ∑ l, η l ((g n).nodeTime i) • v l))

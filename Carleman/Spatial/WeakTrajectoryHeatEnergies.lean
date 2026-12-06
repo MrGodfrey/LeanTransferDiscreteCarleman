@@ -22,13 +22,12 @@ theorem dirichletTrajectory_gradient_ae :
   filter_upwards [dirichletPeriodicGradient_ae hS hd hb g u.toPeriodicGraph,
     B.periodicEnergy_embed_ae g u.toPeriodicGraph,u.tracePathL2_ae,u.domainValue_ae]
     with t hg he hv hdv
-  rw [hg]
-  have hj : SobolevHilbert.toJet (B.periodicEnergy g u.toPeriodicGraph t).val=
+  have hj : SobolevHilbert.toJet (Lp.instCoeFun.coe (B.periodicEnergy g u.toPeriodicGraph) t).val =
       dirichletDomainJet hS hd hb (u.domainValue t) := by
     apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
     exact he.trans (hv.trans (hdv.symm.trans (dirichletDomainJet_value hS hd hb
         (u.domainValue t)).symm))
-  exact congrArg (WeakSobolevJet.field 1) hj
+  exact hg.trans (congrArg (WeakSobolevJet.field 1) hj)
 
 include u in
 theorem dirichletTrajectory_gradient_memLp :
@@ -55,28 +54,21 @@ theorem dirichletIntervalHeatRight_trajectory (ρ : SpatialProfile (volume.restr
             (u.domainValue t))+
       timeSq g q 3 (fun t => (ρ.expMultiplier (q t)).seminorm)
         (fun t => (BoundedMultiplier.cutoff W hW).map (u.value t)) := by
-  have hr : (ε • u.toPeriodicGraph.val.2.1+u.toPeriodicGraph.val.2.2 :
-      Lp (Lp ℝ 2 (volume.restrict S)) 2 g.timeMeasure) =ᵐ[g.timeMeasure]
+  let p := u.toPeriodicGraph
+  let V := Lp ℝ 2 (volume.restrict S)
+  let cutoff : V →L[ℝ] V := (BoundedMultiplier.cutoff W hW).continuousLinearMap
+  have hr : (ε • p.val.2.1+p.val.2.2 : Lp V 2 g.timeMeasure) =ᵐ[g.timeMeasure]
       (fun t => ε • u.derivative t+(boundedDirichletOriginalForm hS hd hb).model.operator
           (u.domainValue t)) := by
-    filter_upwards [Lp.coeFn_add (ε • u.toPeriodicGraph.val.2.1) u.toPeriodicGraph.val.2.2,
-      Lp.coeFn_smul ε u.toPeriodicGraph.val.2.1,u.derivative_L2.coeFn_toLp,u.operator_L2.coeFn_toLp]
-      with t ha hs hdtime hop
-    rw [ha]
-    simp only [Pi.add_apply,hs,Pi.smul_apply]
-    change u.toPeriodicGraph.val.2.1 t=u.derivative t at hdtime
-    change u.toPeriodicGraph.val.2.2 t=(boundedDirichletOriginalForm hS hd hb).model.operator
-        (u.domainValue t) at hop
-    rw [hdtime,hop]
-  have ho : (BoundedMultiplier.cutoff W hW).continuousLinearMap.compLp
-      (g.pathL2 u.toPeriodicGraph.val.1)
-      =ᵐ[g.timeMeasure] (fun t => (BoundedMultiplier.cutoff W hW).map (u.value t)) := by
-    filter_upwards [(BoundedMultiplier.cutoff W hW).continuousLinearMap.coeFn_compLp
-      (g.pathL2 u.toPeriodicGraph.val.1),u.tracePathL2_ae] with t ht hv
-    change g.pathL2 u.toPeriodicGraph.val.1 t=u.value t at hv
-    rw [ht,hv]
-    rfl
-  unfold dirichletIntervalHeatRight
-  exact congrArg₂ (fun x y : ℝ => x+y) (timeSq_congr_ae g q 0 _ hr) (timeSq_congr_ae g q 3 _ ho)
+    filter_upwards [Lp.coeFn_add (ε • p.val.2.1) p.val.2.2, Lp.coeFn_smul ε p.val.2.1,
+      u.derivative_L2.coeFn_toLp, u.operator_L2.coeFn_toLp] with t ha hs hdtime hop
+    exact ha.trans (congrArg₂ (· + ·) (hs.trans (congrArg (ε • ·) hdtime)) hop)
+  have ho : cutoff.compLp (g.pathL2 p.val.1) =ᵐ[g.timeMeasure]
+      (fun t => (BoundedMultiplier.cutoff W hW).map (u.value t)) := by
+    filter_upwards [cutoff.coeFn_compLp (g.pathL2 p.val.1), u.tracePathL2_ae] with t ht hv
+    exact ht.trans (congrArg cutoff hv)
+  exact congrArg₂ (· + ·)
+    (timeSq_congr_ae g q 0 (fun t => (ρ.expMultiplier (q t)).seminorm) hr)
+    (timeSq_congr_ae g q 3 (fun t => (ρ.expMultiplier (q t)).seminorm) ho)
 
 end Carleman

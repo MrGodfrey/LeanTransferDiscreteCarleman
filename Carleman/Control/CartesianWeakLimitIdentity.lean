@@ -12,6 +12,14 @@ namespace Carleman
 variable {d : ℕ}
 attribute [local instance] Classical.propDecidable
 
+private theorem weak_identity_of_limits {d g p i u f : ℕ → ℝ} {D G P I U : ℝ}
+    (hd : Tendsto d atTop (𝓝 D)) (hg : Tendsto g atTop (𝓝 G)) (hp : Tendsto p atTop (𝓝 P))
+    (hi : Tendsto i atTop (𝓝 I)) (hu : Tendsto u atTop (𝓝 U)) (hf : Tendsto f atTop (𝓝 0))
+    (he : ∀ n, -d n+g n+p n = i n+u n-f n) : -D+G+P = I+U := by
+  have hl := ((hd.neg.add hg).add hp).congr he
+  have hr := (hi.add hu).sub hf
+  simpa only [sub_zero] using tendsto_nhds_unique hl hr
+
 theorem cartesian_finite_test_weak_limit_identity (lo hi : Fin d → ℝ)
     (δ : ℕ → Fin d → ℝ) (hδ : ∀ n j, 0 < δ n j) (N : ℕ → Fin d → ℕ)
     (hN : ∀ n j, 0 < N n j) (hbox : ∀ n j, lo j + (N n j:ℝ) * δ n j = hi j)
@@ -126,17 +134,12 @@ theorem cartesian_finite_test_weak_limit_identity (lo hi : Fin d → ℝ)
       (bochnerL2ProductIsometry_weak E Yv hwE)
       (cartesian_finite_test_product_strong_convergence lo hi δ hδ N hbox h hh hupper hlim T g hT
           htlim η f ψ hη hf hd)
-  have hleft := ((hilbert_weak_strong_pairing E D Yv Φd hE hwE hD).neg.add
-    (hilbert_weak_strong_pairing G H Yg Φg hG hwG hH)).add hP
-  have hright := (hI.add (hilbert_weak_strong_pairing K V U Φ hK hwK hV)).sub hF
-  have heq : (fun n => -inner ℝ (E n) (D n)+inner ℝ (G n) (H n)+inner ℝ (P n) (V n))=
-      (fun n => I n+inner ℝ (K n) (V n)-F n) := by
-    funext n
-    exact cartesian_fixed_forward_reconstructed_weak_identity T lo hi (δ n) (hδ n) (N n) (hbox n)
-      ωobs (g n) (hT n) (cartesianGridPotential T lo hi (δ n) (N n) (hbox n) (g n) (hT n) b)
-      (u n) (y n) (φ n) (hy n)
-  rw [heq] at hleft
-  simpa only [sub_zero] using tendsto_nhds_unique hleft hright
-
+  apply weak_identity_of_limits (hilbert_weak_strong_pairing E D Yv Φd hE hwE hD)
+    (hilbert_weak_strong_pairing G H Yg Φg hG hwG hH) hP hI
+    (hilbert_weak_strong_pairing K V U Φ hK hwK hV) hF
+  intro n
+  exact cartesian_fixed_forward_reconstructed_weak_identity T lo hi (δ n) (hδ n) (N n) (hbox n)
+    ωobs (g n) (hT n) (cartesianGridPotential T lo hi (δ n) (N n) (hbox n) (g n) (hT n) b)
+    (u n) (y n) (φ n) (hy n)
 
 end Carleman
