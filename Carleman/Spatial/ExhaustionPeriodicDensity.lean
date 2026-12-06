@@ -15,11 +15,11 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 @[expose]
 def dirichletExhaustionApproximable :
     Submodule ℝ ((boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) where
-  carrier p := ∃ P : ∀ n,
+  carrier := {p | ∃ P : ∀ n,
     (boundedDirichletOriginalForm (hT n) hd (hb.subset (hTS n))).model.PeriodicGraph g,
     Tendsto (fun n => subdomainHeatFields S (T n) g
       (dirichletHeatFields (hT n) hd (hb.subset (hTS n)) g (P n))) atTop
-      (𝓝 (dirichletHeatFields hS hd hb g p))
+      (𝓝 (dirichletHeatFields hS hd hb g p))}
   zero_mem' := by
     refine ⟨fun _ => 0,?_⟩
     simpa only [ContinuousLinearMap.map_zero] using

@@ -48,6 +48,6 @@ theorem dirichletHeat_le_of_exhaustion (hS : IsOpen S) (hd : 0<d) (hb : Bornolog
               (hρ n) w ε W hW F).symm
     exact le_of_tendsto_of_tendsto hL hR (Eventually.of_forall hn)
   intro p
-  exact (closure_minimal hall hc) (hdense p)
+  exact closure_minimal (fun x hx => hall x hx) hc (hdense p)
 
 end Carleman

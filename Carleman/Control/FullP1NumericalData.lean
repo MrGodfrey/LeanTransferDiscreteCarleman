@@ -58,12 +58,26 @@ theorem full_p1_numericalData {d : ℕ} (hdpos : 0 < d) (hdim : d ≤ 3)
     ⟨by simpa using (hcompact.isBounded.subset subset_closure).measure_lt_top (μ := volume)⟩
   let a := boundedDirichletOriginalForm hS hdpos (hcompact.isBounded.subset subset_closure)
   have hρ₁ := hρ.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)
-  obtain ⟨δₜ,hδₜ,ht1,Ctime,hCt,Csuper,hCs,htest⟩ :=
-    full_p1_weightedTest_interface hS hc hcompact ρ hρ
+  have testFamily := full_p1_weightedTest_interface hS hc hcompact ρ hρ
     κ c B γ β τStar hκ hcpos hBpos hγ hΓ hβ hτStar
-  obtain ⟨δₐ,hδₐ,_,Capp,hCa,happrox⟩ :=
-    full_p1_weightedApproximation_interface hdim hS hc hcompact ρ hρ₁
+  let δₜ := testFamily.choose
+  have hδₜ := testFamily.choose_spec.1
+  have ht1 := testFamily.choose_spec.2.1
+  have time := testFamily.choose_spec.2.2
+  let Ctime := time.choose
+  have hCt := time.choose_spec.1
+  have super := time.choose_spec.2
+  let Csuper := super.choose
+  have hCs := super.choose_spec.1
+  have htest := @super.choose_spec.2
+  have approximation := full_p1_weightedApproximation_interface hdim hS hc hcompact ρ hρ₁
     κ c B γ hκ hcpos hBpos hγ hΓ
+  let δₐ := approximation.choose
+  have hδₐ := approximation.choose_spec.1
+  have coeff := approximation.choose_spec.2.2
+  let Capp := coeff.choose
+  have hCa := coeff.choose_spec.1
+  have happrox := coeff.choose_spec.2
   refine ⟨min δₜ δₐ,lt_min hδₜ hδₐ,(min_le_left _ _).trans ht1,Ctime,hCt,Csuper,hCs,Capp,hCa,?_⟩
   intro ι _ M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg hD w g H hm
   let X := M.conformingSpace (dirichletSubspace S)
@@ -75,17 +89,17 @@ theorem full_p1_numericalData {d : ℕ} (hdpos : 0 < d) (hdim : d ≤ 3)
   refine ⟨Physical.galerkinRegionNumericalData a hD X hX ρ ω₀ ω hω₀ hinc g w τStar Ctime Csuper
     M.maxDiameter (p1ErrorScales Capp M.maxDiameter hCa.le M.maxDiameter_nonneg) ?_ ?_⟩
   · intro e τ _
-    obtain ⟨η,hη,he⟩ := hsigned e
-    rw [← he]
-    exact happrox ι M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg a.model.domain hD
+    let η := (hsigned e).choose
+    have hη := (hsigned e).choose_spec.1
+    have he := (hsigned e).choose_spec.2
+    exact he ▸ happrox ι M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg a.model.domain hD
         a.domain_le
       w g τ η hη (hm.trans (min_le_right _ _))
   · intro e τ hτ
     let η := Classical.choose (hsigned e)
     have hη := (Classical.choose_spec (hsigned e)).1
     have he := (Classical.choose_spec (hsigned e)).2
-    rw [← he]
-    exact Classical.choose (htest M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg w
+    exact he ▸ Classical.choose (htest M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg w
       (hm.trans (min_le_left _ _)) g H τ η hτ hη)
 
 end Carleman

@@ -73,16 +73,25 @@ theorem conforming_heat_observation_control_uniform
               (conformingRegionControl X obs) u y ∧
             controlNorm g.dt u ≤ Real.sqrt Cphys*‖y0‖ ∧
             ‖y (Fin.last g.steps)‖ ≤ Real.sqrt Cphys*Real.exp (-d0*Smax)*‖y0‖) := by
-  obtain ⟨κ,h0,Δ0,CCE,hκ,hh0,hh01,hΔ0,hΔ01,hCCE,ht⟩ :=
-    conforming_heat_load_uniform hΩ a hD ρ hρ P obs hobs
-      Cap Creg c C Ccomm β τStar Ctime Csuper δnum Cnum Cce
-      hCap hc hC hCc hβ hτ hCt hCs hδ hCn hCce hcover hell
-  obtain ⟨Cb,d0,hCb,hd0,hphysical⟩ := conforming_observation_control_uniform (E := ℝ)
-    ρ obs hobs β qc CCE rstar hβ hqc hCCE.le hrstar hneg
-  refine ⟨κ,h0,Δ0,Cb,d0,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,?_⟩
+  have uniform := conforming_heat_load_uniform hΩ a hD ρ hρ P obs hobs
+    Cap Creg c C Ccomm β τStar Ctime Csuper δnum Cnum Cce
+    hCap hc hC hCc hβ hτ hCt hCs hδ hCn hCce hcover hell
+  have mesh := uniform.choose_spec
+  have time := mesh.choose_spec
+  have constant := time.choose_spec
+  have bounds := constant.choose_spec
+  have hCCE := bounds.2.2.2.2.2.1
+  have ht := bounds.2.2.2.2.2.2
+  have physical := conforming_observation_control_uniform (E := ℝ)
+    ρ obs hobs β qc constant.choose rstar hβ hqc hCCE.le hrstar hneg
+  have damping := physical.choose_spec
+  have obsControl := damping.choose_spec
+  refine ⟨uniform.choose,mesh.choose,time.choose,physical.choose,damping.choose,bounds.1,
+    bounds.2.1,bounds.2.2.1,bounds.2.2.2.1,bounds.2.2.2.2.1,obsControl.1,obsControl.2.1,?_⟩
   intro T M hT hM
-  obtain ⟨Cphys,hCphys,hdata⟩ := hphysical T M hT hM
-  refine ⟨Cphys,hCphys,?_⟩
+  have estimate := obsControl.2.2 T M hT hM
+  refine ⟨estimate.choose,estimate.choose_spec.1,?_⟩
+  have hdata := estimate.choose_spec.2
   intro X _ hX g hg mesh hx hx0 hdt Smax hS hmesh hsmall hdtT A hAs hA defect errors haE ha0 N b hb
   apply hdata X g hg Smax hS hmesh hsmall hdtT A hAs hA b hb
   intro w hw hmax
