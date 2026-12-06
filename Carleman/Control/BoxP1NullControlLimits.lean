@@ -91,17 +91,27 @@ theorem box_p1_controls_null_limits (hdim : d + 1 ≤ 3)
   let S := openCoordinateBox lo hi
   let a := boundedDirichletOriginalForm (openCoordinateBox_isOpen lo hi) (Nat.zero_lt_succ d)
     (openCoordinateBox_isBounded lo hi)
-  obtain ⟨κ,d0,hκ,hd0,hcontrol⟩ := box_p1_controls_independent_refinement hdim lo hi hpos
+  have control := box_p1_controls_independent_refinement hdim lo hi hpos
     hω hne hωS shape cmesh Bmesh γ hshape hcmesh hBmesh hγ hΓ
-  refine ⟨κ,d0,hκ,hd0,?_⟩
+  refine control.imp fun κ decay => ?_
+  refine decay.imp fun d0 controlBounds => ?_
+  have hcontrol := controlBounds.2.2
+  refine ⟨controlBounds.1,controlBounds.2.1,?_⟩
   intro T M hTpos hM
-  obtain ⟨C,hC,hdata⟩ := hcontrol T M hTpos hM
-  refine ⟨C,hC,?_⟩
+  refine (hcontrol T M hTpos hM).imp fun C bounds => ?_
+  have hdata := bounds.2
+  refine ⟨bounds.1,?_⟩
   intro ι _ mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim g hT htlim b hb y0 X
       hX bg
-  obtain ⟨J,u,y,hsmall,hall,hy0,hyN,hET⟩ :=
-    hdata ι mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim g hT htlim b hb y0
-  refine ⟨J,u,y,hsmall,hall,hy0,hyN,hET,?_⟩
+  have solutions := hdata ι mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim
+    g hT htlim b hb y0
+  refine solutions.imp fun J controls => ?_
+  refine controls.imp fun u states => ?_
+  refine states.imp fun y estimates => ?_
+  have hsmall := estimates.1
+  have hall := estimates.2.1
+  have hyN := estimates.2.2.2.1
+  refine ⟨hsmall,hall,estimates.2.2.1,hyN,estimates.2.2.2.2,?_⟩
   intro K
   let : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
   have hKn n : ‖K n‖ ≤ Real.sqrt C*‖y0‖ := (hall n).2.2.2.2.1
@@ -111,12 +121,12 @@ theorem box_p1_controls_null_limits (hdim : d + 1 ≤ 3)
     exact exists_regional_control_weak_subsequence (volume.restrict (Ioc 0 T)) ω hω.measurableSet
       (fun n => K (σ n)) (fun n => hKs (σ n)) (fun n => hKn (σ n))
   · intro σ hσ U hU
-    obtain ⟨v,hv,hn,hvbound⟩ :=
-      regional_control_of_weak_limit (volume.restrict (Ioc 0 T)) ω hω.measurableSet
+    have regional := regional_control_of_weak_limit (ν := volume.restrict (openCoordinateBox lo hi))
+      (volume.restrict (Ioc 0 T)) ω hω.measurableSet
       (fun n => K (σ n)) U (fun n => hKs (σ n)) (fun n => hKn (σ n)) hU
     have htail : Tendsto (fun n => σ n+J) atTop atTop :=
       (tendsto_add_atTop_nat J).comp hσ.tendsto_atTop
-    obtain ⟨Y,hY,hidentity,hnull⟩ := full_p1_weak_control_limit_null_state
+    have limit := full_p1_weak_control_limit_null_state
       (openCoordinateBox_isOpen lo hi) (openCoordinateBox_convex lo hi) (Nat.zero_lt_succ d)
       (openCoordinateBox_isBounded lo hi)
       (fun n => mesh (σ n+J)) (fun n => hmesh (σ n+J)) (fun n => hboundary (σ n+J)) hshape.le
@@ -126,9 +136,10 @@ theorem box_p1_controls_null_limits (hdim : d + 1 ≤ 3)
       (htlim.comp htail) (fun n => hsmall (σ n)) ω hω.measurableSet b hb
       (fun n => u (σ n)) (fun n => y (σ n)) (fun n => (hall (σ n)).2.1)
       y0 (fun n => (hall (σ n)).1)
-      (fun n => by simpa only [K,regional_time_control_norm T _ _ ω hω.measurableSet] using hKn
-          (σ n))
+      (fun n => by
+        simpa only [K,regional_time_control_norm T _ _ ω hω.measurableSet] using hKn (σ n))
       (hyN.comp hσ.tendsto_atTop) U hU
-    exact ⟨Y,hY,v,hv,hvbound,hidentity,hnull⟩
+    refine limit.imp fun Y hY => ⟨hY.1,?_⟩
+    exact regional.imp fun v hv => ⟨hv.1,hv.2.2,hY.2⟩
 
 end Carleman.Physical

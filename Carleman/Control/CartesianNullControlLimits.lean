@@ -84,19 +84,27 @@ theorem box_cartesian_controls_null_limits (lo hi : Fin (d + 1) → ℝ)
               FiniteDirichletControlIdentity T (openCoordinateBox lo hi) b y0 Y U ∧
               DirichletNullControlState T (openCoordinateBox lo hi)
                 (openCoordinateBox_isOpen lo hi) b y0 Y U) := by
-  obtain ⟨κ,d0,hκ,hd0,hcontrol⟩ := box_cartesian_controls_weak_accumulation
-    lo hi hpos hW hne hWS hsharp hWsharp hc hω hinc ratio hratio
-  refine ⟨κ,d0,hκ,hd0,?_⟩
+  have uniform := box_cartesian_controls_weak_accumulation lo hi hpos hW hne hWS
+    hsharp hWsharp hc hω hinc ratio hratio
+  refine uniform.imp fun κ damping => ?_
+  refine damping.imp fun d0 bounds => ?_
+  refine ⟨bounds.1,bounds.2.1,?_⟩
   intro T M hTpos hM
-  obtain ⟨C,hC,hdata⟩ := hcontrol T M hTpos hM
-  refine ⟨C,hC,?_⟩
+  refine (bounds.2.2 T M hTpos hM).imp fun C estimate => ?_
+  refine ⟨estimate.1,?_⟩
   intro δ hδ N hN hbox h hh hlower hupper hlim g hT htlim b hb y0 E bg
-  obtain ⟨J,u,y,hsmall,hall,hy0,hyN,hET,hcompact,hacc⟩ :=
-    hdata δ hδ N hN hbox h hh hlower hupper hlim g hT htlim b hb y0
-  refine ⟨J,u,y,hsmall,hall,hy0,hyN,hET,hcompact,?_⟩
+  have refined := estimate.2 δ hδ N hN hbox h hh hlower hupper hlim g hT htlim b hb y0
+  refine refined.imp fun J controls => ?_
+  refine controls.imp fun u states => ?_
+  refine states.imp fun y props => ?_
+  obtain ⟨hsmall,hall,hy0,hyN,hET,hcompact,hacc⟩ := props
+  refine ⟨hsmall,hall,hy0,hyN,hET,hcompact,?_⟩
   intro a ha U hU
-  obtain ⟨Y,hY,v,hv,hvbound,hid⟩ := hacc a ha U hU
-  exact ⟨Y,hY,v,hv,hvbound,hid,hid.null_control_state hTpos (openCoordinateBox_isOpen lo hi)⟩
+  refine (hacc a ha U hU).imp fun Y regional => ?_
+  refine ⟨regional.1,?_⟩
+  refine regional.2.imp fun v limit => ?_
+  obtain ⟨hv,hvbound,hid⟩ := limit
+  exact ⟨hv,hvbound,hid,hid.null_control_state hTpos (openCoordinateBox_isOpen lo hi)⟩
 
 end Physical
 end Carleman
