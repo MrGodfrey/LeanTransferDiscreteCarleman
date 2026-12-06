@@ -70,8 +70,8 @@ theorem timeSq_eq_domainTimeIntegral_of_continuous (n : ℕ)
       domainTimeIntegral S g.period (fun tx =>
         (w.q tx.1)^n*(Real.exp (ρ.value tx.2*w.q tx.1))^2*F tx) := by
   simpa only [Real.rpow_natCast] using timeSq_eq_domainTimeIntegral_of_norm_sq S g ρ w (n:ℝ) u hF
-    (by simpa only [Real.rpow_natCast] using weighted_domain_density_integrable S hbounded g ρ w n
-        hq hρ hc)
+    (by simpa only [Real.rpow_natCast] using
+      weighted_domain_density_integrable S hbounded g ρ w n hq hρ hc)
 
 include hbounded in
 theorem timeSq_eq_domainTimeIntegral_of_indicator (n : ℕ)

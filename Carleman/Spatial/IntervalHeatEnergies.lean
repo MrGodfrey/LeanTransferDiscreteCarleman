@@ -54,15 +54,21 @@ def dirichletIntervalHeatRight (ε : ℝ) (W : Set (SpatialCoordinates d)) (hW :
 theorem dirichletHeatLeft_eq_interval (w : TimeWeight) (he : EqOn w.q q (Icc 0 g.period))
     (p : (boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) :
     dirichletHeatLeft hS hd hb g ρ w p=dirichletIntervalHeatLeft hS hd hb g ρ q p := by
-  unfold dirichletHeatLeft dirichletIntervalHeatLeft
-  rw [ρ.timeSq_eq_exp_of_eqOn g w q he,ρ.timeSq_eq_exp_of_eqOn g w q he]
+  exact congrArg₂ (fun x y : ℝ => x+y)
+    (ρ.timeSq_eq_exp_of_eqOn (E := ℝ) g w q he 3 (g.pathL2 p.val.1))
+    (ρ.timeSq_eq_exp_of_eqOn (E := DerivativeFiber d 1) g w q he 1
+      (dirichletPeriodicGradient hS hd hb g p))
 
 theorem dirichletHeatRight_eq_interval (w : TimeWeight) (he : EqOn w.q q (Icc 0 g.period))
     (ε : ℝ) (W : Set (SpatialCoordinates d)) (hW : MeasurableSet W)
     (p : (boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) :
     dirichletHeatRight hS hd hb g ρ w ε W hW p=
       dirichletIntervalHeatRight hS hd hb g ρ q ε W hW p := by
-  unfold dirichletHeatRight dirichletIntervalHeatRight
-  rw [ρ.timeSq_eq_exp_of_eqOn g w q he,ρ.timeSq_eq_exp_of_eqOn g w q he]
+  let r : Lp (Lp ℝ 2 (volume.restrict S)) 2 g.timeMeasure := ε • p.val.2.1+p.val.2.2
+  let o : Lp (Lp ℝ 2 (volume.restrict S)) 2 g.timeMeasure :=
+    ((BoundedMultiplier.cutoff W hW).continuousLinearMap (E := ℝ)).compLp (g.pathL2 p.val.1)
+  exact congrArg₂ (fun x y : ℝ => x+y)
+    (ρ.timeSq_eq_exp_of_eqOn (E := ℝ) g w q he 0 r)
+    (ρ.timeSq_eq_exp_of_eqOn (E := ℝ) g w q he 3 o)
 
 end Carleman

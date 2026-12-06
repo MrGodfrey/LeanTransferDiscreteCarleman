@@ -9,6 +9,22 @@ public noncomputable section
 open MeasureTheory Set
 namespace Carleman
 
+private theorem affineJet_value {d : ℕ} (a b : Fin d → ℝ)
+    (p : SpatialCoordinates d →ᵃ[ℝ] ℝ) :
+    ∃ P : WeakSobolevJet d 1 (volume.restrict (openCoordinateBox a b)) (openCoordinateBox a b),
+      WeakSobolevJet.value P = boundedAffineLp (openCoordinateBox_isBounded a b) p := by
+  obtain ⟨q, rfl⟩ := affineCoefficientPolynomial_surjective p
+  exact ⟨affineBoxJet a b q, affineBoxJet_value a b q⟩
+
+private theorem residualGradientNorm {d : ℕ} {S T : Set (SpatialCoordinates d)}
+    (hTS : T ⊆ S) (v : WeakSobolevJet d 1 (volume.restrict S) S)
+    (r : WeakSobolevJet d 1 (volume.restrict T) T)
+    (hr : WeakSobolevJet.restrictSubdomain hTS v = r) :
+    bochnerL2Norm (volume.restrict T) (WeakSobolevJet.field 1 v) = ‖WeakSobolevJet.field 1 r‖ := by
+  have he : subdomainLp hTS (WeakSobolevJet.field 1 v) = WeakSobolevJet.field 1 r :=
+    congrArg (WeakSobolevJet.field 1) hr
+  exact (subdomainLp_norm_eq_bochner hTS (WeakSobolevJet.field 1 v)).symm.trans (congrArg norm he)
+
 theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
     ∃ C > 0, ∀ (o δ : Fin (d+1) → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin (d+1) → ℕ)
       (i : CartesianCellIndex N) (h : ℝ),
@@ -22,26 +38,28 @@ theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
       bochnerL2Norm μK (WeakSobolevJet.value e)+h*bochnerL2Norm μK (WeakSobolevJet.field 1 e) ≤
         C*h^2*bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
           (WeakSobolevJet.field 2 u) := by
-  obtain ⟨A,hA,hstab⟩ := cartesianKuhnErrorJet_local_stability (d+1) κ (by linarith)
-  obtain ⟨B,hB,hlocal⟩ := cartesianKuhn_h2_local_reproduced_affine d κ hκ
-  refine ⟨A*B,mul_pos hA hB,?_⟩
+  have stability := cartesianKuhnErrorJet_local_stability (d+1) κ (by linarith)
+  have localBound := cartesianKuhn_h2_local_reproduced_affine d κ hκ
+  let A := stability.choose
+  let B := localBound.choose
+  refine ⟨A*B, mul_pos stability.choose_spec.1 localBound.choose_spec.1, ?_⟩
   intro o δ hδ N i h hh hlower hupper u hu
-  dsimp only
-  obtain ⟨p,r,_hp,hrep,hr,he⟩ := hlocal o δ hδ N i h hh hlower hupper u hu
+  have localApprox := localBound.choose_spec.2 o δ hδ N i h hh hlower hupper u hu
+  let p := localApprox.choose
+  let r := localApprox.choose_spec.choose
+  have props := localApprox.choose_spec.choose_spec
+  have hrep := props.2.1
+  have hr := props.2.2.1
+  have he := props.2.2.2
   let S := openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j)
   let a := cartesianClippedPatchLower o δ N i
   let b := cartesianClippedPatchUpper o δ N i
   let T := openCoordinateBox a b
   let μK := volume.restrict (simplicialCell (cartesianFiniteSimplex o δ hδ N i).points)
   let U := WeakSobolevJet.truncate (by omega : 1 ≤ 2) u
-  obtain ⟨q,hq⟩ := affineCoefficientPolynomial_surjective p
-  let P := affineBoxJet o (fun j => o j+(N j:ℝ)*δ j) q
-  have hP : WeakSobolevJet.value P=boundedAffineLp (openCoordinateBox_isBounded o (fun j
-      => o j+(N j:ℝ)*δ j)) p := by
-    rw [affineBoxJet_value]
-    change boundedAffineLp (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j))
-      (affineCoefficientPolynomial q)=_
-    rw [hq]
+  have jet := affineJet_value o (fun j => o j+(N j:ℝ)*δ j) p
+  let P := jet.choose
+  have hP := jet.choose_spec
   have hPae : WeakSobolevJet.value P =ᵐ[volume.restrict S] p := by
     rw [hP]
     exact boundedAffineLp_ae (openCoordinateBox_isBounded o (fun j => o j+(N j:ℝ)*δ j)) p
@@ -64,8 +82,8 @@ theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
     rw [map_sub]
     filter_upwards [(Lp.coeFn_sub (WeakSobolevJet.value U) (WeakSobolevJet.value P)).filter_mono
       (ae_mono hTSμ),hPae.filter_mono (ae_mono hTSμ),hr] with x h1 h2 h3
-    simp only [h1,Pi.sub_apply,h2,h3]
-    rfl
+    rw [h1, Pi.sub_apply, h2]
+    exact h3.symm
   have hjet : WeakSobolevJet.restrictSubdomain hTS (U-P)=r :=
     WeakSobolevJet.restrictSubdomain_eq_of_value_ae hTS (openCoordinateBox_isOpen a b) (U-P) r hres
   have hv : bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
@@ -74,25 +92,16 @@ theorem cartesianKuhn_h2_local_error (d : ℕ) (κ : ℝ) (hκ : 1 ≤ κ) :
     rw [cartesianClippedPatch_eq_box]
     exact (bochnerL2Norm_congr_ae hres).trans (bochnerL2Norm_coe _)
   have hg : bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
-    (WeakSobolevJet.field 1 (U-P))=
-      ‖WeakSobolevJet.field 1 r‖ := by
-    rw [cartesianClippedPatch_eq_box]
-    have hhg : subdomainLp hTS (WeakSobolevJet.field 1 (U-P))=WeakSobolevJet.field 1 r :=
-      congrArg (WeakSobolevJet.field 1) hjet
-    rw [← hhg,subdomainLp_norm_eq_bochner]
+      (WeakSobolevJet.field 1 (U-P)) = ‖WeakSobolevJet.field 1 r‖ :=
+    (congrArg (fun W => bochnerL2Norm (volume.restrict W) (WeakSobolevJet.field 1 (U-P)))
+      (cartesianClippedPatch_eq_box o δ N i)).trans (residualGradientNorm hTS (U-P) r hjet)
   have hval := cartesianKuhnErrorJet_value_local_invariant o δ hδ N i U P hPrep
   have hfield := cartesianKuhnErrorJet_field_local_invariant o δ hδ N i U P hPrep 1
-  change bochnerL2Norm μK (WeakSobolevJet.value (cartesianKuhnErrorJet o δ hδ N U))+
-    h*bochnerL2Norm μK (WeakSobolevJet.field 1 (cartesianKuhnErrorJet o δ hδ N U)) ≤ _
-  rw [bochnerL2Norm_congr_ae hval,bochnerL2Norm_congr_ae hfield]
-  have hs := hstab o δ hδ N i h hh hlower (U-P)
-  dsimp only at hs
-  rw [hv,hg] at hs
-  calc
-    _ ≤ A*(‖WeakSobolevJet.value r‖+h*‖WeakSobolevJet.field 1 r‖) := hs
-    _ ≤ A*(B*h^2*bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
-      (WeakSobolevJet.field 2 u)) :=
-      mul_le_mul_of_nonneg_left he hA.le
-    _ = _ := by ring
+  have lhs := congrArg₂ (fun v g : ℝ => v + h*g)
+    (bochnerL2Norm_congr_ae hval) (bochnerL2Norm_congr_ae hfield)
+  have hs := stability.choose_spec.2 o δ hδ N i h hh hlower (U-P)
+  have rhs := congrArg (fun z : ℝ => A*z) (congrArg₂ (fun v g : ℝ => v+h*g) hv hg)
+  exact lhs.trans_le ((hs.trans_eq rhs).trans ((mul_le_mul_of_nonneg_left he
+    stability.choose_spec.1.le).trans_eq (by simp only [mul_assoc, A, B])))
 
 end Carleman
