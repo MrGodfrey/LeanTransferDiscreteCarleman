@@ -10,6 +10,14 @@ open MeasureTheory Set Filter
 open scoped Topology
 namespace Carleman
 
+attribute [local irreducible] BoundedMultiplier.cutoff
+
+private theorem zeroControlEnergyBound (q i p g u v b m : ℝ)
+    (hq : q=2*i) (hi : p=i) (hb : p+g^2 ≤ u*v+b*v^2) (hu : u=0) (hv : v^2=m) :
+    q ≤ (2*b)*m := by
+  rw [hu,zero_mul,zero_add,hv] at hb
+  nlinarith only [hq,hi,hb,sq_nonneg g]
+
 theorem dirichlet_mass_energy_zero
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}
     (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
@@ -45,15 +53,11 @@ theorem dirichlet_mass_energy_zero
       rw [hm]
       exact integral_congr_ae (Eventually.of_forall fun _ => real_inner_comm _ _)
     have hb := dirichletTimeLoad_cutoff_upper_bound T hS b Y 0 (Ioc 0 t) measurableSet_Ioc
-    dsimp only at hb
-    rw [show W.map (0 : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T)))=0
-      from _root_.map_zero W.linearMap,norm_zero,zero_mul,zero_add] at hb
-    rw [← hi] at hh
-    have hn := time_cutoff_norm_sq_of_ae ht Yv q hqv
-    change ‖W.map Yv‖^2=_ at hn
-    rw [← hn]
-    nlinarith [sq_nonneg (‖W.map ((dirichletStateGradient S).compLpL 2 (volume.restrict
-        (Ioc 0 T)) Y)‖)]
+    have hU : W.map (0 : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T)))=0 :=
+      _root_.map_zero W.linearMap
+    have hnormU := (congrArg norm hU).trans (norm_zero)
+    exact zeroControlEnergyBound _ _ _ _ _ _ _ _ hh hi hb hnormU
+      (time_cutoff_norm_sq_of_ae ht Yv q hqv)
   have hnorm := continuous_volterra_nonneg_eq_zero hTpos (by positivity [b.bound_nonneg])
     (hc.norm.pow 2) (fun _ _ => sq_nonneg _) hbound
   have hqzero : ∀ t ∈ Icc 0 T, q t=0 := fun t ht => norm_eq_zero.mp (sq_eq_zero_iff.mp (hnorm t ht))

@@ -61,13 +61,23 @@ theorem box_cartesian_controls_independent_refinement (lo hi : Fin (d + 1) → �
         Tendsto (fun n => E (n+J) (y n 0)) atTop (𝓝 y0) ∧
         Tendsto (fun n => ‖y n (Fin.last (g (n+J)).steps)‖) atTop (𝓝 0) ∧
         Tendsto (fun n => E (n+J) (y n (Fin.last (g (n+J)).steps))) atTop (𝓝 0) := by
-  obtain ⟨qc,κ,h0,Δ0,Cb,d0,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,hcontrol⟩ :=
-    box_cartesian_physical_control lo hi hpos hW hne hWS hsharp hWsharp ratio hratio
-  obtain ⟨hs, hhs, hcells⟩ := cartesianDualCell_subset_region hc hω hinc
+  have control := box_cartesian_physical_control lo hi hpos hW hne hWS hsharp hWsharp ratio hratio
+  refine control.elim fun qc mesh => ?_
+  refine mesh.elim fun κ space => ?_
+  refine space.elim fun h0 time => ?_
+  refine time.elim fun Δ0 amplitude => ?_
+  refine amplitude.elim fun Cb damping => ?_
+  refine damping.elim fun d0 bounds => ?_
+  obtain ⟨hqc,hκ,hh0,_hh01,hΔ0,_hΔ01,hCb,hd0,hcontrol⟩ := bounds
+  have cells := cartesianDualCell_subset_region hc hω hinc
+  let hs := cells.choose
+  have hhs : 0 < hs := cells.choose_spec.1
+  have hcells := cells.choose_spec.2
   refine ⟨κ,d0,hκ,hd0,?_⟩
   intro T M hTpos hM
-  obtain ⟨C,hC,hdata⟩ := hcontrol T M hTpos hM
-  refine ⟨C,hC,?_⟩
+  refine (hcontrol T M hTpos hM).imp fun C estimate => ?_
+  have hdata := estimate.2
+  refine ⟨estimate.1,?_⟩
   intro δ hδ N hN hbox h hh hlower hupper hlim g hT htlim b hb y0 E bg
   have hqb : 0 < physicalBaseAmplitude Cb qc T M := by
     have hx := (physicalBaseAmplitude_bounds Cb qc T M hCb.le (by linarith) hTpos hM).1
@@ -80,8 +90,9 @@ theorem box_cartesian_controls_independent_refinement (lo hi : Fin (d + 1) → �
       (g n).dt*M ≤ 1/2 ∧ (g n).dt ≤ T/12 := by
     filter_upwards [hlim.eventually (gt_mem_nhds hhs),hevent] with n hn he
     exact ⟨hn.le,he⟩
-  obtain ⟨J,hJ⟩ := eventually_atTop.mp hevent'
-  have hgood n := hJ (n+J) (Nat.le_add_left J n)
+  have tail := eventually_atTop.mp hevent'
+  let J := tail.choose
+  have hgood n := tail.choose_spec (n+J) (Nat.le_add_left J n)
   have hex n := hdata lo (δ (n+J)) (hδ (n+J)) (N (n+J))
     (by rw [funext (hbox (n+J))]) (h (n+J)) (hh (n+J)) (hgood n).2.1
     (hlower (n+J)) (hupper (n+J)) (g (n+J)) (hT (n+J)) (hgood n).2.2.1
@@ -91,7 +102,13 @@ theorem box_cartesian_controls_independent_refinement (lo hi : Fin (d + 1) → �
         (n+J)) i a).trans
       (by simpa only [bg,cartesianGridPotential_bound] using hb))
     ((E (n+J)).toContinuousLinearMap.adjoint y0)
-  choose u y hy0 hy hu hyT using hex
+  let u n := (hex n).choose
+  let y n := (hex n).choose_spec.choose
+  have spec n := (hex n).choose_spec.choose_spec
+  have hy0 (n : ℕ) : y n 0 = (E (n+J)).toContinuousLinearMap.adjoint y0 := (spec n).1
+  have hy n := (spec n).2.1
+  have hu n := (spec n).2.2.1
+  have hyT n := (spec n).2.2.2
   have havg n : ‖(E (n+J)).toContinuousLinearMap.adjoint y0‖ ≤ ‖y0‖ :=
     cartesianBoxCellIsometry_average_norm lo hi (δ (n+J)) (hδ (n+J)) (N (n+J)) (hbox (n+J)) y0
   have hterminal : Tendsto (fun n => ‖y n (Fin.last (g (n+J)).steps)‖) atTop (𝓝 0) := by
@@ -110,9 +127,9 @@ theorem box_cartesian_controls_independent_refinement (lo hi : Fin (d + 1) → �
         (g (n+J)) (hT (n+J)) ωsharp ω hω.measurableSet
         (hcells lo (δ (n+J)) (hδ (n+J)) (N (n+J)) (h (n+J)) (hh (n+J)) (hgood n).1 (hupper (n+J)))
           (u n)
-  · simp only [hy0]
-    exact (cartesianBoxCell_average_strong_convergence lo hi δ hδ N hN hbox h (fun n => (hh n).le)
-      hupper hlim y0).comp (tendsto_add_atTop_nat J)
+  · have limit := (cartesianBoxCell_average_strong_convergence lo hi δ hδ N hN hbox h
+      (fun n => (hh n).le) hupper hlim y0).comp (tendsto_add_atTop_nat J)
+    exact limit.congr fun n => congrArg (E (n+J)) (hy0 n).symm
   · apply tendsto_zero_iff_norm_tendsto_zero.mpr
     simpa only [LinearIsometry.norm_map] using hterminal
 
