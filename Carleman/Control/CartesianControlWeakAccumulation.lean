@@ -83,16 +83,23 @@ theorem box_cartesian_controls_weak_accumulation (lo hi : Fin (d + 1) → ℝ)
                 ℝ) ω).adjoint.compLp v=U ∧
               ‖v‖ ≤ Real.sqrt C*‖y0‖ ∧
                 FiniteDirichletControlIdentity T (openCoordinateBox lo hi) b y0 Y U) := by
-  obtain ⟨κ,d0,hκ,hd0,hcontrol⟩ := box_cartesian_controls_independent_refinement
-    lo hi hpos hW hne hWS hsharp hWsharp hc hω hinc ratio hratio
-  refine ⟨κ,d0,hκ,hd0,?_⟩
+  have uniform := box_cartesian_controls_independent_refinement lo hi hpos hW hne hWS
+    hsharp hWsharp hc hω hinc ratio hratio
+  refine uniform.imp fun κ damping => ?_
+  refine damping.imp fun d0 bounds => ?_
+  refine ⟨bounds.1,bounds.2.1,?_⟩
+  have hcontrol := bounds.2.2
   intro T M hTpos hM
-  obtain ⟨C,hC,hdata⟩ := hcontrol T M hTpos hM
-  refine ⟨C,hC,?_⟩
+  refine (hcontrol T M hTpos hM).imp fun C estimate => ?_
+  refine ⟨estimate.1,?_⟩
+  have hdata := estimate.2
   intro δ hδ N hN hbox h hh hlower hupper hlim g hT htlim b hb y0 E bg
-  obtain ⟨J,u,y,hsmall,hall,hy0,hyN,hET⟩ :=
-    hdata δ hδ N hN hbox h hh hlower hupper hlim g hT htlim b hb y0
-  refine ⟨J,u,y,hsmall,hall,hy0,hyN,hET,?_⟩
+  have refined := hdata δ hδ N hN hbox h hh hlower hupper hlim g hT htlim b hb y0
+  refine refined.imp fun J controls => ?_
+  refine controls.imp fun u states => ?_
+  refine states.imp fun y props => ?_
+  obtain ⟨hsmall,hall,hy0,hyN,hET⟩ := props
+  refine ⟨hsmall,hall,hy0,hyN,hET,?_⟩
   intro K
   let : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
   have hKn n : ‖K n‖ ≤ Real.sqrt C*‖y0‖ := (hall n).2.2.2.2.1
@@ -102,12 +109,11 @@ theorem box_cartesian_controls_weak_accumulation (lo hi : Fin (d + 1) → ℝ)
     exact exists_regional_control_weak_subsequence (volume.restrict (Ioc 0 T)) ω hω.measurableSet
       (fun n => K (a n)) (fun n => hKs (a n)) (fun n => hKn (a n))
   · intro a ha U hU
-    obtain ⟨v,hv,hn,hvbound⟩ :=
-      regional_control_of_weak_limit (volume.restrict (Ioc 0 T)) ω hω.measurableSet
+    have regional := regional_control_of_weak_limit (volume.restrict (Ioc 0 T)) ω hω.measurableSet
       (fun n => K (a n)) U (fun n => hKs (a n)) (fun n => hKn (a n)) hU
     have htail : Tendsto (fun n => a n+J) atTop atTop :=
       (tendsto_add_atTop_nat J).comp ha.tendsto_atTop
-    obtain ⟨Y,hY,hidentity⟩ := cartesian_weak_control_limit_finite_identity lo hi
+    have weakLimit := cartesian_weak_control_limit_finite_identity lo hi
       (fun n => δ (a n+J)) (fun n => hδ (a n+J)) (fun n => N (a n+J)) (fun n => hN (a n+J))
       (fun n => hbox (a n+J)) (fun n => h (a n+J)) (fun n => hh (a n+J)) (by linarith : 0<ratio)
       (fun n => hlower (a n+J)) (fun n => hupper (a n+J)) (hlim.comp htail)
@@ -117,7 +123,8 @@ theorem box_cartesian_controls_weak_accumulation (lo hi : Fin (d + 1) → ℝ)
       (fun n => (hall (a n)).2.1) (fun n => (hall (a n)).1)
       (fun n => by simpa only [K,cartesianBoxTimeControl_norm] using hKn (a n))
       (hyN.comp ha.tendsto_atTop) U hU
-    exact ⟨Y,hY,v,hv,hvbound,hidentity⟩
+    exact ⟨weakLimit.choose,weakLimit.choose_spec.1,regional.choose,regional.choose_spec.1,
+      regional.choose_spec.2.2,weakLimit.choose_spec.2⟩
 
 end Physical
 end Carleman
