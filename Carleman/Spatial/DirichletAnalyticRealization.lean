@@ -50,8 +50,11 @@ theorem dirichlet_spatial_analytic_of_regularity (hS : IsOpen S) (hd : 0<d)
   · exact le_antisymm (le_inf hD a.domain_le) (h2_dirichlet_le_domain hS hd hb)
   · obtain ⟨ρ,hρ⟩ := exists_profile_of_smooth hS hb r hr
     obtain ⟨Creg,hCr,hreg⟩ := hgraph
-    obtain ⟨C,Ccomm,hC,hCc,hfamily⟩ := dirichlet_allowed_family_uniform hS hd hb ρ (by rwa [hρ])
-    exact ⟨ρ,hρ,Creg,hCr,C,Ccomm,hC,hCc,hreg,hfamily hD⟩
+    have smooth : SmoothOnClosure ρ.value S := hρ.symm ▸ hr
+    have family := dirichlet_allowed_family_uniform hS hd hb ρ smooth
+    refine ⟨ρ,hρ,Creg,hCr,family.choose,family.choose_spec.choose,?_⟩
+    have spec := family.choose_spec.choose_spec
+    exact ⟨spec.1,spec.2.1,hreg,spec.2.2 hD⟩
 
 theorem finite_halfspace_analytic_realization {ι : Type*} [Fintype ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)

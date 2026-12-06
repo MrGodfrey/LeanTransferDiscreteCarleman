@@ -21,7 +21,8 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0 < d)
 
 local notation "B" => boundedDirichletOriginalForm hS hd hb
 local notation "p" => sobolevGeometry (a := CarlemanExponents.heat) hS
-  (ae_restrict_mem hS.measurableSet) (boundedDirichletOriginalForm hS hd hb).sobolev
+  (ae_restrict_mem (IsOpen.measurableSet hS)) (OriginalForm.sobolev (boundedDirichletOriginalForm
+    hS hd hb))
   w ρ heatDifferentialFamily W hW
   state load control hstate hload hcontrol
 
@@ -32,13 +33,15 @@ theorem dirichletHeatGeometry_energy (g : TimeGrid)
         timeSq g w.q 1 (fun t => (ρ.expMultiplier (w.q t)).seminorm)
           (fun t => WeakSobolevJet.field 1 (dirichletDomainJet hS hd hb (u.domainValue t))) := by
   unfold TransferGeometry.continuousEnergy
-  simp only [CarlemanExponents.heat, Fin.sum_univ_one]
+  simp only [CarlemanExponents.heat]
   apply congrArg₂ (fun x y : ℝ => x+y)
   · change timeSq g w.q 3 (fun t => (ρ.multiplier w 0 t).seminorm)
       (fun t => (u.domainValue t : Lp ℝ 2 (volume.restrict S))) = _
     rw [timeSq_congr_ae g w.q 3 _ u.domainValue_ae]
     exact ρ.timeSq_eq_exp_of_eqOn g w w.q (fun _ _ => rfl) 3 u.value
-  · apply integral_congr_ae
+  · refine (Fin.sum_univ_one (fun j : Fin 1 => timeSq g w.q 1 ((p).derivative j)
+      ((p).trajectory g (B).domain_le u))).trans ?_
+    apply integral_congr_ae
     exact Filter.Eventually.of_forall fun t => by
       change w.q t ^ (1:ℝ) *
         ((ρ.multiplier w 0 t).seminorm (conformingExpression (a := CarlemanExponents.heat)

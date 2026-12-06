@@ -63,8 +63,10 @@ theorem cartesian_weightedApproximation_interface {d : ℕ} {S : Set (SpatialCoo
       Section4.WeightedApproximation hS (ae_restrict_mem hS.measurableSet)
         (dirichletSubspace_sobolev S) hD hDV (hdom ▸ cartesianReconstruction o δ hδ N)
         g (ρ.scaled η) w τ (C*h) (C*h^2) := by
-  obtain ⟨C,hC,hbound⟩ := allowed_weight_cartesianKuhn_h2_error hS hc hcompact ρ hρ κ hκ
-  refine ⟨C,hC,?_⟩
+  have bound := allowed_weight_cartesianKuhn_h2_error hS hc hcompact ρ hρ κ hκ
+  let C := bound.choose
+  have hC : 0 < C := bound.choose_spec.1
+  refine ⟨C, hC, ?_⟩
   intro o δ hδ N hdom h hh hlower hupper D hD hDV w g τ η hη hsmall
   subst S
   let hν := ae_restrict_mem (μ := volume) hS.measurableSet
@@ -84,7 +86,7 @@ theorem cartesian_weightedApproximation_interface {d : ℕ} {S : Set (SpatialCoo
     have hu : WeakSobolevJet.value u ∈ dirichletSubspace _ := by
       rw [domainSobolevJet_value]
       exact hDV v.property
-    have hb := hbound o δ hδ N (Subset.refl _) h hh hlower hupper w τ t η hη hqt u hu
+    have hb := bound.choose_spec.2 o δ hδ N (Subset.refl _) h hh hlower hupper w τ t η hη hqt u hu
     have he : e=domainSobolevJet hS hν hV
         (Submodule.inclusion hDV v-r.Q (v : Lp ℝ 2 _)) := by
       apply WeakSobolevJet.value_injective hS hν
@@ -95,8 +97,10 @@ theorem cartesian_weightedApproximation_interface {d : ℕ} {S : Set (SpatialCoo
       rw [map_sub,WeakSobolevJet.truncate_value,cartesianKuhnProjectionJet_value,
         domainSobolevJet_value]
     have hn := cartesian_heat_error_from_b2 e u σ (w.q t) h C (w.nonneg t) hh hC.le hqt hb
-    rw [he,domainSobolevJet_value] at hn
-    exact hn
+    let z := Submodule.inclusion hDV v-r.Q (v : Lp ℝ 2 _)
+    have hv := (congrArg WeakSobolevJet.value he).trans (domainSobolevJet_value hS hν hV z)
+    exact ⟨(congrArg (WeakSobolevJet.weightedNorm (w.q t) σ) he).symm.trans_le hn.1,
+      (congrArg σ.seminorm hv).symm.trans_le hn.2⟩
   exact ⟨fun t _ v => (hpoint t v).1,fun t _ v => (hpoint t v).2⟩
 
 end Carleman
