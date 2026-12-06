@@ -5,6 +5,14 @@ records the scope of formal results for the remarks in the [first public version
 
 ## Remark 6.1
 
+`Carleman.StretchedCartesian.ChartFamily.physical_box_heat_estimates` proves the
+fully discrete box heat estimates for conservative differences on smoothly stretched
+Cartesian grids in every positive dimension. The axis charts are fixed and have
+a positive lower derivative bound. For comparable axis counts, the theorem chooses
+the phase and all cutoff and estimate constants before the spatial grid and time
+step. The load and direct residual estimates hold for both time orientations under
+the original frequency ceiling in the actual largest physical width and time step.
+
 For smooth axis charts with positive lower derivative bounds,
 `Carleman.StretchedCartesian.ChartFamily.physical_stiffness_defect` compares the
 diagonal-mass pairing of the conservative difference operator with the continuous
@@ -56,16 +64,20 @@ every Dirichlet $H^2$ input. `ChartFamily.physical_weighted_approximation`
 therefore proves N3 for the physical moment projection on comparable chart grids.
 Its weighted energy and value errors are at most $Ch$ and $Ch^2$ times the
 weighted second-order parameter norm. The constant precedes the grid, the
-domain subspace, and the positive or negative weight. `heat_scale_smallness` verifies the heat smallness conditions,
+domain subspace, and the positive or negative weight.
+`ChartFamily.hilbert_weighted_test` realizes N4 on the same Dirichlet state space.
+The physical diagonal test satisfies the two weighted mass bounds, the derivative
+and periodic endpoint conditions, and the weak-gradient superapproximation estimate. `heat_scale_smallness` verifies the heat smallness conditions,
 including the nonzero stiffness defect of order $h^2$, under the spatial and
 temporal spectral ceilings. The largest physical width tends to zero when the
 counts along all coordinate axes tend to infinity. `ChartFamily.hilbert_numerical_bounds`
 proves the mass, load, and observation inequalities with one uniform constant.
 `ChartFamily.hilbert_defect_uniform` controls the stiffness defect of the physical
 Hilbert operator by the product of the two oppositely weighted norms.
-`ChartFamily.heat_of_grid_numericalData` transfers the fixed-box continuous
-estimate to this grid once the full numerical interface is available. Its conclusion
-gives both orientations of the load and direct residual estimates.
+`ChartFamily.physical_numerical_data` assembles N1–N5 on the same physical
+Hilbert space, using the actual reconstruction, load lift, and regional observation.
+The constants controlling the approximation, stiffness defect and test are
+uniform in the mesh sizes and allowable time weights.
 
 ## Remarks 7.1 and 7.3
 

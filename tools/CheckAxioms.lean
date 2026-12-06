@@ -10037,6 +10037,15 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.StretchedCartesian.ChartFamily.physical_local_projection_error
 #print axioms Carleman.StretchedCartesian.ChartFamily.physical_weighted_approximation
 
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.ChartFamily.hilbert_weighted_test
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_numerical_data
+
+-- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_box_heat_estimates
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]

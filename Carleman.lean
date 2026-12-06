@@ -1282,3 +1282,9 @@ public import Carleman.Spatial.StretchedChartTestTime
 
 public import Carleman.Spatial.StretchedLocalProjectionError
 public import Carleman.Spatial.StretchedChartApproximation
+
+public import Carleman.Spatial.StretchedHilbertWeightedTest
+
+public import Carleman.Transfer.StretchedChartNumericalData
+
+public import Carleman.Transfer.StretchedBoxHeat
