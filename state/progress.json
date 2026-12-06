@@ -11,71 +11,73 @@
   "execution": {
     "state": "IDLE",
     "current_task_id": "T270",
-    "supervisor_checked_at": "2026-10-20T12:49:04.967718+00:00",
-    "next_action": "原稿26/26具名结果全部证明并独立验收；无待证明或待验收任务。Section8实验复现为独立可选交付。",
+    "supervisor_checked_at": "2026-12-06T09:46:11.487420+00:00",
+    "next_action": "原稿 26 项具名结果已验收。可从 submission/formal-papers-2026 取得固定投稿包并重放检查。",
     "blocker": null,
     "pause_reason": null,
-    "last_activity_at": "2026-10-20T12:49:04.967718+00:00"
+    "last_activity_at": "2026-12-06T09:46:11.487420+00:00"
   },
   "verification": {
     "latest_build": {
       "status": "PASS",
       "source": "local",
-      "checked_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
-      "source_head_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
+      "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+      "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
       "ci_url": null,
-      "finished_at": "2026-10-20T12:27:10.790056+00:00",
-      "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "finished_at": "2026-12-06T09:44:32.844694+00:00",
+      "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "targets": [
         "Carleman",
+        "tools/CheckFiniteInterfaces.lean",
         "tools/CheckAxioms.lean"
       ],
       "commands": [
         {
-          "command": "lake build Carleman",
+          "command": "lake build",
           "exit_code": 0
         },
         {
-          "command": "lake env lean tools/CheckAxioms.lean",
+          "command": "bash tools/lean_ci.sh",
           "exit_code": 0
         }
       ],
-      "source_manifest_sha256": "8eefad9a39e0979ca9fccae128ab8b49c23edde850b891dff1e4113cf56e139b",
+      "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
       "axiom_audit": {
         "status": "PASS",
-        "declarations": 10681,
-        "sha256": "afc286b5b5428afa187e1b30e3b5dff3956af66304d01265ffc1d826bd419bd0"
+        "declarations": 11303,
+        "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
       }
     },
     "last_successful_build": {
       "status": "PASS",
       "source": "local",
-      "checked_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
-      "source_head_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
+      "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+      "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
       "ci_url": null,
-      "finished_at": "2026-10-20T12:27:10.790056+00:00",
-      "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "finished_at": "2026-12-06T09:44:32.844694+00:00",
+      "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "targets": [
         "Carleman",
+        "tools/CheckFiniteInterfaces.lean",
         "tools/CheckAxioms.lean"
       ],
       "commands": [
         {
-          "command": "lake build Carleman",
+          "command": "lake build",
           "exit_code": 0
         },
         {
-          "command": "lake env lean tools/CheckAxioms.lean",
+          "command": "bash tools/lean_ci.sh",
           "exit_code": 0
         }
       ],
-      "source_manifest_sha256": "8eefad9a39e0979ca9fccae128ab8b49c23edde850b891dff1e4113cf56e139b",
+      "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
       "axiom_audit": {
         "status": "PASS",
-        "declarations": 10681,
-        "sha256": "afc286b5b5428afa187e1b30e3b5dff3956af66304d01265ffc1d826bd419bd0"
+        "declarations": 11303,
+        "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
       }
     },
     "final_acceptance": {
@@ -1311,39 +1313,40 @@
         "Carleman.finite_halfspace_heat_continuous_data",
         "Carleman.box_heat_continuous_data"
       ],
-      "declaration_version": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34",
-        "source_head_sha": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:05:35.902830+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "baf5c075a2fe49b454f7a112bfcced1f29608703e2df0b4ae9c5459810ec8817",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10579,
-          "sha256": "8f1b1005355c16dfbd3687853c090f6660b104c8b1cf223aa2a024640aa7a6f3"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.dirichletExhaustionApproximable",
           "Carleman.dirichletExhaustionApproximable_dense",
@@ -1364,9 +1367,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/f9c4dc5fb4770e0075bc857beae0900dc01c5edc/governance/reviews/T267-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:15:19+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [],
       "blocker": null,
@@ -1393,48 +1396,49 @@
         "Carleman.finite_halfspace_convex",
         "Carleman.finite_halfspace_p1_realization"
       ],
-      "declaration_version": "708eae70c82d9c0b1d60f6907f0202201d518a16",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "708eae70c82d9c0b1d60f6907f0202201d518a16",
-        "source_head_sha": "708eae70c82d9c0b1d60f6907f0202201d518a16",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T11:02:02.703346+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "79ec7173827df25a3430da2c6c721484d1fcee450a37e2aac649bbc81fb9867a",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10321,
-          "sha256": "ec1372cf92dbebb01673ccd456d360e8564bf2e7ac657e2ed034c90f7d5d727e"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "708eae70c82d9c0b1d60f6907f0202201d518a16",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.finite_halfspace_convex",
           "Carleman.finite_halfspace_p1_realization"
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/3c78de9fd54df2acf67f1c2dbeca68c0be8eeed0/governance/reviews/T261-local-acceptance.md",
-        "reviewed_at": "2026-10-20T11:09:22+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C013"
@@ -1517,39 +1521,40 @@
         "Carleman.Physical.box_cartesian_physical_observability",
         "Carleman.Physical.box_cartesian_physical_control"
       ],
-      "declaration_version": "5458c11848a69d56199fb5e13d517b58eb38953b",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
-        "source_head_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:15:58.535596+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "f19b2df8dd9cb5f7925db71c337b729681e272305aeee92c4bdf9711fdfffc94",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10583,
-          "sha256": "2ed5d8a79fb0aa867dd76676377473a80099bbba60d9dc68a1671ae0d9d6795d"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
           "Carleman.Physical.finite_halfspace_p1_physical_observation_control",
@@ -1558,9 +1563,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/038447d47db3314106c903723fc9415646d96bad/governance/reviews/T268-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:26:45+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C012",
@@ -1593,39 +1598,40 @@
         "Carleman.Physical.box_cartesian_physical_observability",
         "Carleman.Physical.box_cartesian_physical_control"
       ],
-      "declaration_version": "5458c11848a69d56199fb5e13d517b58eb38953b",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
-        "source_head_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:15:58.535596+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "f19b2df8dd9cb5f7925db71c337b729681e272305aeee92c4bdf9711fdfffc94",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10583,
-          "sha256": "2ed5d8a79fb0aa867dd76676377473a80099bbba60d9dc68a1671ae0d9d6795d"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
           "Carleman.Physical.finite_halfspace_p1_physical_observation_control",
@@ -1634,9 +1640,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/038447d47db3314106c903723fc9415646d96bad/governance/reviews/T268-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:26:45+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C016"
@@ -1666,39 +1672,40 @@
         "Carleman.Physical.box_cartesian_filtered_observability",
         "Carleman.Physical.box_cartesian_filtered_control"
       ],
-      "declaration_version": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b",
-        "source_head_sha": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:19:09.920158+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "a67adda8d9e898933f57f489ce3ab685cc5957a66fcdcb5214a342f15eb11542",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10585,
-          "sha256": "e0e3da2180909af0258d6fa929159430a54a2df9e82c3e6681f31a5752281ee4"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.finite_halfspace_p1_filtered_observation_control",
           "Carleman.Physical.box_cartesian_filtered_observability",
@@ -1706,9 +1713,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/7097e500642997a9718add2322f558f65e45fcbf/governance/reviews/T269-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:31:45+00:00",
-        "reviewer": "/root/accept_section3; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C016"
@@ -1740,39 +1747,40 @@
         "Carleman.Physical.finite_halfspace_p1_controls_null_limits",
         "Carleman.Physical.box_cartesian_controls_null_limits"
       ],
-      "declaration_version": "99d519544e0eb8d42a955ca6bff3935c322d855f",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
-        "source_head_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:27:10.790056+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "8eefad9a39e0979ca9fccae128ab8b49c23edde850b891dff1e4113cf56e139b",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10681,
-          "sha256": "afc286b5b5428afa187e1b30e3b5dff3956af66304d01265ffc1d826bd419bd0"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.FiniteHalfspaceP1Refinement",
           "Carleman.Physical.finite_halfspace_p1_controls_independent_refinement",
@@ -1782,9 +1790,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ad75f2876a46b2b4e0fc4d1a8f0fe906cf25bd1e/governance/reviews/T270-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:41:09+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C017"
@@ -18607,39 +18615,40 @@
         "Carleman.cartesian_finite_time_test_Linfty_consistency",
         "Carleman.p1_finite_time_test_Linfty_consistency"
       ],
-      "declaration_version": "6812f26347c088d1d8d489c8e22dd1e5bb92e778",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "6812f26347c088d1d8d489c8e22dd1e5bb92e778",
-        "source_head_sha": "6812f26347c088d1d8d489c8e22dd1e5bb92e778",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T02:12:52.672454+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "abaa225479ea2e86297d2a396b8bcb3391f27e568435afbe6fa0334772e5181a",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8670,
-          "sha256": "4b330ade154bb146d9c5ff2c51acedd59cd6788c599d057580545f5b6dab21b9"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "6812f26347c088d1d8d489c8e22dd1e5bb92e778",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.cartesian_test_cell_uniform_error",
           "Carleman.cartesian_box_test_cell_uniform_error",
@@ -18658,9 +18667,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ebc826644387d929f67677cd4c4afea62cd1d42a/governance/reviews/T194-local-acceptance.md",
-        "reviewed_at": "2026-10-20T02:19:05+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C209",
@@ -18695,39 +18704,40 @@
         "Carleman.cartesian_finite_test_potential_strong_convergence",
         "Carleman.p1_finite_test_potential_strong_convergence"
       ],
-      "declaration_version": "403ad474b6cb780407160e9d009e514c03287882",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "403ad474b6cb780407160e9d009e514c03287882",
-        "source_head_sha": "403ad474b6cb780407160e9d009e514c03287882",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T02:18:56.101348+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "a90459b28e14ce05dc72ec121afa4a45034cc0a8d6be4df8c5021e367f3325ac",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8699,
-          "sha256": "cad038574e32997e7a2a6a743d11c7850db109f295a561d59864f124f9026847"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "403ad474b6cb780407160e9d009e514c03287882",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.finite_tensor_test_bounded",
           "Carleman.finiteTensorTestMultiplier",
@@ -18742,9 +18752,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/2eaf3a373f80f24d0d968f926bdf32244d55717f/governance/reviews/T195-local-acceptance.md",
-        "reviewed_at": "2026-10-20T02:23:38+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C210",
@@ -18778,39 +18788,40 @@
         "Carleman.cartesian_finite_test_gradient_strong_convergence",
         "Carleman.cartesian_finite_test_weak_limit_identity"
       ],
-      "declaration_version": "9c62b704e83c3e25302aa14d665337a646beb8ee",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "9c62b704e83c3e25302aa14d665337a646beb8ee",
-        "source_head_sha": "9c62b704e83c3e25302aa14d665337a646beb8ee",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T02:32:48.021015+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "196d35e3d85b008b5f055b60ec346de5c61ae675ee1126604c6ac59d5fd07cf7",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8714,
-          "sha256": "b85814859d7b5254eb43b565ddeb587da467b6f8b7eb48c48207ab7741be77a5"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "9c62b704e83c3e25302aa14d665337a646beb8ee",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.timeTensor_map",
           "Carleman.cartesianFiniteTestSequence",
@@ -18823,9 +18834,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/6f68fde07f02c1caff27d075291b55aadffd6434/governance/reviews/T196-local-acceptance.md",
-        "reviewed_at": "2026-10-20T02:36:31+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C211",
@@ -18860,39 +18871,40 @@
         "Carleman.cartesianBoxTimeControl_supported",
         "Carleman.Physical.box_cartesian_controls_independent_refinement"
       ],
-      "declaration_version": "3998fb3b4353576457a0773e69d587e5cf92e7e8",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "3998fb3b4353576457a0773e69d587e5cf92e7e8",
-        "source_head_sha": "3998fb3b4353576457a0773e69d587e5cf92e7e8",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T02:41:26.974440+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "c7aa2c7608c568198cc7e80c14c2e76ca78f5d2b33e848ff7138b56cfe28cc78",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8726,
-          "sha256": "65a777f78bd2aabf23508bc8b1d8aad10a420402af8ac4e7fe55722bf2d425cd"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "3998fb3b4353576457a0773e69d587e5cf92e7e8",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.physicalMeshScale_tendsto_atTop",
           "Carleman.Physical.physicalMeshScale_dt_bound",
@@ -18906,9 +18918,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/3a6bd348117c86d39b3f17b9b111f5a85ac3e7ea/governance/reviews/T197-local-acceptance.md",
-        "reviewed_at": "2026-10-20T02:45:42+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C212",
@@ -18938,39 +18950,40 @@
         "Carleman.cartesian_weak_control_limit_finite_identity",
         "Carleman.Physical.box_cartesian_controls_weak_accumulation"
       ],
-      "declaration_version": "714954acb8b017b09da56c71d4bd91b7d0ccffe2",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "714954acb8b017b09da56c71d4bd91b7d0ccffe2",
-        "source_head_sha": "714954acb8b017b09da56c71d4bd91b7d0ccffe2",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T02:50:41.985017+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "915b08a491d418f50ee58f5fa3a64702656b1816347f3bf03038131671c0794f",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8780,
-          "sha256": "0695c24f5a9f5e32ecd6b81b21e54e0d339840a9215ec97bbadd28f0617f69ce"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "714954acb8b017b09da56c71d4bd91b7d0ccffe2",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.hilbert_weak_limit_norm_le",
           "Carleman.regional_control_of_weak_limit",
@@ -18980,9 +18993,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/c1734158e7981e99e96131efdac9d72f456696b8/governance/reviews/T198-local-acceptance.md",
-        "reviewed_at": "2026-10-20T02:54:36+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C213",
@@ -19013,39 +19026,40 @@
         "Carleman.FiniteDirichletControlIdentity.spatial_test",
         "Carleman.FiniteDirichletControlIdentity.all_energy_tests"
       ],
-      "declaration_version": "c8020ad62e0ebb26a1c9144edc50d2ac2458a6d9",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "c8020ad62e0ebb26a1c9144edc50d2ac2458a6d9",
-        "source_head_sha": "c8020ad62e0ebb26a1c9144edc50d2ac2458a6d9",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T03:05:23.526383+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "3d5f6dce8a261f11af1e9e5ff8a8d8732595bd539657c1e8f7d1772ed2463102",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8786,
-          "sha256": "6e4c965a734bca2256f70f93a4c836b6f737f618355f2d73e6797486990667d8"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "c8020ad62e0ebb26a1c9144edc50d2ac2458a6d9",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.exists_refining_time_grids",
           "Carleman.finiteTensorTestMultiplier_eq_product",
@@ -19055,9 +19069,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/b64539bd63c95a3808b4a2e3a5a0e8c4283c8542/governance/reviews/T199-C215-local-acceptance.md",
-        "reviewed_at": "2026-10-20T03:12:04+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C214",
@@ -19097,39 +19111,40 @@
         "Carleman.dirichletDualTimeLoad_pairing",
         "Carleman.FiniteDirichletControlIdentity.dual_weak_time_derivative"
       ],
-      "declaration_version": "a081c61839658c2869ef6a01e7bcd387a81b9af4",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "a081c61839658c2869ef6a01e7bcd387a81b9af4",
-        "source_head_sha": "a081c61839658c2869ef6a01e7bcd387a81b9af4",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T03:15:08.509426+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "9737441b7e2ba61bc5b591e128da8d37db594a6be01946ec13eebc2023d570b3",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8873,
-          "sha256": "70040ce6bf5174b7d5fae754e025f2f565d48e2cecd84baf7b1dcc4e84a6fbea"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "a081c61839658c2869ef6a01e7bcd387a81b9af4",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.timeTensor_eq_scalarTensor",
           "Carleman.inner_timeTensor_integral",
@@ -19149,9 +19164,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/0c0f916331bfc3b9b8de33c6cea3c4c74eaade7c/governance/reviews/T200-local-acceptance.md",
-        "reviewed_at": "2026-10-20T03:20:08+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C215",
@@ -19349,39 +19364,40 @@
         "Carleman.mass_regularized_time_paths",
         "Carleman.FiniteDirichletControlIdentity.regularized_time_paths"
       ],
-      "declaration_version": "d6634423766eaa11b670fb643578e3a62ff1a71e",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "d6634423766eaa11b670fb643578e3a62ff1a71e",
-        "source_head_sha": "d6634423766eaa11b670fb643578e3a62ff1a71e",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T03:40:12.377586+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "7667b8d87340cb3cdfe446c6902881824252cd56a2a4734d1760751f0630e1e2",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8917,
-          "sha256": "899fe722c25dd787605ebfd8d5e69ca9e2fc8df4a9f38a700a1a5ee19aca4e48"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "d6634423766eaa11b670fb643578e3a62ff1a71e",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.HasWeakTimeDerivative.linear_map",
           "Carleman.mass_regularized_time_paths",
@@ -19389,9 +19405,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/51434001118a81a4b437dbf48210ebdb18d01084/governance/reviews/T203-local-acceptance.md",
-        "reviewed_at": "2026-10-20T03:42:52+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C216",
@@ -19420,39 +19436,40 @@
         "Carleman.exists_pivot_time_representative",
         "Carleman.FiniteDirichletControlIdentity.continuous_H_representative"
       ],
-      "declaration_version": "7afc739b6c8f95e208beeaefed4b955f0eebbdb5",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "7afc739b6c8f95e208beeaefed4b955f0eebbdb5",
-        "source_head_sha": "7afc739b6c8f95e208beeaefed4b955f0eebbdb5",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T03:42:45.908348+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "20e315393582460ee96fe09e121ebcd8fe9204e54d98832f71aefc90c14387ef",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8921,
-          "sha256": "1d8820b367cb04cdf3eb997ed259b4e8c5829731df708572beefa0b2c444084e"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "7afc739b6c8f95e208beeaefed4b955f0eebbdb5",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.HasWeakTimeDerivative.sub_memLp",
           "Carleman.pivot_path_limit",
@@ -19461,9 +19478,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/9720d4b27b055716a613d8666a82fdb393f02d8e/governance/reviews/T204-local-acceptance.md",
-        "reviewed_at": "2026-10-20T03:45:17+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C218",
@@ -19493,39 +19510,40 @@
         "Carleman.FiniteDirichletControlIdentity.continuous_H_endpoints",
         "Carleman.FiniteDirichletControlIdentity.continuous_H_trace"
       ],
-      "declaration_version": "bfa6e3a8b9af4367eca74101ad0473c42e8bdfa8",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "bfa6e3a8b9af4367eca74101ad0473c42e8bdfa8",
-        "source_head_sha": "bfa6e3a8b9af4367eca74101ad0473c42e8bdfa8",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T03:47:47.117199+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "3dfbf00ec834220aa4a9e129b6cf238510e5f0133c0998fb73eeb60e7d962c1d",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8927,
-          "sha256": "e718f2be6d571068589b98d075cbe506f5c7583e2288d53ce10fd60b47250ed2"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "bfa6e3a8b9af4367eca74101ad0473c42e8bdfa8",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.HasWeakTimeDerivative.scalar_affine_green",
           "Carleman.HasWeakTimeDerivative.scalar_endpoints",
@@ -19536,9 +19554,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ac4d2338d0ccfec3dc8427b03a36d8bf6ed5d9a9/governance/reviews/T205-local-acceptance.md",
-        "reviewed_at": "2026-10-20T03:51:09+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C215",
@@ -19566,39 +19584,40 @@
         "Carleman.FiniteDirichletControlIdentity.null_control_state",
         "Carleman.Physical.box_cartesian_controls_null_limits"
       ],
-      "declaration_version": "7b47cb8efa47015a5e2e62f6e2573204bd5c7418",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "7b47cb8efa47015a5e2e62f6e2573204bd5c7418",
-        "source_head_sha": "7b47cb8efa47015a5e2e62f6e2573204bd5c7418",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T03:52:22.154717+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "89b882d6758bf4c8aba36e8abe4ca166d45502ab840782fe25d34a779896f28c",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 8945,
-          "sha256": "e26f6a9737b107713dc7e95e5a143ac2bde800f585ae70f14cb456fe1f330d8f"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "7b47cb8efa47015a5e2e62f6e2573204bd5c7418",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.DirichletNullControlState",
           "Carleman.FiniteDirichletControlIdentity.null_control_state",
@@ -19606,9 +19625,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/bde2072a9e38de544618210ae8074113979b021f/governance/reviews/T206-local-acceptance.md",
-        "reviewed_at": "2026-10-20T03:55:40+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C214",
@@ -19879,39 +19898,40 @@
         "Carleman.full_p1_finite_test_weak_limit_identity",
         "Carleman.full_p1_weak_control_limit_null_state"
       ],
-      "declaration_version": "3725f002ad895342683989c46d052625da5f57ba",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "3725f002ad895342683989c46d052625da5f57ba",
-        "source_head_sha": "3725f002ad895342683989c46d052625da5f57ba",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T04:20:26.969524+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "6be38426243e6df82968eafc0eb6b7c6bb1ba3a4cf4286be4efd4e9a0aad5f22",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 9007,
-          "sha256": "56011f715e31b4603fc5cfeb20fcd0e475ad02c5e495f8637865dcf04552568e"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "3725f002ad895342683989c46d052625da5f57ba",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.regional_time_control_norm",
           "Carleman.regional_time_control_supported",
@@ -19920,9 +19940,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/df32e0ea1475520fba053f653a9b5ea06d83cb73/governance/reviews/T210-local-acceptance.md",
-        "reviewed_at": "2026-10-20T04:23:42+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C224",
@@ -19949,48 +19969,49 @@
         "Carleman.Physical.box_p1_controls_independent_refinement",
         "Carleman.Physical.box_p1_controls_null_limits"
       ],
-      "declaration_version": "a98192d2b1dc2e5f7d7034d4a5be49d41c7b3bec",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "a98192d2b1dc2e5f7d7034d4a5be49d41c7b3bec",
-        "source_head_sha": "a98192d2b1dc2e5f7d7034d4a5be49d41c7b3bec",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T04:31:29.376250+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "950dcd719fe60d5f58a6c4a0594325428acfa2f1c4209ff387e6bda1aad426f9",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 9009,
-          "sha256": "9ea6adf39d7ff98ab2fc205c40cb105f55a6171892976358de15568d67f4603d"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "a98192d2b1dc2e5f7d7034d4a5be49d41c7b3bec",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.box_p1_controls_independent_refinement",
           "Carleman.Physical.box_p1_controls_null_limits"
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/170de6eae9adde411801ce1a1684841e7e9f9e50/governance/reviews/T211-local-acceptance.md",
-        "reviewed_at": "2026-10-20T04:34:10+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C190",
@@ -20022,39 +20043,40 @@
         "Carleman.FiniteDirichletControlIdentity.energy_identity",
         "Carleman.FiniteDirichletControlIdentity.continuous_H_energy_trace"
       ],
-      "declaration_version": "9a2857abc4c61b3c6de1fa2d282bac81f14a3d16",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "9a2857abc4c61b3c6de1fa2d282bac81f14a3d16",
-        "source_head_sha": "9a2857abc4c61b3c6de1fa2d282bac81f14a3d16",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T04:36:18.706361+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "322f962b0d226a7f92d62a63c2cc6cb13a481a36b128b2499903aacc4a319a56",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 9016,
-          "sha256": "3f858ab89b94eb23a812597328bd126e1b3ead73bb2d7bd87e884b4aa3e9d649"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "9a2857abc4c61b3c6de1fa2d282bac81f14a3d16",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.HasWeakTimeDerivative.pivot_energy_identity_to",
           "Carleman.time_restrict_inner_integral",
@@ -20066,9 +20088,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/5ac0a17bf01823f61003428674b282403ea6443c/governance/reviews/T212-local-acceptance.md",
-        "reviewed_at": "2026-10-20T04:39:00+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C218",
@@ -20103,39 +20125,40 @@
         "Carleman.dirichletTimeLoad_cutoff_upper_bound",
         "Carleman.FiniteDirichletControlIdentity.local_energy_inequality"
       ],
-      "declaration_version": "a7ffa08f871d033a1729d80f998b56c5e98d6218",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "a7ffa08f871d033a1729d80f998b56c5e98d6218",
-        "source_head_sha": "a7ffa08f871d033a1729d80f998b56c5e98d6218",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T04:41:28.200604+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "454b09969e0011ca44de8b816a632cb6b43d544d01002613a07d40c23c8021b2",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 9025,
-          "sha256": "c46bfc47e2d7efba57a63b356efa5f38615e76e638b6cad079df37919fcebe2c"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "a7ffa08f871d033a1729d80f998b56c5e98d6218",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.BoundedMultiplier.compLpL_map",
           "Carleman.cutoff_map_idempotent",
@@ -20149,9 +20172,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/3a869e6b41c8a21d3e60f08ef657ed58164dd63b/governance/reviews/T213-local-acceptance.md",
-        "reviewed_at": "2026-10-20T04:46:32+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C206",
@@ -20182,39 +20205,40 @@
         "Carleman.dirichlet_mass_energy_unique",
         "Carleman.FiniteDirichletControlIdentity.identifies_energy_solution"
       ],
-      "declaration_version": "9662adfb01356f17d6bdb85ea93c7e47046373b0",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "9662adfb01356f17d6bdb85ea93c7e47046373b0",
-        "source_head_sha": "9662adfb01356f17d6bdb85ea93c7e47046373b0",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T04:46:28.394407+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "ca837f21f6a2e0ad2d9dfaf436ef8625903795e71cab50a42a83b01019726ea7",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 9031,
-          "sha256": "8bd1fb3855c26c8959da18d0c629ec34d93bc2e885dd4053011898db902896d9"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "9662adfb01356f17d6bdb85ea93c7e47046373b0",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.continuous_volterra_nonneg_eq_zero",
           "Carleman.time_cutoff_norm_sq_of_ae",
@@ -20225,9 +20249,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/85fc7f94d5211094b5c538ccbcc37f2361690111/governance/reviews/T214-local-acceptance.md",
-        "reviewed_at": "2026-10-20T04:52:18+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C228",
@@ -20259,39 +20283,40 @@
         "Carleman.DirichletEnergySolution.unique",
         "Carleman.FiniteDirichletControlIdentity.unique_energy_solution"
       ],
-      "declaration_version": "2bbedbc1881148eb48d0280570a98d0234ef0813",
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897",
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "2bbedbc1881148eb48d0280570a98d0234ef0813",
-        "source_head_sha": "2bbedbc1881148eb48d0280570a98d0234ef0813",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T04:53:32.104586+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "9796e108d3d1f647f82e559087aec304907be3b5ee68dd352137019dd0d0dd07",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 9054,
-          "sha256": "abc0b30a79815079dd1a0bd41cc2818b1ad6fa91a597dceccda9539a4f63b39c"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "2bbedbc1881148eb48d0280570a98d0234ef0813",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.HasWeakTimeDerivative.of_injective_map_integral",
           "Carleman.dirichlet_dual_mass_weak_iff",
@@ -20304,9 +20329,9 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/acc193c0a9a79624439b8af36a929bfa3a47367b/governance/reviews/T215-local-acceptance.md",
-        "reviewed_at": "2026-10-20T04:56:20+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
       "dependencies": [
         "C216",
@@ -24238,35 +24263,36 @@
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "0a4c425a254d6bc108651a078b6c0adbcc02b9f5",
-        "source_head_sha": "0a4c425a254d6bc108651a078b6c0adbcc02b9f5",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T10:46:15.207387+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "400fa13124e87061330a90fad8ba154e965c415cc04a845ec17919159fed2e24",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10291,
-          "sha256": "52a50bd1a30a4c92aaf59e875c35baa78dd82558e89f32d0ad0acf531a2f09eb"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "0a4c425a254d6bc108651a078b6c0adbcc02b9f5",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.IsWeakNegativeLaplacian.unique_dirichlet",
           "Carleman.finite_halfspace_isOpen",
@@ -24280,11 +24306,11 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/8693fe2b3f59764bf3544d6c81abba6a3d29bcd1/governance/reviews/T259-local-acceptance.md",
-        "reviewed_at": "2026-10-20T10:49:20+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent auxiliary acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
-      "declaration_version": "0a4c425a254d6bc108651a078b6c0adbcc02b9f5"
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897"
     },
     {
       "paper_ref": "paper/main.tex:2659–2665 Corollary A.2",
@@ -24314,35 +24340,36 @@
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "cbd25fdee3e670d39fce5a03cbf172c02a890544",
-        "source_head_sha": "cbd25fdee3e670d39fce5a03cbf172c02a890544",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T10:49:36.651533+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "a4dd3bc74b44e2ce8c10016e3b526dba6a09a63b06bfb2851e6ce7f92f6ae8fb",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10318,
-          "sha256": "def0534f4a57840edc30332bb0acbfaa0e5fdae20cd6f81e8d3db35cf209a395"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "cbd25fdee3e670d39fce5a03cbf172c02a890544",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.DirichletSpatialAnalyticData",
           "Carleman.dirichlet_spatial_analytic_of_regularity",
@@ -24351,11 +24378,11 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/90003a32772cd54be6d442575e293c281516cecf/governance/reviews/T260-local-acceptance.md",
-        "reviewed_at": "2026-10-20T10:59:42+00:00",
-        "reviewer": "/root/accept_section3; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
-      "declaration_version": "cbd25fdee3e670d39fce5a03cbf172c02a890544"
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897"
     },
     {
       "id": "C277",
@@ -24383,46 +24410,47 @@
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "708eae70c82d9c0b1d60f6907f0202201d518a16",
-        "source_head_sha": "708eae70c82d9c0b1d60f6907f0202201d518a16",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T11:02:02.703346+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "79ec7173827df25a3430da2c6c721484d1fcee450a37e2aac649bbc81fb9867a",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10321,
-          "sha256": "ec1372cf92dbebb01673ccd456d360e8564bf2e7ac657e2ed034c90f7d5d727e"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "708eae70c82d9c0b1d60f6907f0202201d518a16",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.finite_halfspace_convex",
           "Carleman.finite_halfspace_p1_realization"
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/3c78de9fd54df2acf67f1c2dbeca68c0be8eeed0/governance/reviews/T261-local-acceptance.md",
-        "reviewed_at": "2026-10-20T11:09:22+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
-      "declaration_version": "708eae70c82d9c0b1d60f6907f0202201d518a16"
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897"
     },
     {
       "id": "C278",
@@ -24940,35 +24968,36 @@
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34",
-        "source_head_sha": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:05:35.902830+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "baf5c075a2fe49b454f7a112bfcced1f29608703e2df0b4ae9c5459810ec8817",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10579,
-          "sha256": "8f1b1005355c16dfbd3687853c090f6660b104c8b1cf223aa2a024640aa7a6f3"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.dirichletExhaustionApproximable",
           "Carleman.dirichletExhaustionApproximable_dense",
@@ -24989,11 +25018,11 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/f9c4dc5fb4770e0075bc857beae0900dc01c5edc/governance/reviews/T267-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:15:19+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
-      "declaration_version": "0a1808091e23386fc8c06d4e2a3434d1fa9f2a34"
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897"
     },
     {
       "id": "C284",
@@ -25025,35 +25054,36 @@
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
-        "source_head_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:15:58.535596+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "f19b2df8dd9cb5f7925db71c337b729681e272305aeee92c4bdf9711fdfffc94",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10583,
-          "sha256": "2ed5d8a79fb0aa867dd76676377473a80099bbba60d9dc68a1671ae0d9d6795d"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "5458c11848a69d56199fb5e13d517b58eb38953b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
           "Carleman.Physical.finite_halfspace_p1_physical_observation_control",
@@ -25062,11 +25092,11 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/038447d47db3314106c903723fc9415646d96bad/governance/reviews/T268-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:26:45+00:00",
-        "reviewer": "/root/accept_spatial_lemma; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
-      "declaration_version": "5458c11848a69d56199fb5e13d517b58eb38953b"
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897"
     },
     {
       "id": "C285",
@@ -25095,35 +25125,36 @@
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b",
-        "source_head_sha": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:19:09.920158+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "a67adda8d9e898933f57f489ce3ab685cc5957a66fcdcb5214a342f15eb11542",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10585,
-          "sha256": "e0e3da2180909af0258d6fa929159430a54a2df9e82c3e6681f31a5752281ee4"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.finite_halfspace_p1_filtered_observation_control",
           "Carleman.Physical.box_cartesian_filtered_observability",
@@ -25131,11 +25162,11 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/7097e500642997a9718add2322f558f65e45fcbf/governance/reviews/T269-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:31:45+00:00",
-        "reviewer": "/root/accept_section3; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
-      "declaration_version": "b04fcf4526dac2c76c92f4d3155fc4e5763e947b"
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897"
     },
     {
       "id": "C286",
@@ -25166,35 +25197,36 @@
       "build_evidence": {
         "status": "PASS",
         "source": "local",
-        "checked_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
-        "source_head_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+        "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "ci_url": null,
-        "finished_at": "2026-10-20T12:27:10.790056+00:00",
-        "lean_version": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
-        "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "finished_at": "2026-12-06T09:44:32.844694+00:00",
+        "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+        "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
         "targets": [
           "Carleman",
+          "tools/CheckFiniteInterfaces.lean",
           "tools/CheckAxioms.lean"
         ],
         "commands": [
           {
-            "command": "lake build Carleman",
+            "command": "lake build",
             "exit_code": 0
           },
           {
-            "command": "lake env lean tools/CheckAxioms.lean",
+            "command": "bash tools/lean_ci.sh",
             "exit_code": 0
           }
         ],
-        "source_manifest_sha256": "8eefad9a39e0979ca9fccae128ab8b49c23edde850b891dff1e4113cf56e139b",
+        "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
         "axiom_audit": {
           "status": "PASS",
-          "declarations": 10681,
-          "sha256": "afc286b5b5428afa187e1b30e3b5dff3956af66304d01265ffc1d826bd419bd0"
+          "declarations": 11303,
+          "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
         }
       },
       "semantic_review": {
-        "checked_sha": "99d519544e0eb8d42a955ca6bff3935c322d855f",
+        "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
         "declarations": [
           "Carleman.Physical.FiniteHalfspaceP1Refinement",
           "Carleman.Physical.finite_halfspace_p1_controls_independent_refinement",
@@ -25204,11 +25236,11 @@
         ],
         "result": "PASS",
         "axiom_check": "PASS",
-        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ad75f2876a46b2b4e0fc4d1a8f0fe906cf25bd1e/governance/reviews/T270-local-acceptance.md",
-        "reviewed_at": "2026-10-20T12:41:09+00:00",
-        "reviewer": "/root/accept_spatial_foundations; independent paper acceptance"
+        "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md",
+        "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+        "reviewer": "Independent Lean kernel interface and dependency audit"
       },
-      "declaration_version": "99d519544e0eb8d42a955ca6bff3935c322d855f"
+      "declaration_version": "e169b98556bf35387a52dcd2268c553d622d2897"
     }
   ],
   "events": [
@@ -26748,11 +26780,16 @@
       "at": "2026-10-20T12:49:04.967718+00:00",
       "public_summary": "原稿26/26具名结果全部完成；本地整库构建、10681项递归公理审计与独立数学验收通过，验收队列清空。",
       "url": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ad75f2876a46b2b4e0fc4d1a8f0fe906cf25bd1e/governance/reviews/T270-local-acceptance.md"
+    },
+    {
+      "at": "2026-12-06T09:46:11.487420+00:00",
+      "public_summary": "有限指标接口已通过双向内核验证，8 个直接或间接受影响的论文结果完成复核。原仓构建 8,840 项通过，11,303 个声明的公理审计通过。",
+      "url": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md"
     }
   ],
   "snapshot": {
-    "synced_at": "2026-10-18T02:00:54.907026+00:00",
-    "source_commit": "d4f0ec5a6a53b28657dacd72820dc15092e620d3",
+    "synced_at": "2026-12-06T09:46:11.487420+00:00",
+    "source_commit": "e169b98556bf35387a52dcd2268c553d622d2897",
     "mode": "LOCAL_SNAPSHOT"
   },
   "dashboard": {
@@ -27263,7 +27300,8 @@
       "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/f9c4dc5fb4770e0075bc857beae0900dc01c5edc/governance/reviews/T267-local-acceptance.md",
       "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/038447d47db3314106c903723fc9415646d96bad/governance/reviews/T268-local-acceptance.md",
       "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/7097e500642997a9718add2322f558f65e45fcbf/governance/reviews/T269-local-acceptance.md",
-      "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ad75f2876a46b2b4e0fc4d1a8f0fe906cf25bd1e/governance/reviews/T270-local-acceptance.md"
+      "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ad75f2876a46b2b4e0fc4d1a8f0fe906cf25bd1e/governance/reviews/T270-local-acceptance.md",
+      "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md"
     ]
   },
   "schedules": [
@@ -58479,7 +58517,9 @@
         }
       },
       "blocker": null,
-      "attempts": [],
+      "attempts": [
+        "e169b98556bf35387a52dcd2268c553d622d2897：复核原有公开接口与一般有限指标接口，固定提交整库构建及公理审计通过。受影响的 30 个工作项、8 个具名论文结果见 governance/reviews/T270-finite-interfaces-e169b985.md。"
+      ],
       "next_action": "固定提交的本地验证与独立数学验收已通过；后续工作见当前执行任务。",
       "local_validation": {
         "target": "Carleman.Control.FiniteHalfspaceP1NullControlLimits",
@@ -58506,6 +58546,55 @@
           "status": "PASS",
           "reviewed_at": "2026-10-20T12:41:09+00:00",
           "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/ad75f2876a46b2b4e0fc4d1a8f0fe906cf25bd1e/governance/reviews/T270-local-acceptance.md"
+        },
+        {
+          "agent": "Independent Lean kernel interface and dependency audit",
+          "claim_ids": [
+            "C013",
+            "C014",
+            "C016",
+            "C017",
+            "C018",
+            "C019",
+            "C210",
+            "C211",
+            "C212",
+            "C213",
+            "C214",
+            "C215",
+            "C216",
+            "C219",
+            "C220",
+            "C221",
+            "C222",
+            "C226",
+            "C227",
+            "C228",
+            "C229",
+            "C230",
+            "C231",
+            "C275",
+            "C276",
+            "C277",
+            "C283",
+            "C284",
+            "C285",
+            "C286"
+          ],
+          "paper_result_ids": [
+            "P011",
+            "P014",
+            "P015",
+            "P017",
+            "P018",
+            "P021",
+            "P023",
+            "P024"
+          ],
+          "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+          "status": "PASS",
+          "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+          "review_ref": "https://github.com/MrGodfrey/LeanTransferDiscreteCarleman/blob/main/governance/reviews/T270-finite-interfaces-e169b985.md"
         }
       ]
     }

@@ -1,0 +1,344 @@
+{
+  "proof_commit": "e169b98556bf35387a52dcd2268c553d622d2897",
+  "proof_tree": "6d745ffe076d6d2e5438796103c269b8293a12ae",
+  "parent_commit": "617dbd4cc8a13b9a5026644b51088d721b9bddf6",
+  "submission_commit": "9275c2f7072f6acf0e42333f07030bda83d40619",
+  "reviewed_at": "2026-12-06T09:44:12.750295+00:00",
+  "build": {
+    "status": "PASS",
+    "source": "local",
+    "checked_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+    "source_head_sha": "e169b98556bf35387a52dcd2268c553d622d2897",
+    "ci_url": null,
+    "finished_at": "2026-12-06T09:44:32.844694+00:00",
+    "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "targets": [
+      "Carleman",
+      "tools/CheckFiniteInterfaces.lean",
+      "tools/CheckAxioms.lean"
+    ],
+    "commands": [
+      {
+        "command": "lake build",
+        "exit_code": 0
+      },
+      {
+        "command": "bash tools/lean_ci.sh",
+        "exit_code": 0
+      }
+    ],
+    "source_manifest_sha256": "f7e6c4fdfc2b5cfeabbb5b703ae9a3835ee6e3d5e4cecdda9885f6680187e814",
+    "axiom_audit": {
+      "status": "PASS",
+      "declarations": 11303,
+      "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
+    }
+  },
+  "source_files_checked": 1165,
+  "independent_checks": {
+    "git_source_modules": 1157,
+    "object_component_hashes": 4628,
+    "unchanged_module_objects": 1139,
+    "old_named_declarations": 5937,
+    "public_type_differences": 0,
+    "public_named_argument_or_binder_mode_differences": 0,
+    "old_computational_body_differences": 0,
+    "private_helpers_with_equivalent_specializations": 4,
+    "all_original_entry_points_use_new_implementations": true,
+    "checked_entry_points": 19,
+    "mapped_paper_declarations": 120,
+    "per_anchor_axiom_changes": 0,
+    "all_printed_results": 26,
+    "unequal_universe_specializations_checked": 12,
+    "old_interface_anchors_checked_by_reflexivity": 19,
+    "bridge_iff_kernel_checks": 19
+  },
+  "dependency_scan": {
+    "registered_declarations": 4857,
+    "dependent_registered_declarations": 50,
+    "missing": [],
+    "scope": "Types and declaration values, transitively, from the 19 original and 19 new entry points, the three changed terminal estimates, and the private helper names."
+  },
+  "affected_paper_results": [
+    {
+      "id": "P011",
+      "result": "Proposition 6.1",
+      "declarations": [
+        "Carleman.finite_halfspace_p1_realization"
+      ]
+    },
+    {
+      "id": "P014",
+      "result": "Theorem 7.2",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ]
+    },
+    {
+      "id": "P015",
+      "result": "Theorem 7.3",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ]
+    },
+    {
+      "id": "P017",
+      "result": "Theorem 7.5",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ]
+    },
+    {
+      "id": "P018",
+      "result": "Corollary 7.6",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ]
+    },
+    {
+      "id": "P021",
+      "result": "Corollary 7.9",
+      "declarations": [
+        "Carleman.Physical.box_cartesian_controls_null_limits",
+        "Carleman.Physical.finite_halfspace_p1_controls_independent_refinement",
+        "Carleman.Physical.finite_halfspace_p1_controls_null_limits"
+      ]
+    },
+    {
+      "id": "P023",
+      "result": "Corollary A.2",
+      "declarations": [
+        "Carleman.finite_halfspace_analytic_realization"
+      ]
+    },
+    {
+      "id": "P024",
+      "result": "Proposition A.3",
+      "declarations": [
+        "Carleman.finite_halfspace_heat_continuous_data",
+        "Carleman.finite_halfspace_original_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs"
+      ]
+    }
+  ],
+  "affected_claims": [
+    {
+      "id": "C013",
+      "declarations": [
+        "Carleman.finite_halfspace_heat_continuous_data",
+        "Carleman.finite_halfspace_original_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs"
+      ]
+    },
+    {
+      "id": "C014",
+      "declarations": [
+        "Carleman.finite_halfspace_p1_realization"
+      ]
+    },
+    {
+      "id": "C016",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ]
+    },
+    {
+      "id": "C017",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ]
+    },
+    {
+      "id": "C018",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ]
+    },
+    {
+      "id": "C019",
+      "declarations": [
+        "Carleman.Physical.box_cartesian_controls_null_limits",
+        "Carleman.Physical.finite_halfspace_p1_controls_independent_refinement",
+        "Carleman.Physical.finite_halfspace_p1_controls_null_limits"
+      ]
+    },
+    {
+      "id": "C210",
+      "declarations": [
+        "Carleman.cartesian_finite_time_test_Linfty_consistency",
+        "Carleman.cartesian_finite_time_test_uniform_bound",
+        "Carleman.finite_tensor_test_bounds",
+        "Carleman.p1_finite_time_test_Linfty_consistency",
+        "Carleman.p1_finite_time_test_uniform_bound"
+      ]
+    },
+    {
+      "id": "C211",
+      "declarations": [
+        "Carleman.cartesian_finite_test_potential_strong_convergence",
+        "Carleman.cartesian_finite_test_product_strong_convergence",
+        "Carleman.p1_finite_test_potential_strong_convergence",
+        "Carleman.p1_finite_test_product_strong_convergence"
+      ]
+    },
+    {
+      "id": "C212",
+      "declarations": [
+        "Carleman.cartesian_finite_test_weak_limit_identity"
+      ]
+    },
+    {
+      "id": "C213",
+      "declarations": [
+        "Carleman.Physical.box_cartesian_controls_independent_refinement"
+      ]
+    },
+    {
+      "id": "C214",
+      "declarations": [
+        "Carleman.Physical.box_cartesian_controls_weak_accumulation",
+        "Carleman.cartesian_weak_control_limit_finite_identity"
+      ]
+    },
+    {
+      "id": "C215",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.all_energy_tests",
+        "Carleman.FiniteDirichletControlIdentity.spatial_test",
+        "Carleman.finiteTensorTestMultiplier_eq_product"
+      ]
+    },
+    {
+      "id": "C216",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.dual_weak_time_derivative",
+        "Carleman.FiniteDirichletControlIdentity.mass_test_identity",
+        "Carleman.FiniteDirichletControlIdentity.mass_weak_time_derivative"
+      ]
+    },
+    {
+      "id": "C219",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.regularized_time_paths"
+      ]
+    },
+    {
+      "id": "C220",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.continuous_H_representative"
+      ]
+    },
+    {
+      "id": "C221",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.continuous_H_endpoints",
+        "Carleman.FiniteDirichletControlIdentity.continuous_H_trace",
+        "Carleman.FiniteDirichletControlIdentity.continuous_pairing_test",
+        "Carleman.FiniteDirichletControlIdentity.continuous_pairing_weak"
+      ]
+    },
+    {
+      "id": "C222",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.null_control_state",
+        "Carleman.Physical.box_cartesian_controls_null_limits"
+      ]
+    },
+    {
+      "id": "C226",
+      "declarations": [
+        "Carleman.full_p1_finite_test_weak_limit_identity",
+        "Carleman.full_p1_weak_control_limit_null_state"
+      ]
+    },
+    {
+      "id": "C227",
+      "declarations": [
+        "Carleman.Physical.box_p1_controls_independent_refinement",
+        "Carleman.Physical.box_p1_controls_null_limits"
+      ]
+    },
+    {
+      "id": "C228",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.continuous_H_energy_trace",
+        "Carleman.FiniteDirichletControlIdentity.energy_identity"
+      ]
+    },
+    {
+      "id": "C229",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.local_energy_inequality"
+      ]
+    },
+    {
+      "id": "C230",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.identifies_energy_solution"
+      ]
+    },
+    {
+      "id": "C231",
+      "declarations": [
+        "Carleman.FiniteDirichletControlIdentity.unique_energy_solution"
+      ]
+    },
+    {
+      "id": "C275",
+      "declarations": [
+        "Carleman.finite_halfspace_dirichlet_domain_eq_h2",
+        "Carleman.finite_halfspace_dirichlet_domain_le_h2",
+        "Carleman.finite_halfspace_dirichlet_graph_estimate"
+      ]
+    },
+    {
+      "id": "C276",
+      "declarations": [
+        "Carleman.finite_halfspace_analytic_realization"
+      ]
+    },
+    {
+      "id": "C277",
+      "declarations": [
+        "Carleman.finite_halfspace_p1_realization"
+      ]
+    },
+    {
+      "id": "C283",
+      "declarations": [
+        "Carleman.finite_halfspace_heat_continuous_data",
+        "Carleman.finite_halfspace_original_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs"
+      ]
+    },
+    {
+      "id": "C284",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ]
+    },
+    {
+      "id": "C285",
+      "declarations": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ]
+    },
+    {
+      "id": "C286",
+      "declarations": [
+        "Carleman.Physical.box_cartesian_controls_null_limits",
+        "Carleman.Physical.finite_halfspace_p1_controls_independent_refinement",
+        "Carleman.Physical.finite_halfspace_p1_controls_null_limits"
+      ]
+    }
+  ]
+}
