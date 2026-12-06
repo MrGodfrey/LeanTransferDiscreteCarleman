@@ -1232,3 +1232,10 @@ public import Carleman.Spatial.StretchedNodalNorm
 public import Carleman.Spatial.StretchedObservation
 public import Carleman.Control.PotentialAllowed
 public import Carleman.Control.PotentialConformingHeat
+public import Carleman.Control.EffectiveSpectralCutoff
+public import Carleman.Control.ConformingHeatEstimates
+public import Carleman.Control.PotentialP1Transfer
+public import Carleman.Control.PotentialP1Control
+public import Carleman.Spatial.StretchedFirstMoment
+public import Carleman.Spatial.StretchedTestGeometry
+public import Carleman.Spatial.StretchedTestResidual

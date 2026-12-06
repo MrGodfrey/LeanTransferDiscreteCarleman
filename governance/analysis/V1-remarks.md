@@ -23,7 +23,10 @@ gives the right inverse of the moment map and its mesh-uniform, oppositely weigh
 $L^2$ bounds. These prove the load-lifting estimate for the stretched scheme.
 `ChartFamily.physical_hat_mass_defect` compares the integral of each true nodal
 hat with its physical dual mass, including nodes next to the boundary. The relative
-difference is bounded by $C h^2$.
+difference is bounded by $C h^2$. For the same physical hat and node,
+`ChartFamily.physical_hat_vector_moment` bounds the norm of the centered first
+moment by $C h^2$ times its dual mass. The physical mesh geometry gives uniform
+inballs and diameter bounds for comparable axis counts.
 `ChartFamily.physical_mass_comparison` bounds the continuous weighted reconstruction
 norm above and below by the physical mass norm of its interior nodal data.
 Both bounds hold uniformly on the admissible meshes, including the unweighted
@@ -31,8 +34,11 @@ case. `ChartFamily.physical_observation` proves the regional estimate for a comp
 contained observation set. On sufficiently fine meshes its weighted reconstruction
 norm is bounded by the weighted norm of the observed nodal values. This holds for
 both allowed weight signs, with zero extension as the mass-adjoint of restriction.
-The remaining weighted mass defect, approximation and test estimates are required
-to apply the transfer theorem.
+`ChartFamily.chart_test_residual` controls the true weak gradient error between
+the reconstructed nodal test and the continuously weighted reconstruction. Its
+bound is $C h q_{\max}$ times the weighted reconstruction norm, with the opposite
+weight on the residual. The remaining numerical interfaces must still be combined
+before applying the full transfer theorem to the stretched scheme.
 
 ## Remarks 7.1 and 7.3
 
@@ -59,6 +65,18 @@ terminal norm at most $\sqrt{\phi}\sqrt C\,\|y_0\|$.
 for the span of the low eigenspaces of a finite-dimensional self-adjoint operator
 with the physical threshold. The Rayleigh condition in the control results can
 therefore be checked on this actual spectral choice.
+
+## Remark 7.5
+
+Suppose a given operator and observation satisfy the partial spectral inequality
+with exponent $\beta>0$ and cutoff prefactor $\kappa$. With
+$\eta=\max(h,\Delta t^{1/\beta})$, one has $\Delta t\le\eta^\beta$ and
+$\eta^{-\beta}\le h^{-\beta}$. The theorem
+`Carleman.Physical.partial_spectral_bound_at_effective_cutoff` retains that
+operator, observation, prefactor and inequality throughout the smaller range.
+Independent refinements give $\eta\to0$ and $\eta^{-\beta}\to\infty$.
+The cited external control theorems supply the subsequent control conclusion
+under their own hypotheses.
 
 ## Remark 7.6
 
@@ -113,4 +131,12 @@ multiplication operators commute, so the added potential contributes its bound
 to the operator estimate and leaves the commutator unchanged.
 `Carleman.Physical.positive_potential_conforming_continuous_data` gives both time
 directions of the continuous estimate in the corresponding conforming geometry.
-These ingredients supply the hypotheses for the discrete load transfer.
+`Carleman.Physical.finite_halfspace_p1_positive_potential_carleman` applies these
+interfaces to all admissible full P1 meshes on the bounded convex polytope. It
+yields the periodic load and direct residual estimates, including the state and
+gradient node energies for both orientations, and the physical load estimate.
+The constants are chosen before the meshes and weights.
+`Carleman.Physical.finite_halfspace_p1_positive_potential_physical_control` gives
+observability and an actual regional control with mesh-independent cost and the
+exponential terminal estimate. A further bounded time-dependent potential may
+appear in the step equations in addition to the fixed spatial potential.

@@ -9831,6 +9831,44 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.positive_potential_allowed_family_uniform
 #print axioms Carleman.Physical.positive_potential_conforming_continuous_data
 
+-- Effective spectral cutoff in Remark 7.5.
+#print axioms Carleman.Physical.effectiveSpectralMesh
+#print axioms Carleman.Physical.effectiveSpectralMesh_bounds
+#print axioms Carleman.Physical.effectiveSpectralMesh_refinement
+#print axioms Carleman.Physical.partial_spectral_bound_at_effective_cutoff
+
+-- Discrete load and residual estimates for the full potential P1 form in Remark A.1.
+#print axioms Carleman.Physical.ConformingHeatEstimates
+#print axioms Carleman.Physical.conforming_heat_estimates_uniform
+#print axioms Carleman.Physical.finite_halfspace_p1_positive_potential_carleman
+
+-- Physical observation and control with the perturbed Galerkin stiffness.
+#print axioms Carleman.Physical.finite_halfspace_p1_positive_potential_physical_control
+
+-- First nodal moments and physical mesh geometry in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.hat_affine_integral
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatFirstMoment
+#print axioms Carleman.StretchedCartesian.TensorGrid.vertexBit
+#print axioms Carleman.StretchedCartesian.TensorGrid.sideWidth
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatFirstMoment_assembly
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatVectorMoment
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatVectorMoment_integrable
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatVectorMoment_apply
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_hat_first_moment
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_hat_vector_moment
+#print axioms Carleman.StretchedCartesian.TensorGrid.diameter_bound
+#print axioms Carleman.StretchedCartesian.TensorGrid.maxDiameter_bound
+#print axioms Carleman.StretchedCartesian.TensorGrid.uniform_inballs
+#print axioms Carleman.StretchedCartesian.ChartFamily.grid_domain
+#print axioms Carleman.StretchedCartesian.ChartFamily.meshSize
+#print axioms Carleman.StretchedCartesian.ChartFamily.step_le_meshSize
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_step_comparability
+
+-- Spatial superapproximation of weighted stretched-grid nodal tests.
+#print axioms Carleman.StretchedCartesian.TensorGrid.diagonalTest
+#print axioms Carleman.StretchedCartesian.TensorGrid.physical_test_residual
+#print axioms Carleman.StretchedCartesian.ChartFamily.chart_test_residual
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
