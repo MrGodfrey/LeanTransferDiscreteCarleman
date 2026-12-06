@@ -10,6 +10,49 @@ open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ}
 
+private theorem nodal_residual_squared_map
+    {S : Set (SpatialCoordinates d)} (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
+    {ι : Type*} [Fintype ι] (M : SimplicialPartition S ι) (hM : M.FaceMatching)
+    (ρ : SpatialProfile (volume.restrict S)) (w : TimeWeight) (τ t η : ℝ)
+    (f : SpatialCoordinates d → ℝ) (u e : Lp ℝ 2 (volume.restrict S))
+    (hval : u = M.nodalLp hS.measurableSet hM f)
+    (he : e =ᵐ[volume.restrict S]
+      M.nodalProductResidual (allowedSquaredWeight ρ.value (w.q t) τ η) f) :
+    let σ := (ρ.scaled η).multiplier w τ t
+    e = (σ.mul σ).map u -
+      M.nodalLp hS.measurableSet hM
+        (fun x => allowedSquaredWeight ρ.value (w.q t) τ η x * f x) := by
+  let σ := (ρ.scaled η).multiplier w τ t
+  have hw : allowedSquaredWeight ρ.value (w.q t) τ η = (σ.mul σ).value := by
+    funext x
+    rw [allowedSquaredWeight_multiplier_value]
+    change (σ.value x)^2 = σ.value x * σ.value x
+    exact sq _
+  rw [hw] at he ⊢
+  exact M.nodalProductResidual_lp hS.measurableSet hM (σ.mul σ) f u e hval he
+
+private theorem nodal_weighted_integrals
+    {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
+    [IsFiniteMeasure (volume.restrict S)] {ι : Type*} [Fintype ι]
+    (M : SimplicialPartition S ι) (hM : M.FaceMatching)
+    (ρ : SpatialProfile (volume.restrict S)) (w : TimeWeight) (τ t η : ℝ)
+    (u : WeakSobolevJet d 1 (volume.restrict S) S) (f : SpatialCoordinates d → ℝ)
+    (hval : WeakSobolevJet.value u = M.nodalLp hS.measurableSet hM f) :
+    let W := allowedSquaredWeight ρ.value (w.q t) τ η
+    let σ := (ρ.scaled η).multiplier w τ t
+    (∫ x in S, W x * (M.nodalFunction f x)^2) = (σ.seminorm (WeakSobolevJet.value u))^2 ∧
+      (∫ x in S, W x * ‖derivativeOneFiber (fderiv ℝ (M.nodalFunction f) x)‖^2) =
+        (σ.seminorm (WeakSobolevJet.field 1 u))^2 := by
+  constructor
+  · rw [allowed_weight_sq_integral,hval]
+    apply integral_congr_ae
+    filter_upwards [M.nodalLp_ae hS.measurableSet hM f] with x hx
+    rw [hx,Real.norm_eq_abs,sq_abs]
+  · rw [allowed_weight_sq_integral]
+    apply integral_congr_ae
+    filter_upwards [M.nodal_representation_weak_gradient hS hc hM u f hval] with x hx
+    rw [hx]
+
 theorem allowed_full_nodal_scaled_norms
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) (ρ : SpatialProfile (volume.restrict S))
@@ -49,7 +92,6 @@ theorem allowed_full_nodal_scaled_norms
   have hNodalWitnessSpec := hNodalWitness.choose_spec
   let e := hNodalWitnessSpec.choose
   have hNodalWitnessSpecSpec := hNodalWitnessSpec.choose_spec
-  have hf := hNodalWitnessSpecSpec.1
   have hval := hNodalWitnessSpecSpec.2.1
   have he := hNodalWitnessSpecSpec.2.2.1
   have hI := hNodalWitnessSpecSpec.2.2.2.1
@@ -61,16 +103,8 @@ theorem allowed_full_nodal_scaled_norms
   let energy := (w.q t)^4*(σ.seminorm (WeakSobolevJet.value u))^2+
     (w.q t)^2*(σ.seminorm (WeakSobolevJet.field 1 u))^2
   have henergy : 0 ≤ energy := by dsimp only [energy]; positivity
-  have hw : allowedSquaredWeight ρ.value (w.q t) τ η = (σ.mul σ).value := by
-    funext x
-    rw [allowedSquaredWeight_multiplier_value]
-    change (σ.value x)^2=σ.value x*σ.value x
-    ring
-  have hmap : WeakSobolevJet.value e=(σ.mul σ).map (WeakSobolevJet.value u)-I := by
-    have he' := he
-    rw [hw] at he'
-    simpa only [I,hw] using M.nodalProductResidual_lp hS.measurableSet hM (σ.mul σ) f
-      (WeakSobolevJet.value u) (WeakSobolevJet.value e) hval he'
+  have hmap := nodal_residual_squared_map hS M hM ρ w τ t η f
+    (WeakSobolevJet.value u) (WeakSobolevJet.value e) hval he
   have hzero : (ξ.seminorm (WeakSobolevJet.value e))^2 ≤ C₁*M.maxDiameter^4*energy := by
     dsimp only [ξ,energy,σ]
     rw [allowed_inverse_weight_sq_integral,allowed_weight_sq_integral,allowed_weight_sq_integral]
@@ -83,21 +117,9 @@ theorem allowed_full_nodal_scaled_norms
     C₂*M.maxDiameter^2*energy := by
     have hb := hResidualBoundSpec.2 M hM w τ t η hq hη hsmall a r ℓ hr hball hshape hℓ hscale f
         (WeakSobolevJet.value e) he
-    have hv : (∫ x in S, allowedSquaredWeight ρ.value (w.q t) τ η x*(M.nodalFunction f x)^2) =
-        (σ.seminorm (WeakSobolevJet.value u))^2 := by
-      rw [allowed_weight_sq_integral,hval]
-      apply integral_congr_ae
-      filter_upwards [M.nodalLp_ae hS.measurableSet hM f] with x hx
-      rw [hx,Real.norm_eq_abs,sq_abs]
-    have hg : (∫ x in S, allowedSquaredWeight ρ.value (w.q t) τ η x*
-        ‖derivativeOneFiber (fderiv ℝ (M.nodalFunction f) x)‖^2) =
-        (σ.seminorm (WeakSobolevJet.field 1 u))^2 := by
-      rw [allowed_weight_sq_integral]
-      apply integral_congr_ae
-      filter_upwards [M.nodal_representation_weak_gradient hS hc hM u f hval] with x hx
-      rw [hx]
+    have henergy_eq := nodal_weighted_integrals hS hc M hM ρ w τ t η u f hval
     dsimp only at hb
-    rw [hv,hg] at hb
+    rw [henergy_eq.1,henergy_eq.2] at hb
     exact hb
   refine ⟨I,e,hI,hmap,?_,?_,?_⟩
   · exact hzero.trans (mul_le_mul_of_nonneg_right
