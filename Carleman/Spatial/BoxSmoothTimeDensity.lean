@@ -23,13 +23,15 @@ theorem box_smoothDirichletTimeCore_dense (hd : 0 < d) (a b : Fin d → ℝ)
     (openCoordinateBox_isBounded a b) g
   apply B.dense_of_harmonic_approximation g S
   intro n x y
-  obtain ⟨U,X,hUb,hUX,_,hX⟩ := exists_box_smooth_operator_graph_approximation hd a b hpos x
-  obtain ⟨V,Y,hVb,hVY,_,hY⟩ := exists_box_smooth_operator_graph_approximation hd a b hpos y
-  refine ⟨X,Y,hX,hY,?_⟩
+  have approx (z : B.operatorGraph) := exists_box_smooth_operator_graph_approximation hd a b hpos z
+  let F := fun z => (approx z).choose
+  let Z := fun z => (approx z).choose_spec.choose
+  have bounds (z : B.operatorGraph) := (approx z).choose_spec.choose_spec
+  refine ⟨Z x, Z y, (bounds x).2.2.2, (bounds y).2.2.2, ?_⟩
   intro k
   exact harmonicGraph_mem_smoothDirichletTimeCore (openCoordinateBox_isOpen a b) hd
-    (openCoordinateBox_isBounded a b) g n (X k) (Y k) (U k) (V k)
-    (hUX k) (hVY k) (hUb k) (hVb k)
+    (openCoordinateBox_isBounded a b) g n (Z x k) (Z y k) (F x k) (F y k)
+    ((bounds x).2.1 k) ((bounds y).2.1 k) ((bounds x).1 k) ((bounds y).1 k)
 
 /-- One sequence controls the continuous trace, time derivative and actual Dirichlet operator. -/
 theorem exists_box_smooth_periodic_graph_approximation (hd : 0 < d) (a b : Fin d → ℝ)
@@ -45,9 +47,20 @@ theorem exists_box_smooth_periodic_graph_approximation (hd : 0 < d) (a b : Fin d
           (P n).val.1 t =ᵐ[volume.restrict (openCoordinateBox a b)] (fun x => F n (t,x))) ∧
         Tendsto P atTop (𝓝 p) := by
   intro B p
-  have hp := box_smoothDirichletTimeCore_dense hd a b hpos g p
-  obtain ⟨P,hP,hPt⟩ := mem_closure_iff_seq_limit.mp hp
-  choose F hF hFp hFb hFt using hP
-  exact ⟨F,P,hF,hFp,hFb,hFt,hPt⟩
+  let S := smoothDirichletTimeCore (openCoordinateBox_isOpen a b) hd
+    (openCoordinateBox_isBounded a b) g
+  have hp : p ∈ closure (S : Set (B.PeriodicGraph g)) :=
+    box_smoothDirichletTimeCore_dense hd a b hpos g p
+  have seq := mem_closure_iff_seq_limit.mp hp
+  let P := seq.choose
+  have hP := seq.choose_spec.1
+  have hF (n : ℕ) : ∃ F : (ℝ × SpatialCoordinates d) → ℝ,
+      ContDiff ℝ ∞ F ∧ Function.Periodic F (g.period, 0) ∧
+      (∀ t x, x ∈ frontier (openCoordinateBox a b) → F (t, x) = 0) ∧
+      ∀ t : Icc 0 g.period, (P n).val.1 t =ᵐ[volume.restrict (openCoordinateBox a b)]
+        (fun x => F (t, x)) := hP n
+  exact ⟨fun n => (hF n).choose, P, fun n => (hF n).choose_spec.1,
+    fun n => (hF n).choose_spec.2.1, fun n => (hF n).choose_spec.2.2.1,
+    fun n => (hF n).choose_spec.2.2.2, seq.choose_spec.2⟩
 
 end Carleman

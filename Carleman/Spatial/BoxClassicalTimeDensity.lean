@@ -24,13 +24,16 @@ theorem box_classicalDirichletTimeCore_dense (hd : 0 < d) (a b : Fin d → ℝ)
     (openCoordinateBox_isBounded a b) g
   apply B.dense_of_harmonic_approximation g S
   intro n x y
-  obtain ⟨U,X,hUb,hUX,hUA,hX⟩ := exists_box_smooth_operator_graph_approximation hd a b hpos x
-  obtain ⟨V,Y,hVb,hVY,hVA,hY⟩ := exists_box_smooth_operator_graph_approximation hd a b hpos y
-  refine ⟨X,Y,hX,hY,?_⟩
+  have approx (z : B.operatorGraph) := exists_box_smooth_operator_graph_approximation hd a b hpos z
+  let F := fun z => (approx z).choose
+  let Z := fun z => (approx z).choose_spec.choose
+  have bounds (z : B.operatorGraph) := (approx z).choose_spec.choose_spec
+  refine ⟨Z x, Z y, (bounds x).2.2.2, (bounds y).2.2.2, ?_⟩
   intro k
   exact harmonicGraph_mem_classicalDirichletTimeCore (openCoordinateBox_isOpen a b) hd
-    (openCoordinateBox_isBounded a b) g n (X k) (Y k) (U k) (V k)
-    (hUX k) (hVY k) (hUA k) (hVA k) (hUb k) (hVb k)
+    (openCoordinateBox_isBounded a b) g n (Z x k) (Z y k) (F x k) (F y k)
+    ((bounds x).2.1 k) ((bounds y).2.1 k) ((bounds x).2.2.1 k) ((bounds y).2.2.1 k)
+    ((bounds x).1 k) ((bounds y).1 k)
 
 /-- One sequence controls the continuous trace, time derivative and actual Dirichlet operator. -/
 theorem exists_box_classical_periodic_graph_approximation (hd : 0 < d) (a b : Fin d → ℝ)
@@ -51,16 +54,33 @@ theorem exists_box_classical_periodic_graph_approximation (hd : 0 < d) (a b : Fi
             (fun x => -spatialLaplacian (fun y => F n (t,y)) x))) ∧
         Tendsto P atTop (𝓝 p) := by
   intro B p
-  have hp := box_classicalDirichletTimeCore_dense hd a b hpos g p
-  obtain ⟨P,hP,hPt⟩ := mem_closure_iff_seq_limit.mp hp
-  choose F hF hFp hFb hFt hFd using hP
-  refine ⟨F,P,hF,hFp,hFb,hFt,?_,hPt⟩
+  let S := classicalDirichletTimeCore (openCoordinateBox_isOpen a b) hd
+    (openCoordinateBox_isBounded a b) g
+  have hp : p ∈ closure (S : Set (B.PeriodicGraph g)) :=
+    box_classicalDirichletTimeCore_dense hd a b hpos g p
+  have seq := mem_closure_iff_seq_limit.mp hp
+  let P := seq.choose
+  have hP := seq.choose_spec.1
+  have hF (n : ℕ) : ∃ F : (ℝ × SpatialCoordinates d) → ℝ,
+      ContDiff ℝ ∞ F ∧ Function.Periodic F (g.period, 0) ∧
+      (∀ t x, x ∈ frontier (openCoordinateBox a b) → F (t, x) = 0) ∧
+      (∀ t : Icc 0 g.period, (P n).val.1 t =ᵐ[volume.restrict (openCoordinateBox a b)]
+        (fun x => F (t, x))) ∧
+      ∀ᵐ t ∂g.timeMeasure,
+        ((P n).val.2.1 t =ᵐ[volume.restrict (openCoordinateBox a b)]
+          (fun x => smoothD (1, 0) F (t, x))) ∧
+        ((P n).val.2.2 t =ᵐ[volume.restrict (openCoordinateBox a b)]
+          (fun x => -directionalLap spaceTimeSpatialDirection F (t, x))) := hP n
+  let F := fun n => (hF n).choose
+  have props (n : ℕ) := (hF n).choose_spec
+  refine ⟨F, P, fun n => (props n).1, fun n => (props n).2.1, fun n => (props n).2.2.1,
+    fun n => (props n).2.2.2.1, ?_, seq.choose_spec.2⟩
   intro n
-  filter_upwards [hFd n] with t ht
+  filter_upwards [(props n).2.2.2.2] with t ht
   constructor
   · filter_upwards [ht.1] with x hx
-    simpa only [spaceTime_timeD (hF n)] using hx
+    simpa only [spaceTime_timeD (props n).1] using hx
   · filter_upwards [ht.2] with x hx
-    simpa only [spaceTime_directionalLap (hF n)] using hx
+    simpa only [spaceTime_directionalLap (props n).1] using hx
 
 end Carleman
