@@ -12,6 +12,12 @@ namespace Carleman
 
 variable {d : ℕ} {S : Set (SpatialCoordinates d)}
 
+attribute [local irreducible] timeTensor bochnerL2ProductIsometry
+attribute [local irreducible] dirichletTimeMass dirichletTimeLoad
+
+private theorem massLoad_balance (m a b c d e l : ℝ) (hm : m=a) (hl : l=e-b-c)
+    (h : -a+b+c=d+e) : -m=d+l := by linarith only [hm,hl,h]
+
 theorem FiniteDirichletControlIdentity.mass_test_identity
     {T : ℝ} (hTpos : 0 < T) (hS : IsOpen S)
     [IsFiniteMeasure (volume.restrict S)]
@@ -28,10 +34,8 @@ theorem FiniteDirichletControlIdentity.mass_test_identity
     inner ℝ y0 (η 0 • dirichletStateValue S w)+
       inner ℝ (dirichletTimeLoad T hS b Y U)
         (timeTensor T w ((continuous_time_memLp T η hη).toLp η)) := by
-  have ht := hid.all_energy_tests hTpos hS η f hη hf hd w
-  dsimp only at ht
-  rw [dirichletTimeMass_pairing,dirichletTimeLoad_pairing]
-  linarith
+  exact massLoad_balance _ _ _ _ _ _ _ (dirichletTimeMass_pairing T hS Y w _)
+    (dirichletTimeLoad_pairing T hS b Y U w _) (hid.all_energy_tests hTpos hS η f hη hf hd w)
 
 theorem FiniteDirichletControlIdentity.mass_weak_time_derivative
     {T : ℝ} (hS : IsOpen S) [IsFiniteMeasure (volume.restrict S)]
