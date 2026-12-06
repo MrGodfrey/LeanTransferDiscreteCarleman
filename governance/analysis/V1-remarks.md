@@ -16,8 +16,15 @@ hypotheses include a fixed Lipschitz bound for the profile and $h q(t)\leq 1$.
 The construction uses the physical simplicial partition of the box, identifies both
 global reconstructions in $H^1_0$, and retains every interior node.
 `TensorGrid.reconstruction_scalarForm` identifies the gradient pairing with the
-original Dirichlet form. Applying the transfer theorem to this stretched-grid scheme
-still requires the remaining spatial approximation, load and observation estimates.
+original Dirichlet form. For the physical diagonal mass,
+`TensorGrid.loadLift_pairing` identifies the pairing of the continuous load lift
+with each reconstructed test function. `ChartFamily.physical_load_right_inverse`
+gives the right inverse of the moment map and its mesh-uniform, oppositely weighted
+$L^2$ bounds. These prove the load-lifting estimate for the stretched scheme.
+`ChartFamily.physical_hat_mass_defect` compares the integral of each true nodal
+hat with its physical dual mass, including nodes next to the boundary. The relative
+difference is bounded by $C h^2$. The remaining weighted mass, approximation,
+test and observation estimates are required to apply the transfer theorem.
 
 ## Remarks 7.1 and 7.3
 
@@ -28,6 +35,15 @@ with $\Delta t \le c h^2$. The lower prefactor is $\kappa\min(1,c^{-2/5})$.
 rate for $c=T^{-2}$. The limit `parabolic_spatial_power_ratio` compares the scalar
 powers $h^{-4/5}$ and $h^{-1/2}$. The cited backward Euler control estimate remains an
 external result.
+
+## Remark 7.2
+
+`Carleman.Physical.physicalNullPenalty` is $\phi=\exp(-2 d_0 S_{h,\Delta t})$.
+Its square root is the terminal factor $\exp(-d_0 S_{h,\Delta t})$, and the penalty
+tends to zero under independent spatial and temporal refinement.
+`physical_control_with_null_penalty` turns relaxed observability with coefficient
+$C$ into an actual solution and control with cost at most $\sqrt C\,\|y_0\|$ and
+terminal norm at most $\sqrt{\phi}\sqrt C\,\|y_0\|$.
 
 ## Remark 7.4
 
@@ -66,5 +82,15 @@ spatial potential on a bounded convex polytope as $H^2\cap H^1_0$. The same theo
 bounds a full second-order Sobolev jet by the norm of the perturbed operator applied
 to its value. On the common domain,
 `Carleman.CoerciveForm.boundedPerturbation_graph_norms` compares both graph norms with
-factor $1+\lVert P\rVert$ for the bounded perturbation $P$. The Carleman residual
-absorption and the perturbed full P1 application require additional arguments.
+factor $1+\lVert P\rVert$ for the bounded perturbation $P$.
+
+`Carleman.finite_halfspace_positive_potential_interval_heat_CE` proves the continuous
+Carleman estimate for the perturbed weak periodic trajectories with the original
+twice-differentiable interval weights and both signs. For a fixed bounded potential,
+write $B$ for its recorded essential upper bound. The threshold
+$\max(q_c,1+4CB^2)$ and constant $4C$ are chosen before the time weights and
+trajectories. The cubic state term absorbs the
+lower-order residual. `Carleman.smoothClosurePotential` realizes a given smooth function on the closure as
+the actual multiplication potential and carries pointwise nonnegativity on the
+domain to the variational form. The full P1 transfer with the perturbed stiffness
+remains open.

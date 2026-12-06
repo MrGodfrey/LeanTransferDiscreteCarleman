@@ -9752,6 +9752,53 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.Physical.finite_halfspace_p1_filtered_controls_null_limits
 #print axioms Carleman.Physical.box_cartesian_filtered_controls_null_limits
 
+-- Stretched-grid physical load stability in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadCell
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadCell_injective
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadSimplex
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadScale
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadDual
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadBasisFunction
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadBasis_memLp
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadBasis
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadLift
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadBasis_pairing
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadLift_pairing
+#print axioms Carleman.StretchedCartesian.TensorGrid.moment
+#print axioms Carleman.StretchedCartesian.TensorGrid.moment_loadLift
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadBasis_orthogonal
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadLift_weighted_sq
+#print axioms Carleman.StretchedCartesian.TensorGrid.loadLift_weighted_bound
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_load_right_inverse
+
+-- Control with the physical terminal penalty in Remark 7.2.
+#print axioms Carleman.Physical.physicalNullPenalty
+#print axioms Carleman.Physical.sqrt_physicalNullPenalty
+#print axioms Carleman.Physical.physicalNullPenalty_tendsto_zero
+#print axioms Carleman.Physical.physical_control_with_null_penalty
+
+-- Absorption of bounded potentials in Remark A.1.
+#print axioms Carleman.heat_potential_cube_threshold
+#print axioms Carleman.heat_potential_weighted_cube
+#print axioms Carleman.heat_potential_cube_absorb
+#print axioms Carleman.CoerciveForm.originalOperator_periodic
+#print axioms Carleman.CoerciveForm.unperturbedTrajectory
+#print axioms Carleman.dirichletUnperturbedTrajectory
+#print axioms Carleman.finite_halfspace_positive_potential_heat_CE
+#print axioms Carleman.finite_halfspace_positive_potential_interval_heat_CE
+#print axioms Carleman.smoothClosurePotential
+#print axioms Carleman.smoothClosurePotential_value
+#print axioms Carleman.smoothClosurePotential_nonnegative
+
+-- Zeroth mass moment in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.starOrigin
+#print axioms Carleman.StretchedCartesian.TensorGrid.starOrigin_iff
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatMass
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatMass_assembly
+#print axioms Carleman.StretchedCartesian.TensorGrid.starProduct
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatMass_eq_starAverage
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_hat_mass_defect
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]

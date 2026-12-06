@@ -1216,3 +1216,12 @@ public import Carleman.Control.FullP1FilteredLimits
 public import Carleman.Control.BoxP1FilteredLimits
 public import Carleman.Control.FiniteHalfspaceP1FilteredLimits
 public import Carleman.Control.CartesianFilteredLimits
+
+public import Carleman.Spatial.HeatPotentialAbsorption
+public import Carleman.Spatial.PotentialTrajectory
+public import Carleman.Spatial.PeriodicPotentialHeat
+public import Carleman.Spatial.RawPotentialHeat
+public import Carleman.Spatial.SmoothPotential
+public import Carleman.Spatial.StretchedLoadLift
+public import Carleman.Spatial.StretchedNodalMass
+public import Carleman.Control.PhysicalNullPenalty
