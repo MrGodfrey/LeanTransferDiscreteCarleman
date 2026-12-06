@@ -16,16 +16,22 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0 < d)
 @[expose]
 def dirichletPeriodicGradient :
     (boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g →L[ℝ]
-      Lp (Lp (DerivativeFiber d 1) 2 (volume.restrict S)) 2 g.timeMeasure :=
-  ((dirichletGradient S).compLpL 2 g.timeMeasure).comp
+      Lp (Lp (DerivativeFiber d 1) 2 (volume.restrict S)) 2 g.timeMeasure := by
+  letI : NormedAddCommGroup (DirichletEnergy S) := (DirichletEnergy S).normedAddCommGroup
+  letI : NormedSpace ℝ (DirichletEnergy S) := (DirichletEnergy S).normedSpace
+  exact ((dirichletGradient S).compLpL 2 g.timeMeasure).comp
     ((boundedDirichletOriginalForm hS hd hb).model.periodicEnergy g)
 
 theorem dirichletPeriodicGradient_ae
     (p : (boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g) :
     dirichletPeriodicGradient hS hd hb g p =ᵐ[g.timeMeasure]
-      (fun t => dirichletGradient S ((boundedDirichletOriginalForm hS hd hb).model.periodicEnergy g
-          p t)) :=
-  (dirichletGradient S).coeFn_compLp _
+      (fun t => dirichletGradient S
+        (Lp.instCoeFun.coe
+          ((boundedDirichletOriginalForm hS hd hb).model.periodicEnergy g p) t)) := by
+  let : NormedAddCommGroup (DirichletEnergy S) := (DirichletEnergy S).normedAddCommGroup
+  let : NormedSpace ℝ (DirichletEnergy S) := (DirichletEnergy S).normedSpace
+  exact (dirichletGradient S).coeFn_compLpL
+    ((boundedDirichletOriginalForm hS hd hb).model.periodicEnergy g p)
 
 theorem dirichletPeriodicGradient_smooth_norm
     (p : (boundedDirichletOriginalForm hS hd hb).model.PeriodicGraph g)
@@ -39,9 +45,9 @@ theorem dirichletPeriodicGradient_smooth_norm
     B.periodicEnergy_embed_ae g p,g.pathL2_ae p.val.1,ae_restrict_mem measurableSet_Ioo]
     with t hgrad henergy hpath ht
   let u : WeakSobolevJet d 1 (volume.restrict S) S :=
-    SobolevHilbert.toJet (B.periodicEnergy g p t).val
+    SobolevHilbert.toJet (Lp.instCoeFun.coe (B.periodicEnergy g p) t).val
   have hu : WeakSobolevJet.value u=p.val.1 ⟨t,⟨ht.1.le,ht.2.le⟩⟩ := by
-    change B.embed (B.periodicEnergy g p t)=_
+    change B.embed (Lp.instCoeFun.coe (B.periodicEnergy g p) t)=_
     exact henergy.trans (hpath.trans (g.clampPath_on p.val.1 t ⟨ht.1.le, ht.2.le⟩))
   have hv : WeakSobolevJet.value u =ᵐ[volume.restrict S] (fun x => F (t,x)) := by
     exact hu ▸ htrace ⟨t,⟨ht.1.le,ht.2.le⟩⟩
