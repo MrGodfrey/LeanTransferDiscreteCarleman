@@ -12,6 +12,37 @@ open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} {S : Set (SpatialCoordinates (d + 1))}
 
+private theorem cartesianPatch_weight_anchor
+    (ρ : SpatialProfile (volume.restrict S)) (L : ℝ) (hL : 0 ≤ L)
+    (hLip : ∀ x ∈ closure S, ∀ y ∈ closure S, |ρ.value x - ρ.value y| ≤ L * dist x y)
+    (o δ : Fin (d+1) → ℝ) (hδ : ∀ j, 0 < δ j) (N : Fin (d+1) → ℕ)
+    (hTS : openCoordinateBox o (fun j => o j+(N j:ℝ)*δ j) ⊆ S)
+    (i : CartesianCellIndex N) (h : ℝ) (hh : 0 < h) (hupper : ∀ j, δ j ≤ h)
+    (w : TimeWeight) (τ t η : ℝ) (hη : |η|=1) (hm : h*w.q t ≤ 1) :
+    let σ := (ρ.scaled η).multiplier w τ t
+    let W := Real.exp (L*(d+1:ℕ)*5)
+    ∃ y, ∀ᵐ x ∂volume.restrict (cartesianClippedPatch o δ N i),
+      |σ.value x| ≤ W*σ.value y ∧ σ.value y ≤ W*|σ.value x| := by
+  intro σ W
+  let a := cartesianClippedPatchLower o δ N i
+  let b := cartesianClippedPatchUpper o δ N i
+  have hpos (j : Fin (d+1)) : a j < b j := by
+    have hb := (cartesianClippedPatch_width_bounds o δ hδ N i j).1
+    change δ j ≤ b j-a j at hb
+    exact sub_pos.mp ((hδ j).trans_le hb)
+  have hBS : openCoordinateBox a b ⊆ S := by
+    rw [← cartesianClippedPatch_eq_box]
+    exact (cartesianClippedPatch_subset_domain o δ N i).trans hTS
+  have hwidth (j : Fin (d+1)) : b j-a j ≤ 5*h :=
+    (cartesianClippedPatch_width_bounds o δ hδ N i j).2.trans (mul_le_mul_of_nonneg_left (hupper j)
+        (by norm_num))
+  obtain ⟨y, hy⟩ := openCoordinateBox_nonempty a b hpos
+  refine ⟨y, ?_⟩
+  rw [cartesianClippedPatch_eq_box]
+  filter_upwards [ae_restrict_mem (openCoordinateBox_isOpen a b).measurableSet] with x hx
+  exact allowedWeight_box_comparison ρ L 5 hL (by norm_num) hLip a b hpos hBS h hh hwidth
+    w τ t η hη hm hx hy
+
 theorem allowed_weight_cartesianKuhn_h2_error
     (hS : IsOpen S) (hc : Convex ℝ S) (hcompact : IsCompact (closure S))
     (ρ : SpatialProfile (volume.restrict S)) (hρ : ContDiffOn ℝ 1 ρ.value (closure S))
@@ -28,36 +59,21 @@ theorem allowed_weight_cartesianKuhn_h2_error
       let e := cartesianKuhnErrorJet o δ hδ N (WeakSobolevJet.truncate (by omega : 1 ≤ 2) u)
       σ.seminorm (WeakSobolevJet.value e)+h*σ.seminorm (WeakSobolevJet.field 1 e) ≤
         C*h^2*σ.seminorm (WeakSobolevJet.field 2 u) := by
-  obtain ⟨L,hL,hLip⟩ := smooth_profile_lipschitz hS hc hcompact hρ
+  have profile := smooth_profile_lipschitz hS hc hcompact hρ
+  let L := profile.choose
   let W := Real.exp (L*(d+1:ℕ)*5)
-  have hW : 0 < W := Real.exp_pos _
-  obtain ⟨A,hA,hlocal⟩ := cartesianKuhn_h2_weighted_local_error d κ W hκ hW
+  have localBound := cartesianKuhn_h2_weighted_local_error d κ W hκ (Real.exp_pos _)
+  let A := localBound.choose
+  have hA : 0 < A := localBound.choose_spec.1
   let M : ℕ := 5^(d+1)*(d+1).factorial
-  refine ⟨Real.sqrt (2*(M:ℝ))*A,by dsimp only [M]; positivity,?_⟩
-  intro o δ hδ N hTS h hh hlower hupper w τ t η hη hm u hu
-  dsimp only
-  let σ := (((ρ.scaled η).multiplier w τ t).onSubdomain hTS)
-  apply cartesianKuhn_error_assembly o δ hδ N A h hA.le hh.le σ _ (WeakSobolevJet.field 2 u)
+  refine ⟨Real.sqrt (2*(M:ℝ))*A, by dsimp only [M]; positivity, ?_⟩
+  intro o δ hδ N hTS h hh hlower hupper w τ t η hη hm u hu σ e
+  apply cartesianKuhn_error_assembly o δ hδ N A h hA.le hh.le σ e (WeakSobolevJet.field 2 u)
   intro i
-  let a := cartesianClippedPatchLower o δ N i
-  let b := cartesianClippedPatchUpper o δ N i
-  have hpos (j : Fin (d+1)) : a j < b j := by
-    have hb := (cartesianClippedPatch_width_bounds o δ hδ N i j).1
-    change δ j ≤ b j-a j at hb
-    linarith [hδ j]
-  have hBS : openCoordinateBox a b ⊆ S := by
-    rw [← cartesianClippedPatch_eq_box]
-    exact (cartesianClippedPatch_subset_domain o δ N i).trans hTS
-  have hwidth (j : Fin (d+1)) : b j-a j ≤ 5*h :=
-    (cartesianClippedPatch_width_bounds o δ hδ N i j).2.trans (mul_le_mul_of_nonneg_left (hupper j)
-        (by norm_num))
-  obtain ⟨y,hy⟩ := openCoordinateBox_nonempty a b hpos
-  apply hlocal o δ hδ N i h hh hlower hupper σ (σ.value y)
-    (ρ.scaled_multiplier_pos η w τ t y) ?_ u hu
-  rw [cartesianClippedPatch_eq_box]
-  filter_upwards [ae_restrict_mem (openCoordinateBox_isOpen a b).measurableSet] with x hx
-  exact allowedWeight_box_comparison ρ L 5 (by linarith) (by norm_num) hLip a b hpos hBS h hh hwidth
-    w τ t η hη hm hx hy
+  have anchor := cartesianPatch_weight_anchor ρ L (zero_le_one.trans profile.choose_spec.1)
+    profile.choose_spec.2 o δ hδ N hTS i h hh hupper w τ t η hη hm
+  exact localBound.choose_spec.2 o δ hδ N i h hh hlower hupper σ (σ.value anchor.choose)
+    (ρ.scaled_multiplier_pos η w τ t anchor.choose) anchor.choose_spec u hu
 
 /-- The paper's B.2 inequality, with the actual L² difference and the actual
 weak-gradient difference written explicitly. -/
@@ -80,17 +96,17 @@ theorem allowed_weight_cartesianKuhn_approximation
           WeakSobolevJet.field ⟨1,by omega⟩
             (cartesianKuhnProjectionJet o δ hδ N (WeakSobolevJet.value u))) ≤
         C*h^2*σ.seminorm (WeakSobolevJet.field 2 u) := by
-  obtain ⟨C,hC,hbound⟩ := allowed_weight_cartesianKuhn_h2_error hS hc hcompact ρ hρ κ hκ
-  refine ⟨C,hC,?_⟩
-  intro o δ hδ N hTS h hh hlower hupper w τ t η hη hm u hu
-  have he := hbound o δ hδ N hTS h hh hlower hupper w τ t η hη hm u hu
-  dsimp only at he ⊢
-  have hv : WeakSobolevJet.value
-      (cartesianKuhnErrorJet o δ hδ N (WeakSobolevJet.truncate (by omega : 1 ≤ 2) u))=
-      WeakSobolevJet.value u-cartesianKuhnProjectionLp o δ hδ N (WeakSobolevJet.value u) := by
-    rw [cartesianKuhnErrorJet,map_sub,WeakSobolevJet.truncate_value,
-        cartesianKuhnProjectionJet_value]
-  rw [hv] at he
-  exact he
+  have bound := allowed_weight_cartesianKuhn_h2_error hS hc hcompact ρ hρ κ hκ
+  refine ⟨bound.choose, bound.choose_spec.1, ?_⟩
+  intro o δ hδ N hTS h hh hlower hupper w τ t η hη hm u hu σ
+  let U := WeakSobolevJet.truncate (by decide : 1 ≤ 2) u
+  let P := cartesianKuhnProjectionJet o δ hδ N (WeakSobolevJet.value u)
+  have hv : WeakSobolevJet.value (cartesianKuhnErrorJet o δ hδ N U) =
+      WeakSobolevJet.value u-cartesianKuhnProjectionLp o δ hδ N (WeakSobolevJet.value u) :=
+    (map_sub WeakSobolevJet.value U P).trans (congrArg
+      (fun v => WeakSobolevJet.value u - v) (cartesianKuhnProjectionJet_value o δ hδ N _))
+  have hg := map_sub (WeakSobolevJet.field 1) U P
+  have lhs := congrArg₂ (fun x y : ℝ => x + h*y) (congrArg σ.seminorm hv) (congrArg σ.seminorm hg)
+  exact lhs.symm.trans_le (bound.choose_spec.2 o δ hδ N hTS h hh hlower hupper w τ t η hη hm u hu)
 
 end Carleman

@@ -39,7 +39,7 @@ theorem dirichletTimeMass_pairing (T : ℝ) (hS : IsOpen S)
       inner ℝ ((dirichletStateValue S).compLpL 2 (volume.restrict (Ioc 0 T)) Y)
         (timeTensor T (dirichletStateValue S w) f) := by
   let := dirichletEnergyState_complete hS
-  rw [L2.inner_def,L2.inner_def]
+  refine (L2.inner_def _ _).trans (Eq.trans ?_ (L2.inner_def _ _).symm)
   apply integral_congr_ae
   filter_upwards [(dirichletTimeMass S hS).coeFn_compLpL Y,
     (dirichletStateValue S).coeFn_compLpL Y,timeTensor_ae T w f,

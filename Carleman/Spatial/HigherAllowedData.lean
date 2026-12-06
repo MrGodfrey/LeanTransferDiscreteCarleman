@@ -39,9 +39,9 @@ theorem higherCoefficient_scalarForm_canonical (hS : IsOpen S)
           (higherDirichletSubspace_sobolev S m) u)
         (domainSobolevJet hS (ae_restrict_mem hS.measurableSet)
           (higherDirichletSubspace_sobolev S m) v) := by
-  change higherCoefficientForm S m a _ _ = _
-  erw [higherCoefficientForm_apply,higherCoefficient_valueEquiv_jet,
-      higherCoefficient_valueEquiv_jet]
+  exact congrArg₂ (fun x y => coefficientJetForm a x y)
+    (higherCoefficient_valueEquiv_jet hS a hsym hcoer u)
+    (higherCoefficient_valueEquiv_jet hS a hsym hcoer v)
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
@@ -63,9 +63,13 @@ theorem higherCoefficient_allowed_form_lower_uniform
         C*(w.q t^m*σ.seminorm (v : Lp ℝ 2 (volume.restrict S)))^2 ≤
         (higherCoefficientOriginalForm hΩ.isOpen a hsym hcoer).scalarForm v
           (conformingWeight σ hp (conformingWeight σ hp v)) := by
-  obtain ⟨c,hc,C,hC,hl⟩ := higherCoefficientForm_allowedWeight_lower hΩ
+  have hestimate := higherCoefficientForm_allowedWeight_lower hΩ
     (hρ.boundedSmoothOn hΩ.isBounded) a hcoer
-  refine ⟨c,hc,C,hC,?_⟩
+  let c := hestimate.choose
+  have hupper := hestimate.choose_spec.2
+  let C := hupper.choose
+  have hl := hupper.choose_spec.2
+  refine ⟨c, hestimate.choose_spec.1, C, hupper.choose_spec.1, ?_⟩
   intro w τ t η hη
   dsimp only
   intro hp v
@@ -77,16 +81,17 @@ theorem higherCoefficient_allowed_form_lower_uniform
     change w.q t^τ*Real.exp ((η*ρ.value x)*w.q t)=_
     rw [mul_comm (η*ρ.value x)]
   have hv (u : higherDirichletSubspace S m) :
-      WeakSobolevJet.value (higherDirichletToJet S m (f.valueEquiv.symm u))=(u : Lp ℝ 2
-          (volume.restrict S)) := by
-    rw [higherCoefficient_valueEquiv_jet,domainSobolevJet_value]
-  have hz : WeakSobolevJet.value (higherDirichletToJet S m (f.valueEquiv.symm z))=
-      σ.map (σ.map (WeakSobolevJet.value (higherDirichletToJet S m (f.valueEquiv.symm v)))) := by
-    rw [hv,hv]
-    rfl
+      WeakSobolevJet.value (higherDirichletToJet S m (f.valueEquiv.symm u)) = u.val :=
+    (congrArg WeakSobolevJet.value
+      (higherCoefficient_valueEquiv_jet hΩ.isOpen a hsym hcoer u)).trans
+        (domainSobolevJet_value _ _ _ u)
+  have hz := (hv z).trans (congrArg (fun x => σ.map (σ.map x)) (hv v).symm)
   have hh := hl (w.q t) (w.lower t) τ η hη σ he (f.valueEquiv.symm v) (f.valueEquiv.symm z) hz
-  rw [higherCoefficient_valueEquiv_jet,domainSobolevJet_value] at hh
-  exact hh
+  have hnorm := congrArg (WeakSobolevJet.weightedNorm (w.q t) σ)
+    (higherCoefficient_valueEquiv_jet hΩ.isOpen a hsym hcoer v)
+  have hleft := congrArg₂ (fun x y : ℝ => c*x^2-C*(w.q t^m*y)^2) hnorm
+    (congrArg σ.seminorm (hv v))
+  exact hleft.ge.trans hh
 
 variable [IsFiniteMeasure (volume.restrict S)]
 
@@ -106,12 +111,16 @@ theorem higherCoefficient_allowed_data_uniform
           (higherDirichletSubspace_sobolev S m) hD f.scalarForm f.model.operator
           (ρ.scaled η) w τ c C Ccomm := by
   dsimp only
-  obtain ⟨c,hc,C,hC,hl⟩ := higherCoefficient_allowed_form_lower_uniform hΩ
+  have hform := higherCoefficient_allowed_form_lower_uniform hΩ
     (fun α β => (a α β).derivative []) hsym hcoer ρ hρ
+  have hupper := hform.choose_spec.2
+  have hl := hupper.choose_spec.2
   -- The constant is independent of the regularity witness, time weight and state.
-  obtain ⟨Ccomm,hCc,hcomm⟩ := coefficientDifferentialOperator_allowed_commutator hΩ.isOpen
+  have hestimate := coefficientDifferentialOperator_allowed_commutator hΩ.isOpen
     (hρ.boundedSmoothOn hΩ.isBounded) a
-  refine ⟨c,hc,C,Ccomm,hC,hCc,?_⟩
+  have hcomm := hestimate.choose_spec.2
+  refine ⟨hform.choose, hform.choose_spec.1, hupper.choose, hestimate.choose,
+    hupper.choose_spec.1, hestimate.choose_spec.1, ?_⟩
   intro hD w τ η hη
   let f := higherCoefficientOriginalForm hΩ.isOpen (fun α β => (a α β).derivative []) hsym hcoer
   have hneg : ρ.scaled (-η)=(ρ.scaled η).neg := by
@@ -144,13 +153,19 @@ theorem higherCoefficient_allowed_data_uniform
       funext x
       change w.q t^τ*Real.exp ((η*ρ.value x)*w.q t)=_
       rw [mul_comm (η*ρ.value x)]
-    change ‖conjugatedCommutator f.model.operator σ ξ (hDσ t) (hDξ t) z‖ ≤ _
-    rw [conjugatedCommutator_eq _ _ _ _ _ hi,
-      higherCoefficient_operator_canonical hΩ.isOpen a hsym hcoer hD z,
-      higherCoefficient_operator_canonical hΩ.isOpen a hsym hcoer hD (conformingWeight ξ (hDξ t) z)]
-    apply hcomm (w.q t) (w.lower t) τ η hη σ he
-    simp only [domainSobolevJet_value]
-    exact (σ.map_inverse ξ hi z.val).symm
+    let v := conformingWeight ξ (hDξ t) z
+    let hν := ae_restrict_mem (μ := volume) hΩ.isOpen.measurableSet
+    let J := domainSobolevJet hΩ.isOpen hν hD
+    have hv : WeakSobolevJet.value (J z) = σ.map (WeakSobolevJet.value (J v)) :=
+      (domainSobolevJet_value _ _ _ z).trans
+        ((σ.map_inverse ξ hi z.val).symm.trans
+          (congrArg σ.map (domainSobolevJet_value _ _ _ v).symm))
+    have heq := congrArg₂ (fun x y : Lp ℝ 2 (volume.restrict S) => ‖x-σ.map y‖)
+      (higherCoefficient_operator_canonical hΩ.isOpen a hsym hcoer hD z)
+      (higherCoefficient_operator_canonical hΩ.isOpen a hsym hcoer hD v)
+    have hrew := congrArg (fun x : Lp ℝ 2 (volume.restrict S) => ‖x‖)
+      (conjugatedCommutator_eq f.model.operator σ ξ (hDσ t) (hDξ t) hi z)
+    exact hrew.le.trans (heq.le.trans (hcomm (w.q t) (w.lower t) τ η hη σ he (J z) (J v) hv))
 
 theorem higherCoefficient_allowed_family_uniform
     (hΩ : IsBoundedLipschitzDomain S F)

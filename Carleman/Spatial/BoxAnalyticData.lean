@@ -3,6 +3,7 @@ module
 public import Carleman.Spatial.BoxDirichletRegularity
 public import Carleman.Weights.DirichletAllowedData
 public import Carleman.Section3.OriginalWeights
+import Carleman.Spatial.FiniteHalfspaceRegularity
 
 /-! The original box Dirichlet operator supplies the full spatial analytic
 data, with its canonical H2 jet and constants chosen before all time weights. -/
@@ -20,23 +21,9 @@ theorem box_dirichlet_graph_estimate (hd : 0 < d) (lo hi : Fin d → ℝ)
     ∃ Creg > (0:ℝ), ∀ z : a.model.domain,
       ‖domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z‖ ≤
         Creg*‖a.model.operator z‖ := by
-  dsimp only
-  obtain ⟨K,hK,hreg⟩ := exists_box_dirichlet_H2_estimate hd lo hi hpos
-  refine ⟨max 1 K,lt_of_lt_of_le zero_lt_one (le_max_left _ _),?_⟩
-  intro z
-  let hS := openCoordinateBox_isOpen lo hi
-  let a := boundedDirichletOriginalForm hS hd (openCoordinateBox_isBounded lo hi)
-  obtain ⟨u,huz,hu,huf⟩ := (dirichlet_operator_graph_iff hS hd
-    (openCoordinateBox_isBounded lo hi) (z : Lp ℝ 2 (volume.restrict (openCoordinateBox lo hi)))
-      (a.model.operator z)).mp ⟨z,rfl,rfl⟩
-  obtain ⟨v,hv,_,hvn⟩ := hreg u hu (a.model.operator z) huf
-  have he : v=domainSobolevJet hS (ae_restrict_mem hS.measurableSet)
-      (box_dirichlet_domain_le_h2 hd lo hi hpos) z := by
-    apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
-    rw [domainSobolevJet_value]
-    exact (congrArg (fun j => WeakSobolevJet.value j) hv).trans huz
-  rw [he] at hvn
-  exact hvn.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
+  exact dirichlet_graph_estimate_of_weak_estimate (openCoordinateBox_isOpen lo hi) hd
+    (openCoordinateBox_isBounded lo hi) (box_dirichlet_domain_le_h2 hd lo hi hpos)
+    (exists_box_dirichlet_H2_estimate hd lo hi hpos)
 
 theorem box_analytic_data_uniform (hd : 0 < d) (lo hi : Fin d → ℝ)
     (hpos : ∀ i, lo i < hi i)
@@ -52,12 +39,13 @@ theorem box_analytic_data_uniform (hd : 0 < d) (lo hi : Fin d → ℝ)
         Section3.AllowedFamily hS (ae_restrict_mem hS.measurableSet)
           (dirichletSubspace_sobolev (openCoordinateBox lo hi)) hD
           a.scalarForm a.model.operator ρ w (1/2) C Ccomm τStar := by
-  dsimp only
-  obtain ⟨Creg,hCr,hreg⟩ := box_dirichlet_graph_estimate hd lo hi hpos
-  obtain ⟨C,Ccomm,hC,hCc,hfamily⟩ := dirichlet_allowed_family_uniform
-    (openCoordinateBox_isOpen lo hi) hd (openCoordinateBox_isBounded lo hi) ρ hρ
-  exact ⟨Creg,hCr,C,Ccomm,hC,hCc,hreg,
-    fun w τStar => hfamily (box_dirichlet_domain_le_h2 hd lo hi hpos) w τStar⟩
+  have regularity := box_dirichlet_graph_estimate hd lo hi hpos
+  have weights := dirichlet_allowed_family_uniform (openCoordinateBox_isOpen lo hi) hd
+    (openCoordinateBox_isBounded lo hi) ρ hρ
+  have constants := weights.choose_spec.choose_spec
+  exact ⟨regularity.choose,regularity.choose_spec.1,weights.choose,weights.choose_spec.choose,
+    constants.1,constants.2.1,regularity.choose_spec.2,
+    fun w τStar => constants.2.2 (box_dirichlet_domain_le_h2 hd lo hi hpos) w τStar⟩
 
 theorem box_analytic_realization (hd : 0 < d) (lo hi : Fin d → ℝ)
     (hpos : ∀ i, lo i < hi i) (f : SpatialCoordinates d → ℝ)
@@ -73,8 +61,10 @@ theorem box_analytic_realization (hd : 0 < d) (lo hi : Fin d → ℝ)
         Section3.AllowedFamily hS (ae_restrict_mem hS.measurableSet)
           (dirichletSubspace_sobolev (openCoordinateBox lo hi)) hD
           a.scalarForm a.model.operator ρ w (1/2) C Ccomm τStar := by
-  obtain ⟨ρ,hρ⟩ := exists_profile_of_smooth (openCoordinateBox_isOpen lo hi)
+  have profile := exists_profile_of_smooth (openCoordinateBox_isOpen lo hi)
     (openCoordinateBox_isBounded lo hi) f hf
-  exact ⟨ρ,hρ,box_analytic_data_uniform hd lo hi hpos ρ (by rwa [hρ])⟩
+  have smooth : SmoothOnClosure profile.choose.value (openCoordinateBox lo hi) := by
+    rwa [profile.choose_spec]
+  exact ⟨profile.choose,profile.choose_spec,box_analytic_data_uniform hd lo hi hpos _ smooth⟩
 
 end Carleman
