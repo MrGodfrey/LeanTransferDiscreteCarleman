@@ -1175,6 +1175,7 @@ public import Carleman.Spatial.UniformInnerC2Heat
 public import Carleman.Spatial.InnerGraphDensity
 public import Carleman.Spatial.DomainHeatIntegral
 public import Carleman.Spatial.StretchedKuhnProducts
+public import Carleman.Geometry.StretchedKuhnEdgeStar
 public import Carleman.Spatial.UniformInnerWeakHeat
 
 public import Carleman.Spatial.DirichletExhaustionStrong
