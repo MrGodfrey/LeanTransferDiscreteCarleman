@@ -40,9 +40,11 @@ private theorem multiplier_first_field_norm_sq
     (w.seminorm (WeakSobolevJet.field 1 u))^2=
       ∑ i : Fin d, ‖w.map (derivativeComponent (Sym.cons i Sym.nil)
           (WeakSobolevJet.field 1 u))‖^2 := by
-  change ‖w.map (E := DerivativeFiber d 1) (WeakSobolevJet.field (1 : Fin 2) u)‖^2= _
-  rw [← real_inner_self_eq_norm_sq,firstDerivativeField_inner]
-  simp only [derivativeComponent_multiplier,real_inner_self_eq_norm_sq]
+  let : IsFiniteMeasureOnCompacts ν := isFiniteMeasureOnCompacts_of_isLocallyFiniteMeasure
+  let f := WeakSobolevJet.field (1 : Fin 2) u
+  have polar := firstDerivativeField_inner (w.map f) (w.map f)
+  change ‖w.map f‖ ^ 2 = _
+  simpa only [f, real_inner_self_eq_norm_sq, derivativeComponent_multiplier] using polar
 
 private theorem weighted_coordinate_pairing (hS : IsOpen S) (hν : ∀ᵐ x ∂ν, x ∈ S)
     (w : BoundedMultiplier ν) (dw : Fin d → BoundedMultiplier ν)

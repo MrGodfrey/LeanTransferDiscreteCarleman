@@ -10046,6 +10046,13 @@ set_option pp.maxSteps 1000000
 -- Stretched-grid reconstruction and numerical interfaces in Remark 6.1.
 #print axioms Carleman.StretchedCartesian.ChartFamily.physical_box_heat_estimates
 
+-- Spatial integration in the transfer bridges and nonlinear grids for Remark 6.1.
+#print axioms Carleman.sobolevGeometry_transferBridges_of_sFinite
+#print axioms Carleman.StretchedCartesian.ChartFamily.quadraticChart
+#print axioms Carleman.StretchedCartesian.ChartFamily.quadratic_width_difference
+#print axioms Carleman.StretchedCartesian.ChartFamily.quadratic_heat_grids
+#print axioms Carleman.StretchedCartesian.ChartFamily.quadratic_box_heat_estimates
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]

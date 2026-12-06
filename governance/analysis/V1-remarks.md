@@ -13,6 +13,11 @@ the phase and all cutoff and estimate constants before the spatial grid and time
 step. The load and direct residual estimates hold for both time orientations under
 the original frequency ceiling in the actual largest physical width and time step.
 
+For the explicit chart $x \mapsto x+x^2$ on every axis,
+`ChartFamily.quadratic_box_heat_estimates` gives both estimates on $(0,2)^d$
+with observation on $(1/4,7/4)^d$. At each fixed positive period, arbitrarily
+fine admissible grids exist and adjacent physical widths differ by $2/n^2$.
+
 For smooth axis charts with positive lower derivative bounds,
 `Carleman.StretchedCartesian.ChartFamily.physical_stiffness_defect` compares the
 diagonal-mass pairing of the conservative difference operator with the continuous

@@ -60,7 +60,12 @@ private theorem positive_potential_conforming_one {S : Set (SpatialCoordinates d
     exact Subtype.ext (hreps t)
   let state := conformingWeightedState X ρ w
   let space := fun t ↦ (ρ.multiplier w 0 t).seminorm (E := ℝ)
-  have hstate := conformingWeightedState_definite X ρ w
+  have hstate (t : ℝ) (x : X) (hx : state t x = 0) : x = 0 := by
+    have hz : (x : Lp ℝ 2 (volume.restrict S)) = 0 := (ρ.seminorm_definite w 0 t _).mp hx
+    calc
+      x = X.orthogonalProjectionOnto (x : Lp ℝ 2 (volume.restrict S)) :=
+        (X.orthogonalProjectionOnto_mem_subspace_eq_self x).symm
+      _ = 0 := by rw [hz, map_zero]
   have hspace := fun t f ↦ (ρ.seminorm_definite w 0 t (f : Lp ℝ 2 (volume.restrict S))).mp
   have hL := dirichletHeatGeometry_energy hS hd hb w ρ W hW
     state space space hstate hspace hspace g V

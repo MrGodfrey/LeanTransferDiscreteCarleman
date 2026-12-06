@@ -1288,3 +1288,5 @@ public import Carleman.Spatial.StretchedHilbertWeightedTest
 public import Carleman.Transfer.StretchedChartNumericalData
 
 public import Carleman.Transfer.StretchedBoxHeat
+
+public import Carleman.Transfer.StretchedQuadraticWitness

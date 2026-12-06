@@ -36,8 +36,13 @@ theorem projectionError_sub (u v : WeakSobolevJet d 1 (volume.restrict G.domain)
 private theorem lp_add_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {μ ν : Measure (SpatialCoordinates d)} (hμ : μ ≤ ν) (u v : Lp E 2 ν) :
     bochnerL2Norm μ (u+v) ≤ bochnerL2Norm μ u+bochnerL2Norm μ v := by
-  rw [bochnerL2Norm_congr_ae ((Lp.coeFn_add u v).filter_mono (ae_mono hμ))]
-  exact bochnerL2Norm_add ((Lp.memLp u).mono_measure hμ) ((Lp.memLp v).mono_measure hμ)
+  have hm : μ ≤ (1 : ENNReal) • ν := by simpa using hμ
+  let R : Lp E 2 ν →L[ℝ] Lp E 2 μ := Lp.LpToLpOfMeasureLeSMul ENNReal.one_ne_top hm
+  have hnorm (f : Lp E 2 ν) : bochnerL2Norm μ f = ‖R f‖ :=
+    (bochnerL2Norm_congr_ae (Lp.coeFn_LpToLpOfMeasureLeSMul ENNReal.one_ne_top hm f).symm).trans
+      (bochnerL2Norm_coe (R f))
+  rw [hnorm, hnorm, hnorm, map_add]
+  exact norm_add_le (R u) (R v)
 
 theorem elementSize_add (l : CartesianCellIndex G.count) {h : ℝ} (hh : 0 ≤ h)
     (u v : WeakSobolevJet d 1 (volume.restrict G.domain) G.domain) :

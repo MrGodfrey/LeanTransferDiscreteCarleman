@@ -100,8 +100,8 @@ theorem transfer_uniform_of_combined [SFinite ν]
       τ false hτ ha mesh errors.aE errors.a₀ errors.ηA hx hxδ errors.aE_nonneg haE
       errors.a₀_nonneg errors.ηA_nonneg hη (N.approximation false τ hτ) hinv (N.test false τ hτ)
       (N.defect false τ hτ)
-  have bridge := sobolevGeometry_transferBridges hS hν a w ρ P obs hobs state load control
-    hstate hload hcontrol hw hD Creg hell r l A Bstar L τStar Kc K Cnum Cce errors
+  have bridge := sobolevGeometry_transferBridges_of_sFinite hS hν a w ρ P obs hobs state load
+    control hstate hload hcontrol hw hD Creg hell r l A Bstar L τStar Kc K Cnum Cce errors
     hL (hmesh.trans (min_le_right _ _)) hCn hKc.le hK9 hKn hKD hKL hKcK hKce hcover
     N.reconstruction_upper N.reconstruction_lower N.lift_bound N.observation_bound hCE hcombined'
   constructor
