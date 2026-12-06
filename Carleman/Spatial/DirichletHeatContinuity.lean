@@ -66,6 +66,7 @@ theorem box_dirichletHeat_le_of_classical (a b : Fin d → ℝ) (hpos : ∀ i, a
     ((continuous_dirichletHeatRight (openCoordinateBox_isOpen a b) hd
         (openCoordinateBox_isBounded a b)
       g ρ w hq ε W hW).const_mul C)
-  exact (closure_minimal hCE hc) (box_classicalDirichletTimeCore_dense hd a b hpos g p)
+  exact closure_minimal (fun x hx => hCE x hx) hc
+    (box_classicalDirichletTimeCore_dense hd a b hpos g p)
 
 end Carleman

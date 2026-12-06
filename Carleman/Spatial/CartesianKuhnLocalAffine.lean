@@ -48,8 +48,8 @@ theorem cartesianKuhn_h2_local_reproduced_affine (d : ℕ) (κ : ℝ) (hκ : 1 �
         ‖WeakSobolevJet.value r‖+h*‖WeakSobolevJet.field 1 r‖ ≤
           C*h^2*bochnerL2Norm (volume.restrict (cartesianClippedPatch o δ N i))
             (WeakSobolevJet.field 2 u) := by
-  obtain ⟨C,hC,hbound⟩ := dirichlet_h2_local_boundary_affine d (5*κ) (by linarith)
-  refine ⟨C,hC,?_⟩
+  have bound := dirichlet_h2_local_boundary_affine d (5*κ) (by linarith)
+  refine ⟨bound.choose, bound.choose_spec.1, ?_⟩
   intro o δ hδ N i h hh hlower hupper u hu
   dsimp only
   let a := cartesianClippedPatchLower o δ N i
@@ -63,19 +63,26 @@ theorem cartesianKuhn_h2_local_reproduced_affine (d : ℕ) (κ : ℝ) (hκ : 1 �
     exact cartesianClippedPatch_subset_domain o δ N i
   have hl (j : Fin (d+1)) : h/(5*κ) ≤ b j-a j := by
     have hk : 0 < κ := by linarith
-    have he₁ : (h/(5*κ))*(5*κ)=h := div_mul_cancel₀ h (by positivity)
-    have he₂ : (h/κ)*κ=h := div_mul_cancel₀ h hk.ne'
-    have hd : h/(5*κ) ≤ h/κ := by nlinarith [div_nonneg hh.le hk.le]
+    have hd : h/(5*κ) ≤ h/κ :=
+      div_le_div_of_nonneg_left hh.le hk (by linarith)
     exact hd.trans ((hlower j).trans (cartesianClippedPatch_width_bounds o δ hδ N i j).1)
   have hupp (j : Fin (d+1)) : b j-a j ≤ (5*κ)*h := by
     have hb := (cartesianClippedPatch_width_bounds o δ hδ N i j).2
     change b j-a j ≤ 5*δ j at hb
-    nlinarith [hupper j]
-  obtain ⟨p,r,hp,hr,he⟩ := hbound _ (openCoordinateBox_isOpen _ _) a b hpos hBS h hh hl hupp
+    exact hb.trans ((mul_le_mul_of_nonneg_left (hupper j) (by norm_num : (0 : ℝ) ≤ 5)).trans
+      (mul_le_mul_of_nonneg_right (by linarith) hh.le))
+  have approx := bound.choose_spec.2 _ (openCoordinateBox_isOpen _ _) a b hpos hBS h hh hl hupp
     (cartesianClippedPhysicalFaces o δ N i)
-      (fun f hf => cartesianClippedPhysicalFaces_frontier o δ hδ N i f hf) u hu
-  refine ⟨p,r,hp,fun x hx => cartesianKuhnProjection_physical_affine o δ hδ N i p hp hx,hr,?_⟩
-  rw [subdomainLp_norm_eq_bochner] at he
-  simpa only [cartesianClippedPatch_eq_box] using he
+    (fun f hf => cartesianClippedPhysicalFaces_frontier o δ hδ N i f hf) u hu
+  let p := approx.choose
+  let r := approx.choose_spec.choose
+  have props := approx.choose_spec.choose_spec
+  refine ⟨p, r, props.1, fun x hx => cartesianKuhnProjection_physical_affine o δ hδ N i p
+    props.1 hx, props.2.1, ?_⟩
+  let H := WeakSobolevJet.field 2 u
+  have he := subdomainLp_norm_eq_bochner hBS H
+  have hs := congrArg (fun T => bochnerL2Norm (volume.restrict T) H)
+    (cartesianClippedPatch_eq_box o δ N i)
+  exact props.2.2.trans_eq (congrArg (fun z => bound.choose * h^2 * z) (he.trans hs.symm))
 
 end Carleman

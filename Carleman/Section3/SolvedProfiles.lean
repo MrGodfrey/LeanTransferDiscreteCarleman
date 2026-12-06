@@ -55,18 +55,19 @@ theorem shift_solved_uniform :
             τ c C Ccomm →
         ContinuousEstimate hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) b hD g s w ρ τ K
           h.aestronglyMeasurable (h.shiftMultiplier m L hLpos) := by
-  obtain ⟨L₀,K,hL,hK,hbound⟩ := b.lipschitz_weighted_shift_sobolev_uniform hΩ hD ρ hρ
+  have estimate := b.lipschitz_weighted_shift_sobolev_uniform hΩ hD ρ hρ
     hm Creg Ccomm β τStar hCcomm hβ hτStar hell
-  refine ⟨L₀,K,hL,hK,?_⟩
+  refine estimate.imp fun L₀ next => ?_
+  refine next.imp fun K spec => ?_
+  have hbound := spec.2.2
+  refine ⟨spec.1,spec.2.1,?_⟩
   intro g s w h L τ hLpos hLL hτ hd f
   refine ⟨b.existsUnique_variable_periodic g s _
     (Filter.Eventually.of_forall (h.shiftMultiplier_nonneg m L hLpos)) f,?_⟩
   intro p hp
-  have he := hbound g s w h L τ hLpos hLL hτ hd.domain_preserving hd.inverse_preserving
+  subst f
+  exact hbound g s w h L τ hLpos hLL hτ hd.domain_preserving hd.inverse_preserving
       hd.commutator p
-  dsimp only at he
-  rw [hp] at he
-  exact he
 
 include hρ hm hCcomm hβ hτStar hell in
 theorem frozen_solved_uniform :
@@ -78,9 +79,13 @@ theorem frozen_solved_uniform :
         ContinuousEstimate hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) b hD g s w ρ τ K
           h.aestronglyMeasurable (extension.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m)))
             := by
-  obtain ⟨L₀,δ,K,hL,hδ,hK,hbound⟩ := b.lipschitz_weighted_frozen_sobolev_uniform hΩ hD ρ hρ
+  have estimate := b.lipschitz_weighted_frozen_sobolev_uniform hΩ hD ρ hρ
     hm Creg Ccomm β τStar hCcomm hβ hτStar hell
-  refine ⟨L₀,δ,K,hL,hδ,hK,?_⟩
+  refine estimate.imp fun L₀ bound => ?_
+  refine bound.imp fun δ next => ?_
+  refine next.imp fun K spec => ?_
+  have hbound := spec.2.2.2
+  refine ⟨spec.1,spec.2.1,spec.2.2.1,?_⟩
   intro g s extension w h L τ hLL hmesh hτ hd f
   have hn : ∀ᵐ t ∂g.timeMeasure, 0 ≤
     (extension.frozenMultiplier g (fun i => (L*w.nodes g i)^(2*m))).value t :=
@@ -89,11 +94,9 @@ theorem frozen_solved_uniform :
       cases extension <;> exact (even_two_mul m).pow_nonneg _
   refine ⟨b.existsUnique_variable_periodic g s _ hn f,?_⟩
   intro p hp
-  have he := hbound g s extension w h L τ hLL hmesh hτ hd.domain_preserving hd.inverse_preserving
+  subst f
+  exact hbound g s extension w h L τ hLL hmesh hτ hd.domain_preserving hd.inverse_preserving
       hd.commutator p
-  dsimp only at he
-  rw [hp] at he
-  exact he
 
 include hρ htest hm hc hCcomm hβ hτStar hell in
 theorem temporal_arbitrary_uniform :

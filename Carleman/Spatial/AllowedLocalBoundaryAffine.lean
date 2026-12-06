@@ -34,17 +34,22 @@ theorem allowed_weight_dirichlet_h2_local_boundary_affine
           h*(((ρ.scaled η).multiplier w τ t).onSubdomain hBS).seminorm (WeakSobolevJet.field 1 r) ≤
           C*h^2*‖subdomainLp hBS (((ρ.scaled η).multiplier w τ t).map
               (WeakSobolevJet.field 2 u))‖ := by
-  obtain ⟨L,hL,hLip⟩ := smooth_profile_lipschitz hS hc hcompact hρ
-  obtain ⟨C,hC,hbound⟩ := weighted_dirichlet_h2_local_boundary_affine d κ
+  have lipschitz := smooth_profile_lipschitz hS hc hcompact hρ
+  let L := lipschitz.choose
+  have hL := lipschitz.choose_spec.1
+  have hLip := lipschitz.choose_spec.2
+  have bound := weighted_dirichlet_h2_local_boundary_affine d κ
     (Real.exp (L*(d+1:ℕ)*κ)) hκ (Real.exp_pos _)
-  refine ⟨C,hC,?_⟩
+  refine ⟨bound.choose,bound.choose_spec.1,?_⟩
   intro a b hpos hBS h hh hlower hupper J hfaces w τ t η hη hm u hu
-  obtain ⟨y,hy⟩ := openCoordinateBox_nonempty a b hpos
-  apply hbound S hS a b hpos hBS h hh hlower hupper J hfaces
+  have box := openCoordinateBox_nonempty a b hpos
+  let y := box.choose
+  have hy := box.choose_spec
+  apply bound.choose_spec.2 S hS a b hpos hBS h hh hlower hupper J hfaces
     ((ρ.scaled η).multiplier w τ t) (((ρ.scaled η).multiplier w τ t).value y)
     (ρ.scaled_multiplier_pos η w τ t y) ?_ u hu
   filter_upwards [ae_restrict_mem (openCoordinateBox_isOpen a b).measurableSet] with x hx
-  exact allowedWeight_box_comparison ρ L κ (by linarith) (by linarith) hLip a b hpos hBS h hh
-    hupper w τ t η hη hm hx hy
+  exact allowedWeight_box_comparison ρ L κ (by linarith only [hL]) (by linarith only [hκ]) hLip
+    a b hpos hBS h hh hupper w τ t η hη hm hx hy
 
 end Carleman
