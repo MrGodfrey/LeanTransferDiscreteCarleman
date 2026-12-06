@@ -27,7 +27,9 @@ def cartesianBoxDirichletLinearMap (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < 
     change WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N (f+g))=
       WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N f)+
       WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N g)
-    simp only [cartesianKuhnReconstructionJet_value]
+    rw [cartesianKuhnReconstructionJet_value lo δ hδ N (f+g),
+      cartesianKuhnReconstructionJet_value lo δ hδ N f,
+      cartesianKuhnReconstructionJet_value lo δ hδ N g]
     exact (cartesianPhysicalReconstructionLp lo δ hδ N).map_add f g
   map_smul' := by
     intro c f
@@ -40,7 +42,8 @@ def cartesianBoxDirichletLinearMap (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < 
     subst hi
     change WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N (c • f))=
       c • WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N f)
-    simp only [cartesianKuhnReconstructionJet_value]
+    rw [cartesianKuhnReconstructionJet_value lo δ hδ N (c • f),
+      cartesianKuhnReconstructionJet_value lo δ hδ N f]
     exact (cartesianPhysicalReconstructionLp lo δ hδ N).map_smul c f
 
 theorem cartesianBoxDirichletLinearMap_apply (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)

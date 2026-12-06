@@ -48,5 +48,5 @@ theorem signed_uniform (hm : 0 < m) (Creg c C Ccomm β τStar : ℝ)
   cases e
   · exact hp₁.mono _ _ _ _ _ _ _ _ _ _ _ _ _ (le_max_left _ _) (min_le_left _ _) (le_max_left _ _)
   · exact hp₂.mono _ _ _ _ _ _ _ _ _ _ _ _ _ (le_max_right _ _) (min_le_right _ _)
-    (le_max_right _ _)
+      (le_max_right _ _)
 end Carleman.Section3
