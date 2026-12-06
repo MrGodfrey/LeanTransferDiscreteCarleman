@@ -21,7 +21,7 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     change inner ℝ (X.orthogonalProjectionOnto v) z = inner ℝ v (z : Lp E 2 ν)
     rw [X.inner_orthogonalProjectionOnto_eq_of_mem_right]
 
-@[simp] theorem conformingReconstruction_RH (x : X) :
+theorem conformingReconstruction_RH (x : X) :
     (conformingReconstruction V X hX).RH x = (x : Lp E 2 ν) := rfl
 
 @[expose]
