@@ -10,6 +10,17 @@ public noncomputable section
 open MeasureTheory Set
 namespace Carleman
 
+private theorem weightedAffineResidual_bound {W s h B v v' g g' H H' : ℝ}
+    (hW : 0 < W) (hs : 0 < s) (hh : 0 ≤ h) (hB : 0 ≤ B)
+    (hv : v' ≤ W*s*v) (hg : g' ≤ W*s*g) (he : v+h*g ≤ B*h^2*H)
+    (hH : H ≤ (W/s)*H') : v'+h*g' ≤ W^2*B*h^2*H' := by
+  calc
+    v'+h*g' ≤ W*s*(v+h*g) := by
+      nlinarith only [hv, mul_le_mul_of_nonneg_left hg hh]
+    _ ≤ W*s*(B*h^2*H) := mul_le_mul_of_nonneg_left he (mul_pos hW hs).le
+    _ ≤ W*s*(B*h^2*((W/s)*H')) := by gcongr
+    _ = _ := by field_simp
+
 theorem weighted_dirichlet_h2_local_boundary_affine (d : ℕ) (κ W : ℝ) (hκ : 1 ≤ κ) (hW : 0 < W) :
     ∃ C > 0, ∀ (S : Set (SpatialCoordinates (d+1))), IsOpen S →
       ∀ (a b : Fin (d+1) → ℝ) (_hpos : ∀ i, a i < b i) (hBS : openCoordinateBox a b ⊆ S) (h : ℝ),
@@ -29,26 +40,22 @@ theorem weighted_dirichlet_h2_local_boundary_affine (d : ℕ) (κ W : ℝ) (hκ 
         (w.onSubdomain hBS).seminorm (WeakSobolevJet.value r)+
           h*(w.onSubdomain hBS).seminorm (WeakSobolevJet.field 1 r) ≤
           C*h^2*‖subdomainLp hBS (w.map (WeakSobolevJet.field 2 u))‖ := by
-  obtain ⟨B,hB,hbound⟩ := dirichlet_h2_local_boundary_affine d κ hκ
-  refine ⟨W^2*B,by positivity,?_⟩
+  have bound := dirichlet_h2_local_boundary_affine d κ hκ
+  refine ⟨W^2*bound.choose,mul_pos (sq_pos_of_pos hW) bound.choose_spec.1,?_⟩
   intro S hS a b hpos hBS h hh hlower hupper J hfaces w s hs hw u hu
-  obtain ⟨p,r,hp,hr,he⟩ := hbound S hS a b hpos hBS h hh hlower hupper J hfaces u hu
-  refine ⟨p,r,hp,hr,?_⟩
+  have box := bound.choose_spec.2 S hS a b hpos hBS h hh hlower hupper J hfaces u hu
+  let r := box.choose_spec.choose
+  have residual := box.choose_spec.choose_spec
+  refine ⟨box.choose,r,residual.1,residual.2.1,?_⟩
   have hw1 : ∀ᵐ x ∂volume.restrict (openCoordinateBox a b), |(w.onSubdomain hBS).value x| ≤ W*s :=
     hw.mono fun _ hx => hx.1
   have hw2 : ∀ᵐ x ∂volume.restrict (openCoordinateBox a b), s ≤ W*|(w.onSubdomain hBS).value x| :=
     hw.mono fun _ hx => hx.2
   have hv := (w.onSubdomain hBS).seminorm_le_anchor W s hw1 (WeakSobolevJet.value r)
-  have hg := mul_le_mul_of_nonneg_left
-    ((w.onSubdomain hBS).seminorm_le_anchor W s hw1 (WeakSobolevJet.field 1 r)) hh.le
+  have hg := (w.onSubdomain hBS).seminorm_le_anchor W s hw1 (WeakSobolevJet.field 1 r)
   have hH := (w.onSubdomain hBS).norm_le_seminorm_anchor W s hs hw2
     (subdomainLp hBS (WeakSobolevJet.field 2 u))
   rw [BoundedMultiplier.onSubdomain_seminorm] at hH
-  calc
-    _ ≤ W*s*(‖WeakSobolevJet.value r‖+h*‖WeakSobolevJet.field 1 r‖) := by nlinarith only [hv,hg]
-    _ ≤ W*s*(B*h^2*‖subdomainLp hBS (WeakSobolevJet.field 2 u)‖) :=
-      mul_le_mul_of_nonneg_left he (by positivity)
-    _ ≤ W*s*(B*h^2*((W/s)*‖subdomainLp hBS (w.map (WeakSobolevJet.field 2 u))‖)) := by gcongr
-    _ = _ := by field_simp
+  exact weightedAffineResidual_bound hW hs hh.le bound.choose_spec.1.le hv hg residual.2.2 hH
 
 end Carleman

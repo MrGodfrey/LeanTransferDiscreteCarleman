@@ -32,8 +32,11 @@ theorem cartesianInteriorData_test_vertex (o δ : Fin d → ℝ) (hδ : ∀ j, 0
   by_cases hx : (cartesianFiniteSimplex o δ hδ N i).points k ∈ openCoordinateBox o (fun j
       => o j+(N j:ℝ)*δ j)
   · obtain ⟨a,ha⟩ := cartesianFiniteSimplex_interior_vertex o δ hδ N i k hx
-    rw [← ha,cartesianInteriorData_at_node o δ hδ N,cartesianNodalSample_apply]
-  · rw [cartesianInteriorData_zero_compl o δ hδ N _ hx]
+    rw [← ha]
+    exact (cartesianInteriorData_at_node o δ hδ N (cartesianNodalSample o δ hδ N φ.value) a).trans
+      (cartesianNodalSample_apply o δ hδ N φ.value a)
+  · refine (cartesianInteriorData_zero_compl o δ hδ N (cartesianNodalSample o δ hδ N φ.value)
+      hx).trans ?_
     symm
     exact image_eq_zero_of_notMem_tsupport (fun hs => hx (φ.support hs))
 
@@ -42,7 +45,8 @@ theorem cartesianKuhnReconstructionLp_test_eq_nodal (o δ : Fin d → ℝ) (hδ 
     cartesianKuhnReconstructionLp o δ hδ N (cartesianNodalSample o δ hδ N φ.value)=
       (cartesianKuhnPartition o δ hδ N).nodalLp (openCoordinateBox_isOpen _ _).measurableSet
         (cartesianKuhnPartition_faceMatching o δ hδ N) φ.value := by
-  rw [cartesianKuhnReconstructionLp_eq_nodal]
+  refine (cartesianKuhnReconstructionLp_eq_nodal o δ hδ N
+    (cartesianNodalSample o δ hδ N φ.value)).trans ?_
   exact (cartesianKuhnPartition o δ hδ N).nodalLp_congr _ _
     (cartesianInteriorData_test_vertex o δ hδ N φ)
 
@@ -81,8 +85,9 @@ theorem cartesianBoxDirichletState_test_eq_nodal (lo hi δ : Fin d → ℝ) (hδ
   have he := funext hbox
   subst hi
   change WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N _)=_
-  rw [cartesianKuhnReconstructionJet_value]
-  exact cartesianKuhnReconstructionLp_test_eq_nodal lo δ hδ N φ
+  exact (cartesianKuhnReconstructionJet_value lo δ hδ N
+    (cartesianNodalSample lo δ hδ N φ.value)).trans
+    (cartesianKuhnReconstructionLp_test_eq_nodal lo δ hδ N φ)
 
 theorem cartesianBoxKuhnPartition_maxDiameter_le (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
     (N : Fin d → ℕ) (hbox : ∀ j, lo j + (N j:ℝ) * δ j = hi j)
