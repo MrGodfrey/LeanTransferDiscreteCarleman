@@ -10,10 +10,13 @@ open MeasureTheory Set
 namespace Carleman.TimeGrid
 variable (g : TimeGrid) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
+/-- The continuous path on the closed period obtained by affine interpolation of the grid
+values. -/
 def affinePath (u : g.Sequence H) : g.TracePath (H := H) :=
   ⟨(Icc 0 g.period).domRestrict (g.affineReconstruction u),
     continuousOn_iff_continuous_domRestrict.mp (g.affineReconstruction_continuousOn u)⟩
 
+/-- The Bochner L² class of the affine reconstruction on one period. -/
 def affineLp (u : g.Sequence H) : Lp H 2 g.timeMeasure := g.pathL2 (g.affinePath u)
 
 theorem affineLp_ae (u : g.Sequence H) :

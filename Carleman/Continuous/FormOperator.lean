@@ -11,10 +11,12 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V)
 
+/-- The ambient-space resolvent at shift one, obtained by embedding the variational solution. -/
 def resolventH : H →L[ℝ] H := b.embed.comp (b.resolventEnergy 1 zero_le_one)
 
 theorem resolventH_eq (f : H) : b.resolventH f = (b.resolvent 1 zero_le_one f : H) := rfl
 
+/-- The graph of the operator associated with the form, as a submodule of the product space. -/
 def operatorGraph : Submodule ℝ (H × H) :=
   (b.domain.subtype.prod b.operator).range
 

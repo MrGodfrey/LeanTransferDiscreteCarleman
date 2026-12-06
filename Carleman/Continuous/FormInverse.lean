@@ -13,6 +13,7 @@ variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
   (b : CoerciveForm H V)
 
+/-- The ambient-space inverse obtained by solving the variational problem at shift zero. -/
 def inverseH : H →L[ℝ] H := b.embed.comp (b.resolventEnergy 0 le_rfl)
 
 omit [CompleteSpace H] in

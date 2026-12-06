@@ -11,6 +11,7 @@ open scoped BigOperators
 namespace Carleman
 variable {X E : Type*} [MeasurableSpace X] {μ : Measure X} [NormedAddCommGroup E]
 
+/-- The real-valued Bochner L² seminorm, obtained from the extended norm by ENNReal.toReal. -/
 def bochnerL2Norm (μ : Measure X) (f : X → E) : ℝ := (eLpNorm f 2 μ).toReal
 
 theorem bochnerL2Norm_eq (f : X → E) (hf : MemLp f 2 μ) :

@@ -11,10 +11,14 @@ namespace Carleman
 variable (H V : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
+/-- A symmetric coercive bilinear form on an energy space continuously embedded in the
+ambient Hilbert space. -/
 structure CoerciveForm where
+  /-- The continuous linear embedding of the energy space into the ambient Hilbert space. -/
   embed : V →L[ℝ] H
   injective : Function.Injective embed
   dense : DenseRange embed
+  /-- The bilinear form on the energy space, viewed as a continuous map in each argument. -/
   form : V →L[ℝ] V →L[ℝ] ℝ
   symmetric : ∀ v w, form v w = form w v
   coercive : IsCoercive form
@@ -33,6 +37,7 @@ theorem eq_of_tests {f g : H} (h : ∀ w, inner ℝ f (b.embed w) = inner ℝ g 
       (continuous_const.inner continuous_id) (funext h)
   exact ext_inner_right ℝ (congrFun he)
 
+/-- Energy vectors whose form pairing is represented by an ambient Hilbert-space vector. -/
 def domainV : Submodule ℝ V where
   carrier := {v | ∃ f : H, ∀ w, b.form v w = inner ℝ f (b.embed w)}
   zero_mem' := ⟨0, by simp⟩
@@ -43,8 +48,10 @@ def domainV : Submodule ℝ V where
     rintro c v ⟨f, hf⟩
     exact ⟨c • f, by intro w; simp [hf, real_inner_smul_left]⟩
 
+/-- The image in the ambient space of the energy vectors in the operator domain. -/
 def domain : Submodule ℝ H := b.domainV.map b.embed.toLinearMap
 
+/-- The energy-space representative of a vector in the operator domain. -/
 def energyRaw (v : b.domain) : V := Classical.choose v.property
 
 theorem energyRaw_mem (v : b.domain) : b.energyRaw v ∈ b.domainV :=
@@ -53,6 +60,7 @@ theorem energyRaw_mem (v : b.domain) : b.energyRaw v ∈ b.domainV :=
 theorem embed_energyRaw (v : b.domain) : b.embed (b.energyRaw v) = (v : H) :=
   (Classical.choose_spec v.property).2
 
+/-- The linear map taking an operator-domain element to its energy-space representative. -/
 def energy : b.domain →ₗ[ℝ] V where
   toFun := b.energyRaw
   map_add' v z := by
@@ -64,6 +72,7 @@ def energy : b.domain →ₗ[ℝ] V where
 
 theorem embed_energy (v : b.domain) : b.embed (b.energy v) = (v : H) := b.embed_energyRaw v
 
+/-- The ambient vector representing the form pairing against a given domain element. -/
 def operatorRaw (v : b.domain) : H := Classical.choose (b.energyRaw_mem v)
 
 theorem operatorRaw_test (v : b.domain) (w : V) :
