@@ -48,8 +48,21 @@ theorem box_p1_physical_load_carleman (hdim : d + 1 ≤ 3)
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using (openCoordinateBox_isBounded lo hi).measure_lt_top (μ := volume)⟩
   dsimp only
-  obtain ⟨c,l,β,qc,Cce,hc,hl,hβ,hβ1,hqc,hCce,_hphase,hce⟩ :=
-    box_heat_continuous_data.{0,0,0} lo hi hpos hω hne hωS
+  have continuous := box_heat_continuous_data.{0,0,0} lo hi hpos hω hne hωS
+  refine continuous.imp fun c shapeData => ?_
+  refine shapeData.imp fun l weight => ?_
+  refine weight.imp fun β threshold => ?_
+  refine threshold.imp fun qc constant => ?_
+  let Cce := constant.choose
+  have profile := constant.choose_spec
+  have hc := profile.1
+  have hl := profile.2.choose
+  have ceBounds := profile.2.choose_spec
+  have hβ := ceBounds.1
+  have hβ1 := ceBounds.2.1
+  have hqc := ceBounds.2.2.1
+  have hCce := ceBounds.2.2.2.1
+  have hce := ceBounds.2.2.2.2.2
   let hS := openCoordinateBox_isOpen lo hi
   let hb := openCoordinateBox_isBounded lo hi
   let a := boundedDirichletOriginalForm hS (Nat.zero_lt_succ d) hb
@@ -58,23 +71,59 @@ theorem box_p1_physical_load_carleman (hdim : d + 1 ≤ 3)
   have hρ : SmoothOnClosure ρ.value S := interiorCarlemanProfile_smoothOnClosure c l S
   have hρ2 : ContDiffOn ℝ 2 ρ.value (closure S) :=
     ((interiorCarlemanProfile_contDiff c l).of_le (by norm_num)).contDiffOn
-  obtain ⟨Creg,hCr,Ca,Ccomm,hCa,hCc,hreg,hallowed⟩ :=
-    box_analytic_data_uniform (Nat.zero_lt_succ d) lo hi hpos ρ hρ
-  obtain ⟨ε,hε,_he1,Ctime,hCt,Csuper,hCs,Capp,hCap,hnum⟩ :=
+  have analytic := box_analytic_data_uniform (Nat.zero_lt_succ d) lo hi hpos ρ hρ
+  let Creg := analytic.choose
+  have coeff := analytic.choose_spec.2
+  let Ca := coeff.choose
+  have comm := coeff.choose_spec
+  let Ccomm := comm.choose
+  have analyticBounds := comm.choose_spec
+  have hCa := analyticBounds.1
+  have hCc := analyticBounds.2.1
+  have hreg := analyticBounds.2.2.1
+  have hallowed := analyticBounds.2.2.2
+  have numerical :=
     full_p1_numericalData (Nat.zero_lt_succ d) hdim hS (openCoordinateBox_convex lo hi)
       hb.isCompact_closure ρ hρ2 shape cmesh Bmesh γ β 2 hshape hcmesh hBmesh hγ hΓ hβ
       (by norm_num) ω ω hω.measurableSet Subset.rfl
+  let ε := numerical.choose
+  have hε := numerical.choose_spec.1
+  have time := numerical.choose_spec.2.2
+  let Ctime := time.choose
+  have hCt := time.choose_spec.1
+  have super := time.choose_spec.2
+  let Csuper := super.choose
+  have hCs := super.choose_spec.1
+  have approx := super.choose_spec.2
+  let Capp := approx.choose
+  have hCap := approx.choose_spec.choose
+  have hnum := approx.choose_spec.choose_spec
   have hcover : max (CarlemanExponents.heat.dStar/2) (CarlemanExponents.heat.bStar/2) ≤ 2 := by
     rw [CarlemanExponents.heat_scale_exponents.1,CarlemanExponents.heat_scale_exponents.2.1]
     norm_num
-  obtain ⟨κ0,h0,Δ0,Cfinal,hκ0,hh0,hh01,hΔ0,hΔ01,hCf,htransfer⟩ :=
+  have transfer :=
     conforming_heat_load_uniform (openCoordinateBox_bounded_lipschitz lo hi hpos) a hD ρ hρ
       heatDifferentialFamily ω hω.measurableSet Capp Creg (1/2) Ca Ccomm β 2 Ctime Csuper ε 1 Cce
       hCap.le (by norm_num) (zero_le_one.trans hCa) hCc.le hβ (by norm_num)
       hCt.le hCs.le hε (by norm_num) hCce.le hcover hreg
+  let κ0 := transfer.choose
+  have spatial := transfer.choose_spec
+  let h0 := spatial.choose
+  have temporal := spatial.choose_spec
+  let Δ0 := temporal.choose
+  have cap := temporal.choose_spec
+  let Cfinal := cap.choose
+  have scaleBounds := cap.choose_spec
+  have hκ0 := scaleBounds.1
+  have hh0 := scaleBounds.2.1
+  have hh01 := scaleBounds.2.2.1
+  have hΔ0 := scaleBounds.2.2.2.1
+  have hΔ01 := scaleBounds.2.2.2.2.1
+  have hCf := scaleBounds.2.2.2.2.2.1
+  have htransfer := scaleBounds.2.2.2.2.2.2
   let κ := min κ0 ε
   have hκ : 0 < κ := lt_min hκ0 hε
-  refine ⟨c,l,β,qc,κ,h0,Δ0,Cfinal,hc,hl,hβ,hβ1,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCf,?_⟩
+  refine ⟨κ,h0,Δ0,Cfinal,hc,hl,hβ,hβ1,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCf,?_⟩
   intro ι _ M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hmesh g w hq hdt hscale
   let X := M.conformingSpace (dirichletSubspace S)
   let hX := M.conformingSpace_le (dirichletSubspace S)
@@ -89,8 +138,8 @@ theorem box_p1_physical_load_carleman (hdim : d + 1 ≤ 3)
       (zero_le_one.trans w.max_ge_one) hκ.le (by norm_num) (by norm_num : (4/5:ℝ)*1 ≤ 1) hsx
     have hx' : M.maxDiameter*w.max ≤ κ := by simpa only [Real.rpow_one] using hx
     exact hx'.trans (min_le_right κ0 ε)
-  obtain ⟨ND⟩ := hnum ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hD w g hq.toRegularity
-      hsmall
+  let ND := Classical.choice (hnum ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg
+    hD w g hq.toRegularity hsmall)
   let H : GalerkinHeatData a hD ρ heatDifferentialFamily ω hω.measurableSet X hX g w
       (1/2) Ca Ccomm 2 Ctime Csuper Cce M.maxDiameter
       (p1ErrorScales Capp M.maxDiameter hCap.le M.maxDiameter_nonneg) := {

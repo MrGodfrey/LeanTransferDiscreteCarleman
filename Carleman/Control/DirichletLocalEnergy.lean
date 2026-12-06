@@ -13,6 +13,40 @@ variable {α β V H : Type*} [MeasurableSpace α] [MeasurableSpace β]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H]
   {μ : Measure α} {ν : Measure β}
 
+attribute [local irreducible] bochnerL2ProductIsometry BoundedMultiplier.cutoff
+
+private theorem productCutoffPotential [IsFiniteMeasure μ] [SFinite ν]
+    (s : Set α) (hs : MeasurableSet s) (b : BoundedMultiplier (μ.prod ν))
+    (u : Lp (Lp ℝ 2 ν) 2 μ) :
+    let z := bochnerL2ProductIsometry ((BoundedMultiplier.cutoff s hs).map u);
+    inner ℝ (b.map (bochnerL2ProductIsometry u)) z = inner ℝ (b.map z) z := by
+  dsimp only
+  rw [bochnerL2ProductIsometry_cutoff s hs u]
+  exact cutoff_multiplier_pairing (Prod.fst ⁻¹' s) (hs.preimage measurable_fst) b _
+
+private theorem cutoffLoadExpansion
+    {d : ℕ} {S : Set (SpatialCoordinates d)} (T : ℝ) (hS : IsOpen S)
+    (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
+    (Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
+    (U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T)))
+    (s : Set ℝ) (hs : MeasurableSet s) :
+    let W := BoundedMultiplier.cutoff (ν := volume.restrict (Ioc 0 T)) s hs;
+    let Yv := (dirichletStateValue S).compLpL 2 (volume.restrict (Ioc 0 T)) Y;
+    let Yg := (dirichletStateGradient S).compLpL 2 (volume.restrict (Ioc 0 T)) Y;
+    inner ℝ (dirichletTimeLoad T hS b Y U) (W.map Y)=
+      inner ℝ U (W.map Yv)-inner ℝ Yg (W.map Yg)-
+      inner ℝ (b.map (bochnerL2ProductIsometry Yv)) (bochnerL2ProductIsometry (W.map Yv)) := by
+  let := dirichletEnergyState_complete hS
+  intro W Yv Yg
+  dsimp only [dirichletTimeLoad]
+  simp only [inner_sub_left,ContinuousLinearMap.adjoint_inner_left,
+    BoundedMultiplier.compLpL_map,LinearIsometry.coe_toContinuousLinearMap]
+  rfl
+
+private theorem cutoffLoadArithmetic (load a x b y c z : ℝ)
+    (h : load=a-b-c) (ha : a=x) (hb : b=y) (hc : c=z) : load=x-y-z := by
+  rw [h,ha,hb,hc]
+
 theorem dirichletTimeLoad_cutoff_pairing
     {d : ℕ} {S : Set (SpatialCoordinates d)} (T : ℝ) (hS : IsOpen S)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
@@ -26,19 +60,11 @@ theorem dirichletTimeLoad_cutoff_pairing
       inner ℝ (W.map U) (W.map Yv)-‖W.map Yg‖^2-
       inner ℝ (b.map (bochnerL2ProductIsometry (W.map Yv)))
         (bochnerL2ProductIsometry (W.map Yv)) := by
-  let := dirichletEnergyState_complete hS
   intro W Yv Yg
-  dsimp only [dirichletTimeLoad]
-  simp only [inner_sub_left,ContinuousLinearMap.adjoint_inner_left,
-    BoundedMultiplier.compLpL_map,LinearIsometry.coe_toContinuousLinearMap]
-  change inner ℝ U (W.map Yv)-inner ℝ Yg (W.map Yg)-
-      inner ℝ (b.map (bochnerL2ProductIsometry Yv)) (bochnerL2ProductIsometry (W.map Yv))=_
-  have hcontrol := cutoff_inner_cutoff s hs U Yv
   have hgrad := cutoff_inner_cutoff s hs Yg Yg
   rw [real_inner_self_eq_norm_sq] at hgrad
-  rw [hcontrol,hgrad]
-  congr 1
-  rw [bochnerL2ProductIsometry_cutoff,cutoff_multiplier_pairing]
+  exact cutoffLoadArithmetic _ _ _ _ _ _ _ (cutoffLoadExpansion T hS b Y U s hs)
+    (cutoff_inner_cutoff s hs U Yv) hgrad (productCutoffPotential s hs b Yv)
 
 theorem dirichletTimeLoad_cutoff_upper_bound
     {d : ℕ} {S : Set (SpatialCoordinates d)} (T : ℝ) (hS : IsOpen S)
