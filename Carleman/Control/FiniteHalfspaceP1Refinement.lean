@@ -79,14 +79,20 @@ theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fin
     ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
   let a := boundedDirichletOriginalForm (finite_halfspace_isOpen L offset) (Nat.zero_lt_succ d)
     hbounded
-  obtain ⟨qc,κ,h0,Δ0,Cb,d0,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,hcontrol⟩ :=
-    finite_halfspace_p1_physical_observation_control hdim L offset hbounded hω hne hωS shape cmesh
-        Bmesh γ
-      hshape hcmesh hBmesh hγ hΓ
+  have control := finite_halfspace_p1_physical_observation_control hdim L offset hbounded
+    hω hne hωS shape cmesh Bmesh γ hshape hcmesh hBmesh hγ hΓ
+  refine control.elim fun qc mesh => ?_
+  refine mesh.elim fun κ space => ?_
+  refine space.elim fun h0 time => ?_
+  refine time.elim fun Δ0 amplitude => ?_
+  refine amplitude.elim fun Cb damping => ?_
+  refine damping.elim fun d0 bounds => ?_
+  obtain ⟨hqc,hκ,hh0,_hh01,hΔ0,_hΔ01,hCb,hd0,hcontrol⟩ := bounds
   refine ⟨κ,d0,hκ,hd0,?_⟩
   intro T M hTpos hM
-  obtain ⟨C,hC,hdata⟩ := hcontrol T M hTpos hM
-  refine ⟨C,hC,?_⟩
+  refine (hcontrol T M hTpos hM).imp fun C estimate => ?_
+  have hdata := estimate.2
+  refine ⟨estimate.1,?_⟩
   intro ι _ mesh hmesh hboundary centers r ℓ hr hball hsh hℓ hlow hupp hg hlim g hT htlim b hb y0 X
       hX bg
   have hqb : 0 < physicalBaseAmplitude Cb qc T M := by
@@ -96,8 +102,9 @@ theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fin
     (mesh n).maxDiameter_pos (Nat.zero_lt_succ d) (hne.mono hωS)
   have hevent := physical_conditions_eventually (M := M) hκ hh0 hΔ0 hqb hTpos
     (fun n => (mesh n).maxDiameter) (fun n => (g n).dt) hdiam (fun n => (g n).dt_pos) hlim htlim
-  obtain ⟨J,hJ⟩ := eventually_atTop.mp hevent
-  have hgood n := hJ (n+J) (Nat.le_add_left J n)
+  have tail := eventually_atTop.mp hevent
+  let J := tail.choose
+  have hgood n := tail.choose_spec (n+J) (Nat.le_add_left J n)
   have hex n := (hdata (ι (n+J)) (mesh (n+J)) (hmesh (n+J)) (hboundary (n+J))
     (centers (n+J)) (r (n+J)) (ℓ (n+J)) (hr (n+J)) (hball (n+J)) (hsh (n+J))
     (hℓ (n+J)) (hlow (n+J)) (hupp (n+J)) (hg (n+J)) (hgood n).1
@@ -105,7 +112,13 @@ theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fin
     (hgood n).2.2.2.2.1 (hgood n).2.2.2.2.2 (bg (n+J))
     (fun i => by simpa only [bg,fixedTimeCellPotential_bound] using hb)).2
     ((X (n+J)).orthogonalProjectionOnto y0)
-  choose u y hy0 hy hu hyT using hex
+  let u n := (hex n).choose
+  let y n := (hex n).choose_spec.choose
+  have spec n := (hex n).choose_spec.choose_spec
+  have hy0 (n : ℕ) : y n 0 = (X (n+J)).orthogonalProjectionOnto y0 := (spec n).1
+  have hy n := (spec n).2.1
+  have hu n := (spec n).2.2.1
+  have hyT n := (spec n).2.2.2
   have havg n : ‖(X (n+J)).orthogonalProjectionOnto y0‖ ≤ ‖y0‖ :=
     (X (n+J)).norm_orthogonalProjectionOnto_apply_le y0
   have hterminal : Tendsto (fun n => ‖y n (Fin.last (g (n+J)).steps)‖) atTop (𝓝 0) := by
@@ -122,10 +135,11 @@ theorem finite_halfspace_p1_controls_independent_refinement {κidx : Type*} [Fin
     · rw [regional_time_control_norm T (g (n+J)) (hT (n+J)) ω hω.measurableSet]
       exact (hu n).trans (mul_le_mul_of_nonneg_left (havg n) (Real.sqrt_nonneg C))
     · exact regional_time_control_supported T (g (n+J)) (hT (n+J)) ω hω.measurableSet (u n)
-  · simp only [hy0]
-    exact (full_p1_initial_projection_strong_convergence (finite_halfspace_isOpen L offset)
+  · have limit := (full_p1_initial_projection_strong_convergence (finite_halfspace_isOpen L offset)
       (finite_halfspace_convex L offset) mesh hmesh hboundary hlim y0).comp
-          (tendsto_add_atTop_nat J)
+        (tendsto_add_atTop_nat J)
+    exact limit.congr fun n => congrArg (fun x : X (n+J) => (x : Lp ℝ 2 (volume.restrict S)))
+      (hy0 n).symm
   · exact tendsto_zero_iff_norm_tendsto_zero.mpr hterminal
 
 

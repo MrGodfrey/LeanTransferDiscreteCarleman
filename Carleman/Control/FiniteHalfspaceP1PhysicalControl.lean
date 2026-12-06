@@ -53,20 +53,31 @@ theorem finite_halfspace_p1_physical_observation_control {κidx : Type*} [Fintyp
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
   dsimp only
-  obtain ⟨c,l,β,qc,κ,h0,Δ0,CCE,_hc,hl,hβ,_hβ1,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCCE,hload⟩ :=
-    finite_halfspace_p1_physical_load_carleman hdim L offset hbounded hω hne hωS shape cmesh Bmesh γ
-      hshape hcmesh hBmesh hγ hΓ
+  have load := finite_halfspace_p1_physical_load_carleman hdim L offset hbounded hω hne hωS
+    shape cmesh Bmesh γ hshape hcmesh hBmesh hγ hΓ
+  refine load.elim fun c level => ?_
+  refine level.elim fun l regularity => ?_
+  refine regularity.elim fun β threshold => ?_
+  refine threshold.elim fun qc scale => ?_
+  refine scale.elim fun κ grid => ?_
+  refine grid.elim fun h0 step => ?_
+  refine step.elim fun Δ0 constant => ?_
+  refine constant.elim fun CCE spec => ?_
+  obtain ⟨_hc,hl,hβ,_hβ1,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCCE,hload⟩ := spec
   let ρ := interiorSpatialProfile (volume.restrict S) c (zero_le_one.trans hl)
   have hneg : ∀ᵐ x ∂volume.restrict S, ρ.value x ≤ -(1:ℝ) :=
     Filter.Eventually.of_forall fun x => (interiorCarlemanProfile_bounds c
         (zero_le_one.trans hl) x).2
-  obtain ⟨Cb,d0,hCb,hd0,hobs⟩ := conforming_observation_control_uniform (E :=
-    ℝ) ρ ω hω.measurableSet
+  have obs := conforming_observation_control_uniform (E := ℝ) ρ ω hω.measurableSet
     β qc CCE 1 hβ hqc hCCE.le zero_lt_one hneg
+  refine obs.elim fun Cb damping => ?_
+  refine damping.elim fun d0 estimate => ?_
+  obtain ⟨hCb,hd0,hobs⟩ := estimate
   refine ⟨qc,κ,h0,Δ0,Cb,d0,hqc,hκ,hh0,hh01,hΔ0,hΔ01,hCb,hd0,?_⟩
   intro T Mbound hT hMb
-  obtain ⟨Cphys,hCp,hdata⟩ := hobs T Mbound hT hMb
-  refine ⟨Cphys,hCp,?_⟩
+  refine (hobs T Mbound hT hMb).imp fun Cphys physical => ?_
+  refine ⟨physical.1,?_⟩
+  have hdata := physical.2
   intro ι _ M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hmesh g hgT hdt hS hmeshS hsmall hdtT
   let Smax := physicalMeshScale κ M.maxDiameter g.dt
   intro b hb
