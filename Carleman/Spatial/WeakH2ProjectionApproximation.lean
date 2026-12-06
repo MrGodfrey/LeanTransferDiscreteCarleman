@@ -12,6 +12,48 @@ public noncomputable section
 open MeasureTheory Set
 namespace Carleman
 
+private theorem projected_residual_bounds
+    {d : ℕ} {ν : Measure (SpatialCoordinates d)} [IsFiniteMeasureOnCompacts ν]
+    {S : Set (SpatialCoordinates d)} (σ ζ : BoundedMultiplier ν) (p e : WeakSobolevJet d 1 ν S)
+    {q h H CE CI Cp B C : ℝ} (hq : 0 ≤ q) (hh : 0 ≤ h) (hH : 0 ≤ H)
+    (hCE : 0 ≤ CE) (hCI : 0 ≤ CI) (hCp : 0 ≤ Cp) (hsmall : h*q ≤ 1)
+    (hC0C : (1+Cp)*CE*B^2 ≤ C) (hC1C : (1+CI*Cp)*CE*B+(1+Cp)*CE*B^2 ≤ C)
+    (hzero : σ.seminorm (WeakSobolevJet.value e) ≤ CE*B^2*h^2*H)
+    (hgrad : σ.seminorm (WeakSobolevJet.field 1 e)+ζ.seminorm (WeakSobolevJet.value e) ≤ CE*B*h*H)
+    (hpzero : σ.seminorm (WeakSobolevJet.value p) ≤ Cp*σ.seminorm (WeakSobolevJet.value e))
+    (hpmesh : ζ.seminorm (WeakSobolevJet.value p) ≤ Cp*ζ.seminorm (WeakSobolevJet.value e))
+    (hpinv : σ.seminorm (WeakSobolevJet.field 1 p) ≤ CI*ζ.seminorm (WeakSobolevJet.value p)) :
+    σ.seminorm (WeakSobolevJet.value (p-e)) ≤ C*h^2*H ∧
+      WeakSobolevJet.weightedNorm q σ (p-e) ≤ C*h*H := by
+  constructor
+  · rw [map_sub]
+    calc
+      _ ≤ σ.seminorm (WeakSobolevJet.value p)+σ.seminorm (WeakSobolevJet.value e) :=
+        map_sub_le_add _ _ _
+      _ ≤ (1+Cp)*σ.seminorm (WeakSobolevJet.value e) := by linarith only [hpzero]
+      _ ≤ (1+Cp)*(CE*B^2*h^2*H) := mul_le_mul_of_nonneg_left hzero (by positivity)
+      _ = ((1+Cp)*CE*B^2)*h^2*H := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC0C (sq_nonneg _)) hH
+  · have hbound := weak_projected_residual_estimate hq hCI σ ζ p e hpzero hpmesh hpinv
+    have hfirst : σ.seminorm (WeakSobolevJet.field 1 e)+CI*Cp*ζ.seminorm (WeakSobolevJet.value e) ≤
+        (1+CI*Cp)*(CE*B*h*H) := by
+      have hs := mul_le_mul_of_nonneg_left hgrad (show 0 ≤ 1+CI*Cp by positivity)
+      have hgp : 0 ≤ σ.seminorm (WeakSobolevJet.field 1 e) := apply_nonneg _ _
+      have hip : 0 ≤ ζ.seminorm (WeakSobolevJet.value e) := apply_nonneg _ _
+      nlinarith only [hs,hip,mul_nonneg (mul_nonneg hCI hCp) hgp]
+    have hqzero : q*σ.seminorm (WeakSobolevJet.value e) ≤ CE*B^2*h*H := by
+      calc
+        _ ≤ q*(CE*B^2*h^2*H) := mul_le_mul_of_nonneg_left hzero hq
+        _ = (h*q)*(CE*B^2*h*H) := by ring
+        _ ≤ 1*(CE*B^2*h*H) := mul_le_mul_of_nonneg_right hsmall (by positivity)
+        _ = _ := one_mul _
+    apply hbound.trans
+    calc
+      _ ≤ (1+CI*Cp)*(CE*B*h*H)+(1+Cp)*(CE*B^2*h*H) :=
+        add_le_add hfirst (mul_le_mul_of_nonneg_left hqzero (by positivity))
+      _ = ((1+CI*Cp)*CE*B+(1+Cp)*CE*B^2)*h*H := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC1C hh) hH
+
 theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
     {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hc : Convex ℝ S)
     (hcompact : IsCompact (closure S)) [IsFiniteMeasure (volume.restrict S)]
@@ -116,40 +158,9 @@ theorem weak_h2_allowed_projection_approximation {d : ℕ} (hdim : d ≤ 3)
       exact hproj ι M hM hBnd ℓ hℓ hg w hm τ t η hη true (WeakSobolevJet.value e)
     have hpinv := hinv ι M a r ℓ hr hℓ hball hshape hupp w τ t η hη hsmall
         (dirichletSubspace S) p hpX
-    have hC0C : C₀ ≤ C := by dsimp only [C]; linarith
-    have hC1C : C₁ ≤ C := by dsimp only [C]; linarith
-    constructor
-    · rw [map_sub]
-      calc
-        _ ≤ σ.seminorm (WeakSobolevJet.value p)+σ.seminorm (WeakSobolevJet.value e) :=
-          map_sub_le_add _ _ _
-        _ ≤ (1+Cp)*σ.seminorm (WeakSobolevJet.value e) := by linarith
-        _ ≤ (1+Cp)*(CE*B^2*M.maxDiameter^2*H) :=
-          mul_le_mul_of_nonneg_left hzero (by positivity)
-        _ = C₀*M.maxDiameter^2*H := by dsimp only [C₀]; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC0C (sq_nonneg _)) hH
-    · have hbound := weak_projected_residual_estimate (w.nonneg t) hCI.le σ (M.inverseWeight ℓ σ)
-        p e hpzero hpmesh hpinv
-      have hfirst : σ.seminorm (WeakSobolevJet.field 1 e)+CI*Cp*(M.inverseWeight ℓ σ).seminorm
-          (WeakSobolevJet.value e) ≤
-          (1+CI*Cp)*(CE*B*M.maxDiameter*H) := by
-        have hh := mul_le_mul_of_nonneg_left hgrad (show 0 ≤ 1+CI*Cp by positivity)
-        have hgp : 0 ≤ σ.seminorm (WeakSobolevJet.field 1 e) := apply_nonneg _ _
-        have hip : 0 ≤ (M.inverseWeight ℓ σ).seminorm (WeakSobolevJet.value e) := apply_nonneg _ _
-        nlinarith [mul_nonneg (mul_nonneg hCI.le hCp.le) hgp]
-      have hqzero : w.q t*σ.seminorm (WeakSobolevJet.value e) ≤ CE*B^2*M.maxDiameter*H := by
-        calc
-          _ ≤ w.q t*(CE*B^2*M.maxDiameter^2*H) := mul_le_mul_of_nonneg_left hzero (w.nonneg t)
-          _ = (M.maxDiameter*w.q t)*(CE*B^2*M.maxDiameter*H) := by ring
-          _ ≤ 1*(CE*B^2*M.maxDiameter*H) :=
-            mul_le_mul_of_nonneg_right hsmall (by positivity [M.maxDiameter_nonneg])
-          _ = _ := one_mul _
-      apply hbound.trans
-      calc
-        _ ≤ (1+CI*Cp)*(CE*B*M.maxDiameter*H)+(1+Cp)*(CE*B^2*M.maxDiameter*H) :=
-          add_le_add hfirst (mul_le_mul_of_nonneg_left hqzero (by positivity))
-        _ = C₁*M.maxDiameter*H := by dsimp only [C₁]; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC1C M.maxDiameter_nonneg)
-            hH
+    have hC0C : C₀ ≤ C := by dsimp only [C]; linarith only [hC₀,hC₁]
+    have hC1C : C₁ ≤ C := by dsimp only [C]; linarith only [hC₀,hC₁]
+    exact projected_residual_bounds σ (M.inverseWeight ℓ σ) p e (w.nonneg t) M.maxDiameter_nonneg
+      hH hCE.le hCI.le hCp.le hsmall hC0C hC1C hzero hgrad hpzero hpmesh hpinv
 
 end Carleman
