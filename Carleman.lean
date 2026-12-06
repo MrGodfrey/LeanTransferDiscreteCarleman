@@ -1225,3 +1225,10 @@ public import Carleman.Spatial.SmoothPotential
 public import Carleman.Spatial.StretchedLoadLift
 public import Carleman.Spatial.StretchedNodalMass
 public import Carleman.Control.PhysicalNullPenalty
+
+public import Carleman.Control.PotentialGalerkin
+public import Carleman.Control.PotentialP1Numerical
+public import Carleman.Spatial.StretchedNodalNorm
+public import Carleman.Spatial.StretchedObservation
+public import Carleman.Control.PotentialAllowed
+public import Carleman.Control.PotentialConformingHeat

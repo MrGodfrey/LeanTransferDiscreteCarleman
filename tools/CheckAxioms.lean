@@ -9799,6 +9799,38 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.StretchedCartesian.TensorGrid.hatMass_eq_starAverage
 #print axioms Carleman.StretchedCartesian.ChartFamily.physical_hat_mass_defect
 
+-- Physical weighted discrete and continuous mass norms in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.nodalNorm
+#print axioms Carleman.StretchedCartesian.TensorGrid.nodalNorm_le_of_load_bound
+#print axioms Carleman.StretchedCartesian.TensorGrid.assemble_vertex_values
+#print axioms Carleman.StretchedCartesian.TensorGrid.hatMass_le_dualMass
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_le_nodalNorm
+#print axioms Carleman.StretchedCartesian.ChartFamily.allowed_cell_ratio
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_mass_comparison
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_unweighted_mass_comparison
+
+-- Consistent potential stiffness and the P1 numerical interface in Remark A.1.
+#print axioms Carleman.positivePotentialOriginalForm
+#print axioms Carleman.positivePotentialOriginalForm_model
+#print axioms Carleman.positivePotentialOriginalForm_domain
+#print axioms Carleman.positivePotentialOriginalForm_operator
+#print axioms Carleman.positivePotentialOriginalForm_scalar
+#print axioms Carleman.positivePotentialOriginalForm_galerkin
+#print axioms Carleman.full_p1_positive_potential_numericalData
+
+-- Physical observation on the stretched meshes of Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.ObservedIndex
+#print axioms Carleman.StretchedCartesian.TensorGrid.observe
+#print axioms Carleman.StretchedCartesian.TensorGrid.extendControl
+#print axioms Carleman.StretchedCartesian.TensorGrid.observedNorm
+#print axioms Carleman.StretchedCartesian.TensorGrid.extendControl_pairing
+#print axioms Carleman.StretchedCartesian.TensorGrid.nodalNorm_extendControl
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_observation
+
+-- Weighted analytic and continuous heat interfaces in Remark A.1.
+#print axioms Carleman.positive_potential_allowed_family_uniform
+#print axioms Carleman.Physical.positive_potential_conforming_continuous_data
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]

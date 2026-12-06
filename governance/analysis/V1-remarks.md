@@ -23,8 +23,16 @@ gives the right inverse of the moment map and its mesh-uniform, oppositely weigh
 $L^2$ bounds. These prove the load-lifting estimate for the stretched scheme.
 `ChartFamily.physical_hat_mass_defect` compares the integral of each true nodal
 hat with its physical dual mass, including nodes next to the boundary. The relative
-difference is bounded by $C h^2$. The remaining weighted mass, approximation,
-test and observation estimates are required to apply the transfer theorem.
+difference is bounded by $C h^2$.
+`ChartFamily.physical_mass_comparison` bounds the continuous weighted reconstruction
+norm above and below by the physical mass norm of its interior nodal data.
+Both bounds hold uniformly on the admissible meshes, including the unweighted
+case. `ChartFamily.physical_observation` proves the regional estimate for a compactly
+contained observation set. On sufficiently fine meshes its weighted reconstruction
+norm is bounded by the weighted norm of the observed nodal values. This holds for
+both allowed weight signs, with zero extension as the mass-adjoint of restriction.
+The remaining weighted mass defect, approximation and test estimates are required
+to apply the transfer theorem.
 
 ## Remarks 7.1 and 7.3
 
@@ -92,5 +100,17 @@ $\max(q_c,1+4CB^2)$ and constant $4C$ are chosen before the time weights and
 trajectories. The cubic state term absorbs the
 lower-order residual. `Carleman.smoothClosurePotential` realizes a given smooth function on the closure as
 the actual multiplication potential and carries pointwise nonnegativity on the
-domain to the variational form. The full P1 transfer with the perturbed stiffness
-remains open.
+domain to the variational form.
+
+`Carleman.positivePotentialOriginalForm_galerkin` identifies the exact consistent-mass
+Galerkin stiffness as the sum of the unperturbed stiffness and the projected
+multiplication operator. For conforming full P1 spaces on bounded open convex
+domains in dimensions at most three, `Carleman.full_p1_positive_potential_numericalData`
+establishes N1–N5 for the perturbed form under the original mesh grading and
+approximation hypotheses. `Carleman.positive_potential_allowed_family_uniform`
+provides the analytic weight estimates on the same perturbed domain. The
+multiplication operators commute, so the added potential contributes its bound
+to the operator estimate and leaves the commutator unchanged.
+`Carleman.Physical.positive_potential_conforming_continuous_data` gives both time
+directions of the continuous estimate in the corresponding conforming geometry.
+These ingredients supply the hypotheses for the discrete load transfer.
