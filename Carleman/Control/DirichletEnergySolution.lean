@@ -22,7 +22,9 @@ def DirichletEnergySolution {d : ℕ} (T : ℝ) (S : Set (SpatialCoordinates d))
     q =ᵐ[volume.restrict (Ioc 0 T)] (fun t => dirichletStateValue S (Y t)) ∧ q 0=y0 ∧
     ∀ (φ : ℝ → ℝ), ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ioo 0 T →
       (∫ t, deriv φ t • dirichletPivotDual S hS (Y t) ∂(volume.restrict (Ioc 0 T)))=
-        -(∫ t, φ t • dirichletDualTimeLoad T hS b Y U t ∂(volume.restrict (Ioc 0 T)))
+        -(∫ t, φ t • dirichletDualTimeLoadOfSFinite T hS
+            (@instSFiniteOfSigmaFinite _ _ _ (IsFiniteMeasure.toSigmaFinite (volume.restrict S)))
+            b Y U t ∂(volume.restrict (Ioc 0 T)))
 
 theorem DirichletNullControlState.energy_solution
     {d : ℕ} {S : Set (SpatialCoordinates d)} {T : ℝ}

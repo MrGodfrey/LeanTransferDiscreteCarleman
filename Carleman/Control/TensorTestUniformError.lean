@@ -35,8 +35,13 @@ theorem finite_time_tensor_uniform_error {Ω L : Type*} [MeasurableSpace Ω]
         ∑ l, η l z.1*ψ l z.2| ≤ ∑ l, (A l*ε l+(C l:ℝ)*g.dt*B l) := by
   have haev := Filter.eventually_all.mpr hv
   have haeb := Filter.eventually_all.mpr hb
-  filter_upwards [quasiMeasurePreserving_fst.ae (timeCell_ae_covered T g hT),
-    quasiMeasurePreserving_snd.ae haev,quasiMeasurePreserving_snd.ae haeb] with z htz hvz hbz
+  have hspace : ∀ᵐ z ∂ν.prod (volume.restrict (Ioc 0 T)),
+      (∀ l, |v l z.1 - ψ l z.1| ≤ ε l) ∧ (∀ l, |ψ l z.1| ≤ B l) :=
+    quasiMeasurePreserving_fst.ae (haev.and haeb)
+  have hswap := (measurePreserving_swap (μ := volume.restrict (Ioc 0 T)) (ν := ν)
+    ).quasiMeasurePreserving.ae hspace
+  filter_upwards [quasiMeasurePreserving_fst.ae (timeCell_ae_covered T g hT), hswap] with z htz hs
+  obtain ⟨hvz, hbz⟩ := hs
   obtain ⟨i,hi⟩ := htz
   have hti : g.nodeTime i ∈ Icc 0 T := by
     refine ⟨g.nodeTime_nonneg i,?_⟩
@@ -77,12 +82,16 @@ theorem finite_tensor_test_bounds {S : Set (SpatialCoordinates d)} {L : Type*} [
   have hb l : ∃ B : ℝ≥0, ∀ x, |(ψ l).value x| ≤ B := by
     obtain ⟨B,hB⟩ := (ψ l).compact.exists_bound_of_continuous (ψ l).smooth.continuous
     exact ⟨⟨max 0 B,le_max_left _ _⟩,fun x => (hB x).trans (le_max_right _ _)⟩
-  choose A hA using ha
+  let e := Fintype.equivFin L
+  choose A hA using fun j : Fin (Fintype.card L) => ha (e.symm j)
   choose B hB using hb
   choose C hC using fun l => time_test_lipschitz T (η l) (f l) (hd l) (hf l)
   choose D hD using fun l => ContDiff.lipschitzWith_of_hasCompactSupport
     (ψ l).compact (ψ l).smooth (by simp)
-  exact ⟨A,B,C,D,hA,hC,hB,hD⟩
+  refine ⟨fun l => A (e l), B, C, D, ?_, hC, hB, hD⟩
+  intro l
+  simpa only [Equiv.symm_apply_apply] using hA (e l)
+
 
 theorem bochner_finite_time_tensor_ae {Ω L : Type*} [MeasurableSpace Ω]
     {ν : Measure Ω} [SFinite ν] [Fintype L]

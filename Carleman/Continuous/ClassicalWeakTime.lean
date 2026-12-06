@@ -18,8 +18,15 @@ variable (g : TimeGrid)
 
 theorem timeIntegral_eq_intervalIntegral [CompleteSpace H] (f : ℝ → H) :
     (∫ t, f t ∂g.timeMeasure) = ∫ t in 0..g.period, f t := by
-  rw [intervalIntegral.integral_of_le g.period_pos.le, integral_Ioc_eq_integral_Ioo]
-  rfl
+  rw [intervalIntegral.integral_of_le g.period_pos.le]
+  have hμ : g.timeMeasure = volume.restrict (Ioc 0 g.period) := restrict_Ioo_eq_restrict_Ioc
+  classical
+  let I (μ : Measure ℝ) := if hi : Integrable f μ then L1.integral (hi.toL1 f) else 0
+  have hI (μ : Measure ℝ) : (∫ t, f t ∂μ) = I μ := by
+    by_cases hi : Integrable f μ
+    · simpa only [I, dite_eq_left hi] using integral_eq f hi
+    · simp only [I, dite_eq_right hi, integral_undef hi]
+  exact (hI _).trans ((congrArg I hμ).trans (hI _).symm)
 
 theorem memLp_of_continuousOn {f : ℝ → H} (hf : ContinuousOn f (Icc 0 g.period)) :
     MemLp f 2 g.timeMeasure := by

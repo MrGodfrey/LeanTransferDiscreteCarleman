@@ -23,14 +23,23 @@ theorem dirichletPivotDual_apply (hS : IsOpen S) (v w : DirichletEnergyState S) 
   let := dirichletEnergyState_complete hS
   exact (dirichletStateValue S).adjoint_inner_left w (dirichletStateValue S v)
 
+/-- The strong dual load assembled using the s-finiteness of the spatial measure. -/
+@[expose] def dirichletDualTimeLoadOfSFinite (T : ℝ) (hS : IsOpen S)
+    (hμ : SFinite (volume.restrict S))
+    (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
+    (Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
+    (U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))) :
+    Lp (StrongDual ℝ (DirichletEnergyState S)) 2 (volume.restrict (Ioc 0 T)) :=
+  (innerSL ℝ : DirichletEnergyState S →L[ℝ] StrongDual ℝ (DirichletEnergyState S)).compLpL 2
+    (volume.restrict (Ioc 0 T)) (dirichletTimeLoadOfSFinite T hS hμ b Y U)
+
 @[expose]
 def dirichletDualTimeLoad (T : ℝ) (hS : IsOpen S)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
     (Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
     (U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))) :
     Lp (StrongDual ℝ (DirichletEnergyState S)) 2 (volume.restrict (Ioc 0 T)) :=
-  (innerSL ℝ : DirichletEnergyState S →L[ℝ] StrongDual ℝ (DirichletEnergyState S)).compLpL 2
-    (volume.restrict (Ioc 0 T)) (dirichletTimeLoad T hS b Y U)
+  dirichletDualTimeLoadOfSFinite T hS inferInstance b Y U
 
 theorem dirichletDualTimeLoad_pairing (T : ℝ) (hS : IsOpen S)
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))

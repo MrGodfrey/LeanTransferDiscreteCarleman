@@ -37,7 +37,12 @@ def coordinateFirstJet (u : Lp ℝ 2 ν) (v : Fin d → Lp ℝ 2 ν)
 theorem coordinateFirstJet_value [IsLocallyFiniteMeasure ν]
     (u : Lp ℝ 2 ν) (v : Fin d → Lp ℝ 2 ν)
     (h : ∀ i, IsWeakSpatialDerivative ν S (EuclideanSpace.basisFun (Fin d) ℝ i) u (v i)) :
-    WeakSobolevJet.value (coordinateFirstJet u v h)=u := scalarZeroFiber_component u Sym.nil
+    WeakSobolevJet.value (coordinateFirstJet u v h)=u := by
+  let : IsFiniteMeasureOnCompacts ν := isFiniteMeasureOnCompacts_of_isLocallyFiniteMeasure
+  calc
+    _ = derivativeComponent Sym.nil (WeakSobolevJet.field 0 (coordinateFirstJet u v h)) :=
+      LinearMap.comp_apply _ _ _
+    _ = u := scalarZeroFiber_component u Sym.nil
 
 theorem coordinateFirstJet_gradient_norm_sq
     (u : Lp ℝ 2 ν) (v : Fin d → Lp ℝ 2 ν)

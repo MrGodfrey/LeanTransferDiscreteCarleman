@@ -38,7 +38,7 @@ private theorem cutoffLoadExpansion
       inner ℝ (b.map (bochnerL2ProductIsometry Yv)) (bochnerL2ProductIsometry (W.map Yv)) := by
   let := dirichletEnergyState_complete hS
   intro W Yv Yg
-  dsimp only [dirichletTimeLoad]
+  dsimp only [dirichletTimeLoad, dirichletTimeLoadOfSFinite]
   simp only [inner_sub_left,ContinuousLinearMap.adjoint_inner_left,
     BoundedMultiplier.compLpL_map,LinearIsometry.coe_toContinuousLinearMap]
   rfl

@@ -33,8 +33,10 @@ theorem dirichlet_mass_energy_zero
   have hTpos : 0 < T := hT ▸ g.period_pos
   have hμ : g.timeMeasure=volume.restrict (Ioc 0 T) := by
     rw [TimeGrid.timeMeasure,hT,restrict_Ioo_eq_restrict_Ioc]
-  have hE : Function.Injective (dirichletStateValue S) :=
-    conformingEmbed_injective (dirichletSubspace S) hS (ae_restrict_mem hS.measurableSet)
+  have hE : Function.Injective (dirichletStateValue S) := by
+    let : IsLocallyFiniteMeasure (volume.restrict S) :=
+      IsFiniteMeasure.toIsLocallyFiniteMeasure (volume.restrict S)
+    exact conformingEmbed_injective (dirichletSubspace S) hS (ae_restrict_mem hS.measurableSet)
   have he := pivot_time_energy_identity (V := DirichletEnergyState S) hμ
     (dirichletStateValue S) hE Y (dirichletTimeLoad T hS b Y 0) hw q (by rwa [hT]) hq
   let Yv := (dirichletStateValue S).compLpL 2 (volume.restrict (Ioc 0 T)) Y
@@ -79,7 +81,7 @@ theorem dirichletTimeLoad_sub
     dirichletTimeLoad T hS b (Y-Z)
       (U-W)=dirichletTimeLoad T hS b Y U-dirichletTimeLoad T hS b Z W := by
   let := dirichletEnergyState_complete hS
-  dsimp only [dirichletTimeLoad]
+  dsimp only [dirichletTimeLoad, dirichletTimeLoadOfSFinite]
   simp only [← b.continuousLinearMap_apply,_root_.map_sub]
   abel
 

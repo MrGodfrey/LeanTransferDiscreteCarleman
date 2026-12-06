@@ -18,7 +18,10 @@ def dirichletTimeMass (S : Set (SpatialCoordinates d)) (hS : IsOpen S) :
   letI := dirichletEnergyState_complete hS
   exact (dirichletStateValue S).adjoint.comp (dirichletStateValue S)
 
-@[expose] def dirichletTimeLoad (T : ℝ) (hS : IsOpen S)
+/-- The physical load obtained by moving the potential through the Bochner product isometry
+for the indicated s-finite spatial measure. -/
+@[expose] def dirichletTimeLoadOfSFinite (T : ℝ) (hS : IsOpen S)
+    (hμ : SFinite (volume.restrict S))
     (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
     (Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
     (U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))) :
@@ -26,9 +29,16 @@ def dirichletTimeMass (S : Set (SpatialCoordinates d)) (hS : IsOpen S) :
   letI := dirichletEnergyState_complete hS
   let E := (dirichletStateValue S).compLpL 2 (volume.restrict (Ioc 0 T))
   let G := (dirichletStateGradient S).compLpL 2 (volume.restrict (Ioc 0 T))
-  let J := (bochnerL2ProductIsometry (μ := volume.restrict (Ioc 0 T)) (ν :=
-    volume.restrict S)).toContinuousLinearMap
+  let J := (@bochnerL2ProductIsometry _ _ _ _ (volume.restrict (Ioc 0 T))
+    (volume.restrict S) _ hμ).toContinuousLinearMap
   exact E.adjoint U-G.adjoint (G Y)-E.adjoint (J.adjoint (b.map (J (E Y))))
+
+@[expose] def dirichletTimeLoad (T : ℝ) (hS : IsOpen S)
+    (b : BoundedMultiplier ((volume.restrict (Ioc 0 T)).prod (volume.restrict S)))
+    (Y : Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)))
+    (U : Lp (Lp ℝ 2 (volume.restrict S)) 2 (volume.restrict (Ioc 0 T))) :
+    Lp (DirichletEnergyState S) 2 (volume.restrict (Ioc 0 T)) :=
+  dirichletTimeLoadOfSFinite T hS inferInstance b Y U
 
 attribute [local irreducible] timeTensor bochnerL2ProductIsometry
 
@@ -62,7 +72,7 @@ theorem dirichletTimeLoad_pairing (T : ℝ) (hS : IsOpen S)
       inner ℝ (b.map (bochnerL2ProductIsometry Yv))
         (bochnerL2ProductIsometry (timeTensor T (dirichletStateValue S w) f)) := by
   let := dirichletEnergyState_complete hS
-  dsimp only [dirichletTimeLoad]
+  dsimp only [dirichletTimeLoad, dirichletTimeLoadOfSFinite]
   simp only [inner_sub_left,ContinuousLinearMap.adjoint_inner_left,timeTensor_map,
     LinearIsometry.coe_toContinuousLinearMap]
 
