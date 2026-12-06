@@ -61,9 +61,13 @@ theorem higherCoefficient_analytic_realization
   · intro z
     exact (SobolevHilbert.toJet_norm_le (SobolevHilbert.ofJet
       (domainSobolevJet hΩ.isOpen (ae_restrict_mem hΩ.isOpen.measurableSet) hD z))).trans (hgraph z)
-  · obtain ⟨ρ,hρ⟩ := exists_profile_of_smooth hΩ.isOpen hΩ.isBounded r hr
-    obtain ⟨c,hc,C,Ccomm,hC,hCc,hfamily⟩ :=
-      higherCoefficient_allowed_family_uniform hΩ a hsym hcoer ρ (by rwa [hρ])
-    exact ⟨ρ,hρ,c,hc,C,Ccomm,hC,hCc,hfamily hD⟩
+  · have profile := exists_profile_of_smooth hΩ.isOpen hΩ.isBounded r hr
+    have smooth : SmoothOnClosure profile.choose.value S := by rwa [profile.choose_spec]
+    have weights := higherCoefficient_allowed_family_uniform hΩ a hsym hcoer profile.choose smooth
+    have upper := weights.choose_spec.2
+    have comm := upper.choose_spec
+    have bounds := comm.choose_spec
+    exact ⟨profile.choose,profile.choose_spec,weights.choose,weights.choose_spec.1,upper.choose,
+      comm.choose,bounds.1,bounds.2.1,bounds.2.2 hD⟩
 
 end Carleman

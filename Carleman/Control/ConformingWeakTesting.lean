@@ -45,15 +45,14 @@ theorem conforming_forward_reconstructed_weak_identity
     ← dirichletGalerkinState_stiffness]
   have hpot i : inner ℝ ((b i).map (X.subtypeₗᵢ (y i.succ))) (X.subtypeₗᵢ (φ i.castSucc))=
       inner ℝ (Physical.conformingPotential X (b i) (y i.succ)) (φ i.castSucc) := by
-    rw [Physical.conformingPotential_apply,X.inner_orthogonalProjectionOnto_eq_of_mem_right]
-    rfl
+    exact (X.inner_orthogonalProjectionOnto_eq_of_mem_right (φ i.castSucc)
+      ((b i).map (X.subtypeₗᵢ (y i.succ)))).symm
   have hcontrol i : inner ℝ ((Physical.restrictRegionCLM (E := ℝ) (ν :=
     volume.restrict S) ω).adjoint (u i))
       (X.subtypeₗᵢ (φ i.castSucc))=inner ℝ (Physical.conformingRegionControl X ω (u i))
         (φ i.castSucc) := by
-    change _=inner ℝ (X.orthogonalProjectionOnto _) (φ i.castSucc)
-    rw [X.inner_orthogonalProjectionOnto_eq_of_mem_right]
-    rfl
+    exact (X.inner_orthogonalProjectionOnto_eq_of_mem_right (φ i.castSucc)
+      ((Physical.restrictRegionCLM (E := ℝ) (ν := volume.restrict S) ω).adjoint (u i))).symm
   simp only [hpot,hcontrol]
   have hw := Physical.forward_equation_weak_identity g.dt_pos.ne'
     (fun i => Physical.galerkinStiffness (boundedDirichletOriginalForm hS hd hSb) X hX+

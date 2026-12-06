@@ -10,21 +10,22 @@ variable {d : ℕ} {S : Set (SpatialCoordinates d)} (hS : IsOpen S) (hd : 0<d)
   (hb : Bornology.IsBounded S) (g : TimeGrid) (j : ℤ)
   (x y : (boundedDirichletOriginalForm hS hd hb).model.operatorGraph)
 
-theorem dirichlet_harmonic_value_Lp :
-    let B := (boundedDirichletOriginalForm hS hd hb).model
+section
+variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
+  (B : CoerciveForm H V) (g : TimeGrid) (j : ℤ) (x y : B.operatorGraph)
+
+private theorem harmonicGraphValueLp :
     g.pathL2 (B.harmonicGraph g j x y).val.1=g.harmonicLp j (B.graphH x) (B.graphH y) := by
-  intro B
   apply Lp.ext
   filter_upwards [g.pathL2_ae (B.harmonicGraph g j x y).val.1,
     g.harmonicLp_ae j (B.graphH x) (B.graphH y),ae_restrict_mem measurableSet_Ioo]
     with t h1 h2 ht
   rw [h1,g.clampPath_on _ t ⟨ht.1.le,ht.2.le⟩,B.harmonicGraph_trace,h2]
 
-theorem dirichlet_harmonic_derivative_Lp :
-    let B := (boundedDirichletOriginalForm hS hd hb).model
+private theorem harmonicGraphDerivativeLp :
     (B.harmonicGraph g j x y).val.2.1=
       g.harmonicLp j (g.angularFrequency j • B.graphH y) (-g.angularFrequency j • B.graphH x) := by
-  intro B
   apply Lp.ext
   filter_upwards [B.harmonicGraph_derivative_ae g j x y,
     g.harmonicLp_ae j (g.angularFrequency j • B.graphH y) (-g.angularFrequency j • B.graphH x)]
@@ -32,6 +33,19 @@ theorem dirichlet_harmonic_derivative_Lp :
   rw [h1,h2]
   simp only [harmonicDerivative,harmonicValue,smul_smul]
   module
+
+end
+
+theorem dirichlet_harmonic_value_Lp :
+    let B := (boundedDirichletOriginalForm hS hd hb).model
+    g.pathL2 (B.harmonicGraph g j x y).val.1=g.harmonicLp j (B.graphH x) (B.graphH y) := by
+  exact harmonicGraphValueLp (boundedDirichletOriginalForm hS hd hb).model g j x y
+
+theorem dirichlet_harmonic_derivative_Lp :
+    let B := (boundedDirichletOriginalForm hS hd hb).model
+    (B.harmonicGraph g j x y).val.2.1=
+      g.harmonicLp j (g.angularFrequency j • B.graphH y) (-g.angularFrequency j • B.graphH x) := by
+  exact harmonicGraphDerivativeLp (boundedDirichletOriginalForm hS hd hb).model g j x y
 
 theorem dirichlet_harmonic_operator_Lp :
     let B := (boundedDirichletOriginalForm hS hd hb).model

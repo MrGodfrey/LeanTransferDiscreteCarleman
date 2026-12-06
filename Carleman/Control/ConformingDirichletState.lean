@@ -32,8 +32,7 @@ theorem dirichletGalerkinState_stiffness (hS : IsOpen S) (hd : 0 < d) (hb : Born
     inner ℝ (Physical.galerkinStiffness (boundedDirichletOriginalForm hS hd hb) X hX x) y=
       inner ℝ (dirichletStateGradient S (dirichletGalerkinState hS hd hb X hX x))
         (dirichletStateGradient S (dirichletGalerkinState hS hd hb X hX y)) := by
-  rw [Physical.galerkinStiffness_form]
-  rfl
+  exact Physical.galerkinStiffness_form (boundedDirichletOriginalForm hS hd hb) X hX x y
 
 theorem dirichletGalerkinState_norm_sq (hS : IsOpen S) (hd : 0 < d) (hb : Bornology.IsBounded S)
     (X : Submodule ℝ (Lp ℝ 2 (volume.restrict S))) [FiniteDimensional ℝ X]

@@ -14,6 +14,17 @@ variable {d : ℕ}
 
 attribute [local irreducible] timeTensor bochnerL2ProductIsometry
 
+private theorem singleTestMultiplier {T : ℝ} (hTpos : 0 < T) {S : Set (SpatialCoordinates d)}
+    [IsFiniteMeasure (volume.restrict S)] (η f : ℝ → ℝ)
+    (hη : ContinuousOn η (Icc 0 T)) (hf : ContinuousOn f (Icc 0 T))
+    (hd : ∀ t, t ∈ Icc 0 T → HasDerivWithinAt η (f t) (Icc 0 T) t) (ψ : SpatialTest S) :
+    bochnerL2ProductIsometry (timeTensor T (ψ.toLp (volume.restrict S))
+      ((continuous_time_memLp T η hη).toLp η)) =
+      (finiteTensorTestMultiplier T (fun _ : Fin 1 => η) (fun _ => ψ) (fun _ => hη)).toL2 := by
+  have eqn := finiteTensorTestMultiplier_eq_product T hTpos (L := Fin 1)
+    (fun _ => η) (fun _ => f) (fun _ => ψ) (fun _ => hη) (fun _ => hf) (fun _ => hd)
+  simpa only [Fin.sum_univ_one] using eqn
+
 theorem FiniteDirichletControlIdentity.spatial_test
     {T : ℝ} (hTpos : 0 < T) {S : Set (SpatialCoordinates d)}
     [IsFiniteMeasure (volume.restrict S)]
@@ -36,12 +47,21 @@ theorem FiniteDirichletControlIdentity.spatial_test
       inner ℝ y0 (η 0 • dirichletStateValue S ψ.dirichletState)+inner ℝ U (timeTensor T
           (dirichletStateValue S ψ.dirichletState) ηLp) := by
   intro Yv Yg ηLp fLp
-  have ht := hid 1 (fun _ => η) (fun _ => f) (fun _ => ψ) (fun _ => hη) (fun _ => hf) (fun _ => hd)
-  have hp := finiteTensorTestMultiplier_eq_product T hTpos (L := Fin 1)
-    (fun _ => η) (fun _ => f) (fun _ => ψ) (fun _ => hη) (fun _ => hf) (fun _ => hd)
-  dsimp only at ht
-  rw [← hp] at ht
-  simpa only [Fin.sum_univ_one,SpatialTest.dirichletState_value] using ht
+  let weakEquation (v : Lp ℝ 2 (volume.restrict S))
+      (P : Lp ℝ 2 ((volume.restrict (Ioc 0 T)).prod (volume.restrict S))) : Prop :=
+    -inner ℝ Yv (timeTensor T v fLp)+
+      inner ℝ Yg (timeTensor T (dirichletStateGradient S ψ.dirichletState) ηLp)+
+      inner ℝ (b.map (bochnerL2ProductIsometry Yv)) P =
+        inner ℝ y0 (η 0 • v)+inner ℝ U (timeTensor T v ηLp)
+  let identity (v : Lp ℝ 2 (volume.restrict S)) :=
+    weakEquation v (bochnerL2ProductIsometry (timeTensor T v ηLp))
+  have raw := hid 1 (fun _ => η) (fun _ => f) (fun _ => ψ) (fun _ => hη) (fun _ => hf)
+    (fun _ => hd)
+  dsimp only at raw
+  have one : identity (ψ.toLp (volume.restrict S)) :=
+    (congrArg (weakEquation (ψ.toLp (volume.restrict S)))
+      (singleTestMultiplier hTpos η f hη hf hd ψ)).mpr (by simpa only [Fin.sum_univ_one] using raw)
+  exact (congrArg identity ψ.dirichletState_value).mpr one
 
 theorem FiniteDirichletControlIdentity.all_energy_tests
     {T : ℝ} (hTpos : 0 < T) {S : Set (SpatialCoordinates d)} (hS : IsOpen S)

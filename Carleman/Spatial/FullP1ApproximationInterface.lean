@@ -34,8 +34,14 @@ theorem full_p1_weightedApproximation_interface {d : ℕ} (hdim : d ≤ 3)
         (Physical.conformingReconstruction (dirichletSubspace S)
           (M.conformingSpace (dirichletSubspace S)) (M.conformingSpace_le (dirichletSubspace S)))
         g (ρ.scaled η) w τ (C*M.maxDiameter) (C*M.maxDiameter^2) := by
-  obtain ⟨δ,hδ,hδ1,C,hC,hbound⟩ := weak_h2_allowed_projection_approximation hdim hS hc hcompact ρ hρ
+  have approx := weak_h2_allowed_projection_approximation hdim hS hc hcompact ρ hρ
     κ c B γ hκ hcpos hBpos hγ hΓ
+  let δ := approx.choose
+  have hδ := approx.choose_spec.1
+  have hδ1 := approx.choose_spec.2.1
+  let C := approx.choose_spec.2.2.choose
+  have hC := approx.choose_spec.2.2.choose_spec.1
+  have hbound := approx.choose_spec.2.2.choose_spec.2
   refine ⟨δ,hδ,hδ1,C,hC,?_⟩
   intro ι _ M hM hBnd a r ℓ hr hball hshape hℓ hlow hupp hg D hD hDV w g τ η hη hm
   let hν := ae_restrict_mem (μ := volume) hS.measurableSet
@@ -54,41 +60,35 @@ theorem full_p1_weightedApproximation_interface {d : ℕ} (hdim : d ≤ 3)
           ((ρ.scaled η).multiplier w τ t) v := by
     let u := domainSobolevJet hS hν hD v
     let σ := (ρ.scaled η).multiplier w τ t
-    have hu : WeakSobolevJet.value u ∈ dirichletSubspace S := by
-      rw [domainSobolevJet_value]
-      exact hDV v.property
-    obtain ⟨E,_,hE,hbounds⟩ := hbound ι M hM hBnd a r ℓ hr hball hshape hℓ hlow hupp hg u hu
-    obtain ⟨hzero,henergy⟩ := hbounds w hm τ t η hη
+    have hu_value : WeakSobolevJet.value u = (v : Lp ℝ 2 (volume.restrict S)) :=
+      domainSobolevJet_value hS hν hD v
+    have hu : WeakSobolevJet.value u ∈ dirichletSubspace S := hu_value.symm ▸ hDV v.property
+    have residual := hbound ι M hM hBnd a r ℓ hr hball hshape hℓ hlow hupp hg u hu
+    let E := residual.choose
+    have hE := residual.choose_spec.2.1
+    have bounds := residual.choose_spec.2.2 w hm τ t η hη
     have htop : σ.seminorm (WeakSobolevJet.field 2 u) ≤
       WeakSobolevJet.parameterNorm (w.q t) σ u := by
       have ht := WeakSobolevJet.parameterNorm_component (w.nonneg t) σ u 2
       change (w.q t)^0*σ.seminorm (WeakSobolevJet.field 2 u) ≤ _ at ht
       simpa only [pow_zero,one_mul] using ht
-    have he : -E=domainSobolevJet hS hν hV (Submodule.inclusion hDV v-R.Q (v : Lp ℝ 2
-        (volume.restrict S))) := by
-      apply WeakSobolevJet.value_injective hS hν
-      rw [map_neg,hE,domainSobolevJet_value,domainSobolevJet_value]
-      change -((X.orthogonalProjectionOnto (v : Lp ℝ 2 (volume.restrict S)):Lp ℝ 2
-          (volume.restrict S))-(v:Lp ℝ 2 (volume.restrict S)))=
-        (v:Lp ℝ 2 (volume.restrict S))-(X.orthogonalProjectionOnto (v:Lp ℝ 2
-            (volume.restrict S)):Lp ℝ 2 (volume.restrict S))
-      abel
+    let v₀ : Lp ℝ 2 (volume.restrict S) := v
+    let proj (z : Lp ℝ 2 (volume.restrict S)) : Lp ℝ 2 (volume.restrict S) :=
+      X.orthogonalProjectionOnto z
+    have hres : WeakSobolevJet.value E = proj v₀ - v₀ :=
+      hE.trans (congrArg (fun z => proj z - z) hu_value)
+    have hv : -WeakSobolevJet.value E = v₀ - proj v₀ :=
+      (congrArg Neg.neg hres).trans (neg_sub _ _)
+    let err := Submodule.inclusion hDV v - R.Q v₀
+    have he : -E = domainSobolevJet hS hν hV err :=
+      WeakSobolevJet.value_injective hS hν <|
+        ((map_neg WeakSobolevJet.value E).trans hv).trans (domainSobolevJet_value hS hν hV err).symm
     constructor
-    · change WeakSobolevJet.weightedNorm (w.q t) σ
-        (domainSobolevJet hS hν hV (Submodule.inclusion hDV v-R.Q (v : Lp ℝ 2 (volume.restrict S))))
-            ≤ _
-      rw [← he,WeakSobolevJet.weightedNorm_neg]
-      exact henergy.trans (mul_le_mul_of_nonneg_left htop (by positivity [M.maxDiameter_nonneg]))
-    · have hv : ((v:Lp ℝ 2 (volume.restrict S))-R.RH (R.J (v:Lp ℝ 2 (volume.restrict S)))) =
-      -WeakSobolevJet.value E := by
-        rw [hE,domainSobolevJet_value]
-        change (v:Lp ℝ 2 (volume.restrict S))-(X.orthogonalProjectionOnto (v:Lp ℝ 2
-            (volume.restrict S)):Lp ℝ 2 (volume.restrict S))=
-          -((X.orthogonalProjectionOnto (v:Lp ℝ 2 (volume.restrict S)):Lp ℝ 2
-              (volume.restrict S))-(v:Lp ℝ 2 (volume.restrict S)))
-        abel
-      rw [hv,map_neg_eq_map]
-      exact hzero.trans (mul_le_mul_of_nonneg_left htop (by positivity))
+    · exact le_of_eq_of_le ((congrArg (WeakSobolevJet.weightedNorm (w.q t) σ) he.symm).trans
+        (WeakSobolevJet.weightedNorm_neg _ _ E))
+        (bounds.2.trans (mul_le_mul_of_nonneg_left htop (mul_nonneg hC.le M.maxDiameter_nonneg)))
+    · exact le_of_eq_of_le ((congrArg σ.seminorm hv.symm).trans (map_neg_eq_map σ.seminorm _))
+        (bounds.1.trans (mul_le_mul_of_nonneg_left htop (mul_nonneg hC.le (sq_nonneg _))))
   exact ⟨fun t _ v => (hpoint t v).1,fun t _ v => (hpoint t v).2⟩
 
 end Carleman

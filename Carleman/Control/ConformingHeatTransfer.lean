@@ -42,10 +42,17 @@ theorem conforming_heat_load_uniform (Cap Creg c C Ccomm β τStar Ctime Csuper 
         PhysicalLoadCarleman ρ w g A X.subtype
           (conformingAmbientControl X obs hobs).adjoint.toLinearMap
           X.orthogonalProjectionOnto.toLinearMap CCE := by
-  obtain ⟨κ,h0,Δ0,CCE,hκ,hh0,hh01,hΔ0,hΔ01,hCCE,ht⟩ :=
+  have uniform :=
     a.heat_scale_uniform hΩ hD ρ hρ P obs hobs Cap Creg c C Ccomm β τStar Ctime Csuper δnum Cnum Cce
       hCap hc hC hCc hβ hτ hCt hCs hδ hCn hCce hcover hell
-  refine ⟨κ,h0,Δ0,CCE,hκ,hh0,hh01,hΔ0,hΔ01,hCCE,?_⟩
+  have hMesh := uniform.choose_spec
+  have hTime := hMesh.choose_spec
+  have hConstant := hTime.choose_spec
+  let CCE := hConstant.choose
+  have bounds := hConstant.choose_spec
+  refine ⟨uniform.choose, hMesh.choose, hTime.choose, CCE, bounds.1, bounds.2.1, bounds.2.2.1,
+    bounds.2.2.2.1, bounds.2.2.2.2.1, bounds.2.2.2.2.2.1, ?_⟩
+  have ht := bounds.2.2.2.2.2.2
   intro X _ hX A defect g w hw mesh errors hx hx0 hdt hscale haE ha0 N
   let r := conformingReconstruction a.V X hX
   let l := conformingLoad a.V X hX
