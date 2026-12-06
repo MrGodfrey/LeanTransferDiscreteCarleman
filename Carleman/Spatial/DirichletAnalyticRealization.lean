@@ -56,15 +56,15 @@ theorem dirichlet_spatial_analytic_of_regularity (hS : IsOpen S) (hd : 0<d)
     have spec := family.choose_spec.choose_spec
     exact ⟨spec.1,spec.2.1,hreg,spec.2.2 hD⟩
 
-theorem finite_halfspace_analytic_realization {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_analytic_realization_of_finite {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i, b i<ℓ i c)
     (r : SpatialCoordinates d → ℝ) (hr : SmoothOnClosure r {x | ∀ i, b i<ℓ i x}) :
     DirichletSpatialAnalyticData (finite_halfspace_isOpen ℓ b) hd hb
-      (finite_halfspace_dirichlet_domain_le_h2 hd ℓ b hb hc) r :=
+      (finite_halfspace_dirichlet_domain_le_h2_of_finite hd ℓ b hb hc) r :=
   dirichlet_spatial_analytic_of_regularity (finite_halfspace_isOpen ℓ b) hd hb
-    (finite_halfspace_dirichlet_domain_le_h2 hd ℓ b hb hc)
-    (finite_halfspace_dirichlet_graph_estimate hd ℓ b hb hc) r hr
+    (finite_halfspace_dirichlet_domain_le_h2_of_finite hd ℓ b hb hc)
+    (finite_halfspace_dirichlet_graph_estimate_of_finite hd ℓ b hb hc) r hr
 
 theorem box_full_spatial_analytic_realization (hd : 0<d) (lo hi : Fin d → ℝ)
     (hpos : ∀ i, lo i<hi i) (r : SpatialCoordinates d →
@@ -75,5 +75,10 @@ theorem box_full_spatial_analytic_realization (hd : 0<d) (lo hi : Fin d → ℝ)
   dirichlet_spatial_analytic_of_regularity (openCoordinateBox_isOpen lo hi) hd
       (openCoordinateBox_isBounded lo hi)
     (box_dirichlet_domain_le_h2 hd lo hi hpos) (box_dirichlet_graph_estimate hd lo hi hpos) r hr
+
+/-- The enumerated-index interface to `finite_halfspace_analytic_realization_of_finite`. -/
+theorem finite_halfspace_analytic_realization {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_analytic_realization_of_finite d ι inferInstance) :=
+  @finite_halfspace_analytic_realization_of_finite d ι inferInstance
 
 end Carleman

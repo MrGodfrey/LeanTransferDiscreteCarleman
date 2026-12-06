@@ -1,0 +1,158 @@
+{
+  "original_verified_base": "617dbd4cc8a13b9a5026644b51088d721b9bddf6",
+  "frozen_submission": "9275c2f7072f6acf0e42333f07030bda83d40619",
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "build_working_directory": ".",
+  "build_jobs": 8840,
+  "axioms": {
+    "status": "PASS",
+    "declarations": 11303,
+    "sha256": "d19875f577eb6c27be2c6e004fcad7958c9e5e151798469e91643a41782ea375"
+  },
+  "checks": [
+    {
+      "argv": [
+        "lake",
+        "build"
+      ],
+      "start_utc": "2026-12-06T09:37:00.533013+00:00",
+      "end_utc": "2026-12-06T09:38:40.745437+00:00",
+      "exit": 0,
+      "log_sha256": "4978e9e45634d21401c437f41a458016e404183bcbd51c83af5740f2edbb4363"
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/lean_ci.sh"
+      ],
+      "start_utc": "2026-12-06T09:38:40.746403+00:00",
+      "end_utc": "2026-12-06T09:39:53.686003+00:00",
+      "exit": 0,
+      "log_sha256": "aee4e27194afacea1ddcdb1b7101d7fd21428702089a9b947014a00fe457cbaf"
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "submission/formal-papers-2026/bridges/BridgeOriginal.lean"
+      ],
+      "start_utc": "2026-12-06T09:39:53.687417+00:00",
+      "end_utc": "2026-12-06T09:40:53.717179+00:00",
+      "exit": 0,
+      "log_sha256": "3ba2077caea17f28926f988f275d341c991e6355c72ff8b2111a726727e4ad1f"
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools",
+        "-p",
+        "test_*.py"
+      ],
+      "start_utc": "2026-12-06T09:36:56.097961+00:00",
+      "end_utc": "2026-12-06T09:36:56.288782+00:00",
+      "exit": 0,
+      "log_sha256": "d1c17aa58cde3c7af6924839ccda025a119b0e72e4d183b0499a2f7f67ec0e76"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "tools/test_dashboard.js"
+      ],
+      "start_utc": "2026-12-06T09:36:56.288971+00:00",
+      "end_utc": "2026-12-06T09:36:56.632326+00:00",
+      "exit": 0,
+      "log_sha256": "a65c1c9c6fbac1283737fafb0b4d8150e53bba249550a826feb34228c793e965"
+    },
+    {
+      "argv": [
+        "python3",
+        "tools/update_dashboard.py",
+        "--check"
+      ],
+      "start_utc": "2026-12-06T09:36:56.632655+00:00",
+      "end_utc": "2026-12-06T09:36:56.709313+00:00",
+      "exit": 0,
+      "log_sha256": "cfd8020511ebe17edc484859e43ec2769950f6b2e81ebed4e8427c110a376c11"
+    }
+  ],
+  "build_warning": "The lakefile URL for mathlib ends in .git and the manifest URL omits that suffix. The resolved checkout and lock specify the identical commit.",
+  "changed_native_input_sha256": {
+    "Carleman/Control/CartesianControlRefinement.lean": "8d79264b70023bfd4d14615df3997854b8839fd4aea067fdff4adf1a0b6e7f79",
+    "Carleman/Control/FiniteHalfspaceP1FilteredControl.lean": "55c6da2dc6006e7ef7b1be183985faf5d6d5c631225f3c8f0c92768aa92d0d45",
+    "Carleman/Control/FiniteHalfspaceP1LoadCarleman.lean": "ed318b03e49796b83f7610146942a4a31bfd2d72d43815a37d35a88ece2e37d0",
+    "Carleman/Control/FiniteHalfspaceP1PhysicalControl.lean": "db6912a3de59306bcfa969d99543ee6d85fc3d5a67e4eabbc10dfa90937b0115",
+    "Carleman/Control/FiniteHalfspaceP1Refinement.lean": "c0da116c8277996bcf1caac05fced50d8a1df3f50909d96fcf15e5137e418d09",
+    "Carleman/Control/FullP1Realization.lean": "c2d72d79e9b379307b605244b28a35e50bcb68dcde1d27fec9885aa0b980ba08",
+    "Carleman/Control/P1ControlRefinement.lean": "1785fcc2e3e22be31dacc7999d4fa50dd10847a7f6461a8ddf8a8f152cf78b6f",
+    "Carleman/Control/PotentialConformingHeat.lean": "aa6b7c1b5749c9309202c2ee0a54531a39536966f71c232ea81ca3b35535607e",
+    "Carleman/Control/PotentialP1Control.lean": "675ef01e7aa3b36efe07dddd3942e21b173c3c1be1a227f73a7d0f323001c39f",
+    "Carleman/Control/PotentialP1Transfer.lean": "65d2811b492a72b9efad09d6b3c4576932c7e42dd28fef793c010e232a6c7284",
+    "Carleman/Control/TensorTestUniformError.lean": "7d750692e0b1cc8c2647121b26c5d707fa7d621748adfa88751d4b645b6abed9",
+    "Carleman/Spatial/DirichletAnalyticRealization.lean": "8be33323b429b7b64efa9e343c44dbc65481b55663520edcf477872e65cf77cf",
+    "Carleman/Spatial/DirichletPositivePotential.lean": "edc9e8cad95582c066a092e978a84e46a78b8942e49acc5ae1773a351081542a",
+    "Carleman/Spatial/FiniteHalfspaceRegularity.lean": "4146e0ee1d4d346ea188d42196cb20b9051624959be58af0a061ff32ed79e54f",
+    "Carleman/Spatial/FiniteHalfspaceWeakHeat.lean": "ed01dca850696373019ec5607dd407e0e4b4f2ccf9394bd22a07bdbf37b04bd3",
+    "Carleman/Spatial/PeriodicPotentialHeat.lean": "8cfb176c0382705135aed53697dc6472729835d7bb5a289f1ec85e4757a56778",
+    "Carleman/Spatial/RawPotentialHeat.lean": "f8cdebba846e759e50c5888aa57e04a1e352b4e152923f8a72dac7d3510502dd",
+    "Carleman/Transfer/FiniteHalfspaceHeatContinuous.lean": "5559dc33ac60cb1c7c03f00365650d2e7beaf8e165c4640426f0fbc7648efa0e",
+    "tools/CheckFiniteInterfaces.lean": "b2bfb92404dfb85eae07632fa4df6c7d18058e45544dbc25a6ae44d20dc946b3",
+    "tools/lean_ci.sh": "eccf3076296bdacd47155a001c73ef9ea8168372aa16b32cd45b58732d2513e5"
+  },
+  "independent_native_interface_audit": {
+    "base": "617dbd4cc8a13b9a5026644b51088d721b9bddf6",
+    "frozen_submission": "9275c2f7072f6acf0e42333f07030bda83d40619",
+    "old_named_total": 5937,
+    "same_modules_by_four_object_digests": 1139,
+    "same_named_by_digest": 5873,
+    "all_old_names_in_changed_objects": 64,
+    "old_public_in_changed_objects": 48,
+    "old_private_in_changed_objects": 16,
+    "public_type_issues": [],
+    "public_binder_name_or_mode_changes": [],
+    "private_type_or_binder_changes": [
+      "_private.Carleman.Control.FiniteHalfspaceP1LoadCarleman.0.Carleman.Physical.finite_halfspace_conforming_continuous_data",
+      "_private.Carleman.Control.FiniteHalfspaceP1LoadCarleman.0.Carleman.Physical.finite_halfspace_p1_load_of_profile",
+      "_private.Carleman.Control.PotentialP1Transfer.0.Carleman.Physical.finite_halfspace_p1_load_of_profile",
+      "_private.Carleman.Control.PotentialP1Transfer.0.Carleman.Physical.positive_potential_graph_data"
+    ],
+    "old_computational_body_issues": [],
+    "implementation_directly_used": {
+      "Carleman.finite_halfspace_analytic_realization": true,
+      "Carleman.finite_halfspace_positive_potential_domain_and_graph": true,
+      "Carleman.finite_halfspace_heat_continuous_data": true,
+      "Carleman.Physical.finite_halfspace_p1_filtered_observation_control": true,
+      "Carleman.Physical.finite_halfspace_p1_physical_load_carleman": true,
+      "Carleman.Physical.finite_halfspace_p1_physical_observation_control": true,
+      "Carleman.finite_halfspace_dirichlet_domain_le_h2": true,
+      "Carleman.finite_halfspace_dirichlet_domain_eq_h2": true,
+      "Carleman.finite_halfspace_dirichlet_graph_estimate": true,
+      "Carleman.finite_halfspace_weak_C2_heat_both_signs": true,
+      "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs": true,
+      "Carleman.finite_halfspace_original_weak_C2_heat_both_signs": true,
+      "Carleman.finite_halfspace_p1_realization": true,
+      "Carleman.finite_halfspace_positive_potential_heat_CE": true,
+      "Carleman.Physical.positive_potential_conforming_continuous_data": true,
+      "Carleman.Physical.finite_halfspace_p1_positive_potential_physical_control": true,
+      "Carleman.Physical.finite_halfspace_p1_positive_potential_carleman": true,
+      "Carleman.finite_halfspace_positive_potential_interval_heat_CE": true,
+      "Carleman.finite_tensor_test_bounds": true
+    },
+    "paper_anchors": 120,
+    "paper_anchors_using_additions": 12,
+    "per_anchor_axiom_changes": {},
+    "method": "Compared compiled original declarations, including all user-addressable binder names and binder modes. Preserved private proof values were expanded when generated proof names changed.",
+    "frozen_package_comparison": {
+      "checked": 19,
+      "expected": 19,
+      "exit": 0,
+      "gap_records": []
+    }
+  }
+}

@@ -71,7 +71,8 @@ namespace Carleman
 /-- The finite-halfspace periodic heat estimate for the actual Dirichlet operator plus a
 nonnegative bounded spatial potential. The state, gradient and observation powers are
 still three, one and three. The time-weight threshold also depends on the potential bound. -/
-theorem finite_halfspace_positive_potential_heat_CE {d : ℕ} {ι : Type*} [Fintype ι] (hd : 0 < d)
+theorem finite_halfspace_positive_potential_heat_CE_of_finite
+    {d : ℕ} {ι : Type*} [Finite ι] (hd : 0 < d)
     (L : ι → SpatialCoordinates d →L[ℝ] ℝ) (a : ι → ℝ)
     (hSbdd : Bornology.IsBounded {x | ∀ i, a i < L i x})
     {W : Set (SpatialCoordinates d)} (hW : IsOpen W) (hne : W.Nonempty)
@@ -95,7 +96,8 @@ theorem finite_halfspace_positive_potential_heat_CE {d : ℕ} {ι : Type*} [Fint
           (fun t ↦ ε • U.derivative t + Q.operator (U.domainValue t)) +
           timeSq g w.q 3 (fun t ↦ (ρ.expMultiplier (w.q t)).seminorm)
             (fun t ↦ (BoundedMultiplier.cutoff W hW.measurableSet).map (U.value t))) := by
-  have original := finite_halfspace_original_weak_C2_heat_both_signs hd L a hSbdd hW hne hWS
+  have original := finite_halfspace_original_weak_C2_heat_both_signs_of_finite hd L a hSbdd hW hne
+    hWS
   refine original.imp fun c hs ↦ ?_
   refine hs.imp fun l hs ↦ ?_
   refine hs.imp fun β hs ↦ ?_
@@ -128,5 +130,10 @@ theorem finite_halfspace_positive_potential_heat_CE {d : ℕ} {ι : Type*} [Fint
     (timeSq_nonneg g w.q w.nonneg _ _ _) (timeSq_nonneg g w.q w.nonneg _ _ _)
     (hq.toRegularity (w := w) (g := g)).aestronglyMeasurable hmin U
     (dirichletUnperturbedTrajectory hS hd hSbdd b hb U).operator_L2 haction orig
+
+/-- The enumerated-index interface to `finite_halfspace_positive_potential_heat_CE_of_finite`. -/
+theorem finite_halfspace_positive_potential_heat_CE {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_positive_potential_heat_CE_of_finite d ι inferInstance) :=
+  @finite_halfspace_positive_potential_heat_CE_of_finite d ι inferInstance
 
 end Carleman

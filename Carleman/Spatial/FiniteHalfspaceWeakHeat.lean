@@ -9,7 +9,7 @@ open scoped ContDiff Topology
 namespace Carleman
 variable {d : ℕ}
 
-theorem finite_halfspace_weak_C2_heat_both_signs {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_weak_C2_heat_both_signs_of_finite {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
     {W : Set (SpatialCoordinates d)} (hW : IsOpen W) (hne : W.Nonempty)
@@ -35,6 +35,7 @@ theorem finite_halfspace_weak_C2_heat_both_signs {ι : Type*} [Fintype ι] (hd :
           hbounded g ρ w p ≤
         C*dirichletHeatRight (finite_halfspace_isOpen ℓ b) hd
           hbounded g ρ w ε W hW.measurableSet p := by
+  let := Fintype.ofFinite ι
   obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hweak⟩ :=
     halfspaceSmoothInner_uniform_weak_C2_heat_both_signs hd ℓ b hbounded hW hne hWS
   refine ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,?_⟩
@@ -64,7 +65,8 @@ theorem finite_halfspace_weak_C2_heat_both_signs {ι : Type*} [Fintype ι] (hd :
   exact hweak (N+n) (hcT n) g w hq he0 he1 he2 hqmin hq1 hq2 ε hε p
 
 
-theorem finite_halfspace_weak_interval_C2_heat_both_signs {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_weak_interval_C2_heat_both_signs_of_finite
+    {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
     {W : Set (SpatialCoordinates d)} (hW : IsOpen W) (hne : W.Nonempty)
@@ -91,7 +93,7 @@ theorem finite_halfspace_weak_interval_C2_heat_both_signs {ι : Type*} [Fintype 
         C*dirichletIntervalHeatRight (finite_halfspace_isOpen ℓ b) hd
           hbounded g ρ q ε W hW.measurableSet p := by
   obtain ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,hweak⟩ :=
-    finite_halfspace_weak_C2_heat_both_signs hd ℓ b hbounded hW hne hWS
+    finite_halfspace_weak_C2_heat_both_signs_of_finite hd ℓ b hbounded hW hne hWS
   refine ⟨c,l,β,qc,C,hc,hl,hβ,hβ1,hqc,hC,hρ,?_⟩
   intro g q hq he0 he1 he2 hqmin hq1 hq2 ε hε
   dsimp only
@@ -128,7 +130,8 @@ theorem finite_halfspace_weak_interval_C2_heat_both_signs {ι : Type*} [Fintype 
   exact hh
 
 
-theorem finite_halfspace_original_weak_C2_heat_both_signs {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_original_weak_C2_heat_both_signs_of_finite
+    {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
     {W : Set (SpatialCoordinates d)} (hW : IsOpen W) (hne : W.Nonempty)
@@ -159,7 +162,8 @@ theorem finite_halfspace_original_weak_C2_heat_both_signs {ι : Type*} [Fintype 
             (fun t => ε • u.derivative t+B.operator (u.domainValue t))+
           timeSq g q 3 (fun t => (ρ.expMultiplier (q t)).seminorm)
             (fun t => (BoundedMultiplier.cutoff W hW.measurableSet).map (u.value t))) := by
-  have bound := finite_halfspace_weak_interval_C2_heat_both_signs hd ℓ b hbounded hW hne hWS
+  have bound := finite_halfspace_weak_interval_C2_heat_both_signs_of_finite hd ℓ b hbounded hW hne
+    hWS
   refine bound.imp fun c shape => ?_
   refine shape.imp fun l weight => ?_
   refine weight.imp fun β threshold => ?_
@@ -180,5 +184,19 @@ theorem finite_halfspace_original_weak_C2_heat_both_signs {ι : Type*} [Fintype 
     hbounded g u ρ q ε W hW.measurableSet
   exact left.symm.le.trans (hh.trans_eq (congrArg (C*·) right))
 
+/-- The enumerated-index interface to `finite_halfspace_weak_C2_heat_both_signs_of_finite`. -/
+theorem finite_halfspace_weak_C2_heat_both_signs {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_weak_C2_heat_both_signs_of_finite d ι inferInstance) :=
+  @finite_halfspace_weak_C2_heat_both_signs_of_finite d ι inferInstance
+
+/-- The enumerated version of `finite_halfspace_weak_interval_C2_heat_both_signs_of_finite`. -/
+theorem finite_halfspace_weak_interval_C2_heat_both_signs {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_weak_interval_C2_heat_both_signs_of_finite d ι inferInstance) :=
+  @finite_halfspace_weak_interval_C2_heat_both_signs_of_finite d ι inferInstance
+
+/-- The enumerated version of `finite_halfspace_original_weak_C2_heat_both_signs_of_finite`. -/
+theorem finite_halfspace_original_weak_C2_heat_both_signs {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_original_weak_C2_heat_both_signs_of_finite d ι inferInstance) :=
+  @finite_halfspace_original_weak_C2_heat_both_signs_of_finite d ι inferInstance
 
 end Carleman

@@ -10,4 +10,5 @@ test "$task_mathlib_sha" = "$(cat .ci/mathlib-commit.txt)"
 lake env lean --version > .ci/lean-version.txt
 # Bootstrap must create this library target and import every announced completed module.
 lake build Carleman
+lake env lean tools/CheckFiniteInterfaces.lean
 lake env lean tools/CheckAxioms.lean | tee .ci/axioms.txt

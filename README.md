@@ -261,3 +261,7 @@ The bundled manuscript (`paper/main.tex` and `paper/paper.pdf`) is excluded
 from this software license and retains its existing rights and licensing terms.
 Third-party dependencies and any material carrying its own notice retain their
 respective licenses.
+
+## Reproducible Formal Papers package
+
+The [archived arXiv:2610.02983v1 package](submission/formal-papers-2026/README.md) contains the exact Git commit, its eight local check results, and commands to restore the package and replay the declaration comparisons.

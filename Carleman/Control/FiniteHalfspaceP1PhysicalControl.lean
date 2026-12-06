@@ -14,7 +14,7 @@ namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem finite_halfspace_p1_physical_observation_control {κidx : Type*} [Fintype κidx]
+theorem finite_halfspace_p1_physical_observation_control_of_finite {κidx : Type*} [Finite κidx]
     (hdim : d + 1 ≤
     3)
     (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (offset : κidx → ℝ)
@@ -53,7 +53,8 @@ theorem finite_halfspace_p1_physical_observation_control {κidx : Type*} [Fintyp
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
   dsimp only
-  have load := finite_halfspace_p1_physical_load_carleman hdim L offset hbounded hω hne hωS
+  have load := finite_halfspace_p1_physical_load_carleman_of_finite hdim L offset hbounded hω hne
+    hωS
     shape cmesh Bmesh γ hshape hcmesh hBmesh hγ hΓ
   refine load.elim fun c level => ?_
   refine level.elim fun l regularity => ?_
@@ -89,5 +90,10 @@ theorem finite_halfspace_p1_physical_observation_control {κidx : Type*} [Fintyp
     (galerkinStiffness_symmetric a X hX) (galerkinStiffness_nonneg a X hX) b hb
     (fun w hw hmax => hload ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hmesh
       g w hw.toInterval hdt hmax)
+
+/-- The enumerated version of `finite_halfspace_p1_physical_observation_control_of_finite`. -/
+theorem finite_halfspace_p1_physical_observation_control {d : ℕ} {κidx : Type*} [Fintype κidx] :
+    type_of% (@finite_halfspace_p1_physical_observation_control_of_finite d κidx inferInstance) :=
+  @finite_halfspace_p1_physical_observation_control_of_finite d κidx inferInstance
 
 end Carleman.Physical

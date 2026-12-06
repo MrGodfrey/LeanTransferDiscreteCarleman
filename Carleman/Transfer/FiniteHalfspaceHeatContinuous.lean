@@ -13,7 +13,7 @@ universe u v y
 namespace Carleman
 variable {d : ℕ}
 
-theorem finite_halfspace_heat_continuous_data {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_heat_continuous_data_of_finite {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
     {W : Set (SpatialCoordinates d)} (hW : IsOpen W) (hne : W.Nonempty)
@@ -42,7 +42,7 @@ theorem finite_halfspace_heat_continuous_data {ι : Type*} [Fintype ι] (hd : 0<
               (U.domainValue t))+
             timeSq g w.q CarlemanExponents.heat.o p.observation
               (fun t => (U.domainValue t : Lp ℝ 2 (volume.restrict ({x | ∀ i, b i<ℓ i x}))))) := by
-  have bound := finite_halfspace_original_weak_C2_heat_both_signs hd ℓ b hb hW hne hWS
+  have bound := finite_halfspace_original_weak_C2_heat_both_signs_of_finite hd ℓ b hb hW hne hWS
   refine bound.imp fun c shape => ?_
   refine shape.imp fun l weight => ?_
   refine weight.imp fun β threshold => ?_
@@ -68,5 +68,10 @@ theorem finite_halfspace_heat_continuous_data {ι : Type*} [Fintype ι] (hd : 0<
     hq.first_bound hq.second_bound s.sign (by cases s <;> simp [Orientation.sign]) U
   exact hL.trans_le (hh.trans_eq (congrArg (fun z : ℝ => C*z)
     (congrArg₂ (fun x y : ℝ => x+y) hR hO).symm))
+
+/-- The enumerated-index interface to `finite_halfspace_heat_continuous_data_of_finite`. -/
+theorem finite_halfspace_heat_continuous_data {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_heat_continuous_data_of_finite.{u,v,y,_} d ι inferInstance) :=
+  @finite_halfspace_heat_continuous_data_of_finite.{u,v,y,_} d ι inferInstance
 
 end Carleman

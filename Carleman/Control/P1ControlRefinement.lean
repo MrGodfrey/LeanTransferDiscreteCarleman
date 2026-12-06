@@ -113,7 +113,7 @@ theorem box_p1_controls_independent_refinement (hdim : d + 1 ≤ 3)
   have havg n : ‖(X (n+J)).orthogonalProjectionOnto y0‖ ≤ ‖y0‖ :=
     (X (n+J)).norm_orthogonalProjectionOnto_apply_le y0
   have hterminal : Tendsto (fun n => ‖y n (Fin.last (g (n+J)).steps)‖) atTop (𝓝 0) := by
-    apply physical_terminal_norm_tendsto_zero hκ hd0
+    apply physical_terminal_norm_tendsto_zero (C := Real.sqrt C) (Y := ‖y0‖) hκ hd0
       (fun n => (mesh (n+J)).maxDiameter) (fun n => (g (n+J)).dt)
       (fun n => hdiam (n+J)) (fun n => (g (n+J)).dt_pos)
       (hlim.comp (tendsto_add_atTop_nat J)) (htlim.comp (tendsto_add_atTop_nat J))

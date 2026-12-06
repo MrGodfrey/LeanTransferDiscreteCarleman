@@ -1,0 +1,11 @@
+Paper route: arxiv-2610.02983
+  target_repo : google-deepmind/formal-papers-2026 (https://github.com/google-deepmind/formal-papers-2026)
+  subdir      : arxiv/2610.02983/
+  mod_id      : arxiv_2610_02983
+  lean_module : Papers.arxiv_2610_02983
+  branch      : formalize/arxiv-2610.02983
+
+[INFO] pr_diff: Auditing 1164 changed file(s) relative to `upstream/main`.
+[PASS] forbidden_files: Zero manuscript source files (`.source/` / `source/`), `.lake/`, `PROGRESS.md`, `ERRATA*.md`, umbrella files, or build artifacts in diff.
+[PASS] scope: All changes stay inside `arxiv/2610.02983/`.
+[PASS] required_deliverables: All required deliverables present under `arxiv/2610.02983/`.

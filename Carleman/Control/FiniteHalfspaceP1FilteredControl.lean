@@ -12,7 +12,7 @@ namespace Carleman.Physical
 attribute [local instance] Classical.propDecidable
 variable {d : ℕ}
 
-theorem finite_halfspace_p1_filtered_observation_control {κidx : Type*} [Fintype κidx]
+theorem finite_halfspace_p1_filtered_observation_control_of_finite {κidx : Type*} [Finite κidx]
     (hdim : d + 1 ≤
     3)
     (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (offset : κidx → ℝ)
@@ -56,7 +56,8 @@ theorem finite_halfspace_p1_filtered_observation_control {κidx : Type*} [Fintyp
     ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
   dsimp only
   have obs :=
-    finite_halfspace_p1_physical_observation_control hdim L offset hbounded hω hne hωS shape cmesh
+    finite_halfspace_p1_physical_observation_control_of_finite hdim L offset hbounded hω hne hωS
+      shape cmesh
         Bmesh γ
       hshape hcmesh hBmesh hγ hΓ
   refine obs.imp ?_
@@ -110,5 +111,10 @@ theorem finite_halfspace_p1_filtered_observation_control {κidx : Type*} [Fintyp
     (fun i => conformingPotential X (b i)) (fun i => conformingPotential_symmetric X (b i))
     (fun i => (conformingPotential_norm X (b i)).trans (hb i)) (conformingRegionControl X ω)
     ho F hΛg hgapg (by simpa only [hgT] using hbudget)
+
+/-- The enumerated version of `finite_halfspace_p1_filtered_observation_control_of_finite`. -/
+theorem finite_halfspace_p1_filtered_observation_control {d : ℕ} {κidx : Type*} [Fintype κidx] :
+    type_of% (@finite_halfspace_p1_filtered_observation_control_of_finite d κidx inferInstance) :=
+  @finite_halfspace_p1_filtered_observation_control_of_finite d κidx inferInstance
 
 end Carleman.Physical

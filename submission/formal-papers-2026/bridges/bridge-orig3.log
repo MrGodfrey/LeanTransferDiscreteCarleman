@@ -1,0 +1,166 @@
+warning: manifest out of date: git url of dependency 'mathlib' changed; use `lake update mathlib` to update it
+BridgeOriginal.lean:40:36: warning: Variable name `hr` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hr
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_analytic_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeOriginal.lean:54:33: warning: Variable name `h₀` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h₀
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_positive_potential_domain_and_graph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+BridgeOriginal.lean:73:54: warning: Variable name `hne` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hne
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:74:5: warning: Variable name `hWS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hWS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_heat_continuous_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Carleman.Physical.audit_finite_halfspace_p1_filtered_observation_control' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Carleman.Physical.audit_finite_halfspace_p1_physical_load_carleman' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Carleman.Physical.audit_finite_halfspace_p1_physical_observation_control' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+BridgeOriginal.lean:237:80: warning: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_dirichlet_domain_le_h2' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeOriginal.lean:251:80: warning: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_dirichlet_domain_eq_h2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Carleman.audit_finite_halfspace_dirichlet_graph_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeOriginal.lean:284:54: warning: Variable name `hne` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hne
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:285:5: warning: Variable name `hWS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hWS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_weak_C2_heat_both_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeOriginal.lean:318:54: warning: Variable name `hne` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hne
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:319:5: warning: Variable name `hWS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hWS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_weak_interval_C2_heat_both_signs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+BridgeOriginal.lean:352:54: warning: Variable name `hne` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hne
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:353:5: warning: Variable name `hWS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hWS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_original_weak_C2_heat_both_signs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Carleman.audit_finite_halfspace_p1_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeOriginal.lean:435:54: warning: Variable name `hne` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hne
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:436:5: warning: Variable name `hWS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hWS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_positive_potential_heat_CE' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeOriginal.lean:467:54: warning: Variable name `hne` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hne
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:468:5: warning: Variable name `hWS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hWS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.Physical.audit_positive_potential_conforming_continuous_data' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Carleman.Physical.audit_finite_halfspace_p1_positive_potential_physical_control' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Carleman.Physical.audit_finite_halfspace_p1_positive_potential_carleman' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+BridgeOriginal.lean:581:54: warning: Variable name `hne` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hne
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:582:5: warning: Variable name `hWS` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hWS
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_halfspace_positive_potential_interval_heat_CE' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+BridgeOriginal.lean:612:5: warning: Variable name `hη` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hη
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:612:46: warning: Variable name `hf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+BridgeOriginal.lean:613:5: warning: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Carleman.audit_finite_tensor_test_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

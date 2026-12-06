@@ -16,7 +16,8 @@ variable {d : ℕ}
 /-- Physical observability and regional controls for the P1 heat equation including its fixed
 nonnegative spatial potential in the stiffness and allowing additional bounded time-step potentials.
 The constants for the terminal remainder are uniform over the admissible discretizations. -/
-theorem finite_halfspace_p1_positive_potential_physical_control {κidx : Type*} [Fintype κidx]
+theorem finite_halfspace_p1_positive_potential_physical_control_of_finite
+    {κidx : Type*} [Finite κidx]
     (hdim : d + 1 ≤ 3)
     (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (offset : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, offset i<L i x})
@@ -56,7 +57,7 @@ theorem finite_halfspace_p1_positive_potential_physical_control {κidx : Type*} 
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
   dsimp only
-  have load := finite_halfspace_p1_positive_potential_carleman hdim L offset hbounded
+  have load := finite_halfspace_p1_positive_potential_carleman_of_finite hdim L offset hbounded
     potential hpos hω hne hωS shape cmesh Bmesh γ hshape hcmesh hBmesh hγ hΓ
   refine load.elim fun c level => ?_
   refine level.elim fun l regularity => ?_
@@ -92,5 +93,13 @@ theorem finite_halfspace_p1_positive_potential_physical_control {κidx : Type*} 
     (galerkinStiffness_symmetric a X hX) (galerkinStiffness_nonneg a X hX) b hb
     (fun w hw hmax => (hload ι M hM hBnd centers r ℓ hr hball hsh hℓ hlow hupp hg hmesh
       g w hw.toInterval hdt hmax).2.2)
+
+/-- The enumerated version of `finite_halfspace_p1_positive_potential_physical_control_of_finite`.
+  -/
+theorem finite_halfspace_p1_positive_potential_physical_control
+    {d : ℕ} {κidx : Type*} [Fintype κidx] :
+    type_of% (@finite_halfspace_p1_positive_potential_physical_control_of_finite d κidx
+      inferInstance) :=
+  @finite_halfspace_p1_positive_potential_physical_control_of_finite d κidx inferInstance
 
 end Carleman.Physical

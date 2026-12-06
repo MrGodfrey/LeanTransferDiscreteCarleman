@@ -194,7 +194,7 @@ private theorem dirichletPositivePotential_regular (hS : IsOpen S) (hd : 0 < d)
 /-- On a bounded intersection of finitely many open halfspaces with an interior point,
 adding a bounded nonnegative multiplication potential preserves the Dirichlet `H²` domain
 and the homogeneous elliptic estimate with the perturbed operator as the load. -/
-theorem finite_halfspace_positive_potential_domain_and_graph {ι : Type*} [Fintype ι]
+theorem finite_halfspace_positive_potential_domain_and_graph_of_finite {ι : Type*} [Finite ι]
     (hd : 0 < d) (L : ι → SpatialCoordinates d →L[ℝ] ℝ) (a : ι → ℝ)
     (hSbdd : Bornology.IsBounded {x | ∀ i, a i < L i x})
     {x₀ : SpatialCoordinates d} (h₀ : ∀ i, a i < L i x₀)
@@ -207,9 +207,14 @@ theorem finite_halfspace_positive_potential_domain_and_graph {ι : Type*} [Finty
         WeakSobolevJet.value u = (z : Lp ℝ 2 (volume.restrict S)) ∧ ‖u‖ ≤ C * ‖Q.operator z‖ := by
   constructor
   · exact (dirichletPositivePotential_domain _ hd hSbdd b hb).trans
-      (finite_halfspace_dirichlet_domain_eq_h2 hd L a hSbdd h₀)
+      (finite_halfspace_dirichlet_domain_eq_h2_of_finite hd L a hSbdd h₀)
   · exact dirichletPositivePotential_regular _ hd hSbdd b hb
-      (finite_halfspace_dirichlet_domain_le_h2 hd L a hSbdd h₀)
-      (finite_halfspace_dirichlet_graph_estimate hd L a hSbdd h₀)
+      (finite_halfspace_dirichlet_domain_le_h2_of_finite hd L a hSbdd h₀)
+      (finite_halfspace_dirichlet_graph_estimate_of_finite hd L a hSbdd h₀)
+
+/-- The enumerated version of `finite_halfspace_positive_potential_domain_and_graph_of_finite`. -/
+theorem finite_halfspace_positive_potential_domain_and_graph {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_positive_potential_domain_and_graph_of_finite d ι inferInstance) :=
+  @finite_halfspace_positive_potential_domain_and_graph_of_finite d ι inferInstance
 
 end Carleman

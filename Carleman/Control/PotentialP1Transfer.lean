@@ -58,7 +58,7 @@ private theorem canonical_graph_data {d : ℕ} {S : Set (SpatialCoordinates d)}
   obtain ⟨C, hC, bound⟩ := bounds
   exact ⟨hD, C, hC, canonical_graph_bound hS hD A C bound⟩
 
-private theorem positive_potential_graph_data {d : ℕ} {ι : Type*} [Fintype ι] (hd : 0 < d)
+private theorem positive_potential_graph_data {d : ℕ} {ι : Type*} [Finite ι] (hd : 0 < d)
     (L : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i < L i x}) {x : SpatialCoordinates d}
     (hx : ∀ i, b i < L i x) (potential : BoundedMultiplier (volume.restrict {x | ∀ i, b i < L i x}))
@@ -71,11 +71,11 @@ private theorem positive_potential_graph_data {d : ℕ} {ι : Type*} [Fintype ι
         C * ‖Q.model.operator z‖ := by
   let hS := finite_halfspace_isOpen L b
   let Q := dirichletPositivePotential hS hd hbounded potential hpos
-  have graph := finite_halfspace_positive_potential_domain_and_graph hd L b hbounded hx
+  have graph := finite_halfspace_positive_potential_domain_and_graph_of_finite hd L b hbounded hx
     potential hpos
   exact canonical_graph_data hS Q.domain _ Q.operator graph.1 graph.2
 
-private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Fintype κidx] (hdim : d + 1 ≤ 3)
+private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Finite κidx] (hdim : d + 1 ≤ 3)
     (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (b : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<L i x})
     (potential : BoundedMultiplier (volume.restrict {x | ∀ i, b i < L i x}))
@@ -84,7 +84,7 @@ private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Fintype κi
     (hωS : ω ⊆ {x | ∀ i, b i<L i x})
     (shape cmesh Bmesh γ : ℝ) (hshape : 0 < shape) (hcmesh : 0 < cmesh) (hBmesh : 0 < Bmesh)
     (hγ : 1 ≤ γ) (hΓ : γ < p1GradingLimit (d + 1))
-    (c : SpatialCoordinates (d+1)) (l β qc Cce : ℝ) (hc : c ∈ ω) (hl : 1 ≤ l)
+    (c : SpatialCoordinates (d + 1)) (l β qc Cce : ℝ) (hc : c ∈ ω) (hl : 1 ≤ l)
     (hβ : 0 < β) (hCce : 0 < Cce)
     (hce :
           let B := positivePotentialOriginalForm (finite_halfspace_isOpen L b) (Nat.zero_lt_succ d)
@@ -97,8 +97,8 @@ private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Fintype κi
           let p := conformingHeatGeometry B ρ heatDifferentialFamily ω hω.measurableSet X w
           ∀ (s : Orientation) (U : PeriodicWeakTrajectory g B.model.domain B.model.operator),
             p.continuousEnergy g (p.trajectory g B.domain_le U) ≤ Cce *
-              (timeSq g w.q 0 p.space (fun t => s.sign • U.derivative t+B.model.operator
-                  (U.domainValue t))+
+              (timeSq g w.q 0 p.space (fun t => s.sign • U.derivative t + B.model.operator
+                  (U.domainValue t)) +
                 timeSq g w.q CarlemanExponents.heat.o p.observation
                   (fun t => (U.domainValue t : Lp ℝ 2 (volume.restrict ({x | ∀ i, b i<L i x})))))) :
     let S := {x | ∀ i, b i<L i x}
@@ -221,8 +221,8 @@ private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Fintype κi
 /-- A consistent-mass P1 approximation of the Dirichlet heat operator with nonnegative
 spatial potential satisfies the full nodal load and residual estimates on bounded convex
 polytopes in dimensions one through three. The constants are uniform over the admissible grids. -/
-theorem finite_halfspace_p1_positive_potential_carleman
-    {κidx : Type*} [Fintype κidx] (hdim : d + 1 ≤ 3)
+theorem finite_halfspace_p1_positive_potential_carleman_of_finite
+    {κidx : Type*} [Finite κidx] (hdim : d + 1 ≤ 3)
     (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (b : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<L i x})
     (potential : BoundedMultiplier (volume.restrict {x | ∀ i, b i < L i x}))
@@ -236,7 +236,7 @@ theorem finite_halfspace_p1_positive_potential_carleman
       ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
     let a := positivePotentialOriginalForm (finite_halfspace_isOpen L b) (Nat.zero_lt_succ d)
       hbounded potential hpos
-    ∃ (c : SpatialCoordinates (d+1)) (l β qc κ h0 Δ0 C : ℝ), c ∈ ω ∧ ∃ hl : 1 ≤ l,
+    ∃ (c : SpatialCoordinates (d + 1)) (l β qc κ h0 Δ0 C : ℝ), c ∈ ω ∧ ∃ hl : 1 ≤ l,
       0 < β ∧ β ≤ 1 ∧ 1 ≤ qc ∧ 0 < κ ∧ 0 < h0 ∧ h0 ≤ 1 ∧ 0 < Δ0 ∧ Δ0 ≤ 1 ∧ 0 < C ∧
       let ρ := interiorSpatialProfile (volume.restrict S) c (zero_le_one.trans hl)
       ∀ (ι : Type*) [Fintype ι] (M : SimplicialPartition S ι),
@@ -257,7 +257,7 @@ theorem finite_halfspace_p1_positive_potential_carleman
   let : IsFiniteMeasure (volume.restrict S) :=
     ⟨by simpa using hbounded.measure_lt_top (μ := volume)⟩
   dsimp only
-  have continuous := positive_potential_conforming_continuous_data (Nat.zero_lt_succ d)
+  have continuous := positive_potential_conforming_continuous_data_of_finite (Nat.zero_lt_succ d)
     L b hbounded hω hne hωS potential hpos
   refine continuous.imp fun c shapeData => ?_
   refine shapeData.imp fun l weight => ?_
@@ -280,5 +280,10 @@ theorem finite_halfspace_p1_positive_potential_carleman
   refine time.imp fun Δ0 constant => ?_
   refine constant.imp fun C bounds => ?_
   exact ⟨hc,hl,hβ,hβ1,hqc,bounds⟩
+
+/-- The enumerated version of `finite_halfspace_p1_positive_potential_carleman_of_finite`. -/
+theorem finite_halfspace_p1_positive_potential_carleman {d : ℕ} {κidx : Type*} [Fintype κidx] :
+    type_of% (@finite_halfspace_p1_positive_potential_carleman_of_finite d κidx inferInstance) :=
+  @finite_halfspace_p1_positive_potential_carleman_of_finite d κidx inferInstance
 
 end Carleman.Physical

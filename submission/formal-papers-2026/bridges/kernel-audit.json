@@ -1,0 +1,392 @@
+{
+  "original_sha": "617dbd4cc8a13b9a5026644b51088d721b9bddf6",
+  "submission_sha": "9275c2f7072f6acf0e42333f07030bda83d40619",
+  "versions": {
+    "Lean": "4.36.0",
+    "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "checks": [
+    {
+      "check": "original anchor",
+      "command": "lake env lean /path/to/BridgeOriginal.lean",
+      "exit": 0,
+      "successful_kernel_theorems": 19,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "log": "bridge-orig3.log",
+      "warnings": "Original binder names are retained verbatim in the standalone type mirrors; Lean may suggest changing unused binder names."
+    },
+    {
+      "check": "submission equivalence",
+      "command": "lake env lean /path/to/BridgeSubmission.lean",
+      "exit": 0,
+      "successful_kernel_theorems": 19,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "log": "bridge-pkg3.log",
+      "warnings": "Original binder names are retained verbatim in the standalone type mirrors; Lean may suggest changing unused binder names."
+    }
+  ],
+  "by_declaration": [
+    {
+      "name": "finite_halfspace_analytic_realization",
+      "module": "Spatial.DirichletAnalyticRealization",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Corollary A.2",
+          "tex_line": 2659,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "bc29cb0f57796df546059a4906cb1358bca974781e2ed7f47cc025a64aa883dc",
+      "submitted_source_sha256": "5ed0a8a7f331d2fe8fa7552055b557b1b867bfa4d12363c752af32326ebe349a",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 43,
+      "universal_iff_line": 43
+    },
+    {
+      "name": "finite_halfspace_positive_potential_domain_and_graph",
+      "module": "Spatial.DirichletPositivePotential",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "b186b99e5223bd7f64e3abab41e32c9c5e0196578a9b88b4fa9c8690cd09c863",
+      "submitted_source_sha256": "8886c17e465ea30e0e9280de405e9a6bd5f8244630f4e10d325d049381b640cd",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 62,
+      "universal_iff_line": 66
+    },
+    {
+      "name": "finite_halfspace_heat_continuous_data",
+      "module": "Transfer.FiniteHalfspaceHeatContinuous",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "73edb30a0d275514d8c02f3509c6058ad34db905946598958e0bdae6e803d657",
+      "submitted_source_sha256": "2c5876e608baedcc7c7e3bf6ab3c53b69b9b960a9f8ea9e5057bfe7b60c138a0",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 99,
+      "universal_iff_line": 107
+    },
+    {
+      "name": "Physical.finite_halfspace_p1_filtered_observation_control",
+      "module": "Control.FiniteHalfspaceP1FilteredControl",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Theorem 7.5",
+          "tex_line": 2177,
+          "pdf_page": 29
+        },
+        {
+          "result": "Corollary 7.6",
+          "tex_line": 2201,
+          "pdf_page": 29
+        }
+      ],
+      "old_source_sha256": "6232a4bf709e9cddbd6ce119daf86583499f571e0993c80c9322a9ff578f5f1f",
+      "submitted_source_sha256": "f6503650705ac2278970a6243b79c449ced6f66c9c350f00fca8aa3ba6c64c97",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 146,
+      "universal_iff_line": 158
+    },
+    {
+      "name": "Physical.finite_halfspace_p1_physical_load_carleman",
+      "module": "Control.FiniteHalfspaceP1LoadCarleman",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Theorem 7.2",
+          "tex_line": 1827,
+          "pdf_page": 25
+        },
+        {
+          "result": "Theorem 7.3",
+          "tex_line": 2032,
+          "pdf_page": 27
+        }
+      ],
+      "old_source_sha256": "17f485c7ea2e3a4ded3a180f0664fea2f8ab3f34480bb125553f4a22b1848525",
+      "submitted_source_sha256": "547d521f50ce0f24dfc5caa196d4e335375acad98e207ba9de547d2c28733a01",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 184,
+      "universal_iff_line": 200
+    },
+    {
+      "name": "Physical.finite_halfspace_p1_physical_observation_control",
+      "module": "Control.FiniteHalfspaceP1PhysicalControl",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Theorem 7.2",
+          "tex_line": 1827,
+          "pdf_page": 25
+        },
+        {
+          "result": "Theorem 7.3",
+          "tex_line": 2032,
+          "pdf_page": 27
+        }
+      ],
+      "old_source_sha256": "ffce4939f23a5bccbf374927c2a2afe1f9a2ee045775487a596a15a70064b7e6",
+      "submitted_source_sha256": "c9240e5c5a2c6847ad7929648abc44f6b99b5e82fbe4838573f53a5028ee6b1f",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 227,
+      "universal_iff_line": 247
+    },
+    {
+      "name": "finite_halfspace_dirichlet_domain_le_h2",
+      "module": "Spatial.FiniteHalfspaceRegularity",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "Corollary A.2 regularity auxiliary C275",
+          "tex_lines": "2659–2665"
+        }
+      ],
+      "old_source_sha256": "f2f0a6dc377003c63d137ff55b1f83374cade98239390b50c26c8145d332afa8",
+      "submitted_source_sha256": "0125c828418842642d35aba7588a59f0b7f3e8303698c30a1efd0590fdb994e9",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 241,
+      "universal_iff_line": 265
+    },
+    {
+      "name": "finite_halfspace_dirichlet_domain_eq_h2",
+      "module": "Spatial.FiniteHalfspaceRegularity",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "Corollary A.2 regularity auxiliary C275",
+          "tex_lines": "2659–2665"
+        }
+      ],
+      "old_source_sha256": "f2f0a6dc377003c63d137ff55b1f83374cade98239390b50c26c8145d332afa8",
+      "submitted_source_sha256": "0125c828418842642d35aba7588a59f0b7f3e8303698c30a1efd0590fdb994e9",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 256,
+      "universal_iff_line": 284
+    },
+    {
+      "name": "finite_halfspace_dirichlet_graph_estimate",
+      "module": "Spatial.FiniteHalfspaceRegularity",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "Corollary A.2 regularity auxiliary C275",
+          "tex_lines": "2659–2665"
+        }
+      ],
+      "old_source_sha256": "f2f0a6dc377003c63d137ff55b1f83374cade98239390b50c26c8145d332afa8",
+      "submitted_source_sha256": "0125c828418842642d35aba7588a59f0b7f3e8303698c30a1efd0590fdb994e9",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 273,
+      "universal_iff_line": 305
+    },
+    {
+      "name": "finite_halfspace_weak_C2_heat_both_signs",
+      "module": "Spatial.FiniteHalfspaceWeakHeat",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "e720c58dc3916728f94589f6583bdeaf12a9303a3dae7bd1cc97c46d2e6120ea",
+      "submitted_source_sha256": "099d9ec6b3948c4cada8fdd8b0d325b0d212526e81c0463645563b38f4b60d16",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 307,
+      "universal_iff_line": 343
+    },
+    {
+      "name": "finite_halfspace_weak_interval_C2_heat_both_signs",
+      "module": "Spatial.FiniteHalfspaceWeakHeat",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "e720c58dc3916728f94589f6583bdeaf12a9303a3dae7bd1cc97c46d2e6120ea",
+      "submitted_source_sha256": "099d9ec6b3948c4cada8fdd8b0d325b0d212526e81c0463645563b38f4b60d16",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 341,
+      "universal_iff_line": 381
+    },
+    {
+      "name": "finite_halfspace_original_weak_C2_heat_both_signs",
+      "module": "Spatial.FiniteHalfspaceWeakHeat",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "e720c58dc3916728f94589f6583bdeaf12a9303a3dae7bd1cc97c46d2e6120ea",
+      "submitted_source_sha256": "099d9ec6b3948c4cada8fdd8b0d325b0d212526e81c0463645563b38f4b60d16",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 380,
+      "universal_iff_line": 424
+    },
+    {
+      "name": "finite_halfspace_p1_realization",
+      "module": "Control.FullP1Realization",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition 6.1",
+          "tex_line": 1499,
+          "pdf_page": 21
+        }
+      ],
+      "old_source_sha256": "cb4c4a29b388834fe5b25a1e5f48be42554f96e5b7cb766cd2af044b24355cf2",
+      "submitted_source_sha256": "d04aca8e2b750fc52c4dfbb1598e6b9a3ac943ac91a35683bf0a2c213aa8613c",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 424,
+      "universal_iff_line": 472
+    },
+    {
+      "name": "finite_halfspace_positive_potential_heat_CE",
+      "module": "Spatial.PeriodicPotentialHeat",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "17c5bdb8b507f092b4e9f4fd34a3400dccc5718cf08b7537aabf21349fd83bc7",
+      "submitted_source_sha256": "42a16f455d2272d26f3e452600796795775a5ec9ab2fffcb6dc358505a6ab574",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 456,
+      "universal_iff_line": 508
+    },
+    {
+      "name": "Physical.positive_potential_conforming_continuous_data",
+      "module": "Control.PotentialConformingHeat",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "0097b4aadb6aa0e2b7530a7e551cf0157e28d45ab9cbc146ac02e7aacea634e4",
+      "submitted_source_sha256": "ddf9a82feaceb75be020df691992b06a41df04074f0088d5824f6af0ccd6a85d",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 486,
+      "universal_iff_line": 542
+    },
+    {
+      "name": "Physical.finite_halfspace_p1_positive_potential_physical_control",
+      "module": "Control.PotentialP1Control",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "c569cddf7f1603efa32bbb2d8c9ea10ef32436325965d229581cafd31fb178e5",
+      "submitted_source_sha256": "9258fd791b7547a8f31c636a5194c270a888f3222c2e178b0bdd29ffb36b9c74",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 530,
+      "universal_iff_line": 590
+    },
+    {
+      "name": "Physical.finite_halfspace_p1_positive_potential_carleman",
+      "module": "Control.PotentialP1Transfer",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "6de036fd6d966a061d68e12cfff95cccbf81c5364385e82db99d92d64ffee920",
+      "submitted_source_sha256": "ee0f8e422c6c9e739b844617899372afa88d541aa470b53ce479a1fe450ea1ab",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 569,
+      "universal_iff_line": 633
+    },
+    {
+      "name": "finite_halfspace_positive_potential_interval_heat_CE",
+      "module": "Spatial.RawPotentialHeat",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "3b3ee0c676a3bec8a82002efc4b83c1c46930fd04f860c656b09d99ecd02edb7",
+      "submitted_source_sha256": "e7d3fc50e279c467fc10c4e8f5b02519c3a31ab73bc39649540fd2588a40337a",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 602,
+      "universal_iff_line": 670
+    },
+    {
+      "name": "finite_tensor_test_bounds",
+      "module": "Control.TensorTestUniformError",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "control-convergence auxiliary C210",
+          "tex_lines": "2926–2956"
+        }
+      ],
+      "old_source_sha256": "6bb3c3e19596eddaf117d9388d67afb92f5bc8e7c8a9d07010c0efbda9e05777",
+      "submitted_source_sha256": "2a2407a725be09faba3b5910ec8d9fe3819c234fb92c7860401cc8f24bc59432",
+      "api_change": "[Fintype L] removed; pointwise family bounds",
+      "original_rfl_line": 618,
+      "universal_iff_line": 690
+    }
+  ],
+  "private_helpers": [
+    {
+      "module": "Papers/arxiv_2610_02983/Control/FiniteHalfspaceP1LoadCarleman.lean",
+      "private_name": "finite_halfspace_conforming_continuous_data",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    },
+    {
+      "module": "Papers/arxiv_2610_02983/Control/FiniteHalfspaceP1LoadCarleman.lean",
+      "private_name": "finite_halfspace_p1_load_of_profile",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    },
+    {
+      "module": "Papers/arxiv_2610_02983/Control/PotentialP1Transfer.lean",
+      "private_name": "positive_potential_graph_data",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    },
+    {
+      "module": "Papers/arxiv_2610_02983/Control/PotentialP1Transfer.lean",
+      "private_name": "finite_halfspace_p1_load_of_profile",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    }
+  ],
+  "bridge_sources": {
+    "BridgeOriginal.lean": "86c178635052f12fa501c77b5d5bf904daf4f4cdc6c078c931b914c85a196699",
+    "BridgeSubmission.lean": "13a277a9c8490468800885e4c3145c8b41a6068805915b4d37c04d5d6085df08"
+  }
+}

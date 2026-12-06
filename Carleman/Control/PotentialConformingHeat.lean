@@ -81,7 +81,7 @@ private theorem positive_potential_conforming_one {S : Set (SpatialCoordinates d
 
 /-- The periodic estimate for the perturbed Dirichlet heat operator in the exact energy and
 observation geometry used by conforming Galerkin transfer. -/
-theorem positive_potential_conforming_continuous_data {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem positive_potential_conforming_continuous_data_of_finite {ι : Type*} [Finite ι] (hd : 0 < d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
     {W : Set (SpatialCoordinates d)} (hW : IsOpen W) (hne : W.Nonempty)
@@ -103,7 +103,8 @@ theorem positive_potential_conforming_continuous_data {ι : Type*} [Fintype ι] 
               (U.domainValue t))+
             timeSq g w.q CarlemanExponents.heat.o p.observation
               (fun t => (U.domainValue t : Lp ℝ 2 (volume.restrict ({x | ∀ i, b i<ℓ i x}))))) := by
-  have bound := finite_halfspace_positive_potential_heat_CE hd ℓ b hb hW hne hWS potential hpos
+  have bound := finite_halfspace_positive_potential_heat_CE_of_finite hd ℓ b hb hW hne hWS
+    potential hpos
   refine bound.imp fun c shape ↦ ?_
   refine shape.imp fun l weight ↦ ?_
   refine weight.imp fun β threshold ↦ ?_
@@ -118,5 +119,10 @@ theorem positive_potential_conforming_continuous_data {ι : Type*} [Fintype ι] 
   apply positive_potential_conforming_one (finite_halfspace_isOpen ℓ b) hd hb potential hpos
     _ W hW.measurableSet X g w s C U
   exact hce g w hq s.sign (by cases s <;> simp [Orientation.sign]) U
+
+/-- The enumerated-index interface to `positive_potential_conforming_continuous_data_of_finite`. -/
+theorem positive_potential_conforming_continuous_data {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@positive_potential_conforming_continuous_data_of_finite d ι inferInstance) :=
+  @positive_potential_conforming_continuous_data_of_finite d ι inferInstance
 
 end Carleman.Physical

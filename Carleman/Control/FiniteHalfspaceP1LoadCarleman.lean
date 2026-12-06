@@ -30,7 +30,7 @@ private theorem mesh_bounds_of_heat_scale {h q dt κ ε : ℝ} (hh : 0 < h) (hh1
     have hprod : h * q ≤ min κ ε := by simpa only [Real.rpow_one] using hp
     exact hprod.trans (min_le_right _ _)
 
-private theorem finite_halfspace_conforming_continuous_data {ι : Type*} [Fintype ι] (hd : 0<d)
+private theorem finite_halfspace_conforming_continuous_data {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x})
     {W : Set (SpatialCoordinates d)} (hW : IsOpen W) (hne : W.Nonempty)
@@ -51,7 +51,7 @@ private theorem finite_halfspace_conforming_continuous_data {ι : Type*} [Fintyp
               (U.domainValue t))+
             timeSq g w.q CarlemanExponents.heat.o p.observation
               (fun t => (U.domainValue t : Lp ℝ 2 (volume.restrict ({x | ∀ i, b i<ℓ i x}))))) := by
-  have bound := finite_halfspace_heat_continuous_data.{0,0,0,_} hd ℓ b hb hW hne hWS
+  have bound := finite_halfspace_heat_continuous_data_of_finite.{0,0,0,_} hd ℓ b hb hW hne hWS
   refine bound.imp fun c shape => ?_
   refine shape.imp fun l weight => ?_
   refine weight.imp fun β threshold => ?_
@@ -71,7 +71,7 @@ private theorem finite_halfspace_conforming_continuous_data {ι : Type*} [Fintyp
     (fun t f => (ρ.seminorm_definite w 0 t f).mp)
     (fun t f => (ρ.seminorm_definite w 0 t f).mp) g w hq
 
-private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Fintype κidx] (hdim : d + 1 ≤ 3)
+private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Finite κidx] (hdim : d + 1 ≤ 3)
     (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (b : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<L i x})
     {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
@@ -124,12 +124,14 @@ private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Fintype κi
   let hS := finite_halfspace_isOpen L b
   let hb := hbounded
   let a := boundedDirichletOriginalForm hS (Nat.zero_lt_succ d) hb
-  let hD := finite_halfspace_dirichlet_domain_le_h2 (Nat.zero_lt_succ d) L b hbounded (hωS hc)
+  let hD := finite_halfspace_dirichlet_domain_le_h2_of_finite (Nat.zero_lt_succ d) L b hbounded
+    (hωS hc)
   let ρ := interiorSpatialProfile (volume.restrict S) c (zero_le_one.trans hl)
   have hρ : SmoothOnClosure ρ.value S := interiorCarlemanProfile_smoothOnClosure c l S
   have hρ2 : ContDiffOn ℝ 2 ρ.value (closure S) :=
     ((interiorCarlemanProfile_contDiff c l).of_le (by norm_num)).contDiffOn
-  have regularity := finite_halfspace_dirichlet_graph_estimate (Nat.zero_lt_succ d) L b hbounded
+  have regularity := finite_halfspace_dirichlet_graph_estimate_of_finite (Nat.zero_lt_succ d) L b
+    hbounded
     (hωS hc)
   let Creg := regularity.choose
   have hreg := regularity.choose_spec.2
@@ -210,7 +212,8 @@ private theorem finite_halfspace_p1_load_of_profile {κidx : Type*} [Fintype κi
       (by simp only [p1ErrorScales,add_zero,le_refl]) H.toConforming
 
 
-theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κidx] (hdim : d + 1 ≤ 3)
+theorem finite_halfspace_p1_physical_load_carleman_of_finite
+    {κidx : Type*} [Finite κidx] (hdim : d + 1 ≤ 3)
     (L : κidx → SpatialCoordinates (d + 1) →L[ℝ] ℝ) (b : κidx → ℝ)
     (hbounded : Bornology.IsBounded {x | ∀ i, b i<L i x})
     {ω : Set (SpatialCoordinates (d + 1))} (hω : IsOpen ω) (hne : ω.Nonempty)
@@ -267,5 +270,10 @@ theorem finite_halfspace_p1_physical_load_carleman {κidx : Type*} [Fintype κid
   refine time.imp fun Δ0 constant => ?_
   refine constant.imp fun C bounds => ?_
   exact ⟨hc,hl,hβ,hβ1,hqc,bounds⟩
+
+/-- The enumerated-index interface to `finite_halfspace_p1_physical_load_carleman_of_finite`. -/
+theorem finite_halfspace_p1_physical_load_carleman {d : ℕ} {κidx : Type*} [Fintype κidx] :
+    type_of% (@finite_halfspace_p1_physical_load_carleman_of_finite d κidx inferInstance) :=
+  @finite_halfspace_p1_physical_load_carleman_of_finite d κidx inferInstance
 
 end Carleman.Physical

@@ -17,7 +17,7 @@ theorem finite_halfspace_convex {d : ℕ} {ι : Type*}
   rw [he]
   exact convex_iInter fun i => convex_halfSpace_gt ⟨(ℓ i).map_add, (ℓ i).map_smul⟩ (b i)
 
-theorem finite_halfspace_p1_realization {d : ℕ} {κidx : Type*} [Fintype κidx]
+theorem finite_halfspace_p1_realization_of_finite {d : ℕ} {κidx : Type*} [Finite κidx]
     (hdpos : 0 < d) (hdim : d ≤ 3)
     (L : κidx → SpatialCoordinates d →L[ℝ] ℝ) (b : κidx → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i < L i x})
@@ -31,7 +31,7 @@ theorem finite_halfspace_p1_realization {d : ℕ} {κidx : Type*} [Fintype κidx
     letI : IsFiniteMeasure (volume.restrict S) :=
       ⟨by simpa using hb.measure_lt_top (μ := volume)⟩
     let a := boundedDirichletOriginalForm (finite_halfspace_isOpen L b) hdpos hb
-    let hD := finite_halfspace_dirichlet_domain_le_h2 hdpos L b hb hz
+    let hD := finite_halfspace_dirichlet_domain_le_h2_of_finite hdpos L b hb hz
     ∃ δ > (0:ℝ), δ ≤ 1 ∧ ∃ Ctime > (0:ℝ), ∃ Csuper > (0:ℝ),
       ∃ (Capp : ℝ) (hCa : 0 < Capp),
     ∀ (ι : Type*) [Fintype ι] (M : SimplicialPartition S ι),
@@ -70,6 +70,11 @@ theorem finite_halfspace_p1_realization {d : ℕ} {κidx : Type*} [Fintype κidx
     approx.choose_spec.choose, ?_⟩
   intro ι _ M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg w g H hm
   exact hnum ι M hM hBnd centers r ℓ hr hball hshape hℓ hlow hupp hg
-    (finite_halfspace_dirichlet_domain_le_h2 hdpos L b hb hz) w g H hm
+    (finite_halfspace_dirichlet_domain_le_h2_of_finite hdpos L b hb hz) w g H hm
+
+/-- The enumerated-index interface to `finite_halfspace_p1_realization_of_finite`. -/
+theorem finite_halfspace_p1_realization {d : ℕ} {κidx : Type*} [Fintype κidx] :
+    type_of% (@finite_halfspace_p1_realization_of_finite d κidx inferInstance) :=
+  @finite_halfspace_p1_realization_of_finite d κidx inferInstance
 
 end Carleman

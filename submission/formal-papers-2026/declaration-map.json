@@ -1,0 +1,1067 @@
+{
+  "paper": "2610.02983",
+  "original": "617dbd4cc8a13b9a5026644b51088d721b9bddf6",
+  "submission": "9275c2f7072f6acf0e42333f07030bda83d40619",
+  "modules": 1157,
+  "all_indexed_source_declarations": 5937,
+  "named_private": 176,
+  "same_source_name_set": true,
+  "type_canonical": 4772,
+  "type_kernel_defeq": 1142,
+  "public_equivalence_bridges": {
+    "Carleman.Physical.finite_halfspace_p1_filtered_observation_control": {
+      "name": "Physical.finite_halfspace_p1_filtered_observation_control",
+      "module": "Control.FiniteHalfspaceP1FilteredControl",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Theorem 7.5",
+          "tex_line": 2177,
+          "pdf_page": 29
+        },
+        {
+          "result": "Corollary 7.6",
+          "tex_line": 2201,
+          "pdf_page": 29
+        }
+      ],
+      "old_source_sha256": "6232a4bf709e9cddbd6ce119daf86583499f571e0993c80c9322a9ff578f5f1f",
+      "submitted_source_sha256": "f6503650705ac2278970a6243b79c449ced6f66c9c350f00fca8aa3ba6c64c97",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 146,
+      "universal_iff_line": 158
+    },
+    "Carleman.Physical.finite_halfspace_p1_physical_load_carleman": {
+      "name": "Physical.finite_halfspace_p1_physical_load_carleman",
+      "module": "Control.FiniteHalfspaceP1LoadCarleman",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Theorem 7.2",
+          "tex_line": 1827,
+          "pdf_page": 25
+        },
+        {
+          "result": "Theorem 7.3",
+          "tex_line": 2032,
+          "pdf_page": 27
+        }
+      ],
+      "old_source_sha256": "17f485c7ea2e3a4ded3a180f0664fea2f8ab3f34480bb125553f4a22b1848525",
+      "submitted_source_sha256": "547d521f50ce0f24dfc5caa196d4e335375acad98e207ba9de547d2c28733a01",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 184,
+      "universal_iff_line": 200
+    },
+    "Carleman.Physical.finite_halfspace_p1_physical_observation_control": {
+      "name": "Physical.finite_halfspace_p1_physical_observation_control",
+      "module": "Control.FiniteHalfspaceP1PhysicalControl",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Theorem 7.2",
+          "tex_line": 1827,
+          "pdf_page": 25
+        },
+        {
+          "result": "Theorem 7.3",
+          "tex_line": 2032,
+          "pdf_page": 27
+        }
+      ],
+      "old_source_sha256": "ffce4939f23a5bccbf374927c2a2afe1f9a2ee045775487a596a15a70064b7e6",
+      "submitted_source_sha256": "c9240e5c5a2c6847ad7929648abc44f6b99b5e82fbe4838573f53a5028ee6b1f",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 227,
+      "universal_iff_line": 247
+    },
+    "Carleman.finite_halfspace_p1_realization": {
+      "name": "finite_halfspace_p1_realization",
+      "module": "Control.FullP1Realization",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition 6.1",
+          "tex_line": 1499,
+          "pdf_page": 21
+        }
+      ],
+      "old_source_sha256": "cb4c4a29b388834fe5b25a1e5f48be42554f96e5b7cb766cd2af044b24355cf2",
+      "submitted_source_sha256": "d04aca8e2b750fc52c4dfbb1598e6b9a3ac943ac91a35683bf0a2c213aa8613c",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 424,
+      "universal_iff_line": 472
+    },
+    "Carleman.Physical.positive_potential_conforming_continuous_data": {
+      "name": "Physical.positive_potential_conforming_continuous_data",
+      "module": "Control.PotentialConformingHeat",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "0097b4aadb6aa0e2b7530a7e551cf0157e28d45ab9cbc146ac02e7aacea634e4",
+      "submitted_source_sha256": "ddf9a82feaceb75be020df691992b06a41df04074f0088d5824f6af0ccd6a85d",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 486,
+      "universal_iff_line": 542
+    },
+    "Carleman.Physical.finite_halfspace_p1_positive_potential_physical_control": {
+      "name": "Physical.finite_halfspace_p1_positive_potential_physical_control",
+      "module": "Control.PotentialP1Control",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "c569cddf7f1603efa32bbb2d8c9ea10ef32436325965d229581cafd31fb178e5",
+      "submitted_source_sha256": "9258fd791b7547a8f31c636a5194c270a888f3222c2e178b0bdd29ffb36b9c74",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 530,
+      "universal_iff_line": 590
+    },
+    "Carleman.Physical.finite_halfspace_p1_positive_potential_carleman": {
+      "name": "Physical.finite_halfspace_p1_positive_potential_carleman",
+      "module": "Control.PotentialP1Transfer",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "6de036fd6d966a061d68e12cfff95cccbf81c5364385e82db99d92d64ffee920",
+      "submitted_source_sha256": "ee0f8e422c6c9e739b844617899372afa88d541aa470b53ce479a1fe450ea1ab",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 569,
+      "universal_iff_line": 633
+    },
+    "Carleman.finite_tensor_test_bounds": {
+      "name": "finite_tensor_test_bounds",
+      "module": "Control.TensorTestUniformError",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "control-convergence auxiliary C210",
+          "tex_lines": "2926–2956"
+        }
+      ],
+      "old_source_sha256": "6bb3c3e19596eddaf117d9388d67afb92f5bc8e7c8a9d07010c0efbda9e05777",
+      "submitted_source_sha256": "2a2407a725be09faba3b5910ec8d9fe3819c234fb92c7860401cc8f24bc59432",
+      "api_change": "[Fintype L] removed; pointwise family bounds",
+      "original_rfl_line": 618,
+      "universal_iff_line": 690
+    },
+    "Carleman.finite_halfspace_analytic_realization": {
+      "name": "finite_halfspace_analytic_realization",
+      "module": "Spatial.DirichletAnalyticRealization",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Corollary A.2",
+          "tex_line": 2659,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "bc29cb0f57796df546059a4906cb1358bca974781e2ed7f47cc025a64aa883dc",
+      "submitted_source_sha256": "5ed0a8a7f331d2fe8fa7552055b557b1b867bfa4d12363c752af32326ebe349a",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 43,
+      "universal_iff_line": 43
+    },
+    "Carleman.finite_halfspace_positive_potential_domain_and_graph": {
+      "name": "finite_halfspace_positive_potential_domain_and_graph",
+      "module": "Spatial.DirichletPositivePotential",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "b186b99e5223bd7f64e3abab41e32c9c5e0196578a9b88b4fa9c8690cd09c863",
+      "submitted_source_sha256": "8886c17e465ea30e0e9280de405e9a6bd5f8244630f4e10d325d049381b640cd",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 62,
+      "universal_iff_line": 66
+    },
+    "Carleman.finite_halfspace_dirichlet_domain_eq_h2": {
+      "name": "finite_halfspace_dirichlet_domain_eq_h2",
+      "module": "Spatial.FiniteHalfspaceRegularity",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "Corollary A.2 regularity auxiliary C275",
+          "tex_lines": "2659–2665"
+        }
+      ],
+      "old_source_sha256": "f2f0a6dc377003c63d137ff55b1f83374cade98239390b50c26c8145d332afa8",
+      "submitted_source_sha256": "0125c828418842642d35aba7588a59f0b7f3e8303698c30a1efd0590fdb994e9",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 256,
+      "universal_iff_line": 284
+    },
+    "Carleman.finite_halfspace_dirichlet_domain_le_h2": {
+      "name": "finite_halfspace_dirichlet_domain_le_h2",
+      "module": "Spatial.FiniteHalfspaceRegularity",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "Corollary A.2 regularity auxiliary C275",
+          "tex_lines": "2659–2665"
+        }
+      ],
+      "old_source_sha256": "f2f0a6dc377003c63d137ff55b1f83374cade98239390b50c26c8145d332afa8",
+      "submitted_source_sha256": "0125c828418842642d35aba7588a59f0b7f3e8303698c30a1efd0590fdb994e9",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 241,
+      "universal_iff_line": 265
+    },
+    "Carleman.finite_halfspace_dirichlet_graph_estimate": {
+      "name": "finite_halfspace_dirichlet_graph_estimate",
+      "module": "Spatial.FiniteHalfspaceRegularity",
+      "classification": "exported auxiliary",
+      "paper": [
+        {
+          "result": "Corollary A.2 regularity auxiliary C275",
+          "tex_lines": "2659–2665"
+        }
+      ],
+      "old_source_sha256": "f2f0a6dc377003c63d137ff55b1f83374cade98239390b50c26c8145d332afa8",
+      "submitted_source_sha256": "0125c828418842642d35aba7588a59f0b7f3e8303698c30a1efd0590fdb994e9",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 273,
+      "universal_iff_line": 305
+    },
+    "Carleman.finite_halfspace_original_weak_C2_heat_both_signs": {
+      "name": "finite_halfspace_original_weak_C2_heat_both_signs",
+      "module": "Spatial.FiniteHalfspaceWeakHeat",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "e720c58dc3916728f94589f6583bdeaf12a9303a3dae7bd1cc97c46d2e6120ea",
+      "submitted_source_sha256": "099d9ec6b3948c4cada8fdd8b0d325b0d212526e81c0463645563b38f4b60d16",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 380,
+      "universal_iff_line": 424
+    },
+    "Carleman.finite_halfspace_weak_C2_heat_both_signs": {
+      "name": "finite_halfspace_weak_C2_heat_both_signs",
+      "module": "Spatial.FiniteHalfspaceWeakHeat",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "e720c58dc3916728f94589f6583bdeaf12a9303a3dae7bd1cc97c46d2e6120ea",
+      "submitted_source_sha256": "099d9ec6b3948c4cada8fdd8b0d325b0d212526e81c0463645563b38f4b60d16",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 307,
+      "universal_iff_line": 343
+    },
+    "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs": {
+      "name": "finite_halfspace_weak_interval_C2_heat_both_signs",
+      "module": "Spatial.FiniteHalfspaceWeakHeat",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "e720c58dc3916728f94589f6583bdeaf12a9303a3dae7bd1cc97c46d2e6120ea",
+      "submitted_source_sha256": "099d9ec6b3948c4cada8fdd8b0d325b0d212526e81c0463645563b38f4b60d16",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 341,
+      "universal_iff_line": 381
+    },
+    "Carleman.finite_halfspace_positive_potential_heat_CE": {
+      "name": "finite_halfspace_positive_potential_heat_CE",
+      "module": "Spatial.PeriodicPotentialHeat",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "17c5bdb8b507f092b4e9f4fd34a3400dccc5718cf08b7537aabf21349fd83bc7",
+      "submitted_source_sha256": "42a16f455d2272d26f3e452600796795775a5ec9ab2fffcb6dc358505a6ab574",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 456,
+      "universal_iff_line": 508
+    },
+    "Carleman.finite_halfspace_positive_potential_interval_heat_CE": {
+      "name": "finite_halfspace_positive_potential_interval_heat_CE",
+      "module": "Spatial.RawPotentialHeat",
+      "classification": "public Remark A.1 realization",
+      "paper": [
+        {
+          "result": "Remark A.1 (bounded-potential implementation, including the smooth case)",
+          "tex_line": 2736
+        }
+      ],
+      "old_source_sha256": "3b3ee0c676a3bec8a82002efc4b83c1c46930fd04f860c656b09d99ecd02edb7",
+      "submitted_source_sha256": "e7d3fc50e279c467fc10c4e8f5b02519c3a31ab73bc39649540fd2588a40337a",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 602,
+      "universal_iff_line": 670
+    },
+    "Carleman.finite_halfspace_heat_continuous_data": {
+      "name": "finite_halfspace_heat_continuous_data",
+      "module": "Transfer.FiniteHalfspaceHeatContinuous",
+      "classification": "mapped named paper result",
+      "paper": [
+        {
+          "result": "Proposition A.3",
+          "tex_line": 2672,
+          "pdf_page": 37
+        }
+      ],
+      "old_source_sha256": "73edb30a0d275514d8c02f3509c6058ad34db905946598958e0bdae6e803d657",
+      "submitted_source_sha256": "2c5876e608baedcc7c7e3bf6ab3c53b69b9b960a9f8ea9e5057bfe7b60c138a0",
+      "api_change": "outer halfspace enumeration [Fintype] becomes propositional [Finite]",
+      "original_rfl_line": 99,
+      "universal_iff_line": 107
+    }
+  },
+  "private_implementation_generalizations": {
+    "_private.Carleman.Control.FiniteHalfspaceP1LoadCarleman.0.Carleman.Physical.finite_halfspace_conforming_continuous_data": {
+      "module": "Papers/arxiv_2610_02983/Control/FiniteHalfspaceP1LoadCarleman.lean",
+      "private_name": "finite_halfspace_conforming_continuous_data",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    },
+    "_private.Carleman.Control.FiniteHalfspaceP1LoadCarleman.0.Carleman.Physical.finite_halfspace_p1_load_of_profile": {
+      "module": "Papers/arxiv_2610_02983/Control/FiniteHalfspaceP1LoadCarleman.lean",
+      "private_name": "finite_halfspace_p1_load_of_profile",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    },
+    "_private.Carleman.Control.PotentialP1Transfer.0.Carleman.Physical.finite_halfspace_p1_load_of_profile": {
+      "module": "Papers/arxiv_2610_02983/Control/PotentialP1Transfer.lean",
+      "private_name": "finite_halfspace_p1_load_of_profile",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    },
+    "_private.Carleman.Control.PotentialP1Transfer.0.Carleman.Physical.positive_potential_graph_data": {
+      "module": "Papers/arxiv_2610_02983/Control/PotentialP1Transfer.lean",
+      "private_name": "positive_potential_graph_data",
+      "api_change": "outer halfspace-index [Fintype] to [Finite]"
+    }
+  },
+  "unclassified": [],
+  "definition_bodies": 1112,
+  "all_private_and_public_bodies_equal": true,
+  "paper_names": 120,
+  "paper_names_definitionally_equal": 111,
+  "paper_names_with_two_way_bridge": 9,
+  "printed_rows_complete": 26,
+  "printed_rows": [
+    {
+      "result": "Theorem 2.1",
+      "page": 10,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=10",
+      "id": "P001",
+      "mapped": [
+        "Carleman.Section5.NumericalData",
+        "Carleman.Section5.TransferUniform",
+        "Carleman.OriginalForm.transfer_uniform"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.transfer_uniform",
+        "Carleman.Section5.NumericalData",
+        "Carleman.Section5.TransferUniform"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Corollary 2.2",
+      "page": 11,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=11",
+      "id": "P002",
+      "mapped": [
+        "Carleman.CarlemanExponents.alphaX",
+        "Carleman.CarlemanExponents.alphaT",
+        "Carleman.Section5.ScaleUniform",
+        "Carleman.OriginalForm.scale_uniform"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.CarlemanExponents.alphaT",
+        "Carleman.CarlemanExponents.alphaX",
+        "Carleman.OriginalForm.scale_uniform",
+        "Carleman.Section5.ScaleUniform"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Corollary 2.3",
+      "page": 11,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=11",
+      "id": "P003",
+      "mapped": [
+        "Carleman.CarlemanExponents.heat",
+        "Carleman.CarlemanExponents.heat_scale_exponents",
+        "Carleman.OriginalForm.heat_scale_uniform"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.CarlemanExponents.heat",
+        "Carleman.CarlemanExponents.heat_scale_exponents",
+        "Carleman.OriginalForm.heat_scale_uniform"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 3.1",
+      "page": 11,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=11",
+      "id": "P004",
+      "mapped": [
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.primitive_on_interval",
+        "Carleman.Section3.Conclusions.form_bound",
+        "Carleman.Section3.Conclusions.form_coercive"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.form_bound",
+        "Carleman.Section3.Conclusions.form_coercive",
+        "Carleman.Section3.Conclusions.primitive_on_interval"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 3.2",
+      "page": 13,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=13",
+      "id": "P005",
+      "mapped": [
+        "Carleman.cell_estimates_uniform",
+        "Carleman.CellEstimates.weight_quotient_essSup",
+        "Carleman.CellEstimates.global_cell_bounds"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.CellEstimates.global_cell_bounds",
+        "Carleman.CellEstimates.weight_quotient_essSup",
+        "Carleman.cell_estimates_uniform"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 3.3",
+      "page": 14,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=14",
+      "id": "P006",
+      "mapped": [
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.euler",
+        "Carleman.Section3.EulerEstimate"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.euler",
+        "Carleman.Section3.EulerEstimate"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 3.4",
+      "page": 15,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=15",
+      "id": "P007",
+      "mapped": [
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.frozen",
+        "Carleman.Section3.ContinuousEstimate"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.frozen",
+        "Carleman.Section3.ContinuousEstimate"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 3.5",
+      "page": 16,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=16",
+      "id": "P008",
+      "mapped": [
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.temporal",
+        "Carleman.Section3.TemporalEstimate",
+        "Carleman.Section3.temporal_arbitrary_uniform"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.ofBilinear_scalarForm",
+        "Carleman.OriginalForm.section3_original_operator",
+        "Carleman.PeriodicWeakTrajectory.graph_equation_iff",
+        "Carleman.Section3.Conclusions.temporal",
+        "Carleman.Section3.TemporalEstimate",
+        "Carleman.Section3.temporal_arbitrary_uniform"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 4.1",
+      "page": 17,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=17",
+      "id": "P009",
+      "mapped": [
+        "Carleman.Section4.EnergyEstimate",
+        "Carleman.Section4.L2Estimate",
+        "Carleman.Section4.SpatialUniform",
+        "Carleman.OriginalForm.spatial_uniform"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.spatial_uniform",
+        "Carleman.Section4.EnergyEstimate",
+        "Carleman.Section4.L2Estimate",
+        "Carleman.Section4.SpatialUniform"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 4.2",
+      "page": 19,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=19",
+      "id": "P010",
+      "mapped": [
+        "Carleman.Section4.reconstructedError_value_ae",
+        "Carleman.Section4.CombinedEstimate",
+        "Carleman.Section4.CombinedUniform",
+        "Carleman.OriginalForm.combined_uniform"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.combined_uniform",
+        "Carleman.Section4.CombinedEstimate",
+        "Carleman.Section4.CombinedUniform",
+        "Carleman.Section4.reconstructedError_value_ae"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Proposition 6.1",
+      "page": 21,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=21",
+      "id": "P011",
+      "mapped": [
+        "Carleman.finite_halfspace_convex",
+        "Carleman.finite_halfspace_p1_realization"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.finite_halfspace_convex"
+      ],
+      "present_changed_type": [
+        "Carleman.finite_halfspace_p1_realization"
+      ],
+      "names_with_two_way_bridge": [
+        "Carleman.finite_halfspace_p1_realization"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Proposition 6.2",
+      "page": 23,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=23",
+      "id": "P012",
+      "mapped": [
+        "Carleman.cartesian_numericalData_of_box",
+        "Carleman.cartesian_full_weight_interface"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.cartesian_full_weight_interface",
+        "Carleman.cartesian_numericalData_of_box"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 7.1",
+      "page": 24,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=24",
+      "id": "P013",
+      "mapped": [
+        "Carleman.Physical.ForwardEquation",
+        "Carleman.Physical.AdjointEquation",
+        "Carleman.Physical.physical_duality_lemma"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.AdjointEquation",
+        "Carleman.Physical.ForwardEquation",
+        "Carleman.Physical.physical_duality_lemma"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 7.2",
+      "page": 25,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=25",
+      "id": "P014",
+      "mapped": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control",
+        "Carleman.Physical.box_cartesian_physical_observability",
+        "Carleman.Physical.box_cartesian_physical_control"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.box_cartesian_physical_control",
+        "Carleman.Physical.box_cartesian_physical_observability"
+      ],
+      "present_changed_type": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ],
+      "names_with_two_way_bridge": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 7.3",
+      "page": 27,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=27",
+      "id": "P015",
+      "mapped": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control",
+        "Carleman.Physical.box_cartesian_physical_observability",
+        "Carleman.Physical.box_cartesian_physical_control"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.box_cartesian_physical_control",
+        "Carleman.Physical.box_cartesian_physical_observability"
+      ],
+      "present_changed_type": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ],
+      "names_with_two_way_bridge": [
+        "Carleman.Physical.finite_halfspace_p1_physical_load_carleman",
+        "Carleman.Physical.finite_halfspace_p1_physical_observation_control"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma 7.4",
+      "page": 29,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=29",
+      "id": "P016",
+      "mapped": [
+        "Carleman.Physical.filterRayleigh",
+        "Carleman.Physical.filterConstant",
+        "Carleman.Physical.filter_reverse"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.filterConstant",
+        "Carleman.Physical.filterRayleigh",
+        "Carleman.Physical.filter_reverse"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Theorem 7.5",
+      "page": 29,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=29",
+      "id": "P017",
+      "mapped": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control",
+        "Carleman.Physical.box_cartesian_filtered_observability",
+        "Carleman.Physical.box_cartesian_filtered_control"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.box_cartesian_filtered_control",
+        "Carleman.Physical.box_cartesian_filtered_observability"
+      ],
+      "present_changed_type": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ],
+      "names_with_two_way_bridge": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Corollary 7.6",
+      "page": 29,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=29",
+      "id": "P018",
+      "mapped": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control",
+        "Carleman.Physical.box_cartesian_filtered_observability",
+        "Carleman.Physical.box_cartesian_filtered_control"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.box_cartesian_filtered_control",
+        "Carleman.Physical.box_cartesian_filtered_observability"
+      ],
+      "present_changed_type": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ],
+      "names_with_two_way_bridge": [
+        "Carleman.Physical.finite_halfspace_p1_filtered_observation_control"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Proposition 7.7",
+      "page": 30,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=30",
+      "id": "P019",
+      "mapped": [
+        "Carleman.SimplicialPartition.maxDiameter_pos",
+        "Carleman.SimplicialPartition.inverseWeight_const_bound",
+        "Carleman.conforming_uniform_inverse",
+        "Carleman.Physical.filterRayleigh_le_of_energy_bound",
+        "Carleman.Physical.nestedConformingFilter",
+        "Carleman.Physical.dirichlet_galerkin_energy",
+        "Carleman.Physical.nested_p1_filter_rayleigh",
+        "Carleman.Physical.p1_coarse_filter_rayleigh"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.dirichlet_galerkin_energy",
+        "Carleman.Physical.filterRayleigh_le_of_energy_bound",
+        "Carleman.Physical.nestedConformingFilter",
+        "Carleman.Physical.nested_p1_filter_rayleigh",
+        "Carleman.Physical.p1_coarse_filter_rayleigh",
+        "Carleman.SimplicialPartition.inverseWeight_const_bound",
+        "Carleman.SimplicialPartition.maxDiameter_pos",
+        "Carleman.conforming_uniform_inverse"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Proposition 7.8",
+      "page": 30,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=30",
+      "id": "P020",
+      "mapped": [
+        "Carleman.linearRefinementBasis",
+        "Carleman.tensorLinearProlongation",
+        "Carleman.linearRefinementBasis_node",
+        "Carleman.uniformLinearProlongation_sum",
+        "Carleman.uniformLinearProlongation_const_mul",
+        "Carleman.tensorLinearProlongation_zero_face",
+        "Carleman.tensorLinearProlongation_node",
+        "Carleman.tensorLinearProlongation_slice",
+        "Carleman.cartesianAxisFill",
+        "Carleman.cartesianAxisFill_self",
+        "Carleman.cartesianAxisFill_update",
+        "Carleman.cartesian_sum_axis",
+        "Carleman.tensorLinearProlongation_line_inverse",
+        "Carleman.tensorLinearProlongation_direction_inverse",
+        "Carleman.tensorLinearProlongation_inverse",
+        "Carleman.cartesianLatticeData_of_box_values",
+        "Carleman.cartesian_sum_box_values",
+        "Carleman.cartesianLatticeSuccessor_nat",
+        "Carleman.cartesianCoarseProlongation",
+        "Carleman.cartesianCoarseProlongation_values",
+        "Carleman.cartesianCoarseProlongation_mass",
+        "Carleman.cartesianCoarseProlongation_axis",
+        "Carleman.cartesianCoarseProlongation_energy",
+        "Carleman.Physical.cartesianCoarseFilter",
+        "Carleman.Physical.cartesian_coarse_energy_bound",
+        "Carleman.Physical.fd_coarse_filter_rayleigh",
+        "Carleman.Physical.fd_dividing_filter_rayleigh"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.cartesianCoarseFilter",
+        "Carleman.Physical.cartesian_coarse_energy_bound",
+        "Carleman.Physical.fd_coarse_filter_rayleigh",
+        "Carleman.Physical.fd_dividing_filter_rayleigh",
+        "Carleman.cartesianAxisFill",
+        "Carleman.cartesianAxisFill_self",
+        "Carleman.cartesianAxisFill_update",
+        "Carleman.cartesianCoarseProlongation",
+        "Carleman.cartesianCoarseProlongation_axis",
+        "Carleman.cartesianCoarseProlongation_energy",
+        "Carleman.cartesianCoarseProlongation_mass",
+        "Carleman.cartesianCoarseProlongation_values",
+        "Carleman.cartesianLatticeData_of_box_values",
+        "Carleman.cartesianLatticeSuccessor_nat",
+        "Carleman.cartesian_sum_axis",
+        "Carleman.cartesian_sum_box_values",
+        "Carleman.linearRefinementBasis",
+        "Carleman.linearRefinementBasis_node",
+        "Carleman.tensorLinearProlongation",
+        "Carleman.tensorLinearProlongation_direction_inverse",
+        "Carleman.tensorLinearProlongation_inverse",
+        "Carleman.tensorLinearProlongation_line_inverse",
+        "Carleman.tensorLinearProlongation_node",
+        "Carleman.tensorLinearProlongation_slice",
+        "Carleman.tensorLinearProlongation_zero_face",
+        "Carleman.uniformLinearProlongation_const_mul",
+        "Carleman.uniformLinearProlongation_sum"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Corollary 7.9",
+      "page": 31,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=31",
+      "id": "P021",
+      "mapped": [
+        "Carleman.Physical.FiniteHalfspaceP1Refinement",
+        "Carleman.Physical.finite_halfspace_p1_controls_independent_refinement",
+        "Carleman.Physical.FiniteHalfspaceP1NullLimits",
+        "Carleman.Physical.finite_halfspace_p1_controls_null_limits",
+        "Carleman.Physical.box_cartesian_controls_null_limits"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.Physical.FiniteHalfspaceP1NullLimits",
+        "Carleman.Physical.FiniteHalfspaceP1Refinement",
+        "Carleman.Physical.box_cartesian_controls_null_limits",
+        "Carleman.Physical.finite_halfspace_p1_controls_independent_refinement",
+        "Carleman.Physical.finite_halfspace_p1_controls_null_limits"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Proposition A.1",
+      "page": 36,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=36",
+      "id": "P022",
+      "mapped": [
+        "Carleman.OriginalForm.formSqrtDomain_eq",
+        "Carleman.OriginalForm.SquareRootData",
+        "Carleman.OriginalForm.exists_squareRootData",
+        "Carleman.higherCoefficient_spatial_operators"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.SquareRootData",
+        "Carleman.OriginalForm.exists_squareRootData",
+        "Carleman.OriginalForm.formSqrtDomain_eq",
+        "Carleman.higherCoefficient_spatial_operators"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Corollary A.2",
+      "page": 37,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=37",
+      "id": "P023",
+      "mapped": [
+        "Carleman.DirichletSpatialAnalyticData",
+        "Carleman.dirichlet_spatial_analytic_of_regularity",
+        "Carleman.finite_halfspace_analytic_realization",
+        "Carleman.box_full_spatial_analytic_realization"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.DirichletSpatialAnalyticData",
+        "Carleman.box_full_spatial_analytic_realization",
+        "Carleman.dirichlet_spatial_analytic_of_regularity"
+      ],
+      "present_changed_type": [
+        "Carleman.finite_halfspace_analytic_realization"
+      ],
+      "names_with_two_way_bridge": [
+        "Carleman.finite_halfspace_analytic_realization"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Proposition A.3",
+      "page": 37,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=37",
+      "id": "P024",
+      "mapped": [
+        "Carleman.dirichletExhaustionApproximable",
+        "Carleman.dirichletExhaustionApproximable_dense",
+        "Carleman.heatFieldsLeft",
+        "Carleman.heatFieldsRight",
+        "Carleman.continuous_heatFieldsLeft",
+        "Carleman.continuous_heatFieldsRight",
+        "Carleman.heatFieldsLeft_dirichlet",
+        "Carleman.heatFieldsRight_dirichlet",
+        "Carleman.heatFieldsLeft_subdomain",
+        "Carleman.heatFieldsRight_subdomain",
+        "Carleman.dirichletHeat_le_of_exhaustion",
+        "Carleman.finite_halfspace_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs",
+        "Carleman.finite_halfspace_original_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_heat_continuous_data",
+        "Carleman.box_heat_continuous_data"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.box_heat_continuous_data",
+        "Carleman.continuous_heatFieldsLeft",
+        "Carleman.continuous_heatFieldsRight",
+        "Carleman.dirichletExhaustionApproximable",
+        "Carleman.dirichletExhaustionApproximable_dense",
+        "Carleman.dirichletHeat_le_of_exhaustion",
+        "Carleman.heatFieldsLeft",
+        "Carleman.heatFieldsLeft_dirichlet",
+        "Carleman.heatFieldsLeft_subdomain",
+        "Carleman.heatFieldsRight",
+        "Carleman.heatFieldsRight_dirichlet",
+        "Carleman.heatFieldsRight_subdomain"
+      ],
+      "present_changed_type": [
+        "Carleman.finite_halfspace_heat_continuous_data",
+        "Carleman.finite_halfspace_original_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs"
+      ],
+      "names_with_two_way_bridge": [
+        "Carleman.finite_halfspace_heat_continuous_data",
+        "Carleman.finite_halfspace_original_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_C2_heat_both_signs",
+        "Carleman.finite_halfspace_weak_interval_C2_heat_both_signs"
+      ],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma B.1",
+      "page": 38,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=38",
+      "id": "P025",
+      "mapped": [
+        "Carleman.OriginalForm.boundary_affine_lemma",
+        "Carleman.physicalBox_h2_corner_bound",
+        "Carleman.physicalBox_two_faces_affine_zero"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.OriginalForm.boundary_affine_lemma",
+        "Carleman.physicalBox_h2_corner_bound",
+        "Carleman.physicalBox_two_faces_affine_zero"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    },
+    {
+      "result": "Lemma B.2",
+      "page": 39,
+      "url": "https://arxiv.org/pdf/2610.02983v1#page=39",
+      "id": "P026",
+      "mapped": [
+        "Carleman.allowed_weight_cartesianKuhn_h2_error",
+        "Carleman.allowed_weight_cartesianKuhn_approximation"
+      ],
+      "absent": [],
+      "type_equal": [
+        "Carleman.allowed_weight_cartesianKuhn_approximation",
+        "Carleman.allowed_weight_cartesianKuhn_h2_error"
+      ],
+      "present_changed_type": [],
+      "names_with_two_way_bridge": [],
+      "unverified_names": []
+    }
+  ],
+  "source_placeholders_or_axioms": {},
+  "constructors_and_recursors": {
+    "modules": 1157,
+    "kinds": {
+      "constructor": 50,
+      "recursor": 49,
+      "inductive": 49
+    },
+    "terms_examined": 198,
+    "checked_with_kernel": 28,
+    "metadata_mismatches": [],
+    "unverified_terms": []
+  },
+  "standard_axioms_observed": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "mapped_axiom_changes": [],
+  "lake_trace_digest_count": 9256,
+  "lake_trace_differences": [],
+  "source_credits": {
+    "paper": "2610.02983",
+    "version": 1,
+    "authors": [
+      "Qi Lü",
+      "Yu Wang"
+    ],
+    "paper_license": "CC BY 4.0",
+    "modules_with_verified_source_and_code_notices": 1157,
+    "code_license": "Apache-2.0"
+  },
+  "all_source_interfaces_accounted": true
+}

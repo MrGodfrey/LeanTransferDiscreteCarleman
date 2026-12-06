@@ -68,7 +68,7 @@ theorem finite_time_tensor_uniform_error {Ω L : Type*} [MeasurableSpace Ω]
     exact add_le_add (mul_le_mul (ha l _ hti) (hvz l) (abs_nonneg _) (hA l))
       (mul_le_mul ht (hbz l) (abs_nonneg _) (mul_nonneg (C l).coe_nonneg g.dt_pos.le)))
 
-theorem finite_tensor_test_bounds {S : Set (SpatialCoordinates d)} {L : Type*} [Fintype L]
+theorem tensor_test_bounds {S : Set (SpatialCoordinates d)} {L : Type*}
     (T : ℝ) (η f : L → ℝ → ℝ) (ψ : L → SpatialTest S)
     (hη : ∀ l, ContinuousOn (η l) (Icc 0 T)) (hf : ∀ l, ContinuousOn (f l) (Icc 0 T))
     (hd : ∀ l t, t ∈ Icc 0 T → HasDerivWithinAt (η l) (f l t) (Icc 0 T) t) :
@@ -82,15 +82,12 @@ theorem finite_tensor_test_bounds {S : Set (SpatialCoordinates d)} {L : Type*} [
   have hb l : ∃ B : ℝ≥0, ∀ x, |(ψ l).value x| ≤ B := by
     obtain ⟨B,hB⟩ := (ψ l).compact.exists_bound_of_continuous (ψ l).smooth.continuous
     exact ⟨⟨max 0 B,le_max_left _ _⟩,fun x => (hB x).trans (le_max_right _ _)⟩
-  let e := Fintype.equivFin L
-  choose A hA using fun j : Fin (Fintype.card L) => ha (e.symm j)
+  choose A hA using ha
   choose B hB using hb
   choose C hC using fun l => time_test_lipschitz T (η l) (f l) (hd l) (hf l)
   choose D hD using fun l => ContDiff.lipschitzWith_of_hasCompactSupport
     (ψ l).compact (ψ l).smooth (by simp)
-  refine ⟨fun l => A (e l), B, C, D, ?_, hC, hB, hD⟩
-  intro l
-  simpa only [Equiv.symm_apply_apply] using hA (e l)
+  exact ⟨A, B, C, D, hA, hC, hB, hD⟩
 
 
 theorem bochner_finite_time_tensor_ae {Ω L : Type*} [MeasurableSpace Ω]
@@ -159,5 +156,9 @@ theorem bochner_finite_time_tensor_uniform_error {Ω L : Type*} [MeasurableSpace
     finite_time_tensor_uniform_error T g hT η ψ (fun l => v l) A B ε C hA ha hη hb hv] with z hz he
   simpa only [hz,Real.norm_eq_abs] using he
 
+/-- The enumerated-index interface to `tensor_test_bounds`. -/
+theorem finite_tensor_test_bounds {d : ℕ} {S : Set (SpatialCoordinates d)} {L : Type*} [Fintype L] :
+    type_of% (@tensor_test_bounds d S L) :=
+  @tensor_test_bounds d S L
 
 end Carleman

@@ -71,7 +71,8 @@ private theorem four_terms_interval {Ω E : Type*} [MeasurableSpace Ω]
 
 /-- The perturbed periodic Carleman estimate for any time weight given only on the
 closed interval with the regularity, derivative and endpoint bounds of the paper. -/
-theorem finite_halfspace_positive_potential_interval_heat_CE {d : ℕ} {ι : Type*} [Fintype ι]
+theorem finite_halfspace_positive_potential_interval_heat_CE_of_finite
+    {d : ℕ} {ι : Type*} [Finite ι]
     (hd : 0 < d)
     (L : ι → SpatialCoordinates d →L[ℝ] ℝ) (a : ι → ℝ)
     (hSbdd : Bornology.IsBounded {x | ∀ i, a i < L i x})
@@ -96,7 +97,7 @@ theorem finite_halfspace_positive_potential_interval_heat_CE {d : ℕ} {ι : Typ
           (fun t ↦ ε • U.derivative t + Q.operator (U.domainValue t)) +
           timeSq g q 3 (fun t ↦ (ρ.expMultiplier (q t)).seminorm)
             (fun t ↦ (BoundedMultiplier.cutoff W hW.measurableSet).map (U.value t))) := by
-  have bound := finite_halfspace_positive_potential_heat_CE hd L a hSbdd hW hne hWS b hb
+  have bound := finite_halfspace_positive_potential_heat_CE_of_finite hd L a hSbdd hW hne hWS b hb
   refine bound.imp fun c hs ↦ ?_
   refine hs.imp fun l hs ↦ ?_
   refine hs.imp fun β hs ↦ ?_
@@ -116,5 +117,10 @@ theorem finite_halfspace_positive_potential_interval_heat_CE {d : ℕ} {ι : Typ
     (fun t ↦ ε • U.derivative t + Q.operator (U.domainValue t))
     (fun t ↦ (BoundedMultiplier.cutoff W hW.measurableSet).map (U.value t))
   exact fun w hw ↦ hce g w hw ε hε U
+
+/-- The enumerated version of `finite_halfspace_positive_potential_interval_heat_CE_of_finite`. -/
+theorem finite_halfspace_positive_potential_interval_heat_CE {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_positive_potential_interval_heat_CE_of_finite d ι inferInstance) :=
+  @finite_halfspace_positive_potential_interval_heat_CE_of_finite d ι inferInstance
 
 end Carleman

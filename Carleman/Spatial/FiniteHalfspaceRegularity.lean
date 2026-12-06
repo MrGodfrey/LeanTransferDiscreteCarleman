@@ -127,7 +127,7 @@ theorem exists_finite_halfspace_dirichlet_H2_estimate {ι : Type*} [Finite ι] (
   rw [Fin.sum_univ_three,h0,WeakSobolevJet.norm_zero_field,h1] at hh
   nlinarith
 
-theorem finite_halfspace_dirichlet_domain_le_h2 {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_dirichlet_domain_le_h2_of_finite {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
       b i<ℓ i c) :
@@ -141,14 +141,14 @@ theorem finite_halfspace_dirichlet_domain_le_h2 {ι : Type*} [Fintype ι] (hd : 
   obtain ⟨v,hv,_,_⟩ := finite_halfspace_dirichlet_H2_regular hd ℓ b hb hc u hu f huf
   exact ⟨v,(congrArg WeakSobolevJet.value hv).trans huz⟩
 
-theorem finite_halfspace_dirichlet_domain_eq_h2 {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_dirichlet_domain_eq_h2_of_finite {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
       b i<ℓ i c) :
     (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd hb).model.domain=
       sobolevSubspace d 2 (volume.restrict {x | ∀ i, b i<ℓ i x}) {x | ∀ i, b i<ℓ i x} ⊓
         dirichletSubspace {x | ∀ i, b i<ℓ i x} :=
-  le_antisymm (le_inf (finite_halfspace_dirichlet_domain_le_h2 hd ℓ b hb hc)
+  le_antisymm (le_inf (finite_halfspace_dirichlet_domain_le_h2_of_finite hd ℓ b hb hc)
     (boundedDirichletOriginalForm (finite_halfspace_isOpen ℓ b) hd hb).domain_le)
     (h2_dirichlet_le_domain (finite_halfspace_isOpen ℓ b) hd hb)
 
@@ -185,17 +185,32 @@ theorem dirichlet_graph_estimate_of_weak_estimate
     _ ≤ max 1 K*‖a.model.operator z‖ :=
       hvn.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
 
-theorem finite_halfspace_dirichlet_graph_estimate {ι : Type*} [Fintype ι] (hd : 0<d)
+theorem finite_halfspace_dirichlet_graph_estimate_of_finite {ι : Type*} [Finite ι] (hd : 0<d)
     (ℓ : ι → SpatialCoordinates d →L[ℝ] ℝ) (b : ι → ℝ)
     (hb : Bornology.IsBounded {x | ∀ i, b i<ℓ i x}) {c : SpatialCoordinates d} (hc : ∀ i,
       b i<ℓ i c) :
     let hS := finite_halfspace_isOpen ℓ b
     let a := boundedDirichletOriginalForm hS hd hb
-    let hD := finite_halfspace_dirichlet_domain_le_h2 hd ℓ b hb hc
+    let hD := finite_halfspace_dirichlet_domain_le_h2_of_finite hd ℓ b hb hc
     ∃ Creg > (0:ℝ), ∀ z : a.model.domain,
       ‖domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z‖≤Creg*‖a.model.operator z‖ :=
   dirichlet_graph_estimate_of_weak_estimate (finite_halfspace_isOpen ℓ b) hd hb
-    (finite_halfspace_dirichlet_domain_le_h2 hd ℓ b hb hc)
+    (finite_halfspace_dirichlet_domain_le_h2_of_finite hd ℓ b hb hc)
     (exists_finite_halfspace_dirichlet_H2_estimate hd ℓ b hb hc)
+
+/-- The enumerated-index interface to `finite_halfspace_dirichlet_domain_le_h2_of_finite`. -/
+theorem finite_halfspace_dirichlet_domain_le_h2 {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_dirichlet_domain_le_h2_of_finite d ι inferInstance) :=
+  @finite_halfspace_dirichlet_domain_le_h2_of_finite d ι inferInstance
+
+/-- The enumerated-index interface to `finite_halfspace_dirichlet_domain_eq_h2_of_finite`. -/
+theorem finite_halfspace_dirichlet_domain_eq_h2 {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_dirichlet_domain_eq_h2_of_finite d ι inferInstance) :=
+  @finite_halfspace_dirichlet_domain_eq_h2_of_finite d ι inferInstance
+
+/-- The enumerated-index interface to `finite_halfspace_dirichlet_graph_estimate_of_finite`. -/
+theorem finite_halfspace_dirichlet_graph_estimate {d : ℕ} {ι : Type*} [Fintype ι] :
+    type_of% (@finite_halfspace_dirichlet_graph_estimate_of_finite d ι inferInstance) :=
+  @finite_halfspace_dirichlet_graph_estimate_of_finite d ι inferInstance
 
 end Carleman
