@@ -1211,3 +1211,8 @@ public import Carleman.Control.FiniteHalfspaceP1NullControlLimits
 public import Carleman.Control.ParabolicMeshScale
 public import Carleman.Spatial.DirichletPositivePotential
 public import Carleman.Spatial.PositivePotentialGraphNorms
+
+public import Carleman.Control.FullP1FilteredLimits
+public import Carleman.Control.BoxP1FilteredLimits
+public import Carleman.Control.FiniteHalfspaceP1FilteredLimits
+public import Carleman.Control.CartesianFilteredLimits

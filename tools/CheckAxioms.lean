@@ -9738,6 +9738,20 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.StretchedCartesian.ChartFamily.meanWidth_bound
 #print axioms Carleman.StretchedCartesian.ChartFamily.physical_stiffness_defect
 
+-- Spectral Rayleigh cutoff in Remark 7.4.
+#print axioms Carleman.Physical.spectralFilterSpace
+#print axioms Carleman.Physical.spectralFilter_rayleigh_le
+#print axioms Carleman.Physical.spectralFilter_physical_rayleigh
+
+-- Filtered weak control limits in Remark 7.6.
+#print axioms Carleman.full_p1_filtered_weak_accumulation
+#print axioms Carleman.Physical.FullP1FilteredControlEstimate
+#print axioms Carleman.Physical.FullP1FilteredControlLimits
+#print axioms Carleman.Physical.full_p1_filtered_controls_null_limits_of_estimate
+#print axioms Carleman.Physical.box_p1_filtered_controls_null_limits
+#print axioms Carleman.Physical.finite_halfspace_p1_filtered_controls_null_limits
+#print axioms Carleman.Physical.box_cartesian_filtered_controls_null_limits
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]

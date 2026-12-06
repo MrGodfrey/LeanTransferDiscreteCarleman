@@ -29,6 +29,35 @@ rate for $c=T^{-2}$. The limit `parabolic_spatial_power_ratio` compares the scal
 powers $h^{-4/5}$ and $h^{-1/2}$. The cited backward Euler control estimate remains an
 external result.
 
+## Remark 7.4
+
+`Carleman.Physical.spectralFilter_physical_rayleigh` supplies the Rayleigh cutoff
+for the span of the low eigenspaces of a finite-dimensional self-adjoint operator
+with the physical threshold. The Rayleigh condition in the control results can
+therefore be checked on this actual spectral choice.
+
+## Remark 7.6
+
+For a fixed $0<\theta<1$, the geometric results start from the established filtered
+control estimates. They construct actual controls on sufficiently fine independently
+refined meshes for filters satisfying the stated eventual Rayleigh cutoff. The
+retained terminal projection is exactly zero. The full terminal norm decays like
+$C\exp(-(1-\theta)d_0 S_{\max})$ times the projected initial norm and tends to
+zero along the mesh sequence. The reconstructed controls have uniformly bounded
+norms, and every weak accumulation point is a regional null control for a continuous
+Dirichlet solution with the prescribed initial data.
+
+The three direct statements are
+`Carleman.Physical.box_p1_filtered_controls_null_limits`,
+`Carleman.Physical.finite_halfspace_p1_filtered_controls_null_limits` and
+`Carleman.Physical.box_cartesian_filtered_controls_null_limits`. The conforming
+full P1 theorems retain the grading and shape hypotheses in dimensions up to three.
+The finite-difference theorem uses the original Cartesian box grids and observation
+margins in arbitrary positive dimension. The underlying
+`Carleman.full_p1_filtered_weak_accumulation` applies to any controlled P1 sequence
+on a nonempty bounded open convex domain satisfying the cost and exponential
+terminal estimates and the same space-time consistency hypotheses.
+
 ## Remark A.1
 
 `Carleman.finite_halfspace_positive_potential_domain_and_graph` identifies the domain
