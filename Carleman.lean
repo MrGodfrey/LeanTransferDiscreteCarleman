@@ -1239,3 +1239,17 @@ public import Carleman.Control.PotentialP1Control
 public import Carleman.Spatial.StretchedFirstMoment
 public import Carleman.Spatial.StretchedTestGeometry
 public import Carleman.Spatial.StretchedTestResidual
+
+public import Carleman.Geometry.StretchedClippedPatch
+public import Carleman.Geometry.StretchedPatchOverlap
+public import Carleman.Spatial.StretchedPatchSupport
+public import Carleman.Geometry.StretchedPatchBoundary
+public import Carleman.Spatial.StretchedPatchWeight
+public import Carleman.Spatial.StretchedPatchAffine
+public import Carleman.Spatial.StretchedPatchWeightedAffine
+public import Carleman.Spatial.StretchedAffineMoment
+public import Carleman.Spatial.StretchedTestTime
+public import Carleman.Spatial.StretchedHilbertState
+public import Carleman.Transfer.StretchedHeatScale
+public import Carleman.Spatial.StretchedWeightedErrorAssembly
+public import Carleman.Spatial.StretchedPhysicalApproximation

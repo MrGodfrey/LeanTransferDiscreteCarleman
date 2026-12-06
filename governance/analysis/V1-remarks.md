@@ -37,8 +37,23 @@ both allowed weight signs, with zero extension as the mass-adjoint of restrictio
 `ChartFamily.chart_test_residual` controls the true weak gradient error between
 the reconstructed nodal test and the continuously weighted reconstruction. Its
 bound is $C h q_{\max}$ times the weighted reconstruction norm, with the opposite
-weight on the residual. The remaining numerical interfaces must still be combined
-before applying the full transfer theorem to the stretched scheme.
+weight on the residual. `ChartFamily.physical_test_time` controls the derivative
+of the time-dependent nodal test and proves its endpoint and mass pairing identities.
+The square-root mass coordinates identify the physical diagonal inner product with
+a finite-dimensional Hilbert inner product. `TensorGrid.hilbertOperator_selfAdjoint`
+gives self-adjointness of the conservative operator in those coordinates.
+
+For each physical simplex, the clipped patch supports a boundary-compatible affine
+approximation of the original $H^2\cap H^1_0$ function. The patch multiplicity is
+at most $3^d d!$. The zeroth and first moments control the error when the normalized
+load map acts on an affine function. Given an unweighted cellwise quadratic
+value-and-gradient estimate, `TensorGrid.physical_patch_approximation` gives
+the global weighted $L^2$ and first-order error bounds of orders $h^2$ and $h$.
+Applying this estimate to the reconstructed load requires the cellwise error for
+that operator. `heat_scale_smallness` verifies the heat smallness conditions,
+including the nonzero stiffness defect of order $h^2$, under the spatial and
+temporal spectral ceilings. The full stretched-grid transfer requires the
+remaining numerical interfaces on the same state and load spaces.
 
 ## Remarks 7.1 and 7.3
 

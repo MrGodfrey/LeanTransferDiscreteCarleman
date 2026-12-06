@@ -9869,6 +9869,74 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.StretchedCartesian.TensorGrid.physical_test_residual
 #print axioms Carleman.StretchedCartesian.ChartFamily.chart_test_residual
 
+-- Physical stretched-grid approximation, tests, load and heat estimates in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.patchLowerIndex
+#print axioms Carleman.StretchedCartesian.TensorGrid.patchUpperIndex
+#print axioms Carleman.StretchedCartesian.TensorGrid.patchLower
+#print axioms Carleman.StretchedCartesian.TensorGrid.patchUpper
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch
+#print axioms Carleman.StretchedCartesian.TensorGrid.patch_index_bounds
+#print axioms Carleman.StretchedCartesian.TensorGrid.coord_le_of_nat
+#print axioms Carleman.StretchedCartesian.TensorGrid.patch_endpoint_bounds
+#print axioms Carleman.StretchedCartesian.TensorGrid.patch_width_upper
+#print axioms Carleman.StretchedCartesian.TensorGrid.patch_width_bounds
+#print axioms Carleman.StretchedCartesian.TensorGrid.patch_pos
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_isOpen
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_subset_domain
+#print axioms Carleman.StretchedCartesian.TensorGrid.closedPatch_subset_closedDomain
+#print axioms Carleman.StretchedCartesian.TensorGrid.cell_coordinate_bounds
+#print axioms Carleman.StretchedCartesian.TensorGrid.cell_subset_closedPatch
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_multiplicity
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_l2_overlap
+#print axioms Carleman.StretchedCartesian.TensorGrid.patchPhysicalFaces
+#print axioms Carleman.StretchedCartesian.TensorGrid.patchPhysicalFaces_frontier
+#print axioms Carleman.StretchedCartesian.TensorGrid.closedPatch_boundary_face
+#print axioms Carleman.StretchedCartesian.TensorGrid.patch_zero_on_boundary_cell
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_neighbor_interior
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_neighbor_measure
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_cell_measure
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_star_measure
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_hat_zero_off
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_weight_compare
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_h2_affine
+#print axioms Carleman.StretchedCartesian.TensorGrid.clippedPatch_weighted_affine
+#print axioms Carleman.StretchedCartesian.TensorGrid.moment_affine_identity
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_affine_moment_estimate
+#print axioms Carleman.StretchedCartesian.TensorGrid.nodePair
+#print axioms Carleman.StretchedCartesian.TensorGrid.testOperator
+#print axioms Carleman.StretchedCartesian.TensorGrid.testDerivative
+#print axioms Carleman.StretchedCartesian.TensorGrid.testOperator_hasDeriv
+#print axioms Carleman.StretchedCartesian.TensorGrid.testOperator_endpoints
+#print axioms Carleman.StretchedCartesian.TensorGrid.testOperator_diagonal
+#print axioms Carleman.StretchedCartesian.TensorGrid.diagonalTest_symmetric
+#print axioms Carleman.StretchedCartesian.TensorGrid.diagonalTest_pair
+#print axioms Carleman.StretchedCartesian.TensorGrid.diagonalTest_positive
+#print axioms Carleman.StretchedCartesian.TensorGrid.derivative_pairing_bound
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_test_time
+#print axioms Carleman.StretchedCartesian.TensorGrid.HilbertState
+#print axioms Carleman.StretchedCartesian.TensorGrid.massCoordinates
+#print axioms Carleman.StretchedCartesian.TensorGrid.massCoordinates_inner
+#print axioms Carleman.StretchedCartesian.TensorGrid.pointValuesMap
+#print axioms Carleman.StretchedCartesian.TensorGrid.nodalReconstructionMap
+#print axioms Carleman.StretchedCartesian.TensorGrid.nodalReconstructionMap_apply
+#print axioms Carleman.StretchedCartesian.TensorGrid.nodalMomentMap
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstruction
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstruction_RH
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstruction_J
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertReconstruction_injective
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertLoadInterface
+#print axioms Carleman.StretchedCartesian.TensorGrid.conservativeMap
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertOperator
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertOperator_encode
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertOperator_symmetric
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertOperator_positive
+#print axioms Carleman.StretchedCartesian.TensorGrid.hilbertOperator_selfAdjoint
+#print axioms Carleman.StretchedCartesian.heatErrorScales
+#print axioms Carleman.StretchedCartesian.heatErrorScales_orders
+#print axioms Carleman.StretchedCartesian.heat_scale_smallness
+#print axioms Carleman.StretchedCartesian.TensorGrid.weighted_patch_error_bounds
+#print axioms Carleman.StretchedCartesian.TensorGrid.physical_patch_approximation
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
