@@ -226,15 +226,22 @@ theorem higherCoefficient_allowed_commutator (hS : IsOpen S) (hbounded : Bornolo
           C*WeakSobolevJet.lowerParameterNorm q
             (domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hreg z) := by
   have hρb := hρ.boundedSmoothOn hbounded
-  obtain ⟨C,hC,hbound⟩ := coefficientDifferentialOperator_allowed_commutator hS hρb a
-  refine ⟨C,hC,?_⟩
+  have hestimate := coefficientDifferentialOperator_allowed_commutator hS hρb a
+  have hbound := hestimate.choose_spec.2
+  refine ⟨hestimate.choose,hestimate.choose_spec.1,?_⟩
   intro q hq τ eta heta w hw
   have hwS : BoundedSmoothOn w.value S := by rw [hw]; exact hρb.allowedWeight hS hq τ eta heta
   refine ⟨higherCoefficient_operator_multiplier_preserves hS a hsym hcoer hreg w hwS,?_⟩
   intro z v hz
-  rw [higherCoefficient_operator_canonical hS a hsym hcoer hreg z,
-    higherCoefficient_operator_canonical hS a hsym hcoer hreg v]
-  apply hbound q hq τ eta heta w hw
-  simpa only [domainSobolevJet_value] using hz
+  have hν := ae_restrict_mem (μ := volume) hS.measurableSet
+  let uz := domainSobolevJet hS hν hreg z
+  let uv := domainSobolevJet hS hν hreg v
+  have hval : WeakSobolevJet.value uz = w.map (WeakSobolevJet.value uv) :=
+    (domainSobolevJet_value hS hν hreg z).trans
+      (hz.trans (congrArg w.map (domainSobolevJet_value hS hν hreg v).symm))
+  have heq := congrArg₂ (fun x y : Lp ℝ 2 (volume.restrict S) => ‖x-w.map y‖)
+    (higherCoefficient_operator_canonical hS a hsym hcoer hreg z)
+    (higherCoefficient_operator_canonical hS a hsym hcoer hreg v)
+  exact heq.le.trans (hbound q hq τ eta heta w hw uz uv hval)
 
 end Carleman

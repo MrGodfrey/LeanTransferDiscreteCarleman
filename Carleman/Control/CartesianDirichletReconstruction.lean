@@ -22,7 +22,7 @@ def cartesianBoxDirichletState (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j
     subst hi
     change WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N f) ∈
       dirichletSubspace (openCoordinateBox lo (fun j => lo j+(N j:ℝ)*δ j))
-    rw [cartesianKuhnReconstructionJet_value]
+    rw [cartesianKuhnReconstructionJet_value lo δ hδ N f]
     exact cartesianKuhnReconstructionLp_mem_dirichlet lo δ hδ N f⟩
 
 theorem cartesianBoxDirichletState_value (lo hi δ : Fin d → ℝ) (hδ : ∀ j, 0 < δ j)
@@ -47,7 +47,7 @@ theorem cartesianBoxDirichletState_value_norm_le (lo hi δ : Fin d → ℝ) (hδ
   subst hi
   rw [cartesianBoxDirichletState_value]
   change ‖WeakSobolevJet.value (cartesianKuhnReconstructionJet lo δ hδ N f)‖ ≤ ‖f‖
-  rw [cartesianKuhnReconstructionJet_value]
+  rw [cartesianKuhnReconstructionJet_value lo δ hδ N f]
   apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   have hh := (cartesianReconstruction_norm_sq_bounds lo δ hδ N f).2
   rwa [cartesianReconstruction_RH] at hh
