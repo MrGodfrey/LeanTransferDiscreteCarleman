@@ -164,13 +164,18 @@ theorem dirichlet_graph_estimate_of_weak_estimate
     ∃ Creg > (0:ℝ), ∀ z : (boundedDirichletOriginalForm hS hd hb).model.domain,
       ‖domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z‖≤
         Creg*‖(boundedDirichletOriginalForm hS hd hb).model.operator z‖ := by
-  obtain ⟨K,_,hreg⟩ := hreg
+  let K := hreg.choose
   refine ⟨max 1 K,lt_of_lt_of_le zero_lt_one (le_max_left _ _),?_⟩
   intro z
   let a := boundedDirichletOriginalForm hS hd hb
-  obtain ⟨u,huz,hu,huf⟩ := (dirichlet_operator_graph_iff hS hd hb
+  have graph := (dirichlet_operator_graph_iff hS hd hb
     (z : Lp ℝ 2 (volume.restrict S)) (a.model.operator z)).mp ⟨z,rfl,rfl⟩
-  obtain ⟨v,hv,_,hvn⟩ := hreg u hu (a.model.operator z) huf
+  let u := graph.choose
+  have huz := graph.choose_spec.1
+  have lift := hreg.choose_spec.2 u graph.choose_spec.2.1 (a.model.operator z) graph.choose_spec.2.2
+  let v := lift.choose
+  have hv := lift.choose_spec.1
+  have hvn := lift.choose_spec.2.2
   have he : v=domainSobolevJet hS (ae_restrict_mem hS.measurableSet) hD z := by
     apply WeakSobolevJet.value_injective hS (ae_restrict_mem hS.measurableSet)
     rw [domainSobolevJet_value]

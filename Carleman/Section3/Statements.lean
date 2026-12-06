@@ -95,5 +95,5 @@ theorem TemporalEstimate.mono {g : TimeGrid} {s : Orientation} {w : TimeWeight}
   refine ⟨h1.trans ?_,h2,h3.trans ?_⟩
   · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK g.dt_pos.le) (g.l2Norm_nonneg _)
   · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK (Real.sqrt_nonneg _))
-    (g.l2Norm_nonneg _)
+      (g.l2Norm_nonneg _)
 end Carleman.Section3
