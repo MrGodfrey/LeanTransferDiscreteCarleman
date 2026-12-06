@@ -1177,6 +1177,11 @@ public import Carleman.Spatial.DomainHeatIntegral
 public import Carleman.Spatial.StretchedKuhnProducts
 public import Carleman.Geometry.StretchedKuhnEdgeStar
 public import Carleman.Spatial.StretchedKuhnAssembly
+public import Carleman.Spatial.StretchedConservativeForm
+public import Carleman.Spatial.StretchedStiffnessDefect
+public import Carleman.Geometry.StretchedKuhnPartition
+public import Carleman.Spatial.StretchedKuhnReconstruction
+public import Carleman.Spatial.StretchedPhysicalWeight
 public import Carleman.Spatial.UniformInnerWeakHeat
 
 public import Carleman.Spatial.DirichletExhaustionStrong

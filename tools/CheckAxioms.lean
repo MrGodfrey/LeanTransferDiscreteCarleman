@@ -9691,6 +9691,53 @@ set_option pp.maxSteps 1000000
 #print axioms Carleman.finite_halfspace_positive_potential_domain_and_graph
 #print axioms Carleman.CoerciveForm.boundedPerturbation_graph_norms
 
+-- Physical stretched-grid stiffness in Remark 6.1.
+#print axioms Carleman.StretchedCartesian.TensorGrid.meanWidth
+#print axioms Carleman.StretchedCartesian.TensorGrid.mass
+#print axioms Carleman.StretchedCartesian.TensorGrid.conservativeCoefficient
+#print axioms Carleman.StretchedCartesian.TensorGrid.axisOperator
+#print axioms Carleman.StretchedCartesian.TensorGrid.conservativeOperator
+#print axioms Carleman.StretchedCartesian.TensorGrid.meanWidth_pos
+#print axioms Carleman.StretchedCartesian.TensorGrid.mass_pos
+#print axioms Carleman.StretchedCartesian.TensorGrid.conservative_summation_by_parts
+#print axioms Carleman.StretchedCartesian.TensorGrid.conservative_symmetric
+#print axioms Carleman.StretchedCartesian.TensorGrid.conservativeCoefficient_nonneg
+#print axioms Carleman.StretchedCartesian.TensorGrid.jump_zero_transverse_face
+#print axioms Carleman.StretchedCartesian.TensorGrid.conservative_nonneg
+#print axioms Carleman.StretchedCartesian.ChartFamily
+#print axioms Carleman.StretchedCartesian.TensorGrid.Edges
+#print axioms Carleman.StretchedCartesian.TensorGrid.edgeNorm
+#print axioms Carleman.StretchedCartesian.TensorGrid.stiffness_defect_of_edge_bound
+#print axioms Carleman.StretchedCartesian.ChartFamily.grid
+#print axioms Carleman.StretchedCartesian.ChartFamily.width_nat
+#print axioms Carleman.StretchedCartesian.ChartFamily.active_edge_defect
+#print axioms Carleman.StretchedCartesian.ChartFamily.stiffness_defect
+#print axioms Carleman.StretchedCartesian.TensorGrid.domain
+#print axioms Carleman.StretchedCartesian.TensorGrid.coord_strictMono
+#print axioms Carleman.StretchedCartesian.TensorGrid.cell_inside
+#print axioms Carleman.StretchedCartesian.TensorGrid.cells_cover
+#print axioms Carleman.StretchedCartesian.TensorGrid.interiors_disjoint
+#print axioms Carleman.StretchedCartesian.TensorGrid.partition
+#print axioms Carleman.StretchedCartesian.TensorGrid.partition_boundaryFitted
+#print axioms Carleman.StretchedCartesian.TensorGrid.boxChart
+#print axioms Carleman.StretchedCartesian.TensorGrid.boxChart_apply
+#print axioms Carleman.StretchedCartesian.TensorGrid.boxChart_symm_apply
+#print axioms Carleman.StretchedCartesian.TensorGrid.partition_faceMatching
+#print axioms Carleman.StretchedCartesian.TensorGrid.pointValues
+#print axioms Carleman.StretchedCartesian.TensorGrid.pointValues_at_vertex
+#print axioms Carleman.StretchedCartesian.TensorGrid.pointValues_zero_boundary
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_mem_dirichlet
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstructionJet
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstructionJet_value
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstructionJet_gradient
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_gradient_pairing
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_injective
+#print axioms Carleman.StretchedCartesian.TensorGrid.reconstruction_scalarForm
+#print axioms Carleman.StretchedCartesian.TensorGrid.edgeNorm_le_gradient
+#print axioms Carleman.StretchedCartesian.ChartFamily.meanWidth_bound
+#print axioms Carleman.StretchedCartesian.ChartFamily.physical_stiffness_defect
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
