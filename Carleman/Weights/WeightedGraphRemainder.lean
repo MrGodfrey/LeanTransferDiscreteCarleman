@@ -7,7 +7,8 @@ public import Carleman.Continuous.FrozenContinuousGraph
 /-! A weighted frozen graph estimate with the exact spatial commutator left
 visible. The temporal perturbation is absorbed with thresholds uniform in T.
 The weighted graph representative is constructed from A1/A2 in the next module. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory
 namespace Carleman.SpatialProfile
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -50,9 +51,32 @@ theorem weighted_evolution_identity (g : TimeGrid) (s : Orientation)
   change s.sign • q.val.2.1 + q.val.2.2 + μ.map (g.pathL2 q.val.1) =
     M (s.sign • p.val.2.1 + p.val.2.2 + μ.map (g.pathL2 p.val.1)) + _ + _
   rw [hd,hv,← hcomm]
-  exact linear_evolution_residual M s.sign B p.val.2.1 q.val.2.2 p.val.2.2 (μ.map (g.pathL2 p.val.1))
+  exact linear_evolution_residual M s.sign B p.val.2.1 q.val.2.2 p.val.2.2 (μ.map
+      (g.pathL2 p.val.1))
 
-set_option maxHeartbeats 800000 in
+private theorem sum_of_three_norm_bounds {x y z r : ℝ} (hr : 0 ≤ r)
+    (hs : x ^ 2 + y ^ 2 + z ^ 2 ≤ 16 * r ^ 2) : x + y + z ≤ 12 * r := by
+  have h₁ : x ≤ 4 * r := by nlinarith only [hs, sq_nonneg y, sq_nonneg z, hr]
+  have h₂ : y ≤ 4 * r := by nlinarith only [hs, sq_nonneg x, sq_nonneg z, hr]
+  have h₃ : z ≤ 4 * r := by nlinarith only [hs, sq_nonneg x, sq_nonneg y, hr]
+  linarith
+
+private theorem absorb_graph_norms {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (p₁ p₂ q₁ q₂ Z B F R e : X) (s : ℝ) (hs : |s| = 1) (hd : q₁ = B + p₁)
+    (hR : R = q₂ - p₂) (he : e = F + R + s • B)
+    (hB : ‖B‖ ≤ (1 / 24) * ‖Z‖) (hG : ‖q₁‖ + ‖q₂‖ + ‖Z‖ ≤ 12 * ‖e‖) :
+    ‖p₁‖ + ‖p₂‖ + ‖Z‖ ≤ 30 * (‖F‖ + ‖R‖) := by
+  have heN : ‖e‖ ≤ ‖F‖ + ‖R‖ + ‖B‖ := by
+    rw [he]
+    have h := norm_add_le (F + R) (s • B)
+    rw [norm_smul, Real.norm_eq_abs, hs, one_mul] at h
+    exact h.trans (add_le_add (norm_add_le F R) le_rfl)
+  have hp₁ : p₁ = q₁ - B := by rw [hd]; abel
+  have hp₂ : p₂ = q₂ - R := by rw [hR]; abel
+  have h₁ : ‖p₁‖ ≤ ‖q₁‖ + ‖B‖ := hp₁ ▸ norm_sub_le _ _
+  have h₂ : ‖p₂‖ ≤ ‖q₂‖ + ‖R‖ := hp₂ ▸ norm_sub_le _ _
+  linarith [norm_nonneg q₁, norm_nonneg q₂, norm_nonneg F, norm_nonneg R]
+
 /-- No graph estimate is a premise. The only two equalities identify the value
 and derivative of the actual weighted graph trajectory; its construction uses
 A1/A2 separately. The remaining operator difference is the real commutator. -/
@@ -70,9 +94,19 @@ theorem weighted_frozen_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
         g.pathL2 q.val.1 = M (g.pathL2 p.val.1) → q.val.2.1 = B + M p.val.2.1 →
           ‖M p.val.2.1‖ + ‖M p.val.2.2‖ + ‖μ.map (M (g.pathL2 p.val.1))‖ ≤
             30*(‖M (b.evolution g s μ p)‖ + ‖q.val.2.2 - M p.val.2.2‖) := by
-  obtain ⟨L₁,δ₁,hL₁,hδ₁,hsolve⟩ := b.frozen_periodic_uniform m hm β hβ
-  obtain ⟨L₂,δ₂,hL₂,hδ₂,hsmall⟩ := ρ.logDerivative_frozen_small_uniform
+  have hsolvability := b.frozen_periodic_uniform m hm β hβ
+  let L₁ := hsolvability.choose
+  let δ₁ := hsolvability.choose_spec.choose
+  have hL₁ := hsolvability.choose_spec.choose_spec.1
+  have hδ₁ := hsolvability.choose_spec.choose_spec.2.1
+  have hsolve := hsolvability.choose_spec.choose_spec.2.2
+  have hsmallness := ρ.logDerivative_frozen_small_uniform
     (E := E) m hm β τStar (1/24) hβ hτStar (by norm_num)
+  let L₂ := hsmallness.choose
+  let δ₂ := hsmallness.choose_spec.choose
+  have hL₂ := hsmallness.choose_spec.choose_spec.1
+  have hδ₂ := hsmallness.choose_spec.choose_spec.2.1
+  have hsmall := hsmallness.choose_spec.choose_spec.2.2
   refine ⟨max L₁ L₂,min δ₁ δ₂,hL₁.trans (le_max_left _ _),lt_min hδ₁ hδ₂,?_⟩
   intro g s extension w h L τ hL hmesh hτ p q M μ B hv hd
   let R := q.val.2.2 - M p.val.2.2
@@ -85,11 +119,6 @@ theorem weighted_frozen_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
   change M (μ.map (g.pathL2 p.val.1)) = μ.map (M (g.pathL2 p.val.1)) at hcomm
   have he : b.evolution g s μ q = F + R + s.sign • B :=
     b.weighted_evolution_identity g s μ M p q B hv hd hcomm
-  have heN : ‖b.evolution g s μ q‖ ≤ ‖F‖ + ‖R‖ + ‖B‖ := by
-    rw [he]
-    have hh := norm_add_le (F+R) (s.sign • B)
-    rw [norm_smul, Real.norm_eq_abs, hs, one_mul] at hh
-    linarith [norm_add_le F R]
   obtain ⟨r,hr,hu⟩ := hsolve g s extension w h L ((le_max_left _ _).trans hL)
     (hmesh.trans (min_le_left _ _)) (b.evolution g s μ q)
   have hn : ∀ᵐ t ∂g.timeMeasure, 0 ≤ μ.value t := Filter.Eventually.of_forall fun t => by
@@ -99,23 +128,8 @@ theorem weighted_frozen_graph_remainder_uniform (m : ℕ) (hm : 0 < m)
   rw [hrq] at hr
   have hG : ‖q.val.2.1‖ + ‖q.val.2.2‖ + ‖μ.map (g.pathL2 q.val.1)‖ ≤
       12*‖b.evolution g s μ q‖ := by
-    have h1 : ‖q.val.2.1‖ ≤ 4*‖b.evolution g s μ q‖ := by
-      nlinarith [hr.2,sq_nonneg ‖q.val.2.2‖,sq_nonneg ‖μ.map (g.pathL2 q.val.1)‖,norm_nonneg (b.evolution g s μ q)]
-    have h2 : ‖q.val.2.2‖ ≤ 4*‖b.evolution g s μ q‖ := by
-      nlinarith [hr.2,sq_nonneg ‖q.val.2.1‖,sq_nonneg ‖μ.map (g.pathL2 q.val.1)‖,norm_nonneg (b.evolution g s μ q)]
-    have h3 : ‖μ.map (g.pathL2 q.val.1)‖ ≤ 4*‖b.evolution g s μ q‖ := by
-      nlinarith [hr.2,sq_nonneg ‖q.val.2.1‖,sq_nonneg ‖q.val.2.2‖,norm_nonneg (b.evolution g s μ q)]
-    linarith
-  have hD : ‖M p.val.2.1‖ ≤ ‖q.val.2.1‖ + ‖B‖ := by
-    have hid : M p.val.2.1 = q.val.2.1 - B := by rw [hd]; abel
-    rw [hid]
-    exact norm_sub_le _ _
-  have hA : ‖M p.val.2.2‖ ≤ ‖q.val.2.2‖ + ‖R‖ := by
-    have hid : M p.val.2.2 = q.val.2.2 - R := by dsimp [R]; abel
-    rw [hid]
-    exact norm_sub_le _ _
+    exact sum_of_three_norm_bounds (norm_nonneg _) hr.2
   rw [← hv]
-  change _ ≤ 30*(‖F‖+‖R‖)
-  linarith [norm_nonneg q.val.2.1,norm_nonneg q.val.2.2,norm_nonneg F,norm_nonneg R]
+  exact absorb_graph_norms _ _ _ _ _ B F R _ s.sign hs hd rfl he hB hG
 
 end Carleman.CoerciveForm

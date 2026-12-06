@@ -7,25 +7,28 @@ public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 /-! H¹₀ is defined by the closure of genuine compactly supported smooth
 functions in the weak H¹ graph norm. Its scalar realization is dense in L²
 and closed in H¹; no pointwise boundary characterization is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {d : ℕ} (S : Set (SpatialCoordinates d))
 
-def dirichletJetSpace : Submodule ℝ (WeakSobolevJet d 1 (volume.restrict S) S) :=
+@[expose] def dirichletJetSpace : Submodule ℝ (WeakSobolevJet d 1 (volume.restrict S) S) :=
   (Submodule.span ℝ (Set.range (fun φ : SpatialTest S => φ.sobolevJet))).topologicalClosure
 
-def dirichletSubspace : Submodule ℝ (Lp ℝ 2 (volume.restrict S)) :=
+@[expose] def dirichletSubspace : Submodule ℝ (Lp ℝ 2 (volume.restrict S)) :=
   (dirichletJetSpace S).map WeakSobolevJet.value
 
-theorem dirichletSubspace_sobolev : dirichletSubspace S ≤ sobolevSubspace d 1 (volume.restrict S) S := by
+theorem dirichletSubspace_sobolev : dirichletSubspace S ≤
+    sobolevSubspace d 1 (volume.restrict S) S := by
   rintro _ ⟨u,_,rfl⟩
   exact ⟨u,rfl⟩
 
 theorem test_mem_dirichletJetSpace (φ : SpatialTest S) : φ.sobolevJet ∈ dirichletJetSpace S :=
   Submodule.le_topologicalClosure _ (Submodule.subset_span (Set.mem_range_self φ))
 
-theorem test_mem_dirichletSubspace (φ : SpatialTest S) : φ.toLp (volume.restrict S) ∈ dirichletSubspace S :=
+theorem test_mem_dirichletSubspace (φ : SpatialTest S)
+    : φ.toLp (volume.restrict S) ∈ dirichletSubspace S :=
   ⟨φ.sobolevJet,test_mem_dirichletJetSpace S φ,φ.sobolevJet_value⟩
 
 theorem mem_dirichletJetSpace_iff (hS : IsOpen S) (u : WeakSobolevJet d 1 (volume.restrict S) S) :
@@ -38,8 +41,10 @@ theorem mem_dirichletJetSpace_iff (hS : IsOpen S) (u : WeakSobolevJet d 1 (volum
     rwa [he] at hv
 
 theorem dirichletSubspace_closed (hS : IsOpen S) :
-    IsClosed {u : WeakSobolevJet d 1 (volume.restrict S) S | WeakSobolevJet.value u ∈ dirichletSubspace S} := by
-  have he : {u : WeakSobolevJet d 1 (volume.restrict S) S | WeakSobolevJet.value u ∈ dirichletSubspace S} =
+    IsClosed {u : WeakSobolevJet d 1 (volume.restrict S) S | WeakSobolevJet.value u ∈
+        dirichletSubspace S} := by
+  have he : {u : WeakSobolevJet d 1 (volume.restrict S) S | WeakSobolevJet.value u ∈
+      dirichletSubspace S} =
       (dirichletJetSpace S : Set (WeakSobolevJet d 1 (volume.restrict S) S)) := by
     ext u
     exact (mem_dirichletJetSpace_iff S hS u).symm

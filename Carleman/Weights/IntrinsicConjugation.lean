@@ -7,7 +7,8 @@ public import Carleman.Spatial.IntrinsicMultipliers
 /-! Uniform two-sided spatial conjugation for the original exponential weights.
 Only bounded interior profile derivatives are used. A2 supplies the weighted state;
 no final graph estimate or parameter interpolation is assumed here. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 open scoped ContDiff
 namespace Carleman
@@ -20,10 +21,10 @@ include hS hνS
 /-- Actual smooth multiplication plus its proved derivative estimates controls
 all spatial orders. This helper retains its exact coefficient premise. -/
 theorem intrinsic_parameterNorm_bound {f : SpatialCoordinates d → ℝ} (hf : BoundedSmoothOn f S)
-    (w outer base : BoundedMultiplier ν) (hw : w.value=f)
+    (w outer base : BoundedMultiplier ν) (hw : w.value = f)
     {q C : ℝ} (hq : 0 ≤ q) (hC : 0 ≤ C)
     (hb : ∀ l : List (Fin d), l.length ≤ n → ∀ x ∈ S,
-      |outer.value x*wordDerivative l f x| ≤ C*q^l.length*|base.value x|)
+      |outer.value x * wordDerivative l f x| ≤ C * q ^ l.length*|base.value x|)
     (u v : WeakSobolevJet d n ν S)
     (hv : WeakSobolevJet.value v = w.map (WeakSobolevJet.value u)) :
     WeakSobolevJet.parameterNorm q outer v ≤
@@ -66,7 +67,9 @@ theorem intrinsic_allowedWeight_parameterNorm_uniform {ρ : SpatialCoordinates d
     field_simp [ne_of_gt (Real.rpow_pos_of_pos hq0 τ)]
   have hξv : WeakSobolevJet.value u = ξ.map (WeakSobolevJet.value v) := by
     rw [hv]
-    exact (ξ.map_inverse w (Filter.Eventually.of_forall fun x => by rw [mul_comm]; exact hinv x) _).symm
+    apply Eq.symm
+    apply ξ.map_inverse w
+    exact Filter.Eventually.of_forall fun x => (mul_comm _ _).trans (hinv x)
   constructor
   · apply intrinsic_parameterNorm_bound hS hνS hf w
       BoundedMultiplier.one w hw hq0.le hC.le _ u v hv

@@ -6,7 +6,8 @@ public import Carleman.Continuous.HarmonicDensity
 /-! Arbitrary Bochner L² loads: the proved finite harmonic density,
 integrated graph bounds and H¹-to-C control give a closed, surjective range.
 No density, limit, trace convergence or existence premise is assumed. -/
-@[expose] public noncomputable section
+public noncomputable section
+
 open MeasureTheory Set
 namespace Carleman
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -14,13 +15,13 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace
 
 /-- A proved norm bound on a linear core gives closed range on its closure. -/
 theorem closedRange_on_core_closure (S : Submodule ℝ E) (L : E →L[ℝ] F)
-    (C : ℝ) (hC : 0 ≤ C) (hb : ∀ x ∈ S, ‖x‖ ≤ C*‖L x‖) :
+    (C : ℝ) (hC : 0 ≤ C) (hb : ∀ x ∈ S, ‖x‖ ≤ C * ‖L x‖) :
     IsClosed (Set.range (L.comp S.topologicalClosure.subtypeL)) := by
   let : IsClosed (S.topologicalClosure : Set E) := S.isClosed_topologicalClosure
   let : CompleteSpace S.topologicalClosure := IsClosed.completeSpace_coe
   have hbound : ∀ x : S.topologicalClosure, ‖x‖ ≤ C*‖(L.comp S.topologicalClosure.subtypeL) x‖ := by
     intro x
-    exact (closure_minimal hb
+    exact (closure_minimal (t := {x : E | ‖x‖ ≤ C * ‖L x‖}) (fun ⦃x⦄ hx => hb x hx)
       (isClosed_le continuous_norm (continuous_const.mul L.continuous.norm))) x.property
   have hanti := ContinuousLinearMap.antilipschitz_of_bound
     (L.comp S.topologicalClosure.subtypeL) (K := C.toNNReal) (fun x => by
@@ -57,7 +58,8 @@ theorem exists_constant_periodic_in_core_closure (f : Lp H 2 g.timeMeasure) :
   obtain ⟨p, hp⟩ := hf
   exact ⟨p.val, p.property, hp⟩
 
-theorem evolution_constant_surjective : Function.Surjective (b.evolution g s (g.constantMultiplier r)) := by
+theorem evolution_constant_surjective : Function.Surjective (b.evolution g s
+    (g.constantMultiplier r)) := by
   intro f
   obtain ⟨p, _, hp⟩ := b.exists_constant_periodic_in_core_closure g s r hr f
   exact ⟨p, hp⟩
@@ -74,7 +76,8 @@ theorem regularTimeCore_dense : Dense (b.regularTimeCore g : Set (b.PeriodicGrap
   rw [Submodule.dense_iff_topologicalClosure_eq_top]
   apply top_unique
   intro p _
-  obtain ⟨q, hq, he⟩ := b.exists_constant_periodic_in_core_closure g Carleman.Orientation.plus 0 le_rfl
+  obtain ⟨q, hq, he⟩ :=
+    b.exists_constant_periodic_in_core_closure g Carleman.Orientation.plus 0 le_rfl
     (b.evolution g Carleman.Orientation.plus (g.constantMultiplier 0) p)
   have hpq := b.evolution_injective g Carleman.Orientation.plus (g.constantMultiplier 0)
     (Filter.Eventually.of_forall fun _ => le_rfl) he
@@ -84,7 +87,8 @@ omit s r hr in
 /-- The time/operator cancellation extends to every original weak graph trajectory. -/
 theorem periodic_graph_cross_zero (p : b.PeriodicGraph g) : inner ℝ p.val.2.1 p.val.2.2 = 0 := by
   have hc : IsClosed {p : b.PeriodicGraph g | inner ℝ p.val.2.1 p.val.2.2 = 0} :=
-    isClosed_eq ((continuous_subtype_val.snd.fst).inner (continuous_subtype_val.snd.snd)) continuous_const
+    isClosed_eq ((continuous_subtype_val.snd.fst).inner
+        (continuous_subtype_val.snd.snd)) continuous_const
   apply hc.closure_subset_iff.mpr (fun p hp => b.regularTimeCore_cross_zero p hp)
   rw [(b.regularTimeCore_dense g).closure_eq]
   trivial
