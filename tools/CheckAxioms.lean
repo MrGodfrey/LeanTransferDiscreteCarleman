@@ -9672,6 +9672,25 @@ set_option pp.maxSteps 1000000
 #check Carleman.Physical.finite_halfspace_p1_controls_null_limits
 #print axioms Carleman.Physical.finite_halfspace_p1_controls_null_limits
 
+-- Parabolic scaling in Remarks 7.1 and 7.3.
+#print axioms Carleman.Physical.physicalMeshScale_parabolic_bounds
+#print axioms Carleman.Physical.physicalMeshScale_parabolic_comparable
+#print axioms Carleman.Physical.physicalMeshScale_parabolic_terminal_factor
+#print axioms Carleman.Physical.parabolic_spatial_power_ratio
+
+-- Nonnegative spatial potentials in Remark A.1.
+#print axioms Carleman.CoerciveForm.positivePerturbation
+#print axioms Carleman.CoerciveForm.positivePerturbation_isAssociated
+#print axioms Carleman.CoerciveForm.positivePerturbation_domain
+#print axioms Carleman.CoerciveForm.positivePerturbation_operator
+#print axioms Carleman.CoerciveForm.positivePerturbation_graph_bound
+#print axioms Carleman.CoerciveForm.positivePerturbation_regular
+#print axioms Carleman.BoundedMultiplier.map_inner_nonnegative
+#print axioms Carleman.dirichletPositivePotential
+#print axioms Carleman.dirichletPositivePotential_apply
+#print axioms Carleman.finite_halfspace_positive_potential_domain_and_graph
+#print axioms Carleman.CoerciveForm.boundedPerturbation_graph_norms
+
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
